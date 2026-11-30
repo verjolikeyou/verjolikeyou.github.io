@@ -1,8 +1,8 @@
 // Service Worker 100% Hors-Ligne — Programme en 11ème (VerjoOnlyElevenProgram)
 // Compatible GitHub Pages (sous-dossier ou racine) et PWABuilder Android APK
-// Inclut : Cache Hors-Ligne + Notifications Push + Rappels Horaires Hors-Ligne (toutes les 1h) + Notification Instantanée à l'installation
+// Inclut : Cache Hors-Ligne (PDF + PDF.js + Assets) + Migration Offline + Notifications Horaires
 
-const CACHE_NAME = 'prog-11eme-offline-v5';
+const CACHE_NAME = 'prog-11eme-offline-v6';
 const NOTIF_DB_NAME = 'verjo-eleven-notif-db';
 const NOTIF_STORE_NAME = 'state';
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -20,32 +20,45 @@ const CORE_ASSETS = [
   './apple-touch-icon.png'
 ];
 
-// Tous les 8 PDF du programme placés directement à la racine (./ sans dossier pdfs)
-const PDF_ASSETS = [
-  "./carot.pdf",
-  "./Carot.pdf",
-  "./school%20bag.pdf",
-  "./school_bag.pdf",
-  "./School%20bag.pdf",
-  "./Etape%20d%27une%20fille.pdf",
-  "./Etape_d_une_fille.pdf",
-  "./etape%20d%27une%20fille.pdf",
-  "./Fille.pdf",
-  "./fille.pdf",
-  "./crayon.pdf",
-  "./Crayon.pdf",
-  "./crayon1.pdf",
-  "./Crayon1.pdf",
-  "./princesse.pdf",
-  "./Princesse.pdf",
-  "./princesse1.pdf",
-  "./Princesse1.pdf"
+// Tous les 8 PDF du programme (racine ./ ainsi que ./pdfs/ et ./pdf/)
+const PDF_FILENAMES = [
+  "carot.pdf",
+  "Carot.pdf",
+  "school%20bag.pdf",
+  "school_bag.pdf",
+  "School%20bag.pdf",
+  "School_bag.pdf",
+  "Etape%20d%27une%20fille.pdf",
+  "Etape_d_une_fille.pdf",
+  "etape%20d%27une%20fille.pdf",
+  "etape_d_une_fille.pdf",
+  "Fille.pdf",
+  "fille.pdf",
+  "crayon.pdf",
+  "Crayon.pdf",
+  "crayon1.pdf",
+  "Crayon1.pdf",
+  "princesse.pdf",
+  "Princesse.pdf",
+  "princesse1.pdf",
+  "Princesse1.pdf"
 ];
+
+const PDF_ASSETS = [];
+for (const name of PDF_FILENAMES) {
+  PDF_ASSETS.push('./' + name);
+  PDF_ASSETS.push('./pdfs/' + name);
+  PDF_ASSETS.push('./pdf/' + name);
+}
 
 // Librairie PDF.js locale + CDN pour rendu canvas 100% hors-ligne dans l'APK
 const PDFJS_ASSETS = [
   "./pdf.min.js",
   "./pdf.worker.min.js",
+  "./pdfs/pdf.min.js",
+  "./pdfs/pdf.worker.min.js",
+  "./pdf/pdf.min.js",
+  "./pdf/pdf.worker.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
   "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
@@ -57,12 +70,31 @@ const TRUSTED_CDN_ORIGINS = new Set([
   'https://cdn.jsdelivr.net'
 ]);
 
+function normalizeAssetBasename(rawPath) {
+  const clean = (rawPath || '').split('?')[0].split('#')[0];
+  const base = clean.substring(clean.lastIndexOf('/') + 1);
+  let decoded = base;
+  try {
+    decoded = decodeURIComponent(base);
+  } catch {
+    try {
+      decoded = decodeURI(base);
+    } catch {
+      decoded = base;
+    }
+  }
+  return decoded
+    .toLowerCase()
+    .replace(/['\u2019\u2018_\s]+/g, ' ')
+    .trim();
+}
+
 async function isValidPdfResponse(res) {
   if (!res || !res.ok) return false;
   try {
     const buf = await res.clone().arrayBuffer();
     if (!buf || buf.byteLength < 5) return false;
-    const b = new Uint8Array(buf, 0, Math.min(buf.byteLength, 16));
+    const b = new Uint8Array(buf, 0, Math.min(buf.byteLength, 32));
     for (let i = 0; i <= b.length - 5; i++) {
       if (b[i] === 0x25 && b[i + 1] === 0x50 && b[i + 2] === 0x44 && b[i + 3] === 0x46 && b[i + 4] === 0x2D) {
         return true;
@@ -74,19 +106,107 @@ async function isValidPdfResponse(res) {
   }
 }
 
+async function isValidScriptResponse(res) {
+  if (!res || !res.ok) return false;
+  try {
+    const text = await res.clone().text();
+    if (!text || text.trim().length < 20) return false;
+    const head = text.trim().slice(0, 64).toLowerCase();
+    if (head.startsWith('<!doctype') || head.startsWith('<html')) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function cacheAssetSafely(cache, url) {
   try {
-    const res = await fetch(new Request(url, { cache: 'reload' }));
-    if (!res || !res.ok) return;
-    if (url.toLowerCase().endsWith('.pdf')) {
+    let res;
+    try {
+      res = await fetch(new Request(url, { cache: 'no-cache' }));
+    } catch {
+      res = await fetch(url);
+    }
+    if (!res || !res.ok) return false;
+    const low = url.toLowerCase();
+    if (low.endsWith('.pdf')) {
       if (await isValidPdfResponse(res)) {
         await cache.put(url, res);
+        return true;
       }
-      return;
+      return false;
+    }
+    if (low.endsWith('.js') || low.endsWith('.mjs')) {
+      if (await isValidScriptResponse(res)) {
+        await cache.put(url, res);
+        return true;
+      }
+      return false;
     }
     await cache.put(url, res);
+    return true;
   } catch {
-    // Ignore unavailable candidate path silently
+    return false;
+  }
+}
+
+async function findMatchingAssetInCache(cache, pathname, kind) {
+  const targetNorm = normalizeAssetBasename(pathname);
+  if (!targetNorm) return null;
+  const keys = await cache.keys();
+  for (const req of keys) {
+    try {
+      const reqUrl = new URL(req.url);
+      const reqNorm = normalizeAssetBasename(reqUrl.pathname);
+      if (reqNorm !== targetNorm) continue;
+      const hit = await cache.match(req);
+      if (!hit) continue;
+      if (kind === 'pdf' && (await isValidPdfResponse(hit))) {
+        return hit;
+      }
+      if (kind === 'js' && (await isValidScriptResponse(hit))) {
+        return hit;
+      }
+    } catch {
+      // Ignore malformed cached key
+    }
+  }
+  return null;
+}
+
+async function migrateOldOfflineCaches(targetCache) {
+  try {
+    const names = await caches.keys();
+    for (const name of names) {
+      if (name === CACHE_NAME || !name.startsWith('prog-11eme-')) continue;
+      const oldCache = await caches.open(name);
+      const keys = await oldCache.keys();
+      for (const req of keys) {
+        try {
+          const low = req.url.toLowerCase();
+          if (!low.endsWith('.pdf') && !low.includes('pdf.min.js') && !low.includes('pdf.worker.min.js')) {
+            continue;
+          }
+          const already = await targetCache.match(req);
+          if (already) continue;
+          const oldRes = await oldCache.match(req);
+          if (!oldRes) continue;
+          if (low.endsWith('.pdf')) {
+            if (await isValidPdfResponse(oldRes)) {
+              await targetCache.put(req, oldRes);
+            }
+          } else if (await isValidScriptResponse(oldRes)) {
+            await targetCache.put(req, oldRes);
+          }
+        } catch {
+          // Ignore individual migration errors
+        }
+      }
+    }
+  } catch {
+    // Ignore cache migration failures
   }
 }
 
@@ -208,13 +328,6 @@ function getHourKey(date = new Date()) {
   return `${y}-${m}-${d}-${h}`;
 }
 
-function getDayOfYear() {
-  const now = new Date();
-  const start = new Date(now.getFullYear(), 0, 0);
-  const diff = now - start;
-  return Math.floor(diff / (1000 * 60 * 60 * 24));
-}
-
 function getHourIndex(date = new Date()) {
   return Math.floor(date.getTime() / ONE_HOUR_MS);
 }
@@ -293,7 +406,6 @@ async function checkAndSendHourlyReminder() {
   });
 }
 
-// Alias conservé pour compatibilité avec les appels existants
 async function checkAndSendDailyReminder() {
   return checkAndSendHourlyReminder();
 }
@@ -317,7 +429,6 @@ async function scheduleUpcomingOfflineTriggers() {
       target.setMinutes(0, 0, 0);
       target.setHours(target.getHours() + offset);
 
-      // Évite de déclencher trop tôt juste après la notification d'installation ou la dernière notif
       if (lastHourlyAt && target.getTime() - lastHourlyAt < ONE_HOUR_MS / 2) {
         continue;
       }
@@ -340,47 +451,46 @@ async function scheduleUpcomingOfflineTriggers() {
       }
     }
   } catch {
-    // TimestampTrigger non disponible sur ce navigateur — PeriodicSync/Sync prennent le relais
+    // TimestampTrigger non disponible sur ce navigateur
   }
 }
 
-// Installation : mise en cache immédiate de tous les fichiers locaux
+// Installation : mise en cache immédiate de tous les fichiers + PDF + PDF.js
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await migrateOldOfflineCaches(cache);
       const allUrls = [...CORE_ASSETS, ...PDF_ASSETS, ...PDFJS_ASSETS];
-      return Promise.allSettled(
-        allUrls.map((url) => cacheAssetSafely(cache, url))
-      );
+      await Promise.allSettled(allUrls.map((url) => cacheAssetSafely(cache, url)));
     }).then(() => setNotifState('swInstalledAt', Date.now()))
   );
   self.skipWaiting();
 });
 
-// Activation : suppression des anciens caches, prise de contrôle immédiate et notification de première installation
+// Activation : migration des PDF/JS déjà en cache, nettoyage des anciens caches et notifications
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) =>
-      Promise.all(
-        cacheNames
-          .filter((name) => name !== CACHE_NAME)
-          .map((name) => caches.delete(name))
-      )
-    )
-      .then(() => self.clients.claim())
-      .then(async () => {
-        const alreadyInstalled = await getNotifState('appInstalled', false);
-        const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        const hasClients = clients && clients.length > 0;
-        if (alreadyInstalled || hasClients) {
-          await sendInstantInstallNotification(true);
-          await scheduleUpcomingOfflineTriggers();
-        }
-      })
-  );
+  event.waitUntil((async () => {
+    const targetCache = await caches.open(CACHE_NAME);
+    await migrateOldOfflineCaches(targetCache);
+    const cacheNames = await caches.keys();
+    await Promise.all(
+      cacheNames
+        .filter((name) => name !== CACHE_NAME)
+        .map((name) => caches.delete(name))
+    );
+    await self.clients.claim();
+
+    const alreadyInstalled = await getNotifState('appInstalled', false);
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const hasClients = clients && clients.length > 0;
+    if (alreadyInstalled || hasClients) {
+      await sendInstantInstallNotification(true);
+      await scheduleUpcomingOfflineTriggers();
+    }
+  })());
 });
 
-// Réception de messages Push (même lorsque le site est fermé, si l'utilisateur a accepté les notifications)
+// Réception de messages Push
 self.addEventListener('push', (event) => {
   event.waitUntil((async () => {
     if (!(await checkNotificationPermission())) return;
@@ -417,7 +527,7 @@ self.addEventListener('push', (event) => {
   })());
 });
 
-// Synchronisation périodique en arrière-plan (rappel horaire même fermé et offline)
+// Synchronisation périodique en arrière-plan
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'verjo-hourly-reminder' || event.tag === 'verjo-daily-reminder') {
     event.waitUntil(
@@ -435,7 +545,7 @@ self.addEventListener('sync', (event) => {
   }
 });
 
-// Clic sur une notification : ouvre ou ramène au premier plan VerjoOnlyElevenProgram
+// Clic sur une notification
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl = (event.notification.data && event.notification.data.url) || './';
@@ -454,7 +564,7 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// Communication avec la page (permission acceptée, app installée, vérification horaire / quotidienne)
+// Communication avec la page
 self.addEventListener('message', (event) => {
   const data = event.data || {};
   if (data.type === 'APP_INSTALLED') {
@@ -486,10 +596,18 @@ self.addEventListener('message', (event) => {
       await checkAndSendHourlyReminder();
       await scheduleUpcomingOfflineTriggers();
     })());
+  } else if (data.type === 'PRECACHE_OFFLINE_ASSETS') {
+    event.waitUntil((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const urls = Array.isArray(data.urls) && data.urls.length
+        ? data.urls
+        : [...PDF_ASSETS, ...PDFJS_ASSETS];
+      await Promise.allSettled(urls.map((u) => cacheAssetSafely(cache, u)));
+    })());
   }
 });
 
-// Interception des requêtes : Cache-First 100% hors-ligne (PDF + PDF.js CDN + Assets locaux)
+// Interception des requêtes : Cache-First 100% hors-ligne (PDF + PDF.js + Assets locaux)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -524,34 +642,54 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isPdfRequest = url.pathname.toLowerCase().endsWith('.pdf');
-  const isScriptRequest = url.pathname.toLowerCase().endsWith('.js') || url.pathname.toLowerCase().endsWith('.mjs');
+  const lowPath = url.pathname.toLowerCase();
+  const isPdfRequest = lowPath.endsWith('.pdf');
+  const isScriptRequest = lowPath.endsWith('.js') || lowPath.endsWith('.mjs');
 
-  event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const directCached = await cache.match(event.request, { ignoreSearch: true });
+    if (directCached) {
+      return directCached;
+    }
+
+    if (isPdfRequest) {
+      const normalizedPdf = await findMatchingAssetInCache(cache, url.pathname, 'pdf');
+      if (normalizedPdf) {
+        return normalizedPdf;
       }
+    } else if (isScriptRequest) {
+      const base = normalizeAssetBasename(url.pathname);
+      if (base === 'pdf.min.js' || base === 'pdf.worker.min.js' || base === 'pdf.mjs' || base === 'pdf.worker.mjs') {
+        const normalizedJs = await findMatchingAssetInCache(cache, url.pathname, 'js');
+        if (normalizedJs) {
+          return normalizedJs;
+        }
+      }
+    }
 
-      return fetch(event.request).then(async (networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          if (isPdfRequest) {
-            if (await isValidPdfResponse(networkResponse)) {
-              const copy = networkResponse.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-            }
-          } else {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+    try {
+      const networkResponse = await fetch(event.request);
+      if (networkResponse && networkResponse.status === 200) {
+        if (isPdfRequest) {
+          if (await isValidPdfResponse(networkResponse)) {
+            await cache.put(event.request, networkResponse.clone());
           }
+        } else if (isScriptRequest) {
+          if (await isValidScriptResponse(networkResponse)) {
+            await cache.put(event.request, networkResponse.clone());
+          }
+        } else {
+          await cache.put(event.request, networkResponse.clone());
         }
-        return networkResponse;
-      }).catch(() => {
-        if (isPdfRequest || isScriptRequest || isTrustedCdn) {
-          return new Response('', { status: 503, statusText: 'Offline Resource Unavailable' });
-        }
-        return caches.match('./index.html');
-      });
-    })
-  );
+      }
+      return networkResponse;
+    } catch {
+      if (isPdfRequest || isScriptRequest || isTrustedCdn) {
+        return new Response('', { status: 503, statusText: 'Offline Resource Unavailable' });
+      }
+      const fallbackHtml = await cache.match('./index.html');
+      return fallbackHtml || new Response('', { status: 503, statusText: 'Offline' });
+    }
+  })());
 });
