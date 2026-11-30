@@ -24,10 +24,11 @@ def dossier_application():
     return Path(__file__).resolve().parent
 
 def trouver_fichier_pdf(nom_pdf):
-    """Recherche un fichier PDF à côté du script ou dans pdfs/ et pdf/ (insensible à la casse)."""
+    """Recherche un fichier PDF à côté du script ou dans pdfs/, pdf/ et static/ (insensible à la casse)."""
     base = dossier_application()
-    variantes = [nom_pdf, nom_pdf.replace(" ", "_"), nom_pdf.replace("_", " ")]
-    dossiers = [base, base / "pdfs", base / "pdf"]
+    propre = nom_pdf.replace("\u2019", "'").replace("\u2018", "'")
+    variantes = [propre, propre.replace(" ", "_"), propre.replace("_", " ")]
+    dossiers = [base, base / "pdfs", base / "pdf", base / "static"]
     for d in dossiers:
         if not d.is_dir():
             continue
@@ -35,10 +36,11 @@ def trouver_fichier_pdf(nom_pdf):
             c = d / v
             if c.is_file():
                 return c
-        cible_low = nom_pdf.lower().replace("_", " ")
+        cible_low = " ".join(propre.lower().replace("'", " ").replace("_", " ").split())
         for item in d.iterdir():
             if item.is_file() and item.suffix.lower() == ".pdf":
-                if item.name.lower().replace("_", " ") == cible_low:
+                item_norm = " ".join(item.name.replace("\u2019", " ").replace("\u2018", " ").replace("'", " ").lower().replace("_", " ").split())
+                if item_norm == cible_low:
                     return item
     return None
 
@@ -69,22 +71,51 @@ def servir_pdf(nom_pdf):
         abort(404)
     return send_file(str(chemin), mimetype="application/pdf")
 
+def _servir_fichier_local(nom_fichier, mimetype):
+    base = dossier_application()
+    for d in [base, base / "static", base / "pdfs", base / "pdf"]:
+        if (d / nom_fichier).is_file():
+            return send_from_directory(str(d), nom_fichier, mimetype=mimetype)
+    abort(404)
+
 @app.route("/pdf.min.js")
 def servir_pdfjs():
-    for d in [dossier_application(), dossier_application() / "static"]:
-        if (d / "pdf.min.js").is_file():
-            return send_from_directory(str(d), "pdf.min.js", mimetype="application/javascript")
-    abort(404)
+    return _servir_fichier_local("pdf.min.js", "application/javascript")
 
 @app.route("/pdf.worker.min.js")
 def servir_pdfjs_worker():
-    for d in [dossier_application(), dossier_application() / "static"]:
-        if (d / "pdf.worker.min.js").is_file():
-            return send_from_directory(str(d), "pdf.worker.min.js", mimetype="application/javascript")
-    abort(404)
+    return _servir_fichier_local("pdf.worker.min.js", "application/javascript")
+
+@app.route("/sw.js")
+def servir_sw():
+    return _servir_fichier_local("sw.js", "application/javascript")
+
+@app.route("/manifest.json")
+def servir_manifest():
+    return _servir_fichier_local("manifest.json", "application/manifest+json")
+
+@app.route("/icon.svg")
+def servir_icon_svg():
+    return _servir_fichier_local("icon.svg", "image/svg+xml")
+
+@app.route("/pwa-192x192.png")
+def servir_pwa_192():
+    return _servir_fichier_local("pwa-192x192.png", "image/png")
+
+@app.route("/pwa-512x512.png")
+def servir_pwa_512():
+    return _servir_fichier_local("pwa-512x512.png", "image/png")
+
+@app.route("/pwa-maskable-512x512.png")
+def servir_pwa_maskable():
+    return _servir_fichier_local("pwa-maskable-512x512.png", "image/png")
+
+@app.route("/apple-touch-icon.png")
+def servir_apple_icon():
+    return _servir_fichier_local("apple-touch-icon.png", "image/png")
 
 def rendre_bloc_pdf(nom_pdf, titre_bloc, couleur, candidats):
-    """Retourne le rendu base64 si PyMuPDF est disponible, sinon le lecteur PDF.js navigateur/APK."""
+    """Retourne le rendu base64 si PyMuPDF est disponible, sinon le lecteur PDF.js navigateur/APK 100% hors-ligne."""
     imgs = []
     for cand in candidats:
         imgs = charger_pdf_en_base64_images(cand)
@@ -96,11 +127,11 @@ def rendre_bloc_pdf(nom_pdf, titre_bloc, couleur, candidats):
             f'<div style="text-align:center; margin-bottom:15px; border:2px dashed {couleur}; border-radius:12px; padding:8px;"><img src="data:image/png;base64,{img}" style="max-width:100%; border-radius:8px;"></div>'
             for img in imgs
         ])
-        return f'{cards}<div style="text-align:center; margin-bottom:14px;"><a href="{url_pdf}" target="_blank" rel="noopener" class="pdf-btn" style="border-color:{couleur}; color:{couleur};">📄 Ouvrir / Télécharger {nom_pdf}</a></div>'
+        return f'{cards}<div style="text-align:center; margin-bottom:14px;"><a href="{url_pdf}" download="{nom_pdf}" class="pdf-btn" style="border-color:{couleur}; color:{couleur};">📄 Ouvrir / Télécharger {nom_pdf}</a></div>'
     import json, html as _html
     cand_urls = []
     for c in candidats:
-        for p in (f"./{c}", f"/pdf/{c}"):
+        for p in (f"./{c}", f"./pdfs/{c}", f"./pdf/{c}", f"/pdf/{c}"):
             if p not in cand_urls:
                 cand_urls.append(p)
     cand_json = _html.escape(json.dumps(cand_urls), quote=True)
@@ -119,7 +150,9 @@ BASE_TEMPLATE = """
     <meta name="google-site-verification" content="uyEStLcFVZvMf9">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ titre_page|default("Programme en 11 eme") }}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#4CC9F0">
+    <link rel="manifest" href="/manifest.json">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <style>
         * {
             box-sizing: border-box;
@@ -467,7 +500,11 @@ BASE_TEMPLATE = """
         .pdf-status { font-size: 13px; font-weight: bold; color: #475569; padding: 8px 4px; text-align: center; }
         .pdf-pages { display: flex; flex-direction: column; gap: 12px; align-items: center; }
         .pdf-page-wrap { width: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center; overflow-x: auto; }
-        .pdf-page-wrap canvas { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; }
+        .pdf-page-wrap canvas { max-width: 100%; height: auto !important; display: block; margin: 0 auto; border-radius: 6px; }
+        .pdf-modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92); z-index: 9999; display: flex; flex-direction: column; padding: 10px; }
+        .pdf-modal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; }
+        .pdf-modal-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; align-items: center; padding-bottom: 20px; }
+        .pdf-modal-body .pdf-page-wrap { max-width: 900px; }
         .pdf-page-num { font-size: 12px; font-weight: bold; color: #64748B; margin-top: 6px; }
         .pdf-error-box { background: #FFFBEB; border: 2px dashed #F59E0B; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #92400E; line-height: 1.5; }
     </style>
@@ -479,14 +516,119 @@ BASE_TEMPLATE = """
 
     <script>
     (function() {
-      const boxes = document.querySelectorAll(".pdf-viewer-box");
-      if (!boxes.length) return;
+      const PDF_IDB_NAME = "verjo-offline-pdf-db";
+      const PDF_IDB_PDF_STORE = "pdfs";
+      const PDF_IDB_SCRIPT_STORE = "scripts";
+      const ALL_PROGRAM_PDF_GROUPS = [
+        ["./carot.pdf", "/pdf/carot.pdf", "./pdfs/carot.pdf"],
+        ["./school bag.pdf", "./school_bag.pdf", "/pdf/school bag.pdf", "./pdfs/school bag.pdf"],
+        ["./Etape d'une fille.pdf", "./Etape_d_une_fille.pdf", "/pdf/Etape d'une fille.pdf", "./pdfs/Etape d'une fille.pdf"],
+        ["./Fille.pdf", "./fille.pdf", "/pdf/Fille.pdf", "./pdfs/Fille.pdf"],
+        ["./crayon.pdf", "./Crayon.pdf", "/pdf/crayon.pdf", "./pdfs/crayon.pdf"],
+        ["./crayon1.pdf", "./Crayon1.pdf", "/pdf/crayon1.pdf", "./pdfs/crayon1.pdf"],
+        ["./princesse.pdf", "./Princesse.pdf", "/pdf/princesse.pdf", "./pdfs/princesse.pdf"],
+        ["./princesse1.pdf", "./Princesse1.pdf", "/pdf/princesse1.pdf", "./pdfs/princesse1.pdf"]
+      ];
+
+      function openPdfDb() {
+        return new Promise(function(resolve, reject) {
+          if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+          const req = indexedDB.open(PDF_IDB_NAME, 1);
+          req.onupgradeneeded = function() {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(PDF_IDB_PDF_STORE)) db.createObjectStore(PDF_IDB_PDF_STORE);
+            if (!db.objectStoreNames.contains(PDF_IDB_SCRIPT_STORE)) db.createObjectStore(PDF_IDB_SCRIPT_STORE);
+          };
+          req.onsuccess = function() { resolve(req.result); };
+          req.onerror = function() { reject(req.error); };
+        });
+      }
+      async function idbRead(storeName, key) {
+        try {
+          const db = await openPdfDb();
+          return await new Promise(function(resolve) {
+            const tx = db.transaction(storeName, "readonly");
+            const req = tx.objectStore(storeName).get(key);
+            req.onsuccess = function() { resolve(req.result || null); };
+            req.onerror = function() { resolve(null); };
+          });
+        } catch (e) { return null; }
+      }
+      async function idbWrite(storeName, key, val) {
+        try {
+          const db = await openPdfDb();
+          await new Promise(function(resolve) {
+            const tx = db.transaction(storeName, "readwrite");
+            tx.objectStore(storeName).put(val, key);
+            tx.oncomplete = function() { resolve(); };
+            tx.onerror = function() { resolve(); };
+          });
+        } catch (e) {}
+      }
+
       function encodeCandidateUrl(rawPath) {
         let base = rawPath;
         try { base = decodeURIComponent(rawPath); } catch (e) {
           try { base = decodeURI(rawPath); } catch (e2) { base = rawPath; }
         }
         return encodeURI(base).replace(/'/g, "%27");
+      }
+      function extractFileName(rawPath) {
+        const clean = (rawPath || "").split("?")[0].split("#")[0];
+        const base = clean.substring(clean.lastIndexOf("/") + 1) || "document.pdf";
+        try { return decodeURIComponent(base); } catch (e) { return base; }
+      }
+      function normalizePdfKey(rawPath) {
+        return extractFileName(rawPath)
+          .toLowerCase()
+          .replace(/['\u2019\u2018_\s]+/g, " ")
+          .trim();
+      }
+      function isPdf(buf) {
+        if (!buf || buf.byteLength < 5) return false;
+        const b = new Uint8Array(buf, 0, Math.min(buf.byteLength, 32));
+        for (let i = 0; i <= b.length - 5; i++) {
+          if (b[i] === 0x25 && b[i + 1] === 0x50 && b[i + 2] === 0x44 && b[i + 3] === 0x46 && b[i + 4] === 0x2D) return true;
+        }
+        return false;
+      }
+      function isValidJsText(text) {
+        if (!text || text.trim().length < 20) return false;
+        const head = text.trim().slice(0, 64).toLowerCase();
+        return !head.startsWith("<!doctype") && !head.startsWith("<html");
+      }
+      async function fetchArrayBufferSafe(url) {
+        try {
+          const r = await fetch(url);
+          if (!r || !r.ok) return null;
+          return await r.arrayBuffer();
+        } catch (e) {}
+        return await new Promise(function(resolve) {
+          try {
+            const xhr = new XMLHttpRequest();
+            xhr.open("GET", url, true);
+            xhr.responseType = "arraybuffer";
+            xhr.onload = function() { resolve((xhr.status === 200 || xhr.status === 0) && xhr.response ? xhr.response : null); };
+            xhr.onerror = function() { resolve(null); };
+            xhr.send();
+          } catch (e) { resolve(null); }
+        });
+      }
+      async function fetchTextSafe(url) {
+        try {
+          const r = await fetch(url);
+          if (!r || !r.ok) return null;
+          return await r.text();
+        } catch (e) {}
+        return await new Promise(function(resolve) {
+          try {
+            const xhr = new XMLHttpRequest();
+            xhr.open("GET", url, true);
+            xhr.onload = function() { resolve((xhr.status === 200 || xhr.status === 0) && xhr.responseText ? xhr.responseText : null); };
+            xhr.onerror = function() { resolve(null); };
+            xhr.send();
+          } catch (e) { resolve(null); }
+        });
       }
       function loadScriptTag(s) {
         return new Promise(function(res, rej) {
@@ -495,36 +637,127 @@ BASE_TEMPLATE = """
           document.head.appendChild(el);
         });
       }
+      async function loadScriptFromCode(code) {
+        const blobUrl = URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
+        try { await loadScriptTag(blobUrl); } finally { URL.revokeObjectURL(blobUrl); }
+      }
+
       let pPromise = null;
+      let workerBlobUrl = null;
+      async function ensureWorkerCode() {
+        const saved = await idbRead(PDF_IDB_SCRIPT_STORE, "pdf.worker.min.js");
+        if (isValidJsText(saved)) return saved;
+        const workerSrcs = [
+          "./pdf.worker.min.js",
+          "/pdf.worker.min.js",
+          "./pdfs/pdf.worker.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
+          "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"
+        ];
+        for (const w of workerSrcs) {
+          const txt = await fetchTextSafe(w);
+          if (isValidJsText(txt)) {
+            await idbWrite(PDF_IDB_SCRIPT_STORE, "pdf.worker.min.js", txt);
+            return txt;
+          }
+        }
+        return null;
+      }
       function ensurePdfJs() {
-        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (window.pdfjsLib && (workerBlobUrl || window.pdfjsWorker)) return Promise.resolve(window.pdfjsLib);
         if (pPromise) return pPromise;
         pPromise = (async function() {
-          const srcs = [
-            { l: "./pdf.min.js", w: "./pdf.worker.min.js" },
-            { l: "/pdf.min.js", w: "/pdf.worker.min.js" },
-            { l: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", w: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" },
-            { l: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js", w: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js" }
-          ];
-          for (const x of srcs) {
-            try { await loadScriptTag(x.l); if (window.pdfjsLib) { window.pdfjsLib.GlobalWorkerOptions.workerSrc = x.w; return window.pdfjsLib; } } catch (e) {}
+          if (!window.pdfjsLib) {
+            const cachedCode = await idbRead(PDF_IDB_SCRIPT_STORE, "pdf.min.js");
+            if (isValidJsText(cachedCode)) {
+              try { await loadScriptFromCode(cachedCode); } catch (e) {}
+            }
           }
-          pPromise = null;
-          throw new Error("PDF.js indisponible");
+          if (!window.pdfjsLib) {
+            const srcs = [
+              "./pdf.min.js",
+              "/pdf.min.js",
+              "./pdfs/pdf.min.js",
+              "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+              "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"
+            ];
+            for (const x of srcs) {
+              const txt = await fetchTextSafe(x);
+              if (isValidJsText(txt)) {
+                await idbWrite(PDF_IDB_SCRIPT_STORE, "pdf.min.js", txt);
+                try { await loadScriptFromCode(txt); } catch (e) {}
+                if (window.pdfjsLib) break;
+              }
+              try { await loadScriptTag(x); if (window.pdfjsLib) break; } catch (e) {}
+            }
+          }
+          if (!window.pdfjsLib) {
+            pPromise = null;
+            throw new Error("PDF.js indisponible");
+          }
+          const wCode = await ensureWorkerCode();
+          if (wCode) {
+            if (!workerBlobUrl) workerBlobUrl = URL.createObjectURL(new Blob([wCode], { type: "application/javascript" }));
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerBlobUrl;
+            if (!window.pdfjsWorker) {
+              try { await loadScriptFromCode(wCode); } catch (e) {}
+            }
+          } else {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+          }
+          return window.pdfjsLib;
         })();
         return pPromise;
       }
-      function isPdf(buf) {
-        if (!buf || buf.byteLength < 5) return false;
-        const b = new Uint8Array(buf, 0, Math.min(buf.byteLength, 16));
-        for (let i = 0; i <= b.length - 5; i++) {
-          if (b[i] === 0x25 && b[i + 1] === 0x50 && b[i + 2] === 0x44 && b[i + 3] === 0x46 && b[i + 4] === 0x2D) return true;
+
+      async function loadPdfData(cands) {
+        const seen = new Set();
+        for (const c of cands) {
+          const key = normalizePdfKey(c);
+          if (key && !seen.has(key)) {
+            seen.add(key);
+            const cached = await idbRead(PDF_IDB_PDF_STORE, key);
+            if (cached && cached.buf && isPdf(cached.buf)) {
+              return { url: cached.url || encodeCandidateUrl(c), fileName: cached.fileName || extractFileName(c), buf: cached.buf };
+            }
+          }
         }
-        return false;
+        for (const c of cands) {
+          const safeUrl = encodeCandidateUrl(c);
+          const buf = await fetchArrayBufferSafe(safeUrl);
+          if (isPdf(buf)) {
+            const key = normalizePdfKey(c);
+            const fileName = extractFileName(c);
+            if (key) await idbWrite(PDF_IDB_PDF_STORE, key, { url: safeUrl, fileName: fileName, buf: buf, savedAt: Date.now() });
+            return { url: safeUrl, fileName: fileName, buf: buf };
+          }
+        }
+        return null;
       }
-      async function renderPages(doc, el, z) {
+
+      async function openPdfSafe(lib, buf) {
+        const tryOpen = function(opts) {
+          const task = lib.getDocument(opts);
+          return Promise.race([
+            task.promise,
+            new Promise(function(_, rej) {
+              setTimeout(function() { try { task.destroy(); } catch (e) {} rej(new Error("timeout")); }, 3500);
+            })
+          ]);
+        };
+        try {
+          return await tryOpen({ data: buf.slice(0), isEvalSupported: false });
+        } catch (e) {
+          return await lib.getDocument({ data: buf.slice(0), disableWorker: true, isEvalSupported: false }).promise;
+        }
+      }
+
+      async function renderPages(doc, el, z, maxTargetW) {
         el.innerHTML = "";
-        const w = Math.max(240, (el.clientWidth || 560) - 20);
+        const rect = el.getBoundingClientRect();
+        const parentRect = el.parentElement ? el.parentElement.getBoundingClientRect() : null;
+        const baseW = rect.width || (parentRect && parentRect.width) || Math.max(240, (window.innerWidth || 360) - 56);
+        const w = Math.max(220, Math.min(maxTargetW || 660, baseW - 16));
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
         for (let i = 1; i <= doc.numPages; i++) {
           const pg = await doc.getPage(i);
@@ -540,38 +773,72 @@ BASE_TEMPLATE = """
           wrap.appendChild(cv); wrap.appendChild(num); el.appendChild(wrap);
         }
       }
-      boxes.forEach(async function(box) {
-        const label = box.getAttribute("data-pdf-label") || "PDF";
-        const accent = box.getAttribute("data-accent") || "#4361EE";
-        let cands = []; try { cands = JSON.parse(box.getAttribute("data-pdf-candidates") || "[]"); } catch(e) {}
-        box.style.borderColor = accent;
-        box.innerHTML = "<div class=\"pdf-header\"><div class=\"pdf-title\" style=\"color:" + accent + ";\">" + label + "</div><div class=\"pdf-toolbar\"><button type=\"button\" class=\"pdf-btn pdf-zout\">−</button><span class=\"pdf-zoom-label\">100%</span><button type=\"button\" class=\"pdf-btn pdf-zin\">+</button><a class=\"pdf-btn pdf-open\" style=\"display:none;\" target=\"_blank\" rel=\"noopener\">📄 Ouvrir</a></div></div><div class=\"pdf-status\">⏳ Chargement du PDF en cours...</div><div class=\"pdf-pages\"></div>";
-        const st = box.querySelector(".pdf-status"), pgEl = box.querySelector(".pdf-pages"), openL = box.querySelector(".pdf-open"), zLab = box.querySelector(".pdf-zoom-label");
-        let found = null;
-        for (const c of cands) {
-          const safeUrl = encodeCandidateUrl(c);
-          try { const r = await fetch(safeUrl); if (!r.ok) continue; const buf = await r.arrayBuffer(); if (isPdf(buf)) { found = { url: safeUrl, buf }; break; } } catch(e) {}
-        }
-        if (!found) {
-          st.innerHTML = "<div class=\"pdf-error-box\">Document PDF non trouvé à côté du script (Les étapes ci-dessous restent actives).</div>";
-          return;
-        }
-        openL.href = found.url; openL.style.display = "inline-flex";
-        let z = 1.0, doc = null;
-        try {
-          const lib = await ensurePdfJs();
-          try {
-            doc = await lib.getDocument({ data: found.buf.slice(0) }).promise;
-            await renderPages(doc, pgEl, z);
-          } catch (e) {
-            doc = await lib.getDocument({ data: found.buf.slice(0), disableWorker: true }).promise;
-            await renderPages(doc, pgEl, z);
+
+      function openFullscreenModal(doc, label, blobUrl, fileName) {
+        const prev = document.querySelector(".pdf-modal-overlay");
+        if (prev) prev.remove();
+        const ov = document.createElement("div");
+        ov.className = "pdf-modal-overlay";
+        let mz = 1.0;
+        ov.innerHTML = "<div class=\"pdf-modal-head\"><div class=\"pdf-title\">" + label + "</div><div class=\"pdf-toolbar\"><button type=\"button\" class=\"pdf-btn pdf-mzout\">−</button><span class=\"pdf-zoom-label pdf-mzlab\">100%</span><button type=\"button\" class=\"pdf-btn pdf-mzin\">+</button><a class=\"pdf-btn\" href=\"" + blobUrl + "\" download=\"" + fileName.replace(/"/g, "") + "\">💾 Télécharger</a><button type=\"button\" class=\"pdf-btn pdf-mclose\" style=\"background:#FEE2E2;border-color:#EF4444;color:#B91C1C;\">✕ Fermer</button></div></div><div class=\"pdf-modal-body\"></div>";
+        document.body.appendChild(ov);
+        const bodyEl = ov.querySelector(".pdf-modal-body"), zLab = ov.querySelector(".pdf-mzlab");
+        const maxW = Math.max(280, Math.min(860, (window.innerWidth || 420) - 40));
+        renderPages(doc, bodyEl, mz, maxW);
+        ov.querySelector(".pdf-mclose").addEventListener("click", function() { ov.remove(); });
+        ov.querySelector(".pdf-mzout").addEventListener("click", async function() { if (mz <= 0.6) return; mz = Math.round((mz - 0.2) * 10) / 10; zLab.textContent = Math.round(mz * 100) + "%"; await renderPages(doc, bodyEl, mz, maxW); });
+        ov.querySelector(".pdf-mzin").addEventListener("click", async function() { if (mz >= 2.4) return; mz = Math.round((mz + 0.2) * 10) / 10; zLab.textContent = Math.round(mz * 100) + "%"; await renderPages(doc, bodyEl, mz, maxW); });
+      }
+
+      const boxes = document.querySelectorAll(".pdf-viewer-box");
+      if (boxes.length) {
+        boxes.forEach(async function(box) {
+          const label = box.getAttribute("data-pdf-label") || "PDF";
+          const accent = box.getAttribute("data-accent") || "#4361EE";
+          let cands = []; try { cands = JSON.parse(box.getAttribute("data-pdf-candidates") || "[]"); } catch(e) {}
+          box.style.borderColor = accent;
+          box.innerHTML = "<div class=\"pdf-header\"><div class=\"pdf-title\" style=\"color:" + accent + ";\">" + label + "</div><div class=\"pdf-toolbar\"><button type=\"button\" class=\"pdf-btn pdf-zout\">−</button><span class=\"pdf-zoom-label\">100%</span><button type=\"button\" class=\"pdf-btn pdf-zin\">+</button><button type=\"button\" class=\"pdf-btn pdf-full\" style=\"display:none;\">🔍 Agrandir</button><a class=\"pdf-btn pdf-open\" style=\"display:none;\">📄 Ouvrir</a></div></div><div class=\"pdf-status\">⏳ Chargement du PDF en cours...</div><div class=\"pdf-pages\"></div>";
+          const st = box.querySelector(".pdf-status"), pgEl = box.querySelector(".pdf-pages"), openL = box.querySelector(".pdf-open"), fullB = box.querySelector(".pdf-full"), zLab = box.querySelector(".pdf-zoom-label");
+          const found = await loadPdfData(cands);
+          if (!found) {
+            st.innerHTML = "<div class=\"pdf-error-box\">Document PDF non trouvé à côté du script (Les étapes ci-dessous restent actives).</div>";
+            return;
           }
-          st.style.display = "none";
-          box.querySelector(".pdf-zout").addEventListener("click", async function() { if (!doc || z <= 0.6) return; z = Math.round((z - 0.2) * 10) / 10; zLab.textContent = Math.round(z * 100) + "%"; await renderPages(doc, pgEl, z); });
-          box.querySelector(".pdf-zin").addEventListener("click", async function() { if (!doc || z >= 2.2) return; z = Math.round((z + 0.2) * 10) / 10; zLab.textContent = Math.round(z * 100) + "%"; await renderPages(doc, pgEl, z); });
-        } catch (e) {
-          st.innerHTML = "<div class=\"pdf-error-box\">Rendu canvas indisponible : utilisez le bouton <b>📄 Ouvrir</b> ci-dessus.</div>";
+          const pdfBlobUrl = URL.createObjectURL(new Blob([found.buf], { type: "application/pdf" }));
+          openL.href = pdfBlobUrl;
+          openL.setAttribute("download", found.fileName);
+          openL.style.display = "inline-flex";
+          let z = 1.0, doc = null;
+          try {
+            const lib = await ensurePdfJs();
+            doc = await openPdfSafe(lib, found.buf);
+            await renderPages(doc, pgEl, z);
+            st.style.display = "none";
+            fullB.style.display = "inline-flex";
+            fullB.addEventListener("click", function() { openFullscreenModal(doc, label, pdfBlobUrl, found.fileName); });
+            openL.addEventListener("click", function(ev) {
+              if (doc && /Android/i.test(navigator.userAgent || "")) {
+                ev.preventDefault();
+                openFullscreenModal(doc, label, pdfBlobUrl, found.fileName);
+              }
+            });
+            box.querySelector(".pdf-zout").addEventListener("click", async function() { if (!doc || z <= 0.6) return; z = Math.round((z - 0.2) * 10) / 10; zLab.textContent = Math.round(z * 100) + "%"; await renderPages(doc, pgEl, z); });
+            box.querySelector(".pdf-zin").addEventListener("click", async function() { if (!doc || z >= 2.2) return; z = Math.round((z + 0.2) * 10) / 10; zLab.textContent = Math.round(z * 100) + "%"; await renderPages(doc, pgEl, z); });
+          } catch (e) {
+            st.innerHTML = "<div class=\"pdf-error-box\">Rendu canvas indisponible : utilisez le bouton <b>📄 Ouvrir</b> ci-dessus.</div>";
+          }
+        });
+      }
+
+      window.addEventListener("load", function() {
+        setTimeout(async function() {
+          try { await ensurePdfJs(); } catch (e) {}
+          for (const g of ALL_PROGRAM_PDF_GROUPS) {
+            try { await loadPdfData(g); } catch (e) {}
+          }
+        }, 500);
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("/sw.js").catch(function() {});
         }
       });
     })();
