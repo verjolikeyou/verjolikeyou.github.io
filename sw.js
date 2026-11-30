@@ -2,7 +2,7 @@
 // Compatible GitHub Pages (sous-dossier ou racine) et PWABuilder Android APK
 // Inclut : Cache Hors-Ligne (PDF + PDF.js + Assets) + Migration Offline + Notifications Horaires
 
-const CACHE_NAME = 'prog-11eme-offline-v6';
+const CACHE_NAME = 'prog-11eme-offline-v7';
 const NOTIF_DB_NAME = 'verjo-eleven-notif-db';
 const NOTIF_STORE_NAME = 'state';
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -20,7 +20,7 @@ const CORE_ASSETS = [
   './apple-touch-icon.png'
 ];
 
-// Tous les 8 PDF du programme (racine ./ ainsi que ./pdfs/ et ./pdf/)
+// Tous les 12 PDF du programme (racine ./ ainsi que ./pdfs/, ./pdf/ et ./assets/aistudio/)
 const PDF_FILENAMES = [
   "carot.pdf",
   "Carot.pdf",
@@ -41,7 +41,19 @@ const PDF_FILENAMES = [
   "princesse.pdf",
   "Princesse.pdf",
   "princesse1.pdf",
-  "Princesse1.pdf"
+  "Princesse1.pdf",
+  "fraise.pdf",
+  "Fraise.pdf",
+  "fraise1.pdf",
+  "Fraise1.pdf",
+  "panda.pdf",
+  "Panda.pdf",
+  "panda1.pdf",
+  "Panda1.pdf",
+  "fraise_8a13cc81.pdf",
+  "fraise1_ce37244b.pdf",
+  "panda_fb09720f.pdf",
+  "panda1_78633843.pdf"
 ];
 
 const PDF_ASSETS = [];
@@ -49,6 +61,7 @@ for (const name of PDF_FILENAMES) {
   PDF_ASSETS.push('./' + name);
   PDF_ASSETS.push('./pdfs/' + name);
   PDF_ASSETS.push('./pdf/' + name);
+  PDF_ASSETS.push('./assets/aistudio/' + name);
 }
 
 // Librairie PDF.js locale + CDN pour rendu canvas 100% hors-ligne dans l'APK
@@ -130,7 +143,7 @@ async function cacheAssetSafely(cache, url) {
       res = await fetch(url);
     }
     if (!res || !res.ok) return false;
-    const low = url.toLowerCase();
+    const low = url.split('?')[0].toLowerCase();
     if (low.endsWith('.pdf')) {
       if (await isValidPdfResponse(res)) {
         await cache.put(url, res);
@@ -185,7 +198,7 @@ async function migrateOldOfflineCaches(targetCache) {
       const keys = await oldCache.keys();
       for (const req of keys) {
         try {
-          const low = req.url.toLowerCase();
+          const low = req.url.split('?')[0].toLowerCase();
           if (!low.endsWith('.pdf') && !low.includes('pdf.min.js') && !low.includes('pdf.worker.min.js')) {
             continue;
           }
@@ -650,7 +663,13 @@ self.addEventListener('fetch', (event) => {
     const cache = await caches.open(CACHE_NAME);
     const directCached = await cache.match(event.request, { ignoreSearch: true });
     if (directCached) {
-      return directCached;
+      if (isPdfRequest) {
+        if (await isValidPdfResponse(directCached)) return directCached;
+      } else if (isScriptRequest) {
+        if (await isValidScriptResponse(directCached)) return directCached;
+      } else {
+        return directCached;
+      }
     }
 
     if (isPdfRequest) {
