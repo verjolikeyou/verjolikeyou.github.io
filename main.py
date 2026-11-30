@@ -28,7 +28,7 @@ def trouver_fichier_pdf(nom_pdf):
     base = dossier_application()
     propre = nom_pdf.replace("\u2019", "'").replace("\u2018", "'")
     variantes = [propre, propre.replace(" ", "_"), propre.replace("_", " ")]
-    dossiers = [base, base / "pdfs", base / "pdf", base / "static"]
+    dossiers = [base, base / "pdfs", base / "pdf", base / "static", base / "assets" / "aistudio"]
     for d in dossiers:
         if not d.is_dir():
             continue
@@ -131,7 +131,7 @@ def rendre_bloc_pdf(nom_pdf, titre_bloc, couleur, candidats):
     import json, html as _html
     cand_urls = []
     for c in candidats:
-        for p in (f"./{c}", f"./pdfs/{c}", f"./pdf/{c}", f"/pdf/{c}"):
+        for p in (f"./{c}", f"./pdfs/{c}", f"./pdf/{c}", f"./assets/aistudio/{c}", f"/pdf/{c}"):
             if p not in cand_urls:
                 cand_urls.append(p)
     cand_json = _html.escape(json.dumps(cand_urls), quote=True)
@@ -527,7 +527,11 @@ BASE_TEMPLATE = """
         ["./crayon.pdf", "./Crayon.pdf", "/pdf/crayon.pdf", "./pdfs/crayon.pdf"],
         ["./crayon1.pdf", "./Crayon1.pdf", "/pdf/crayon1.pdf", "./pdfs/crayon1.pdf"],
         ["./princesse.pdf", "./Princesse.pdf", "/pdf/princesse.pdf", "./pdfs/princesse.pdf"],
-        ["./princesse1.pdf", "./Princesse1.pdf", "/pdf/princesse1.pdf", "./pdfs/princesse1.pdf"]
+        ["./princesse1.pdf", "./Princesse1.pdf", "/pdf/princesse1.pdf", "./pdfs/princesse1.pdf"],
+        ["./fraise1.pdf", "./Fraise1.pdf", "/pdf/fraise1.pdf", "./pdfs/fraise1.pdf", "./fraise1_ce37244b.pdf", "./assets/aistudio/fraise1_ce37244b.pdf"],
+        ["./fraise.pdf", "./Fraise.pdf", "/pdf/fraise.pdf", "./pdfs/fraise.pdf", "./fraise_8a13cc81.pdf", "./assets/aistudio/fraise_8a13cc81.pdf"],
+        ["./panda1.pdf", "./Panda1.pdf", "/pdf/panda1.pdf", "./pdfs/panda1.pdf", "./panda1_78633843.pdf", "./assets/aistudio/panda1_78633843.pdf"],
+        ["./panda.pdf", "./Panda.pdf", "/pdf/panda.pdf", "./pdfs/panda.pdf", "./panda_fb09720f.pdf", "./assets/aistudio/panda_fb09720f.pdf"]
       ];
 
       function openPdfDb() {
@@ -736,19 +740,23 @@ BASE_TEMPLATE = """
       }
 
       async function openPdfSafe(lib, buf) {
+        const bytes = new Uint8Array(buf.slice(0));
+        if (!workerBlobUrl && !window.pdfjsWorker) {
+          return await lib.getDocument({ data: bytes, disableWorker: true, isEvalSupported: false }).promise;
+        }
         const tryOpen = function(opts) {
           const task = lib.getDocument(opts);
           return Promise.race([
             task.promise,
             new Promise(function(_, rej) {
-              setTimeout(function() { try { task.destroy(); } catch (e) {} rej(new Error("timeout")); }, 3500);
+              setTimeout(function() { try { task.destroy(); } catch (e) {} rej(new Error("timeout")); }, 2000);
             })
           ]);
         };
         try {
-          return await tryOpen({ data: buf.slice(0), isEvalSupported: false });
+          return await tryOpen({ data: bytes, isEvalSupported: false });
         } catch (e) {
-          return await lib.getDocument({ data: buf.slice(0), disableWorker: true, isEvalSupported: false }).promise;
+          return await lib.getDocument({ data: new Uint8Array(buf.slice(0)), disableWorker: true, isEvalSupported: false }).promise;
         }
       }
 
@@ -1376,9 +1384,11 @@ def page_dessin():
 
             <button type="button" class="btn-rose btn-option" data-url="/dessin/carotte" data-titre="1- Carotte">1- Carotte</button>
             <button type="button" class="btn-rose btn-option" data-url="/dessin/cartable" data-titre="2- Cartable">2- Cartable</button>
-            <button type="button" class="btn-rose btn-option" data-url="/dessin/fille" data-titre="Fille">Fille</button>
-            <button type="button" class="btn-rose btn-option" data-url="/dessin/crayon" data-titre="Crayon">Crayon</button>
-            <button type="button" class="btn-rose btn-option" data-url="/dessin/princesse" data-titre="Princesse">Princesse</button>
+            <button type="button" class="btn-rose btn-option" data-url="/dessin/fille" data-titre="3- Fille">3- Fille</button>
+            <button type="button" class="btn-rose btn-option" data-url="/dessin/crayon" data-titre="4- Crayon">4- Crayon</button>
+            <button type="button" class="btn-rose btn-option" data-url="/dessin/princesse" data-titre="5- Princesse">5- Princesse</button>
+            <button type="button" class="btn-rose btn-option" data-url="/dessin/fraise" data-titre="6- Fraise">6- Fraise</button>
+            <button type="button" class="btn-rose btn-option" data-url="/dessin/panda" data-titre="7- Panda">7- Panda</button>
 
             <button type="button" id="btn-valider" class="btn-choose">➜ Choose</button>
             <a href="/" class="btn-retour">← Revenir au choix</a>
@@ -1701,6 +1711,132 @@ def page_dessin_princesse():
                 </div>
             </div>
             <div class="ruban-cote"><span>🌸</span><span>💎</span><span>👑</span><span>🌟</span><span>⭐</span></div>
+        </div>
+
+        <div style="text-align:center;">
+            <a href="/dessin" class="btn-retour">← Revenir au choix du Dessin</a>
+        </div>
+    """
+    return afficher(html)
+
+@app.route("/dessin/fraise")
+def page_dessin_fraise():
+    bloc_etapes_pdf = rendre_bloc_pdf("fraise1.pdf", "📘 Étapes : fraise1.pdf", "#E11D48", ["fraise1.pdf", "Fraise1.pdf", "fraise1_ce37244b.pdf"])
+    bloc_fraise_pdf = rendre_bloc_pdf("fraise.pdf", "🍓 Dessin : fraise.pdf", "#16A34A", ["fraise.pdf", "Fraise.pdf", "fraise_8a13cc81.pdf"])
+
+    html = f"""
+        <div style="text-align:center; margin-bottom:12px;">
+            <span class="badge-date" style="background:#E11D48;">🍓 Atelier Dessin : Comment dessiner une Fraise Kawaii</span>
+        </div>
+
+        <div class="dessin-wrapper">
+            <div class="ruban-cote"><span>🍓</span><span>⭐</span><span>🎨</span><span>🔍</span><span>✨</span></div>
+            <div class="dessin-contenu" style="border-color:#E11D48;">
+                <p style="font-size:16px; font-weight:800; color:#E11D48; margin-bottom:8px;">📘 Étapes : fraise1.pdf</p>
+                {bloc_etapes_pdf}
+
+                <p style="font-size:16px; font-weight:800; color:#16A34A; margin-top:12px; margin-bottom:8px;">🍓 Dessin : fraise.pdf</p>
+                {bloc_fraise_pdf}
+
+                <div style="background:#FFF1F2; border:2px solid #FB7185; border-radius:14px; padding:14px; margin-top:12px;">
+                    <p style="font-size:18px; font-weight:900; color:#E11D48; text-align:center; margin-bottom:4px;">
+                        🍓 How to Draw a Cute Kawaii Strawberry — 6 Easy Steps!
+                    </p>
+                    <p style="text-align:center; font-size:13px; color:#6B7280; font-weight:bold; margin-bottom:12px;">
+                        Suis ces 6 étapes faciles pas à pas pour dessiner ta fraise kawaii !
+                    </p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div style="background:#FFFFFF; border:2px solid #FECDD3; border-radius:10px; padding:10px;">
+                            <b style="color:#E11D48;">Étape 1 • Forme de la fraise :</b><br>
+                            Tracer une forme arrondie en cœur/goutte pointue vers le bas (Draw the strawberry shape).
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #FECDD3; border-radius:10px; padding:10px;">
+                            <b style="color:#16A34A;">Étape 2 • Feuilles :</b><br>
+                            Ajouter 3 à 5 petites feuilles pointues au sommet (Add 3-5 small leaves on top).
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #FECDD3; border-radius:10px; padding:10px;">
+                            <b style="color:#16A34A;">Étape 3 • Tige :</b><br>
+                            Dessiner une petite tige au-dessus des feuilles (Add a small stem on top).
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #FECDD3; border-radius:10px; padding:10px;">
+                            <b style="color:#E11D48;">Étape 4 • Visage souriant :</b><br>
+                            Dessiner deux grands yeux ronds brillants et un joyeux sourire, entourés d'une loupe !
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #FECDD3; border-radius:10px; padding:10px;">
+                            <b style="color:#E11D48;">Étape 5 • Graines :</b><br>
+                            Tracer de petites graines ovales partout sur la fraise (Draw small oval seeds).
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #FECDD3; border-radius:10px; padding:10px;">
+                            <b style="color:#DB2777;">Étape 6 • Joues roses &amp; finition :</b><br>
+                            Ajouter les joues roses et colorier ta fraise en rouge et vert !
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="ruban-cote"><span>🌸</span><span>🖍️</span><span>🍓</span><span>🌟</span><span>⭐</span></div>
+        </div>
+
+        <div style="text-align:center;">
+            <a href="/dessin" class="btn-retour">← Revenir au choix du Dessin</a>
+        </div>
+    """
+    return afficher(html)
+
+@app.route("/dessin/panda")
+def page_dessin_panda():
+    bloc_etapes_pdf = rendre_bloc_pdf("panda1.pdf", "📘 Étapes : panda1.pdf", "#1E293B", ["panda1.pdf", "Panda1.pdf", "panda1_78633843.pdf"])
+    bloc_panda_pdf = rendre_bloc_pdf("panda.pdf", "🐼 Dessin : panda.pdf", "#16A34A", ["panda.pdf", "Panda.pdf", "panda_fb09720f.pdf"])
+
+    html = f"""
+        <div style="text-align:center; margin-bottom:12px;">
+            <span class="badge-date" style="background:#1E293B;">🐼 Atelier Dessin : Comment dessiner un Bébé Panda</span>
+        </div>
+
+        <div class="dessin-wrapper">
+            <div class="ruban-cote"><span>🐼</span><span>⭐</span><span>🎨</span><span>🎋</span><span>✨</span></div>
+            <div class="dessin-contenu" style="border-color:#1E293B;">
+                <p style="font-size:16px; font-weight:800; color:#1E293B; margin-bottom:8px;">📘 Étapes : panda1.pdf</p>
+                {bloc_etapes_pdf}
+
+                <p style="font-size:16px; font-weight:800; color:#16A34A; margin-top:12px; margin-bottom:8px;">🐼 Dessin : panda.pdf</p>
+                {bloc_panda_pdf}
+
+                <div style="background:#F8FAFC; border:2px solid #94A3B8; border-radius:14px; padding:14px; margin-top:12px;">
+                    <p style="font-size:18px; font-weight:900; color:#1E293B; text-align:center; margin-bottom:4px;">
+                        🐼 How to Draw a Cute Baby Panda — 6 Easy Steps!
+                    </p>
+                    <p style="text-align:center; font-size:13px; color:#6B7280; font-weight:bold; margin-bottom:12px;">
+                        Astuce : Garde tes traits légers au crayon au début, puis ajoute du bambou ou des feuilles !
+                    </p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div style="background:#FFFFFF; border:2px solid #CBD5E1; border-radius:10px; padding:10px;">
+                            <b style="color:#0F172A;">Étape 1 • Tête ronde :</b><br>
+                            Tracer un cercle pour la tête (Draw a circle for the head).
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #CBD5E1; border-radius:10px; padding:10px;">
+                            <b style="color:#0F172A;">Étape 2 • Oreilles :</b><br>
+                            Ajouter deux oreilles arrondies en haut de la tête (Add two rounded ears on top).
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #CBD5E1; border-radius:10px; padding:10px;">
+                            <b style="color:#0F172A;">Étape 3 • Yeux, nez &amp; sourire :</b><br>
+                            Dessiner les taches des yeux, le petit nez et le sourire (Draw eye patches, nose and smile).
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #CBD5E1; border-radius:10px; padding:10px;">
+                            <b style="color:#0F172A;">Étape 4 • Corps arrondi :</b><br>
+                            Tracer le corps arrondi sous la tête (Draw the rounded body below the head).
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #CBD5E1; border-radius:10px; padding:10px;">
+                            <b style="color:#0F172A;">Étape 5 • Bras, jambes &amp; pattes :</b><br>
+                            Ajouter les bras, les jambes et les pattes, puis colorier les oreilles et les taches des yeux.
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #CBD5E1; border-radius:10px; padding:10px;">
+                            <b style="color:#16A34A;">Étape 6 • Détails &amp; finition :</b><br>
+                            Ajouter les petites joues, les coussinets et les ombres au crayon. Ton bébé panda est prêt !
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="ruban-cote"><span>🌸</span><span>✏️</span><span>🐼</span><span>🎋</span><span>⭐</span></div>
         </div>
 
         <div style="text-align:center;">
