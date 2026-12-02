@@ -1,0 +1,8 @@
+# Pointez votre nom de domaine (ex: monprojet.com) vers ce serveur
+https://nomsaisiparutilisateur.com {
+    reverse_proxy 127.0.0.1:5000 {
+        header_up Host {host}
+        header_up X-Forwarded-Proto {scheme}
+        header_up X-Forwarded-Host {host}
+    }
+}
