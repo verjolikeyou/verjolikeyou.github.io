@@ -1,1 +1,25 @@
-
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Programme en 11 eme — Redirection</title>
+  <script>
+    (function () {
+      var fullPath = window.location.pathname + window.location.search + window.location.hash;
+      try {
+        sessionStorage.setItem("__verjo_redirect_path", fullPath);
+      } catch (e) {}
+      var base = window.location.pathname.split("/").slice(0, -1).join("/");
+      var cleanHash = fullPath.indexOf("#/") !== -1 ? fullPath.slice(fullPath.indexOf("#")) : "#" + fullPath;
+      var target = "./index.html" + (cleanHash.startsWith("#/") ? cleanHash : "#/");
+      window.location.replace(target);
+    })();
+  </script>
+</head>
+<body>
+  <noscript>
+    <p>Redirection en cours vers <a href="./index.html#/">l'accueil</a>...</p>
+  </noscript>
+</body>
+</html>
