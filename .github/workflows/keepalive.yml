@@ -1,0 +1,18 @@
+name: Free Forever 24h/24 Keepalive
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Tanjona Keepalive
+        run: |
+          if [ -n "${{ vars.TANJONA_URL }}" ]; then
+            curl -fsSL "${{ vars.TANJONA_URL }}/keepalive"
+          else
+            echo "Set repository variable TANJONA_URL (ex: https://nomsaisiparutilisateur.com)"
+          fi
