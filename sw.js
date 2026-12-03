@@ -1,10 +1,11 @@
 // Service Worker 100% Hors-Ligne — Programme en 11ème (VerjoOnlyElevenProgram)
 // Compatible GitHub Pages (sous-dossier ou racine) et PWABuilder Android APK
-// Inclut : Cache Hors-Ligne (PDF + PDF.js + Assets) + Migration Offline + Notifications Horaires
+// Inclut : Cache Hors-Ligne (PDF + PDF.js + Assets) + Migration Offline + Notifications Horaires + Fin de Révision (Madagascar UTC+3)
 
-const CACHE_NAME = 'prog-11eme-offline-v7';
+const CACHE_NAME = 'prog-11eme-offline-v9';
 const NOTIF_DB_NAME = 'verjo-eleven-notif-db';
 const NOTIF_STORE_NAME = 'state';
+const REVISION_COUNTDOWN_KEY = 'revisionCountdownV2';
 const ONE_HOUR_MS = 60 * 60 * 1000;
 const HOURLY_SCHEDULE_COUNT = 48; // Programme les 48 prochaines heures (1 notification / heure)
 
@@ -352,6 +353,59 @@ async function checkNotificationPermission() {
   return await getNotifState('notifPermissionGranted', false);
 }
 
+// Notification et synchronisation hors-ligne pour la fin du compte à rebours de révision (Vendredi 16h00 Madagascar)
+async function scheduleRevisionEndTrigger(state) {
+  if (!state || !Number.isFinite(state.endMs)) return;
+  if (state.completed || state.endNotifSent || Date.now() >= state.endMs) return;
+  if (!(await checkNotificationPermission())) return;
+  if (typeof TimestampTrigger === 'undefined') return;
+
+  try {
+    const existing = await self.registration.getNotifications({ includeTriggered: true });
+    const tag = 'verjo-revision-end-' + state.endMs;
+    if (existing.some((n) => n.tag === tag)) return;
+    await self.registration.showNotification('Session de révision terminée ! ⏰', {
+      body: 'La session de révision est arrivée à son terme (vendredi à 16 h 00, heure de Madagascar).',
+      icon: './pwa-192x192.png',
+      badge: './pwa-192x192.png',
+      tag,
+      renotify: true,
+      vibrate: [200, 100, 200],
+      showTrigger: new TimestampTrigger(state.endMs),
+      data: { url: './' }
+    });
+  } catch {
+    // TimestampTrigger non supporté sur ce navigateur
+  }
+}
+
+async function checkAndSendRevisionEndNotification() {
+  const state = await getNotifState(REVISION_COUNTDOWN_KEY, null);
+  if (!state || !Number.isFinite(state.endMs)) return;
+  const now = Date.now();
+  if (now < state.endMs) return;
+
+  if (!state.completed) {
+    state.completed = true;
+    await setNotifState(REVISION_COUNTDOWN_KEY, state);
+  }
+  if (state.endNotifSent) return;
+  if (!(await checkNotificationPermission())) return;
+
+  state.endNotifSent = true;
+  await setNotifState(REVISION_COUNTDOWN_KEY, state);
+
+  return self.registration.showNotification('Session de révision terminée ! ✅', {
+    body: 'La période de révision programmée jusqu’au vendredi à 16 h 00 (heure de Madagascar) est officiellement achevée.',
+    icon: './pwa-192x192.png',
+    badge: './pwa-192x192.png',
+    tag: 'verjo-revision-end-' + state.endMs,
+    renotify: true,
+    vibrate: [200, 100, 200],
+    data: { url: './' }
+  });
+}
+
 // Notification instantanée lors de la première installation de l'application
 async function sendInstantInstallNotification(forceIfNotSent = true) {
   if (!(await checkNotificationPermission())) return;
@@ -377,6 +431,8 @@ async function sendInstantInstallNotification(forceIfNotSent = true) {
 
 // Envoi d'une notification différente chaque heure (même fermé et offline, si installé & accepté)
 async function checkAndSendHourlyReminder() {
+  await checkAndSendRevisionEndNotification();
+
   if (!(await checkNotificationPermission())) return;
 
   const isInstalled = await getNotifState('appInstalled', false);
@@ -425,6 +481,11 @@ async function checkAndSendDailyReminder() {
 
 // Programmation de déclencheurs locaux hors-ligne (TimestampTrigger si supporté) toutes les 1 heure (48h d'avance)
 async function scheduleUpcomingOfflineTriggers() {
+  const revState = await getNotifState(REVISION_COUNTDOWN_KEY, null);
+  if (revState) {
+    await scheduleRevisionEndTrigger(revState);
+  }
+
   if (!(await checkNotificationPermission())) return;
   if (typeof TimestampTrigger === 'undefined') return;
 
@@ -498,6 +559,7 @@ self.addEventListener('activate', (event) => {
     const hasClients = clients && clients.length > 0;
     if (alreadyInstalled || hasClients) {
       await sendInstantInstallNotification(true);
+      await checkAndSendRevisionEndNotification();
       await scheduleUpcomingOfflineTriggers();
     }
   })());
@@ -608,6 +670,20 @@ self.addEventListener('message', (event) => {
       }
       await checkAndSendHourlyReminder();
       await scheduleUpcomingOfflineTriggers();
+    })());
+  } else if (data.type === 'SYNC_REVISION_COUNTDOWN') {
+    event.waitUntil((async () => {
+      if (Number.isFinite(data.startMs) && Number.isFinite(data.endMs)) {
+        const current = (await getNotifState(REVISION_COUNTDOWN_KEY, null)) || {};
+        const updated = {
+          startMs: data.startMs,
+          endMs: data.endMs,
+          completed: Boolean(data.completed) || Date.now() >= data.endMs,
+          endNotifSent: Boolean(current.endNotifSent)
+        };
+        await setNotifState(REVISION_COUNTDOWN_KEY, updated);
+        await scheduleRevisionEndTrigger(updated);
+      }
     })());
   } else if (data.type === 'PRECACHE_OFFLINE_ASSETS') {
     event.waitUntil((async () => {
