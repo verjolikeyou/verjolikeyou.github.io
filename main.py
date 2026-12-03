@@ -507,10 +507,102 @@ BASE_TEMPLATE = """
         .pdf-modal-body .pdf-page-wrap { max-width: 900px; }
         .pdf-page-num { font-size: 12px; font-weight: bold; color: #64748B; margin-top: 6px; }
         .pdf-error-box { background: #FFFBEB; border: 2px dashed #F59E0B; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #92400E; line-height: 1.5; }
+        .revision-countdown-reserved {
+            margin: 0 0 16px 0;
+        }
+        .revision-countdown-card {
+            background: linear-gradient(135deg, #EEF2FF 0%, #E0F7FA 55%, #FFF9DB 100%);
+            border: 3px solid #4361EE;
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: 0 4px 14px rgba(67, 97, 238, 0.14);
+            text-align: center;
+            overflow-wrap: break-word;
+        }
+        .revision-countdown-badge {
+            display: inline-block;
+            background: #3A0CA3;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        .revision-countdown-phrase {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #1E293B;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .revision-countdown-clock {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0F766E;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid #99F6E4;
+            border-radius: 10px;
+            padding: 5px 12px;
+            display: inline-block;
+            margin-bottom: 12px;
+            font-variant-numeric: tabular-nums;
+        }
+        .revision-countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+        .revision-countdown-unit {
+            background: #FFFFFF;
+            border: 2px solid #80DEEA;
+            border-bottom: 4px solid #4CC9F0;
+            border-radius: 12px;
+            padding: 8px 4px;
+        }
+        .revision-countdown-unit--sec {
+            border-color: #FF2E93;
+            border-bottom-color: #C40058;
+            background: #FFF0F6;
+        }
+        .revision-countdown-val {
+            display: block;
+            font-size: 20px;
+            font-weight: 800;
+            color: #1E3A8A;
+            line-height: 1.15;
+            font-variant-numeric: tabular-nums;
+        }
+        .revision-countdown-unit--sec .revision-countdown-val {
+            color: #D90429;
+            transition: transform 0.14s ease;
+        }
+        .revision-countdown-unit--sec .revision-countdown-val.tick-pulse {
+            transform: scale(1.1);
+        }
+        .revision-countdown-lbl {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+        @media (max-width: 420px) {
+            .revision-countdown-card { padding: 11px 10px; }
+            .revision-countdown-phrase { font-size: 13px; }
+            .revision-countdown-grid { gap: 6px; }
+            .revision-countdown-val { font-size: 18px; }
+            .revision-countdown-lbl { font-size: 9.5px; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
+        <div id="revision-countdown-slot" class="revision-countdown-reserved"></div>
         {{ contenu|safe }}
     </div>
 
@@ -849,6 +941,298 @@ BASE_TEMPLATE = """
           navigator.serviceWorker.register("/sw.js").catch(function() {});
         }
       });
+
+      // =========================================================================
+      // COMPTE À REBOURS 100% HORS-LIGNE (LUNDI 07H30 -> VENDREDI 16H00 MADAGASCAR UTC+3)
+      // =========================================================================
+      const REV_STORAGE_KEY = "verjo_madagascar_revision_v2";
+      const REV_IDB_NAME = "verjo-eleven-notif-db";
+      const REV_IDB_STORE = "state";
+      const REV_IDB_KEY = "revisionCountdownV2";
+      const MADA_OFFSET_MS = 3 * 3600 * 1000;
+      const JOURS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+      const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+      let revIntervalId = null;
+      let revLastShownSecond = -1;
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function getMadagascarParts(utcMs) {
+        const d = new Date(utcMs + MADA_OFFSET_MS);
+        return {
+          year: d.getUTCFullYear(),
+          month: d.getUTCMonth(),
+          date: d.getUTCDate(),
+          day: d.getUTCDay(),
+          hours: d.getUTCHours(),
+          minutes: d.getUTCMinutes(),
+          seconds: d.getUTCSeconds()
+        };
+      }
+
+      function formatMadaDate(p) {
+        return JOURS_FR[p.day] + " " + p.date + " " + MOIS_FR[p.month] + " " + p.year;
+      }
+
+      function formatMadaTime(p) {
+        return pad2(p.hours) + " h " + pad2(p.minutes) + " min " + pad2(p.seconds) + " s";
+      }
+
+      function computeRevisionSessionMs(refUtcMs) {
+        const p = getMadagascarParts(refUtcMs);
+        let mondayOffsetDays;
+        if (p.day === 0) {
+          mondayOffsetDays = 1;
+        } else if (p.day === 6) {
+          mondayOffsetDays = 2;
+        } else if (p.day === 5 && p.hours >= 16) {
+          mondayOffsetDays = 3;
+        } else {
+          mondayOffsetDays = 1 - p.day;
+        }
+        // Lundi à 07h30m00s heure de Madagascar (UTC+3) = 04h30m00s UTC
+        const startMs = Date.UTC(p.year, p.month, p.date + mondayOffsetDays, 4, 30, 0, 0);
+        // Vendredi à 16h00m00s heure de Madagascar (UTC+3) = 13h00m00s UTC
+        const endMs = Date.UTC(p.year, p.month, p.date + mondayOffsetDays + 4, 13, 0, 0, 0);
+        return { startMs: startMs, endMs: endMs };
+      }
+
+      function readRevLocal() {
+        try {
+          const raw = localStorage.getItem(REV_STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Number.isFinite(parsed.startMs) && Number.isFinite(parsed.endMs)) {
+            return parsed;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function writeRevLocal(state) {
+        try {
+          localStorage.setItem(REV_STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function openRevIdb() {
+        return new Promise(function(resolve, reject) {
+          if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+          const req = indexedDB.open(REV_IDB_NAME, 1);
+          req.onupgradeneeded = function() {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(REV_IDB_STORE)) {
+              db.createObjectStore(REV_IDB_STORE);
+            }
+          };
+          req.onsuccess = function() { resolve(req.result); };
+          req.onerror = function() { reject(req.error); };
+        });
+      }
+
+      async function readRevIdb() {
+        try {
+          const db = await openRevIdb();
+          return await new Promise(function(resolve) {
+            const tx = db.transaction(REV_IDB_STORE, "readonly");
+            const req = tx.objectStore(REV_IDB_STORE).get(REV_IDB_KEY);
+            req.onsuccess = function() {
+              const res = req.result;
+              if (res && Number.isFinite(res.startMs) && Number.isFinite(res.endMs)) {
+                resolve(res);
+              } else {
+                resolve(null);
+              }
+            };
+            req.onerror = function() { resolve(null); };
+          });
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function writeRevIdb(state) {
+        try {
+          const db = await openRevIdb();
+          await new Promise(function(resolve) {
+            const tx = db.transaction(REV_IDB_STORE, "readwrite");
+            tx.objectStore(REV_IDB_STORE).put(state, REV_IDB_KEY);
+            tx.oncomplete = function() { resolve(); };
+            tx.onerror = function() { resolve(); };
+          });
+        } catch (e) {}
+      }
+
+      function notifySwRevisionState(state) {
+        try {
+          if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({
+              type: "SYNC_REVISION_COUNTDOWN",
+              startMs: state.startMs,
+              endMs: state.endMs,
+              completed: Boolean(state.completed)
+            });
+          }
+        } catch (e) {}
+      }
+
+      function getOrCreateRevStateSync() {
+        let state = readRevLocal();
+        if (!state) {
+          const win = computeRevisionSessionMs(Date.now());
+          state = {
+            startMs: win.startMs,
+            endMs: win.endMs,
+            completed: false
+          };
+          writeRevLocal(state);
+          writeRevIdb(state);
+          notifySwRevisionState(state);
+        }
+        return state;
+      }
+
+      function removeRevisionCountdownDom() {
+        if (revIntervalId) {
+          clearInterval(revIntervalId);
+          revIntervalId = null;
+        }
+        document.querySelectorAll("#revision-countdown-slot").forEach(function(slot) {
+          slot.remove();
+        });
+      }
+
+      function renderCountdownIntoSlot(slot, state) {
+        const nowMs = Date.now();
+        const remainingMs = state.endMs - nowMs;
+        if (state.completed || remainingMs <= 0) {
+          state.completed = true;
+          writeRevLocal(state);
+          writeRevIdb(state);
+          notifySwRevisionState(state);
+          removeRevisionCountdownDom();
+          return;
+        }
+
+        const isBeforeStart = nowMs < state.startMs;
+        const targetMs = isBeforeStart ? state.startMs : state.endMs;
+        const diffMs = Math.max(0, targetMs - nowMs);
+        const totalSecs = Math.floor(diffMs / 1000);
+        const days = Math.floor(totalSecs / 86400);
+        const hours = Math.floor((totalSecs % 86400) / 3600);
+        const mins = Math.floor((totalSecs % 3600) / 60);
+        const secs = totalSecs % 60;
+
+        const nowParts = getMadagascarParts(nowMs);
+        const nowTimeStr = formatMadaTime(nowParts);
+
+        let dEl = slot.querySelector("#rev-cd-days");
+        if (!dEl || slot.getAttribute("data-before-start") !== String(isBeforeStart)) {
+          slot.setAttribute("data-before-start", String(isBeforeStart));
+          const startParts = getMadagascarParts(state.startMs);
+          const endParts = getMadagascarParts(state.endMs);
+          const phraseHtml = isBeforeStart
+            ? 'La séance de révision commencera le <b>' + formatMadaDate(startParts) + '</b> à <b>07 h 30 min 00 s</b> (heure de Madagascar) et prendra fin le <b>' + formatMadaDate(endParts) + '</b> à <b>16 h 00 min 00 s</b>.'
+            : 'La séance de révision a officiellement commencé le <b>' + formatMadaDate(startParts) + '</b> à <b>07 h 30 min 00 s</b> (heure de Madagascar) et prendra fin le <b>' + formatMadaDate(endParts) + '</b> à <b>16 h 00 min 00 s</b>.';
+          slot.innerHTML =
+            '<div class="revision-countdown-card" role="region" aria-label="Minuteur de révision">' +
+              '<div class="revision-countdown-badge">⏳ Session de révision officielle (Madagascar)</div>' +
+              '<p class="revision-countdown-phrase">' + phraseHtml + '</p>' +
+              '<div class="revision-countdown-clock">' +
+                '🕒 Heure actuelle à Madagascar : <span id="rev-mada-now">' + nowTimeStr + '</span>' +
+              '</div>' +
+              '<div class="revision-countdown-grid">' +
+                '<div class="revision-countdown-unit"><span class="revision-countdown-val" id="rev-cd-days">' + pad2(days) + '</span><span class="revision-countdown-lbl">Jours</span></div>' +
+                '<div class="revision-countdown-unit"><span class="revision-countdown-val" id="rev-cd-hours">' + pad2(hours) + '</span><span class="revision-countdown-lbl">Heures</span></div>' +
+                '<div class="revision-countdown-unit"><span class="revision-countdown-val" id="rev-cd-mins">' + pad2(mins) + '</span><span class="revision-countdown-lbl">Minutes</span></div>' +
+                '<div class="revision-countdown-unit revision-countdown-unit--sec"><span class="revision-countdown-val" id="rev-cd-secs">' + pad2(secs) + '</span><span class="revision-countdown-lbl">Secondes</span></div>' +
+              '</div>' +
+            '</div>';
+          revLastShownSecond = secs;
+          return;
+        }
+
+        const hEl = slot.querySelector("#rev-cd-hours");
+        const mEl = slot.querySelector("#rev-cd-mins");
+        const sEl = slot.querySelector("#rev-cd-secs");
+        const clkEl = slot.querySelector("#rev-mada-now");
+
+        dEl.textContent = pad2(days);
+        if (hEl) hEl.textContent = pad2(hours);
+        if (mEl) mEl.textContent = pad2(mins);
+        if (clkEl) clkEl.textContent = nowTimeStr;
+        if (sEl) {
+          sEl.textContent = pad2(secs);
+          if (revLastShownSecond !== secs) {
+            revLastShownSecond = secs;
+            sEl.classList.add("tick-pulse");
+            setTimeout(function() {
+              if (sEl) sEl.classList.remove("tick-pulse");
+            }, 140);
+          }
+        }
+      }
+
+      function initRevisionCountdown() {
+        if (revIntervalId) {
+          clearInterval(revIntervalId);
+          revIntervalId = null;
+        }
+        const slot = document.getElementById("revision-countdown-slot");
+        if (!slot) return;
+
+        let activeState = getOrCreateRevStateSync();
+        if (activeState.completed || Date.now() >= activeState.endMs) {
+          activeState.completed = true;
+          writeRevLocal(activeState);
+          writeRevIdb(activeState);
+          notifySwRevisionState(activeState);
+          removeRevisionCountdownDom();
+          return;
+        }
+
+        readRevIdb().then(function(idbState) {
+          if (idbState && (idbState.startMs !== activeState.startMs || idbState.endMs !== activeState.endMs || idbState.completed !== activeState.completed)) {
+            if (idbState.completed || Date.now() >= idbState.endMs) {
+              idbState.completed = true;
+              writeRevLocal(idbState);
+              writeRevIdb(idbState);
+              notifySwRevisionState(idbState);
+              removeRevisionCountdownDom();
+              return;
+            }
+            activeState = idbState;
+            writeRevLocal(activeState);
+            const currentSlot = document.getElementById("revision-countdown-slot");
+            if (currentSlot) {
+              currentSlot.innerHTML = "";
+              renderCountdownIntoSlot(currentSlot, activeState);
+            }
+          } else {
+            writeRevIdb(activeState);
+          }
+          notifySwRevisionState(activeState);
+        });
+
+        renderCountdownIntoSlot(slot, activeState);
+        revIntervalId = setInterval(function() {
+          const currentSlot = document.getElementById("revision-countdown-slot");
+          if (!currentSlot) {
+            clearInterval(revIntervalId);
+            revIntervalId = null;
+            return;
+          }
+          renderCountdownIntoSlot(currentSlot, activeState);
+        }, 250);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initRevisionCountdown);
+      } else {
+        initRevisionCountdown();
+      }
     })();
     </script>
 </body>
