@@ -1,11 +1,20 @@
 
 
+import io
 import os
 import sys
+import math
+import wave
+import time
+import struct
+import shutil
 import base64
+import threading
+import subprocess
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.parse import quote
-from flask import Flask, render_template_string, request, redirect, url_for, send_from_directory, send_file, abort
+from flask import Flask, Response, render_template_string, request, redirect, url_for, send_from_directory, send_file, abort
 
 app = Flask(__name__)
 
@@ -113,6 +122,156 @@ def servir_pwa_maskable():
 @app.route("/apple-touch-icon.png")
 def servir_apple_icon():
     return _servir_fichier_local("apple-touch-icon.png", "image/png")
+
+_PA_WAV_CACHE = None
+
+def generer_pa_alert_wav_bytes():
+    """Génère 100% hors-ligne le signal sonore d'alerte PA militaire/vaisseau en WAV 16-bit PCM."""
+    global _PA_WAV_CACHE
+    if _PA_WAV_CACHE is not None:
+        return _PA_WAV_CACHE
+    sr = 22050
+    dur = 2.35
+    n_samples = int(sr * dur)
+    buf = [0.0] * n_samples
+
+    def add_tone(start_s, length_s, freq, amp, harmonic2=0.35, harmonic3=0.14):
+        i0 = int(start_s * sr)
+        n = int(length_s * sr)
+        for k in range(n):
+            idx = i0 + k
+            if idx >= n_samples:
+                break
+            t = k / sr
+            attack = min(1.0, t / 0.015)
+            decay = math.exp(-t * 4.2)
+            env = attack * decay
+            mod = 0.004 * math.sin(2.0 * math.pi * 6.5 * t)
+            val = (
+                math.sin(2.0 * math.pi * freq * (1.0 + mod) * t)
+                + harmonic2 * math.sin(2.0 * math.pi * (freq * 2.0) * t)
+                + harmonic3 * math.sin(2.0 * math.pi * (freq * 1.5) * t)
+            ) * amp * env
+            buf[idx] += val
+
+    for k in range(int(0.07 * sr)):
+        t = k / sr
+        buf[k] += math.sin(2.0 * math.pi * 1760.0 * t) * 0.07 * math.exp(-t * 42.0)
+
+    add_tone(0.06, 0.42, 554.37, 0.34)
+    add_tone(0.28, 0.48, 739.99, 0.38)
+    add_tone(0.52, 0.95, 987.77, 0.42, harmonic2=0.28, harmonic3=0.18)
+
+    delay1 = int(0.14 * sr)
+    delay2 = int(0.28 * sr)
+    echoed = list(buf)
+    for i in range(n_samples):
+        if i >= delay1:
+            echoed[i] += buf[i - delay1] * 0.24
+        if i >= delay2:
+            echoed[i] += buf[i - delay2] * 0.11
+
+    bio = io.BytesIO()
+    with wave.open(bio, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        frames = bytearray()
+        for s in echoed:
+            clipped = math.tanh(s * 0.92)
+            sample = max(-32767, min(32767, int(clipped * 30000)))
+            frames.extend(struct.pack("<h", sample))
+        wf.writeframes(bytes(frames))
+    _PA_WAV_CACHE = bio.getvalue()
+    return _PA_WAV_CACHE
+
+@app.route("/pa-alert.wav")
+def servir_pa_alert_wav():
+    base = dossier_application()
+    for d in [base, base / "static", base / "pdfs", base / "pdf"]:
+        if (d / "pa-alert.wav").is_file():
+            return send_from_directory(str(d), "pa-alert.wav", mimetype="audio/wav")
+    return Response(generer_pa_alert_wav_bytes(), mimetype="audio/wav", headers={"Cache-Control": "public, max-age=31536000"})
+
+_PA_DAEMON_LOCK = threading.Lock()
+_PA_DAEMON_STARTED = False
+_PA_MESSAGES_OFFLINE = [
+    ("ALERTE PA - VerjoOnlyElevenProgram", "Attention. Alerte systeme Verjo Only Eleven Program. Rappel prioritaire : l'examen commence lundi sept decembre deux mille vingt-six. Preparez vos revisions immediatement."),
+    ("SYSTEME PA - VerjoOnlyElevenProgram", "Transmission haute priorite Verjo Only Eleven Program. Verifiez le verbe avoir au temps present et les pronoms personnels. Examen lundi sept decembre deux mille vingt-six."),
+    ("COMMANDEMENT PA - VerjoOnlyElevenProgram", "Alerte du module geometrie Verjo Only Eleven Program. Controlez les lignes perpendiculaires et les lignes paralleles pour l'examen du lundi sept decembre deux mille vingt-six."),
+    ("PROTOCOLE OFFLINE - VerjoOnlyElevenProgram", "Ici le systeme central Verjo Only Eleven Program. Chaque cycle de trente minutes est decisif. Objectif examen : lundi sept decembre deux mille vingt-six.")
+]
+
+def _diffuser_alerte_pa_systeme(slot_idx):
+    titre, msg = _PA_MESSAGES_OFFLINE[slot_idx % len(_PA_MESSAGES_OFFLINE)]
+    wav_bytes = generer_pa_alert_wav_bytes()
+    tmp_wav = dossier_application() / ".verjo_pa_alert_cache.wav"
+    try:
+        if not tmp_wav.is_file():
+            tmp_wav.write_bytes(wav_bytes)
+    except Exception:
+        tmp_wav = None
+
+    try:
+        if sys.platform.startswith("win"):
+            ps_script = (
+                "Add-Type -AssemblyName System.Speech; "
+                "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+                "$v = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like 'fr*' -and $_.VoiceInfo.Gender -eq 'Female' } | Select-Object -First 1; "
+                "if ($v) { $s.SelectVoice($v.VoiceInfo.Name) }; "
+                "$s.Rate = -1; "
+                f"$s.Speak('{msg.replace(chr(39), chr(39)*2)}');"
+            )
+            if tmp_wav and tmp_wav.is_file():
+                subprocess.Popen(["powershell", "-NoProfile", "-Command", f"(New-Object Media.SoundPlayer '{tmp_wav}').PlaySync(); {ps_script}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        elif sys.platform == "darwin":
+            if tmp_wav and tmp_wav.is_file():
+                subprocess.Popen(["afplay", str(tmp_wav)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.Popen(["say", "-v", "Amélie", "-r", "170", msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.Popen(["osascript", "-e", f'display notification "{msg}" with title "{titre}"'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            if shutil.which("notify-send"):
+                subprocess.Popen(["notify-send", "-u", "critical", titre, msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if tmp_wav and tmp_wav.is_file():
+                for player in ("aplay", "paplay", "pw-play"):
+                    if shutil.which(player):
+                        subprocess.Popen([player, str(tmp_wav)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                        break
+            if shutil.which("espeak-ng"):
+                subprocess.Popen(["espeak-ng", "-v", "fr+f3", "-s", "145", "-p", "62", msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            elif shutil.which("spd-say"):
+                subprocess.Popen(["spd-say", "-l", "fr", "-t", "female1", msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+def _boucle_gardien_pa_madagascar():
+    tz_mada = timezone(timedelta(hours=3))
+    anchor_dt = datetime(2026, 12, 5, 19, 0, 0, tzinfo=tz_mada)
+    anchor_ts = anchor_dt.timestamp()
+    interval_sec = 30 * 60
+    last_slot = -1
+    while True:
+        try:
+            now_ts = time.time()
+            if now_ts >= anchor_ts:
+                slot = int((now_ts - anchor_ts) // interval_sec)
+                if slot > last_slot and (now_ts - (anchor_ts + slot * interval_sec)) <= 90:
+                    last_slot = slot
+                    _diffuser_alerte_pa_systeme(slot)
+                elif slot > last_slot:
+                    last_slot = slot
+        except Exception:
+            pass
+        time.sleep(10)
+
+def demarrer_gardien_pa_madagascar():
+    global _PA_DAEMON_STARTED
+    with _PA_DAEMON_LOCK:
+        if _PA_DAEMON_STARTED:
+            return
+        _PA_DAEMON_STARTED = True
+        t = threading.Thread(target=_boucle_gardien_pa_madagascar, daemon=True, name="VerjoPA30MinMadagascar")
+        t.start()
 
 def rendre_bloc_pdf(nom_pdf, titre_bloc, couleur, candidats):
     """Retourne le rendu base64 si PyMuPDF est disponible, sinon le lecteur PDF.js navigateur/APK 100% hors-ligne."""
@@ -598,11 +757,118 @@ BASE_TEMPLATE = """
             .revision-countdown-val { font-size: 18px; }
             .revision-countdown-lbl { font-size: 9.5px; }
         }
+        .pa-command-card {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #1E1B4B 100%);
+            border: 3px solid #38BDF8;
+            border-radius: 18px;
+            padding: 14px;
+            margin: 0 0 16px 0;
+            color: #F8FAFC;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+        }
+        .pa-command-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .pa-command-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #38BDF8;
+            letter-spacing: 0.3px;
+        }
+        .pa-command-exam {
+            font-size: 12px;
+            font-weight: 800;
+            background: #D90429;
+            color: #FFFFFF;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        .pa-command-info {
+            font-size: 13px;
+            line-height: 1.55;
+            color: #E2E8F0;
+            margin-bottom: 10px;
+        }
+        .pa-command-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .pa-command-stat {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1.5px solid #334155;
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+        }
+        .pa-command-stat strong {
+            display: block;
+            color: #7DD3FC;
+            font-size: 14px;
+            margin-top: 2px;
+        }
+        .pa-command-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .pa-btn-test {
+            flex: 1 1 180px;
+            background: linear-gradient(135deg, #0284C7 0%, #4361EE 100%);
+            color: #FFFFFF;
+            border: 2px solid #7DD3FC;
+            border-bottom: 4px solid #1E3A8A;
+            border-radius: 12px;
+            padding: 9px 12px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .pa-btn-test:active {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+        .pa-btn-notif {
+            flex: 1 1 180px;
+            background: linear-gradient(135deg, #DB2777 0%, #9333EA 100%);
+            color: #FFFFFF;
+            border: 2px solid #F9A8D4;
+            border-bottom: 4px solid #701A75;
+            border-radius: 12px;
+            padding: 9px 12px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .pa-btn-notif:active {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+        .pa-transcript-box {
+            margin-top: 10px;
+            background: rgba(2, 6, 23, 0.78);
+            border: 1px solid #38BDF8;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            color: #BAE6FD;
+            line-height: 1.5;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div id="revision-countdown-slot" class="revision-countdown-reserved"></div>
+        <div id="pa-alert-command-slot"></div>
         {{ contenu|safe }}
     </div>
 
@@ -1232,6 +1498,398 @@ BASE_TEMPLATE = """
         document.addEventListener("DOMContentLoaded", initRevisionCountdown);
       } else {
         initRevisionCountdown();
+      }
+
+      // =========================================================================
+      // SYSTÈME PA HAUT-PARLEUR (VOIX FÉMININE BASE MILITAIRE / VAISSEAU, 100% HORS-LIGNE)
+      // Rappel toutes les 30 minutes dès 19h00 (Madagascar UTC+3) pour Lundi 07 décembre 2026
+      // =========================================================================
+      const PA_ANCHOR_UTC_MS = Date.UTC(2026, 11, 5, 16, 0, 0, 0); // 2026-12-05 19:00:00 Madagascar (UTC+3)
+      const PA_EXAM_UTC_MS = Date.UTC(2026, 11, 7, 4, 30, 0, 0);  // 2026-12-07 07:30:00 Madagascar (UTC+3)
+      const PA_INTERVAL_MS = 30 * 60 * 1000;
+      const PA_LAST_SLOT_KEY = "verjo_pa_last_spoken_slot_v1";
+      const PA_AUTO_ENABLED_KEY = "verjo_pa_auto_speaker_v1";
+
+      const PA_SCRIPTS = [
+        "Attention. Alerte système Verjo Only Eleven Program. Protocole d'examen activé. Rappel prioritaire : l'examen commence lundi sept décembre deux mille vingt-six. Préparez vos révisions immédiatement.",
+        "Transmission haute priorité, Verjo Only Eleven Program. Vérification de conjugaison requise. Révisez le verbe avoir au temps présent et les pronoms personnels sujets. L'examen débute lundi sept décembre deux mille vingt-six.",
+        "Alerte du module géométrie, Verjo Only Eleven Program. Contrôlez les lignes perpendiculaires et les lignes parallèles. Échéance confirmée : lundi sept décembre deux mille vingt-six.",
+        "Système d'alerte Verjo Only Eleven Program. Initialisation du module arithmétique. Entraînez-vous aux soustractions et au système métrique avant l'examen de lundi sept décembre deux mille vingt-six.",
+        "Ici le système central Verjo Only Eleven Program. Chaque cycle de trente minutes est décisif. Maintenez votre concentration pour l'examen du lundi sept décembre deux mille vingt-six.",
+        "Balayage de révision en cours sur Verjo Only Eleven Program. Module français : vérifiez les sons et la grammaire. L'examen officiel démarre lundi sept décembre deux mille vingt-six.",
+        "Annonce générale Verjo Only Eleven Program. Modules anglais et leçons de chose en attente de validation. Préparez-vous pour lundi sept décembre deux mille vingt-six.",
+        "Protocole hors-ligne opérationnel, Verjo Only Eleven Program. Tous les cours sont actifs sans connexion. Objectif examen : lundi sept décembre deux mille vingt-six."
+      ];
+
+      let paAudioCtx = null;
+      let paImpulseBuf = null;
+      let paAudioUnlocked = false;
+      let paIsSpeaking = false;
+
+      function ensurePaAudioContext() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!paAudioCtx) {
+          paAudioCtx = new Ctx();
+        }
+        if (paAudioCtx.state === "suspended") {
+          paAudioCtx.resume().catch(function() {});
+        }
+        if (!paImpulseBuf && paAudioCtx) {
+          const sr = paAudioCtx.sampleRate;
+          const len = Math.floor(sr * 0.36);
+          const ir = paAudioCtx.createBuffer(2, len, sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = ir.getChannelData(ch);
+            for (let i = 0; i < len; i++) {
+              const decay = Math.exp(-i / (sr * 0.095));
+              data[i] = (Math.random() * 2 - 1) * decay * 0.25;
+            }
+          }
+          paImpulseBuf = ir;
+        }
+        return paAudioCtx;
+      }
+
+      function unlockPaAudio() {
+        paAudioUnlocked = true;
+        ensurePaAudioContext();
+      }
+      document.addEventListener("pointerdown", unlockPaAudio, { passive: true });
+      document.addEventListener("keydown", unlockPaAudio, { passive: true });
+
+      function pickFemaleFrenchVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+        const femaleHints = ["hortense", "denise", "julie", "amelie", "amélie", "audrey", "marie", "lea", "léa", "celine", "céline", "virginie", "claire", "elsa", "charlotte", "sylvie", "chloe", "chloé", "fra", "vlf", "female", "femme", "fille"];
+        const maleHints = ["thomas", "paul", "henri", "daniel", "nicolas", "remy", "rémy", "alain", "pierre", "claude", "male", "homme"];
+
+        let best = null;
+        let bestScore = -999;
+        for (let i = 0; i < voices.length; i++) {
+          const v = voices[i];
+          const lang = (v.lang || "").toLowerCase();
+          const name = (v.name || "").toLowerCase();
+          if (!lang.startsWith("fr") && name.indexOf("french") === -1 && name.indexOf("français") === -1) continue;
+          let score = 0;
+          if (lang === "fr-fr") score += 20;
+          if (v.localService) score += 25; // Priorité 100% hors-ligne
+          for (const f of femaleHints) {
+            if (name.indexOf(f) !== -1) score += 45;
+          }
+          for (const m of maleHints) {
+            if (name.indexOf(m) !== -1) score -= 70;
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            best = v;
+          }
+        }
+        return best;
+      }
+
+      function playPaChimeAndCarrier(mode) {
+        try {
+          const ctx = ensurePaAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          // Chaîne PA haut-parleur militaire : bandpass intercom + compresseur + réverbération hangar
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(1450, now);
+          bp.Q.setValueAtTime(0.65, now);
+
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.setValueAtTime(-16, now);
+          comp.ratio.setValueAtTime(6, now);
+
+          const master = ctx.createGain();
+          master.gain.setValueAtTime(0.75, now);
+
+          bp.connect(comp);
+          comp.connect(master);
+          master.connect(ctx.destination);
+
+          if (paImpulseBuf) {
+            const conv = ctx.createConvolver();
+            conv.buffer = paImpulseBuf;
+            const wet = ctx.createGain();
+            wet.gain.setValueAtTime(0.22, now);
+            bp.connect(conv);
+            conv.connect(wet);
+            wet.connect(master);
+          }
+
+          function tone(startOff, dur, freq, peak) {
+            const osc = ctx.createOscillator();
+            const sub = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "triangle";
+            sub.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + startOff);
+            sub.frequency.setValueAtTime(freq * 1.5, now + startOff);
+            g.gain.setValueAtTime(0.0001, now + startOff);
+            g.gain.exponentialRampToValueAtTime(peak, now + startOff + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + startOff + dur);
+            osc.connect(g);
+            sub.connect(g);
+            g.connect(bp);
+            osc.start(now + startOff);
+            sub.start(now + startOff);
+            osc.stop(now + startOff + dur + 0.03);
+            sub.stop(now + startOff + dur + 0.03);
+          }
+
+          if (mode === "outro") {
+            tone(0.0, 0.14, 739.99, 0.20);
+            tone(0.11, 0.22, 554.37, 0.16);
+          } else {
+            // Squelch PTT + triple tonalité radar militaire/vaisseau
+            tone(0.0, 0.07, 1760.0, 0.10);
+            tone(0.06, 0.30, 554.37, 0.26);
+            tone(0.25, 0.34, 739.99, 0.28);
+            tone(0.46, 0.55, 987.77, 0.30);
+          }
+        } catch (e) {}
+      }
+
+      function playFallbackPaWav() {
+        try {
+          const audio = new Audio("/pa-alert.wav");
+          audio.volume = 0.9;
+          audio.play().catch(function() {});
+        } catch (e) {}
+      }
+
+      function broadcastPaVoice(customScript, slotIndex) {
+        if (paIsSpeaking) return;
+        const idx = Number.isFinite(slotIndex) ? Math.abs(slotIndex) : 0;
+        const script = customScript || PA_SCRIPTS[idx % PA_SCRIPTS.length];
+
+        const txEl = document.getElementById("pa-transcript-text");
+        if (txEl) {
+          txEl.textContent = "📡 Diffusion haut-parleur : « " + script + " »";
+        }
+
+        playPaChimeAndCarrier("intro");
+        playFallbackPaWav();
+
+        if (!("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const speakNow = function() {
+            paIsSpeaking = true;
+            const utter = new SpeechSynthesisUtterance(script);
+            const femVoice = pickFemaleFrenchVoice();
+            if (femVoice) utter.voice = femVoice;
+            utter.lang = "fr-FR";
+            utter.rate = 0.94;
+            utter.pitch = 1.12;
+            utter.volume = 1.0;
+            utter.onend = function() {
+              paIsSpeaking = false;
+              playPaChimeAndCarrier("outro");
+            };
+            utter.onerror = function() {
+              paIsSpeaking = false;
+            };
+            setTimeout(function() {
+              try {
+                window.speechSynthesis.speak(utter);
+              } catch (err) {
+                paIsSpeaking = false;
+              }
+            }, 680);
+          };
+          const vs = window.speechSynthesis.getVoices();
+          if (vs && vs.length) {
+            speakNow();
+          } else {
+            let fired = false;
+            window.speechSynthesis.onvoiceschanged = function() {
+              if (fired) return;
+              fired = true;
+              speakNow();
+            };
+            setTimeout(function() {
+              if (!fired) { fired = true; speakNow(); }
+            }, 250);
+          }
+        } catch (e) {
+          paIsSpeaking = false;
+        }
+      }
+
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.getVoices(); } catch (e) {}
+      }
+
+      function getCurrentPaSlot(nowMs) {
+        if (nowMs < PA_ANCHOR_UTC_MS) return -1;
+        return Math.floor((nowMs - PA_ANCHOR_UTC_MS) / PA_INTERVAL_MS);
+      }
+
+      function getNextPaTriggerMs(nowMs) {
+        if (nowMs < PA_ANCHOR_UTC_MS) return PA_ANCHOR_UTC_MS;
+        const slot = getCurrentPaSlot(nowMs);
+        return PA_ANCHOR_UTC_MS + (slot + 1) * PA_INTERVAL_MS;
+      }
+
+      function formatShortCountdown(ms) {
+        const s = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        if (h > 0) return pad2(h) + "h " + pad2(m) + "m " + pad2(sec) + "s";
+        return pad2(m) + "m " + pad2(sec) + "s";
+      }
+
+      async function activateOfflinePaNotifications() {
+        unlockPaAudio();
+        if (typeof Notification !== "undefined" && Notification.permission !== "granted") {
+          try { await Notification.requestPermission(); } catch (e) {}
+        }
+        if ("serviceWorker" in navigator) {
+          try {
+            const reg = await navigator.serviceWorker.ready;
+            try {
+              if ("periodicSync" in reg) {
+                const perm = await navigator.permissions.query({ name: "periodic-background-sync" });
+                if (perm.state === "granted") {
+                  await reg.periodicSync.register("verjo-pa-30m-reminder", { minInterval: 30 * 60 * 1000 });
+                }
+              }
+            } catch (e) {}
+            try {
+              if ("sync" in reg) {
+                await reg.sync.register("verjo-pa-30m-check");
+              }
+            } catch (e) {}
+            const target = reg.active || navigator.serviceWorker.controller;
+            if (target) {
+              target.postMessage({
+                type: "ACTIVATE_PA_ALERTS",
+                granted: typeof Notification !== "undefined" && Notification.permission === "granted",
+                installed: true
+              });
+            }
+          } catch (e) {}
+        }
+        localStorage.setItem(PA_AUTO_ENABLED_KEY, "1");
+        updatePaBanner();
+        broadcastPaVoice(PA_SCRIPTS[0], 0);
+      }
+
+      function initOrUpdatePaBanner() {
+        const slotEl = document.getElementById("pa-alert-command-slot");
+        if (!slotEl) return;
+        const nowMs = Date.now();
+        const nextMs = getNextPaTriggerMs(nowMs);
+        const nextParts = getMadagascarParts(nextMs);
+        const nextTimeStr = pad2(nextParts.hours) + "h" + pad2(nextParts.minutes);
+        const notifOk = typeof Notification !== "undefined" && Notification.permission === "granted";
+
+        if (!slotEl.querySelector(".pa-command-card")) {
+          slotEl.innerHTML =
+            '<div class="pa-command-card" role="region" aria-label="Système PA d\'alerte examen">' +
+              '<div class="pa-command-top">' +
+                '<span class="pa-command-title">🎙️ SYSTÈME PA · VOIX FÉMININE HORS-LIGNE</span>' +
+                '<span class="pa-command-exam">EXAMEN : LUNDI 07 DÉC. 2026</span>' +
+              '</div>' +
+              '<p class="pa-command-info">' +
+                'Annonces haut-parleur automatiques toutes les <b>30 minutes</b> dès <b>19h00 (Madagascar)</b> pour l\'examen de <b>VerjoOnlyElevenProgram</b>.' +
+              '</p>' +
+              '<div class="pa-command-grid">' +
+                '<div class="pa-command-stat">Prochaine alerte (<span id="pa-next-hour">' + nextTimeStr + '</span> Mada)<strong id="pa-next-cd">' + formatShortCountdown(nextMs - nowMs) + '</strong></div>' +
+                '<div class="pa-command-stat">Notifications APK / Hors-ligne<strong id="pa-notif-state">' + (notifOk ? "ACTIVES (30 min)" : "À ACTIVER") + '</strong></div>' +
+              '</div>' +
+              '<div class="pa-command-actions">' +
+                '<button type="button" id="btn-test-pa-voice" class="pa-btn-test">🔊 Tester Voix PA (Haut-parleur)</button>' +
+                '<button type="button" id="btn-arm-pa-notif" class="pa-btn-notif">' + (notifOk ? "✅ Alertes 30 min Programmées" : "🔔 Activer Alertes 30 min (Hors-ligne)") + '</button>' +
+              '</div>' +
+              '<div class="pa-transcript-box" id="pa-transcript-text">📡 Canal PA prêt : style haut-parleur d\'urgence militaire/vaisseau spatial — 100% hors-ligne.</div>' +
+            '</div>';
+
+          const testBtn = document.getElementById("btn-test-pa-voice");
+          if (testBtn) {
+            testBtn.addEventListener("click", function() {
+              unlockPaAudio();
+              const s = Math.max(0, getCurrentPaSlot(Date.now()));
+              broadcastPaVoice(PA_SCRIPTS[s % PA_SCRIPTS.length], s);
+            });
+          }
+          const armBtn = document.getElementById("btn-arm-pa-notif");
+          if (armBtn) {
+            armBtn.addEventListener("click", activateOfflinePaNotifications);
+          }
+        } else {
+          const nextHourEl = document.getElementById("pa-next-hour");
+          const nextCdEl = document.getElementById("pa-next-cd");
+          const stEl = document.getElementById("pa-notif-state");
+          const armBtn = document.getElementById("btn-arm-pa-notif");
+          if (nextHourEl) nextHourEl.textContent = nextTimeStr;
+          if (nextCdEl) nextCdEl.textContent = formatShortCountdown(nextMs - nowMs);
+          if (stEl) stEl.textContent = notifOk ? "ACTIVES (30 min)" : "À ACTIVER";
+          if (armBtn) armBtn.textContent = notifOk ? "✅ Alertes 30 min Programmées" : "🔔 Activer Alertes 30 min (Hors-ligne)";
+        }
+      }
+
+      function updatePaBanner() {
+        initOrUpdatePaBanner();
+      }
+
+      function checkHalfHourSpeakerSchedule() {
+        const nowMs = Date.now();
+        initOrUpdatePaBanner();
+        const slot = getCurrentPaSlot(nowMs);
+        if (slot < 0) return;
+
+        const lastSaved = parseInt(localStorage.getItem(PA_LAST_SLOT_KEY) || "-1", 10);
+        const slotStartMs = PA_ANCHOR_UTC_MS + slot * PA_INTERVAL_MS;
+        const autoOn = localStorage.getItem(PA_AUTO_ENABLED_KEY) !== "0";
+
+        if (autoOn && slot > lastSaved && (nowMs - slotStartMs) <= 4 * 60 * 1000) {
+          localStorage.setItem(PA_LAST_SLOT_KEY, String(slot));
+          broadcastPaVoice(PA_SCRIPTS[slot % PA_SCRIPTS.length], slot);
+          if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({
+              type: "CHECK_PA_NOTIF",
+              granted: typeof Notification !== "undefined" && Notification.permission === "granted",
+              installed: true
+            });
+          }
+        }
+      }
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.addEventListener("message", function(ev) {
+          const d = ev.data || {};
+          if (d.type === "PLAY_PA_BROADCAST") {
+            broadcastPaVoice(d.speech, d.slotIndex || 0);
+          }
+        });
+      }
+
+      function bootPaScheduler() {
+        initOrUpdatePaBanner();
+        setInterval(checkHalfHourSpeakerSchedule, 1000);
+        try {
+          const params = new URLSearchParams(window.location.search || "");
+          if (params.get("pa_alert") === "1") {
+            const slotIdx = parseInt(params.get("slot") || "0", 10) || 0;
+            setTimeout(function() {
+              broadcastPaVoice(PA_SCRIPTS[slotIdx % PA_SCRIPTS.length], slotIdx);
+            }, 350);
+          }
+        } catch (e) {}
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootPaScheduler);
+      } else {
+        bootPaScheduler();
       }
     })();
     </script>
@@ -2245,6 +2903,7 @@ def page_cours():
             <button type="button" class="btn-rose btn-option" data-url="/cours/decompose" data-titre="1-Décompose">1-Décompose</button>
             <button type="button" class="btn-rose btn-option" data-url="/cours/46-14" data-titre="46 - 14">46 - 14</button>
             <button type="button" class="btn-rose btn-option" data-url="/cours/conjugue" data-titre="1-Conjugue">1-Conjugue</button>
+            <button type="button" class="btn-rose btn-option" data-url="/cours/on-conjugue-avoir" data-titre="On conjugue le verbe avoir au temps présent">On conjugue le verbe avoir au temps présent</button>
 
             <button type="button" id="btn-valider" class="btn-choose">➜ Choose</button>
             <a href="/" class="btn-retour">← Revenir au choix</a>
@@ -2519,6 +3178,87 @@ def page_cours_conjugue():
                     </td>
                 </tr>
             </table>
+        </div>
+
+        <div style="text-align:center;">
+            <a href="/cours" class="btn-retour">← Revenir aux Cours</a>
+        </div>
+    """
+    return afficher(html)
+
+@app.route("/cours/on-conjugue-avoir")
+def page_cours_on_conjugue_avoir():
+    html = """
+        <div style="text-align:center;">
+            <span class="badge-date">📅 Mercredi 02 Décembre 2026</span>
+            <div class="titre-lecon">📖 Cours : On conjugue le verbe avoir au temps présent</div>
+        </div>
+
+        <div class="cahier-seyes">
+            <div class="cahier-ligne-texte" style="color:#D90429; text-decoration:underline; margin-bottom:10px;">
+                1) On conjugue le verbe « avoir » au temps présent :
+            </div>
+            <div style="background:#F8FAFC; border:2px solid #80DEEA; border-radius:12px; padding:14px; font-size:16px; line-height:2.15; font-weight:bold; color:#1E3A8A; margin-bottom:18px;">
+                ✦ <b style="color:#0D47A1;">J'</b> <span style="color:#16A34A;">ai</span><br>
+                ✦ <b style="color:#0D47A1;">Tu</b> <span style="color:#16A34A;">as</span><br>
+                ✦ <b style="color:#0D47A1;">Il</b> <span style="color:#16A34A;">a</span><br>
+                ✦ <b style="color:#0D47A1;">Elle</b> <span style="color:#16A34A;">a</span><br>
+                ✦ <b style="color:#0D47A1;">Vous</b> <span style="color:#16A34A;">avez</span><br>
+                ✦ <b style="color:#0D47A1;">Nous</b> <span style="color:#16A34A;">avons</span><br>
+                ✦ <b style="color:#0D47A1;">Elles</b> <span style="color:#16A34A;">ont</span><br>
+                ✦ <b style="color:#0D47A1;">Ils</b> <span style="color:#16A34A;">ont</span>
+            </div>
+
+            <div class="cahier-ligne-texte" style="color:#D90429; text-decoration:underline; margin-bottom:10px;">
+                2) Remplace les mots soulignés par la PPS qui convient :
+            </div>
+            <div style="background:#F0F9FF; border:2px dashed #0284C7; border-radius:12px; padding:14px; font-size:15px; line-height:2.1; color:#1E3A8A; font-weight:bold; margin-bottom:18px;">
+                • <u style="color:#D90429;">Moi</u> suis malade<br>
+                &nbsp;&nbsp;&nbsp;➔ <b style="color:#16A34A;">Je</b><br><br>
+                • <u style="color:#D90429;">Marc</u> a vu un vieillard.<br>
+                &nbsp;&nbsp;&nbsp;➔ <b style="color:#16A34A;">Il</b><br><br>
+                • <u style="color:#D90429;">Toi</u> donnes un peu de ta part<br>
+                &nbsp;&nbsp;&nbsp;➔ <b style="color:#16A34A;">Tu</b><br><br>
+                • <u style="color:#D90429;">Lucie</u> a du mal à regarder<br>
+                &nbsp;&nbsp;&nbsp;➔ <b style="color:#16A34A;">Elle</b>
+            </div>
+
+            <div class="cahier-ligne-texte" style="color:#D90429; text-decoration:underline; margin-bottom:10px;">
+                3) Relie par des flèches :
+            </div>
+            <div style="background:#FFFFFF; border:2px solid #80DEEA; border-radius:12px; padding:12px; text-align:center; overflow-x:auto;">
+                <svg viewBox="0 0 320 150" style="width:100%; max-width:320px; margin:auto; display:block;">
+                    <defs>
+                        <marker id="arrow-cours-avoir" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                            <path d="M0,0 L0,6 L7,3 z" fill="#0284C7"/>
+                        </marker>
+                    </defs>
+                    <text x="22" y="32" font-size="16" font-weight="bold" fill="#1E3A8A">Tu</text>
+                    <circle cx="96" cy="27" r="4.5" fill="#1E3A8A"/>
+
+                    <text x="22" y="78" font-size="16" font-weight="bold" fill="#1E3A8A">Nous</text>
+                    <circle cx="96" cy="73" r="4.5" fill="#1E3A8A"/>
+
+                    <text x="22" y="124" font-size="16" font-weight="bold" fill="#1E3A8A">Ils</text>
+                    <circle cx="96" cy="119" r="4.5" fill="#1E3A8A"/>
+
+                    <circle cx="212" cy="27" r="4.5" fill="#16A34A"/>
+                    <text x="228" y="32" font-size="16" font-weight="bold" fill="#15803D">avons</text>
+
+                    <circle cx="212" cy="73" r="4.5" fill="#16A34A"/>
+                    <text x="228" y="78" font-size="16" font-weight="bold" fill="#15803D">ont</text>
+
+                    <circle cx="212" cy="119" r="4.5" fill="#16A34A"/>
+                    <text x="228" y="124" font-size="16" font-weight="bold" fill="#15803D">as</text>
+
+                    <!-- Tu -> as -->
+                    <line x1="101" y1="30" x2="206" y2="115" stroke="#0284C7" stroke-width="2.5" marker-end="url(#arrow-cours-avoir)"/>
+                    <!-- Nous -> avons -->
+                    <line x1="101" y1="70" x2="206" y2="30" stroke="#0284C7" stroke-width="2.5" marker-end="url(#arrow-cours-avoir)"/>
+                    <!-- Ils -> ont -->
+                    <line x1="101" y1="116" x2="206" y2="76" stroke="#0284C7" stroke-width="2.5" marker-end="url(#arrow-cours-avoir)"/>
+                </svg>
+            </div>
         </div>
 
         <div style="text-align:center;">
@@ -5861,6 +6601,49 @@ def page_lecon_lignes():
                 <p style="color:#1E3A8A; font-weight:bold; margin-bottom:6px;">5. Ligne courbe</p>
                 <svg width="240" height="40"><path d="M 20 20 Q 60 0 100 25 T 180 20" fill="none" stroke="#0284C7" stroke-width="3"/></svg>
             </div>
+
+            <!-- SUITE DE LA LEÇON GÉOMÉTRIE : LES LIGNES (PERPENDICULAIRES & PARALLÈLES) -->
+            <div style="margin-top:26px; padding-top:18px; border-top:2px dashed #80DEEA;">
+                <div style="text-align:center; margin-bottom:16px;">
+                    <div style="display:inline-block; border:2.5px solid #1E3A8A; background:#FFFDF7; padding:8px 18px; border-radius:6px; color:#D90429; font-weight:800; font-size:16px; line-height:1.4;">
+                        Suite de la leçon Géométrie :<br>les lignes
+                    </div>
+                </div>
+
+                <div style="margin-bottom:22px;">
+                    <p style="color:#1E3A8A; font-weight:bold; font-size:15px; line-height:1.7; margin-bottom:10px;">
+                        Une ligne <span style="color:#D90429;">perpendiculaire</span>, c'est deux lignes qui se croisent.
+                    </p>
+                    <div style="display:flex; flex-wrap:wrap; gap:20px; align-items:center; justify-content:flex-start;">
+                        <svg width="160" height="100" viewBox="0 0 160 100">
+                            <line x1="20" y1="18" x2="140" y2="18" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="80" y1="18" x2="80" y2="90" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                            <polyline points="80,30 92,30 92,18" fill="none" stroke="#D90429" stroke-width="2"/>
+                        </svg>
+                        <svg width="140" height="100" viewBox="0 0 140 100">
+                            <line x1="26" y1="12" x2="26" y2="90" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="26" y1="52" x2="122" y2="52" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                            <polyline points="26,40 38,40 38,52" fill="none" stroke="#D90429" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:10px;">
+                    <p style="color:#1E3A8A; font-weight:bold; font-size:15px; line-height:1.7; margin-bottom:10px;">
+                        Les 2 lignes à la même distance et même direction, ce sont des lignes <span style="color:#D90429; font-weight:800;">parallèles</span>.
+                    </p>
+                    <div style="display:flex; flex-wrap:wrap; gap:26px; align-items:center; justify-content:flex-start;">
+                        <svg width="145" height="90" viewBox="0 0 145 90">
+                            <line x1="20" y1="28" x2="125" y2="28" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="20" y1="62" x2="125" y2="62" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                        <svg width="110" height="95" viewBox="0 0 110 95">
+                            <line x1="34" y1="12" x2="34" y2="82" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="76" y1="12" x2="76" y2="82" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div style="text-align:center;">
@@ -6978,4 +7761,5 @@ def page_ex_met_5_metres():
 # POINT D'ENTRÉE DU SERVEUR FLASK
 # =============================================================================
 if __name__ == "__main__":
+    demarrer_gardien_pa_madagascar()
     app.run(host="0.0.0.0", port=5000, debug=False)
