@@ -1,21 +1,20 @@
-// Service Worker 100% Hors-Ligne — Programme en 11ème (VerjoOnlyElevenProgram)
+// Service Worker 100% Hors-Ligne â€” Programme en 11Ã¨me (VerjoOnlyElevenProgram)
 // Compatible GitHub Pages, Serveur Python local, Vite PWA et PWABuilder Android APK
 // Inclut : Cache Hors-Ligne (12 PDF Dessin + PDF.js + Audio PA ./pa-alert.wav) + Migration Offline
-// + Alertes PA toutes les 30 minutes dès 19h00 Madagascar (2026-12-05) pour l'examen du Lundi 07 décembre 2026
+// + Alertes PA toutes les 30 minutes dÃ¨s 19h00 Madagascar (2026-12-05) pour l'examen du Lundi 07 dÃ©cembre 2026
 
-const CACHE_NAME = 'prog-11eme-offline-v10';
+const CACHE_NAME = 'prog-11eme-offline-v11';
 const NOTIF_DB_NAME = 'verjo-eleven-notif-db';
 const NOTIF_STORE_NAME = 'state';
 const REVISION_COUNTDOWN_KEY = 'revisionCountdownV2';
 
 const THIRTY_MIN_MS = 30 * 60 * 1000;
-const ONE_HOUR_MS = 60 * 60 * 1000;
-// 19h00m00s heure de Madagascar (UTC+3) le 05 décembre 2026 = 16h00m00s UTC
+// 19h00m00s heure de Madagascar (UTC+3) le 05 dÃ©cembre 2026 = 16h00m00s UTC
 const PA_ANCHOR_UTC_MS = Date.UTC(2026, 11, 5, 16, 0, 0, 0);
 const PA_SCHEDULE_COUNT = 96; // 48 heures d'avance = 1 alerte toutes les 30 minutes
 const MADA_OFFSET_MS = 3 * 60 * 60 * 1000;
 
-// Fichiers essentiels mis en cache dès l'installation (chemins relatifs ./)
+// Fichiers essentiels mis en cache dÃ¨s l'installation (chemins relatifs ./)
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -28,7 +27,7 @@ const CORE_ASSETS = [
   './pa-alert.wav'
 ];
 
-// Uniquement les 12 PDF existants du programme Dessin (les PDF de référence Cours/Géométrie ne sont jamais chargés)
+// Uniquement les 12 PDF existants du programme Dessin (les PDF de rÃ©fÃ©rence Cours/GÃ©omÃ©trie ne sont jamais chargÃ©s)
 const PDF_FILENAMES = [
   "carot.pdf",
   "Carot.pdf",
@@ -233,47 +232,47 @@ async function migrateOldOfflineCaches(targetCache) {
   }
 }
 
-// Nouvelles alertes système PA (Public Address) toutes les 30 min — VerjoOnlyElevenProgram / Examen Lundi 07 décembre 2026
+// Nouvelles alertes systÃ¨me PA (Public Address) toutes les 30 min â€” VerjoOnlyElevenProgram / Examen Lundi 07 dÃ©cembre 2026
 const PA_SYSTEM_ALERTS = [
   {
-    title: 'ALERTE PA · VerjoOnlyElevenProgram — Examen 07 Décembre 2026',
-    body: "Protocole de révision activé. L'examen officiel commence Lundi 07 décembre 2026. Ouvre VerjoOnlyElevenProgram maintenant.",
-    speech: "Attention. Alerte système Verjo Only Eleven Program. Protocole d'examen activé. Rappel prioritaire : l'examen commence lundi sept décembre deux mille vingt-six. Préparez vos révisions immédiatement."
+    title: 'ALERTE PA Â· VerjoOnlyElevenProgram â€” Examen 07 DÃ©cembre 2026',
+    body: "Protocole de rÃ©vision activÃ©. L'examen officiel commence Lundi 07 dÃ©cembre 2026. Ouvre VerjoOnlyElevenProgram maintenant.",
+    speech: "Attention. Alerte systÃ¨me Verjo Only Eleven Program. Protocole d'examen activÃ©. Rappel prioritaire : l'examen commence lundi sept dÃ©cembre deux mille vingt-six. PrÃ©parez vos rÃ©visions immÃ©diatement."
   },
   {
-    title: 'SYSTÈME PA · VerjoOnlyElevenProgram — Conjugaison & Verbe Avoir',
-    body: "Cycle 30 minutes : révise « On conjugue le verbe avoir au temps présent » avant l'examen du Lundi 07 décembre 2026.",
-    speech: "Transmission haute priorité, Verjo Only Eleven Program. Vérification de conjugaison requise. Révisez le verbe avoir au temps présent et les pronoms personnels sujets. L'examen débute lundi sept décembre deux mille vingt-six."
+    title: 'SYSTÃˆME PA Â· VerjoOnlyElevenProgram â€” Conjugaison & Verbe Avoir',
+    body: "Cycle 30 minutes : rÃ©vise Â« On conjugue le verbe avoir au temps prÃ©sent Â» avant l'examen du Lundi 07 dÃ©cembre 2026.",
+    speech: "Transmission haute prioritÃ©, Verjo Only Eleven Program. VÃ©rification de conjugaison requise. RÃ©visez le verbe avoir au temps prÃ©sent et les pronoms personnels sujets. L'examen dÃ©bute lundi sept dÃ©cembre deux mille vingt-six."
   },
   {
-    title: 'COMMANDEMENT PA · VerjoOnlyElevenProgram — Géométrie',
-    body: "Contrôle des lignes horizontales, verticales, brisées, courbes, perpendiculaires et parallèles pour Lundi 07 décembre 2026.",
-    speech: "Alerte du module géométrie, Verjo Only Eleven Program. Contrôlez les lignes perpendiculaires et les lignes parallèles. Échéance confirmée : lundi sept décembre deux mille vingt-six."
+    title: 'COMMANDEMENT PA Â· VerjoOnlyElevenProgram â€” GÃ©omÃ©trie',
+    body: "ContrÃ´le des lignes horizontales, verticales, brisÃ©es, courbes, perpendiculaires et parallÃ¨les pour Lundi 07 dÃ©cembre 2026.",
+    speech: "Alerte du module gÃ©omÃ©trie, Verjo Only Eleven Program. ContrÃ´lez les lignes perpendiculaires et les lignes parallÃ¨les. Ã‰chÃ©ance confirmÃ©e : lundi sept dÃ©cembre deux mille vingt-six."
   },
   {
-    title: 'BASE PA · VerjoOnlyElevenProgram — Calcul & Arithmétique',
-    body: "Séquence soustractions et décomposition prête hors-ligne. Épreuves le Lundi 07 décembre 2026.",
-    speech: "Système d'alerte Verjo Only Eleven Program. Initialisation du module arithmétique. Entraînez-vous aux soustractions et au système métrique avant l'examen de lundi sept décembre deux mille vingt-six."
+    title: 'BASE PA Â· VerjoOnlyElevenProgram â€” Calcul & ArithmÃ©tique',
+    body: "SÃ©quence soustractions et dÃ©composition prÃªte hors-ligne. Ã‰preuves le Lundi 07 dÃ©cembre 2026.",
+    speech: "SystÃ¨me d'alerte Verjo Only Eleven Program. Initialisation du module arithmÃ©tique. EntraÃ®nez-vous aux soustractions et au systÃ¨me mÃ©trique avant l'examen de lundi sept dÃ©cembre deux mille vingt-six."
   },
   {
-    title: 'DÉFENSE EXAMEN · VerjoOnlyElevenProgram — Rappel 30 min',
-    body: "Compte à rebours verrouillé sur Lundi 07 décembre 2026. Chaque session de 30 minutes renforce ta maîtrise.",
-    speech: "Ici le système central Verjo Only Eleven Program. Chaque cycle de trente minutes est décisif. Maintenez votre concentration pour l'examen du lundi sept décembre deux mille vingt-six."
+    title: 'DÃ‰FENSE EXAMEN Â· VerjoOnlyElevenProgram â€” Rappel 30 min',
+    body: "Compte Ã  rebours verrouillÃ© sur Lundi 07 dÃ©cembre 2026. Chaque session de 30 minutes renforce ta maÃ®trise.",
+    speech: "Ici le systÃ¨me central Verjo Only Eleven Program. Chaque cycle de trente minutes est dÃ©cisif. Maintenez votre concentration pour l'examen du lundi sept dÃ©cembre deux mille vingt-six."
   },
   {
-    title: 'SCAN SYSTÈME · VerjoOnlyElevenProgram — Français & Dictée',
-    body: "Vérifie l'orthographe, les articles définis et la dictée préparée avant Lundi 07 décembre 2026.",
-    speech: "Balayage de révision en cours sur Verjo Only Eleven Program. Module français : vérifiez les sons et la grammaire. L'examen officiel démarre lundi sept décembre deux mille vingt-six."
+    title: 'SCAN SYSTÃˆME Â· VerjoOnlyElevenProgram â€” FranÃ§ais & DictÃ©e',
+    body: "VÃ©rifie l'orthographe, les articles dÃ©finis et la dictÃ©e prÃ©parÃ©e avant Lundi 07 dÃ©cembre 2026.",
+    speech: "Balayage de rÃ©vision en cours sur Verjo Only Eleven Program. Module franÃ§ais : vÃ©rifiez les sons et la grammaire. L'examen officiel dÃ©marre lundi sept dÃ©cembre deux mille vingt-six."
   },
   {
-    title: 'STATION PA · VerjoOnlyElevenProgram — Leçons de Chose & Anglais',
-    body: "Passe en revue les animaux et les salutations en anglais. Examen Lundi 07 décembre 2026.",
-    speech: "Annonce générale Verjo Only Eleven Program. Modules anglais et leçons de chose en attente de validation. Préparez-vous pour lundi sept décembre deux mille vingt-six."
+    title: 'STATION PA Â· VerjoOnlyElevenProgram â€” LeÃ§ons de Chose & Anglais',
+    body: "Passe en revue les animaux et les salutations en anglais. Examen Lundi 07 dÃ©cembre 2026.",
+    speech: "Annonce gÃ©nÃ©rale Verjo Only Eleven Program. Modules anglais et leÃ§ons de chose en attente de validation. PrÃ©parez-vous pour lundi sept dÃ©cembre deux mille vingt-six."
   },
   {
-    title: 'PROTOCOLE OFFLINE · VerjoOnlyElevenProgram — Alerte Continue',
-    body: "L'application reste prête sans connexion. Révise 10 minutes pour réussir dès Lundi 07 décembre 2026 !",
-    speech: "Protocole hors-ligne opérationnel, Verjo Only Eleven Program. Tous les cours sont actifs sans connexion. Objectif examen : lundi sept décembre deux mille vingt-six."
+    title: 'PROTOCOLE OFFLINE Â· VerjoOnlyElevenProgram â€” Alerte Continue',
+    body: "L'application reste prÃªte sans connexion. RÃ©vise 10 minutes pour rÃ©ussir dÃ¨s Lundi 07 dÃ©cembre 2026 !",
+    speech: "Protocole hors-ligne opÃ©rationnel, Verjo Only Eleven Program. Tous les cours sont actifs sans connexion. Objectif examen : lundi sept dÃ©cembre deux mille vingt-six."
   }
 ];
 
@@ -348,8 +347,8 @@ async function scheduleRevisionEndTrigger(state) {
     const existing = await self.registration.getNotifications({ includeTriggered: true });
     const tag = 'verjo-revision-end-' + state.endMs;
     if (existing.some((n) => n.tag === tag)) return;
-    await self.registration.showNotification('Session de révision terminée ! ⏰', {
-      body: 'La session de révision est arrivée à son terme (vendredi à 16 h 00, heure de Madagascar).',
+    await self.registration.showNotification('Session de rÃ©vision terminÃ©e ! â�°', {
+      body: 'La session de rÃ©vision est arrivÃ©e Ã  son terme (vendredi Ã  16 h 00, heure de Madagascar).',
       icon: './pwa-192x192.png',
       badge: './pwa-192x192.png',
       sound: './pa-alert.wav',
@@ -360,7 +359,7 @@ async function scheduleRevisionEndTrigger(state) {
       data: { url: './?pa_alert=1' }
     });
   } catch {
-    // TimestampTrigger non supporté sur ce navigateur
+    // TimestampTrigger non supportÃ© sur ce navigateur
   }
 }
 
@@ -380,8 +379,8 @@ async function checkAndSendRevisionEndNotification() {
   state.endNotifSent = true;
   await setNotifState(REVISION_COUNTDOWN_KEY, state);
 
-  return self.registration.showNotification('Session de révision terminée ! ✅', {
-    body: 'La période de révision programmée jusqu’au vendredi à 16 h 00 (heure de Madagascar) est officiellement achevée.',
+  return self.registration.showNotification('Session de rÃ©vision terminÃ©e ! âœ…', {
+    body: 'La pÃ©riode de rÃ©vision programmÃ©e jusquâ€™au vendredi Ã  16 h 00 (heure de Madagascar) est officiellement achevÃ©e.',
     icon: './pwa-192x192.png',
     badge: './pwa-192x192.png',
     sound: './pa-alert.wav',
@@ -400,8 +399,8 @@ async function sendInstantInstallNotification(forceIfNotSent = true) {
   await setNotifState('installedNotifSentV10', true);
   await setNotifState('appInstalled', true);
 
-  return self.registration.showNotification('SYSTÈME PA ACTIF · VerjoOnlyElevenProgram 🚨', {
-    body: "Alertes vocales PA programmées dès 19h00 (Madagascar) puis toutes les 30 minutes jusqu'à l'examen du Lundi 07 décembre 2026 !",
+  return self.registration.showNotification('SYSTÃˆME PA ACTIF Â· VerjoOnlyElevenProgram ðŸš¨', {
+    body: "Alertes vocales PA programmÃ©es dÃ¨s 19h00 (Madagascar) puis toutes les 30 minutes jusqu'Ã  l'examen du Lundi 07 dÃ©cembre 2026 !",
     icon: './pwa-192x192.png',
     badge: './pwa-192x192.png',
     sound: './pa-alert.wav',
@@ -413,7 +412,7 @@ async function sendInstantInstallNotification(forceIfNotSent = true) {
   });
 }
 
-// Envoi d'une alerte PA toutes les 30 minutes à partir de 19h00 Madagascar (2026-12-05)
+// Envoi d'une alerte PA toutes les 30 minutes Ã  partir de 19h00 Madagascar (2026-12-05)
 async function checkAndSendHalfHourPaAlert() {
   await checkAndSendRevisionEndNotification();
   if (!(await checkNotificationPermission())) return;
@@ -429,21 +428,6 @@ async function checkAndSendHalfHourPaAlert() {
   const slotClock = formatMadaSlotClock(PA_ANCHOR_UTC_MS + currentSlot * THIRTY_MIN_MS);
 
   await setNotifState('lastPaSlotSent', currentSlot);
-  await setNotifState('lastHourlyNotifAt', now);
-
-  const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  for (const client of clients) {
-    try {
-      client.postMessage({
-        type: 'PLAY_PA_BROADCAST',
-        slotIndex: currentSlot,
-        slotClock,
-        speech: alertObj.speech
-      });
-    } catch {
-      // Ignore postMessage failure
-    }
-  }
 
   return self.registration.showNotification(`${alertObj.title} [${slotClock}]`, {
     body: alertObj.body,
@@ -462,11 +446,7 @@ async function checkAndSendHalfHourPaAlert() {
   });
 }
 
-async function checkAndSendHourlyReminder() {
-  return checkAndSendHalfHourPaAlert();
-}
-
-// Programmation de 96 déclencheurs locaux hors-ligne toutes les 30 minutes (48h d'avance) à partir de 19h00 Madagascar
+// Programmation de 96 dÃ©clencheurs locaux hors-ligne toutes les 30 minutes (48h d'avance) Ã  partir de 19h00 Madagascar
 async function scheduleUpcomingOfflineTriggers() {
   const revState = await getNotifState(REVISION_COUNTDOWN_KEY, null);
   if (revState) {
@@ -588,11 +568,7 @@ self.addEventListener('push', (event) => {
 });
 
 self.addEventListener('periodicsync', (event) => {
-  if (
-    event.tag === 'verjo-pa-30m-reminder' ||
-    event.tag === 'verjo-hourly-reminder' ||
-    event.tag === 'verjo-daily-reminder'
-  ) {
+  if (event.tag === 'verjo-pa-30m-reminder') {
     event.waitUntil(
       checkAndSendHalfHourPaAlert().then(() => scheduleUpcomingOfflineTriggers())
     );
@@ -600,11 +576,7 @@ self.addEventListener('periodicsync', (event) => {
 });
 
 self.addEventListener('sync', (event) => {
-  if (
-    event.tag === 'verjo-pa-30m-check' ||
-    event.tag === 'verjo-hourly-check' ||
-    event.tag === 'verjo-daily-check'
-  ) {
+  if (event.tag === 'verjo-pa-30m-check') {
     event.waitUntil(
       checkAndSendHalfHourPaAlert().then(() => scheduleUpcomingOfflineTriggers())
     );
@@ -648,7 +620,7 @@ self.addEventListener('message', (event) => {
       await checkAndSendHalfHourPaAlert();
       await scheduleUpcomingOfflineTriggers();
     })());
-  } else if (data.type === 'CHECK_PA_NOTIF' || data.type === 'CHECK_HOURLY_NOTIF' || data.type === 'CHECK_DAILY_NOTIF') {
+  } else if (data.type === 'CHECK_PA_NOTIF') {
     event.waitUntil((async () => {
       if (data.granted) {
         await setNotifState('notifPermissionGranted', true);
