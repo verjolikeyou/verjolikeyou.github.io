@@ -1,13 +1,19 @@
 // Service Worker 100% Hors-Ligne — Programme en 11ème (VerjoOnlyElevenProgram)
-// Compatible GitHub Pages (sous-dossier ou racine) et PWABuilder Android APK
-// Inclut : Cache Hors-Ligne (PDF + PDF.js + Assets) + Migration Offline + Notifications Horaires + Fin de Révision (Madagascar UTC+3)
+// Compatible GitHub Pages, Serveur Python local, Vite PWA et PWABuilder Android APK
+// Inclut : Cache Hors-Ligne (12 PDF Dessin + PDF.js + Audio PA ./pa-alert.wav) + Migration Offline
+// + Alertes PA toutes les 30 minutes dès 19h00 Madagascar (2026-12-05) pour l'examen du Lundi 07 décembre 2026
 
-const CACHE_NAME = 'prog-11eme-offline-v9';
+const CACHE_NAME = 'prog-11eme-offline-v10';
 const NOTIF_DB_NAME = 'verjo-eleven-notif-db';
 const NOTIF_STORE_NAME = 'state';
 const REVISION_COUNTDOWN_KEY = 'revisionCountdownV2';
+
+const THIRTY_MIN_MS = 30 * 60 * 1000;
 const ONE_HOUR_MS = 60 * 60 * 1000;
-const HOURLY_SCHEDULE_COUNT = 48; // Programme les 48 prochaines heures (1 notification / heure)
+// 19h00m00s heure de Madagascar (UTC+3) le 05 décembre 2026 = 16h00m00s UTC
+const PA_ANCHOR_UTC_MS = Date.UTC(2026, 11, 5, 16, 0, 0, 0);
+const PA_SCHEDULE_COUNT = 96; // 48 heures d'avance = 1 alerte toutes les 30 minutes
+const MADA_OFFSET_MS = 3 * 60 * 60 * 1000;
 
 // Fichiers essentiels mis en cache dès l'installation (chemins relatifs ./)
 const CORE_ASSETS = [
@@ -18,10 +24,11 @@ const CORE_ASSETS = [
   './pwa-192x192.png',
   './pwa-512x512.png',
   './pwa-maskable-512x512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './pa-alert.wav'
 ];
 
-// Tous les 12 PDF du programme (racine ./ ainsi que ./pdfs/, ./pdf/ et ./assets/aistudio/)
+// Uniquement les 12 PDF existants du programme Dessin (les PDF de référence Cours/Géométrie ne sont jamais chargés)
 const PDF_FILENAMES = [
   "carot.pdf",
   "Carot.pdf",
@@ -200,7 +207,7 @@ async function migrateOldOfflineCaches(targetCache) {
       for (const req of keys) {
         try {
           const low = req.url.split('?')[0].toLowerCase();
-          if (!low.endsWith('.pdf') && !low.includes('pdf.min.js') && !low.includes('pdf.worker.min.js')) {
+          if (!low.endsWith('.pdf') && !low.includes('pdf.min.js') && !low.includes('pdf.worker.min.js') && !low.endsWith('.wav')) {
             continue;
           }
           const already = await targetCache.match(req);
@@ -211,6 +218,8 @@ async function migrateOldOfflineCaches(targetCache) {
             if (await isValidPdfResponse(oldRes)) {
               await targetCache.put(req, oldRes);
             }
+          } else if (low.endsWith('.wav')) {
+            await targetCache.put(req, oldRes);
           } else if (await isValidScriptResponse(oldRes)) {
             await targetCache.put(req, oldRes);
           }
@@ -224,67 +233,50 @@ async function migrateOldOfflineCaches(targetCache) {
   }
 }
 
-// Messages différents qui tournent à chaque notification pour rappeler de regarder VerjoOnlyElevenProgram
-const DAILY_REMINDERS = [
+// Nouvelles alertes système PA (Public Address) toutes les 30 min — VerjoOnlyElevenProgram / Examen Lundi 07 décembre 2026
+const PA_SYSTEM_ALERTS = [
   {
-    title: 'VerjoOnlyElevenProgram — Rappel du jour 📚',
-    body: "N'oublie pas de regarder VerjoOnlyElevenProgram aujourd'hui pour réviser tes leçons !"
+    title: 'ALERTE PA · VerjoOnlyElevenProgram — Examen 07 Décembre 2026',
+    body: "Protocole de révision activé. L'examen officiel commence Lundi 07 décembre 2026. Ouvre VerjoOnlyElevenProgram maintenant.",
+    speech: "Attention. Alerte système Verjo Only Eleven Program. Protocole d'examen activé. Rappel prioritaire : l'examen commence lundi sept décembre deux mille vingt-six. Préparez vos révisions immédiatement."
   },
   {
-    title: 'VerjoOnlyElevenProgram — Exercices ✏️',
-    body: "C'est le moment de pratiquer tes exercices sur VerjoOnlyElevenProgram !"
+    title: 'SYSTÈME PA · VerjoOnlyElevenProgram — Conjugaison & Verbe Avoir',
+    body: "Cycle 30 minutes : révise « On conjugue le verbe avoir au temps présent » avant l'examen du Lundi 07 décembre 2026.",
+    speech: "Transmission haute priorité, Verjo Only Eleven Program. Vérification de conjugaison requise. Révisez le verbe avoir au temps présent et les pronoms personnels sujets. L'examen débute lundi sept décembre deux mille vingt-six."
   },
   {
-    title: 'VerjoOnlyElevenProgram — Lecture & Dictée 📖',
-    body: "As-tu relu ta lecture ou ta dictée préparée sur VerjoOnlyElevenProgram aujourd'hui ?"
+    title: 'COMMANDEMENT PA · VerjoOnlyElevenProgram — Géométrie',
+    body: "Contrôle des lignes horizontales, verticales, brisées, courbes, perpendiculaires et parallèles pour Lundi 07 décembre 2026.",
+    speech: "Alerte du module géométrie, Verjo Only Eleven Program. Contrôlez les lignes perpendiculaires et les lignes parallèles. Échéance confirmée : lundi sept décembre deux mille vingt-six."
   },
   {
-    title: 'VerjoOnlyElevenProgram — Mathématiques 🧮',
-    body: "Quelques calculs et du système métrique t'attendent dans VerjoOnlyElevenProgram !"
+    title: 'BASE PA · VerjoOnlyElevenProgram — Calcul & Arithmétique',
+    body: "Séquence soustractions et décomposition prête hors-ligne. Épreuves le Lundi 07 décembre 2026.",
+    speech: "Système d'alerte Verjo Only Eleven Program. Initialisation du module arithmétique. Entraînez-vous aux soustractions et au système métrique avant l'examen de lundi sept décembre deux mille vingt-six."
   },
   {
-    title: 'VerjoOnlyElevenProgram — Leçons de chose 🐾',
-    body: "Découvre ou relis les leçons de chose et les animaux sur VerjoOnlyElevenProgram !"
+    title: 'DÉFENSE EXAMEN · VerjoOnlyElevenProgram — Rappel 30 min',
+    body: "Compte à rebours verrouillé sur Lundi 07 décembre 2026. Chaque session de 30 minutes renforce ta maîtrise.",
+    speech: "Ici le système central Verjo Only Eleven Program. Chaque cycle de trente minutes est décisif. Maintenez votre concentration pour l'examen du lundi sept décembre deux mille vingt-six."
   },
   {
-    title: 'VerjoOnlyElevenProgram — Français 🔤',
-    body: "Révise l'orthographe, la grammaire et la conjugaison dans VerjoOnlyElevenProgram !"
+    title: 'SCAN SYSTÈME · VerjoOnlyElevenProgram — Français & Dictée',
+    body: "Vérifie l'orthographe, les articles définis et la dictée préparée avant Lundi 07 décembre 2026.",
+    speech: "Balayage de révision en cours sur Verjo Only Eleven Program. Module français : vérifiez les sons et la grammaire. L'examen officiel démarre lundi sept décembre deux mille vingt-six."
   },
   {
-    title: 'VerjoOnlyElevenProgram — Atelier Dessin 🎨',
-    body: "Envie de dessiner et d'apprendre en t'amusant ? Ouvre VerjoOnlyElevenProgram !"
+    title: 'STATION PA · VerjoOnlyElevenProgram — Leçons de Chose & Anglais',
+    body: "Passe en revue les animaux et les salutations en anglais. Examen Lundi 07 décembre 2026.",
+    speech: "Annonce générale Verjo Only Eleven Program. Modules anglais et leçons de chose en attente de validation. Préparez-vous pour lundi sept décembre deux mille vingt-six."
   },
   {
-    title: 'VerjoOnlyElevenProgram — Hors-ligne 📲',
-    body: "Même sans internet, VerjoOnlyElevenProgram est prêt pour ta petite révision du jour !"
-  },
-  {
-    title: 'VerjoOnlyElevenProgram — Champion du jour 🏆',
-    body: "5 minutes sur VerjoOnlyElevenProgram suffisent pour garder ton avance en 11ème !"
-  },
-  {
-    title: 'VerjoOnlyElevenProgram — Méthode Boscher ✨',
-    body: "Passe faire un tour sur VerjoOnlyElevenProgram et choisis ta leçon du jour !"
-  },
-  {
-    title: 'VerjoOnlyElevenProgram — Conjugaison ✍️',
-    body: "Révise le verbe avoir au présent et les pronoms personnels sur VerjoOnlyElevenProgram !"
-  },
-  {
-    title: 'VerjoOnlyElevenProgram — Soustractions 📐',
-    body: "Entraîne-toi sur les soustractions avec et sans retenue dans VerjoOnlyElevenProgram !"
-  },
-  {
-    title: 'VerjoOnlyElevenProgram — Articles définis 📝',
-    body: "N'oublie pas le, la, l' et les sur VerjoOnlyElevenProgram !"
-  },
-  {
-    title: 'VerjoOnlyElevenProgram — Révision Express ⭐',
-    body: "Un petit coup d'oeil sur VerjoOnlyElevenProgram aujourd'hui pour tout retenir !"
+    title: 'PROTOCOLE OFFLINE · VerjoOnlyElevenProgram — Alerte Continue',
+    body: "L'application reste prête sans connexion. Révise 10 minutes pour réussir dès Lundi 07 décembre 2026 !",
+    speech: "Protocole hors-ligne opérationnel, Verjo Only Eleven Program. Tous les cours sont actifs sans connexion. Objectif examen : lundi sept décembre deux mille vingt-six."
   }
 ];
 
-// Helpers IndexedDB (fonctionne 100% hors-ligne même quand l'application est fermée)
 function openNotifDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(NOTIF_DB_NAME, 1);
@@ -327,23 +319,16 @@ async function setNotifState(key, value) {
   }
 }
 
-function getTodayKey(date = new Date()) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+function getSlotIndex(utcMs = Date.now()) {
+  if (utcMs < PA_ANCHOR_UTC_MS) return -1;
+  return Math.floor((utcMs - PA_ANCHOR_UTC_MS) / THIRTY_MIN_MS);
 }
 
-function getHourKey(date = new Date()) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  const h = String(date.getHours()).padStart(2, '0');
-  return `${y}-${m}-${d}-${h}`;
-}
-
-function getHourIndex(date = new Date()) {
-  return Math.floor(date.getTime() / ONE_HOUR_MS);
+function formatMadaSlotClock(utcMs) {
+  const d = new Date(utcMs + MADA_OFFSET_MS);
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  return `${hh}h${mm}`;
 }
 
 async function checkNotificationPermission() {
@@ -353,7 +338,6 @@ async function checkNotificationPermission() {
   return await getNotifState('notifPermissionGranted', false);
 }
 
-// Notification et synchronisation hors-ligne pour la fin du compte à rebours de révision (Vendredi 16h00 Madagascar)
 async function scheduleRevisionEndTrigger(state) {
   if (!state || !Number.isFinite(state.endMs)) return;
   if (state.completed || state.endNotifSent || Date.now() >= state.endMs) return;
@@ -368,11 +352,12 @@ async function scheduleRevisionEndTrigger(state) {
       body: 'La session de révision est arrivée à son terme (vendredi à 16 h 00, heure de Madagascar).',
       icon: './pwa-192x192.png',
       badge: './pwa-192x192.png',
+      sound: './pa-alert.wav',
       tag,
       renotify: true,
-      vibrate: [200, 100, 200],
+      vibrate: [220, 90, 220, 90, 420],
       showTrigger: new TimestampTrigger(state.endMs),
-      data: { url: './' }
+      data: { url: './?pa_alert=1' }
     });
   } catch {
     // TimestampTrigger non supporté sur ce navigateur
@@ -399,87 +384,89 @@ async function checkAndSendRevisionEndNotification() {
     body: 'La période de révision programmée jusqu’au vendredi à 16 h 00 (heure de Madagascar) est officiellement achevée.',
     icon: './pwa-192x192.png',
     badge: './pwa-192x192.png',
+    sound: './pa-alert.wav',
     tag: 'verjo-revision-end-' + state.endMs,
     renotify: true,
-    vibrate: [200, 100, 200],
-    data: { url: './' }
+    vibrate: [220, 90, 220, 90, 420],
+    data: { url: './?pa_alert=1' }
   });
 }
 
-// Notification instantanée lors de la première installation de l'application
 async function sendInstantInstallNotification(forceIfNotSent = true) {
   if (!(await checkNotificationPermission())) return;
-  const alreadySent = await getNotifState('installedNotifSent', false);
+  const alreadySent = await getNotifState('installedNotifSentV10', false);
   if (alreadySent && forceIfNotSent) return;
 
-  const now = Date.now();
-  await setNotifState('installedNotifSent', true);
+  await setNotifState('installedNotifSentV10', true);
   await setNotifState('appInstalled', true);
-  await setNotifState('lastHourlyNotifAt', now);
-  await setNotifState('lastHourKey', getHourKey());
 
-  return self.registration.showNotification('VerjoOnlyElevenProgram installé ! 🎉', {
-    body: "Bravo ! L'application VerjoOnlyElevenProgram est installée. Tu recevras un rappel différent chaque heure, même hors-ligne !",
+  return self.registration.showNotification('SYSTÈME PA ACTIF · VerjoOnlyElevenProgram 🚨', {
+    body: "Alertes vocales PA programmées dès 19h00 (Madagascar) puis toutes les 30 minutes jusqu'à l'examen du Lundi 07 décembre 2026 !",
     icon: './pwa-192x192.png',
     badge: './pwa-192x192.png',
-    tag: 'verjo-first-install',
+    sound: './pa-alert.wav',
+    tag: 'verjo-pa-system-armed',
     renotify: true,
-    vibrate: [200, 100, 200],
-    data: { url: './' }
+    requireInteraction: true,
+    vibrate: [220, 90, 220, 90, 420],
+    data: { url: './?pa_alert=1', slotIndex: 0, speech: PA_SYSTEM_ALERTS[0].speech }
   });
 }
 
-// Envoi d'une notification différente chaque heure (même fermé et offline, si installé & accepté)
-async function checkAndSendHourlyReminder() {
+// Envoi d'une alerte PA toutes les 30 minutes à partir de 19h00 Madagascar (2026-12-05)
+async function checkAndSendHalfHourPaAlert() {
   await checkAndSendRevisionEndNotification();
-
   if (!(await checkNotificationPermission())) return;
 
-  const isInstalled = await getNotifState('appInstalled', false);
-  if (!isInstalled) return;
-
   const now = Date.now();
-  const currentHourKey = getHourKey();
-  const lastHourKey = await getNotifState('lastHourKey', '');
-  const lastHourlyAt = await getNotifState('lastHourlyNotifAt', 0);
+  if (now < PA_ANCHOR_UTC_MS) return;
 
-  if (lastHourKey === currentHourKey) return;
-  if (lastHourlyAt && now - lastHourlyAt < ONE_HOUR_MS) return;
+  const currentSlot = getSlotIndex(now);
+  const lastSlot = await getNotifState('lastPaSlotSent', -1);
+  if (currentSlot <= lastSlot) return;
 
-  const savedHourlyIndex = await getNotifState('hourlyIndex', null);
-  const savedDailyIndex = await getNotifState('dailyIndex', getHourIndex());
-  const rawIndex = Number.isInteger(savedHourlyIndex)
-    ? savedHourlyIndex
-    : Number.isInteger(savedDailyIndex)
-      ? savedDailyIndex
-      : getHourIndex();
+  const alertObj = PA_SYSTEM_ALERTS[((currentSlot % PA_SYSTEM_ALERTS.length) + PA_SYSTEM_ALERTS.length) % PA_SYSTEM_ALERTS.length];
+  const slotClock = formatMadaSlotClock(PA_ANCHOR_UTC_MS + currentSlot * THIRTY_MIN_MS);
 
-  const index = ((rawIndex % DAILY_REMINDERS.length) + DAILY_REMINDERS.length) % DAILY_REMINDERS.length;
-  const reminder = DAILY_REMINDERS[index];
-  const nextIndex = (index + 1) % DAILY_REMINDERS.length;
-
+  await setNotifState('lastPaSlotSent', currentSlot);
   await setNotifState('lastHourlyNotifAt', now);
-  await setNotifState('lastHourKey', currentHourKey);
-  await setNotifState('lastDailyDate', getTodayKey());
-  await setNotifState('hourlyIndex', nextIndex);
-  await setNotifState('dailyIndex', nextIndex);
 
-  return self.registration.showNotification(reminder.title, {
-    body: reminder.body,
+  const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  for (const client of clients) {
+    try {
+      client.postMessage({
+        type: 'PLAY_PA_BROADCAST',
+        slotIndex: currentSlot,
+        slotClock,
+        speech: alertObj.speech
+      });
+    } catch {
+      // Ignore postMessage failure
+    }
+  }
+
+  return self.registration.showNotification(`${alertObj.title} [${slotClock}]`, {
+    body: alertObj.body,
     icon: './pwa-192x192.png',
     badge: './pwa-192x192.png',
-    tag: 'verjo-hourly-reminder-' + currentHourKey,
+    sound: './pa-alert.wav',
+    tag: `verjo-pa-30m-${currentSlot}`,
     renotify: true,
-    vibrate: [150, 80, 150],
-    data: { url: './' }
+    requireInteraction: true,
+    vibrate: [220, 90, 220, 90, 450],
+    data: {
+      url: `./?pa_alert=1&slot=${currentSlot}`,
+      slotIndex: currentSlot,
+      speech: alertObj.speech
+    }
   });
 }
 
-async function checkAndSendDailyReminder() {
-  return checkAndSendHourlyReminder();
+async function checkAndSendHourlyReminder() {
+  return checkAndSendHalfHourPaAlert();
 }
 
-// Programmation de déclencheurs locaux hors-ligne (TimestampTrigger si supporté) toutes les 1 heure (48h d'avance)
+// Programmation de 96 déclencheurs locaux hors-ligne toutes les 30 minutes (48h d'avance) à partir de 19h00 Madagascar
 async function scheduleUpcomingOfflineTriggers() {
   const revState = await getNotifState(REVISION_COUNTDOWN_KEY, null);
   if (revState) {
@@ -489,47 +476,47 @@ async function scheduleUpcomingOfflineTriggers() {
   if (!(await checkNotificationPermission())) return;
   if (typeof TimestampTrigger === 'undefined') return;
 
-  const isInstalled = await getNotifState('appInstalled', false);
-  if (!isInstalled) return;
-
   try {
     const existing = await self.registration.getNotifications({ includeTriggered: true });
     const existingTags = new Set(existing.map((n) => n.tag));
-    const lastHourlyAt = await getNotifState('lastHourlyNotifAt', 0);
-    const baseHour = getHourIndex();
+    const now = Date.now();
+    const firstFutureSlot = now <= PA_ANCHOR_UTC_MS
+      ? 0
+      : Math.floor((now - PA_ANCHOR_UTC_MS) / THIRTY_MIN_MS) + 1;
 
-    for (let offset = 1; offset <= HOURLY_SCHEDULE_COUNT; offset++) {
-      const target = new Date();
-      target.setMinutes(0, 0, 0);
-      target.setHours(target.getHours() + offset);
+    for (let i = 0; i < PA_SCHEDULE_COUNT; i++) {
+      const slotIndex = firstFutureSlot + i;
+      const fireAtMs = PA_ANCHOR_UTC_MS + slotIndex * THIRTY_MIN_MS;
+      if (fireAtMs <= now + 5000) continue;
 
-      if (lastHourlyAt && target.getTime() - lastHourlyAt < ONE_HOUR_MS / 2) {
-        continue;
-      }
+      const tag = `verjo-pa-30m-${slotIndex}`;
+      if (existingTags.has(tag)) continue;
 
-      const hourKey = getHourKey(target);
-      const tag = `verjo-scheduled-${hourKey}`;
+      const alertObj = PA_SYSTEM_ALERTS[slotIndex % PA_SYSTEM_ALERTS.length];
+      const slotClock = formatMadaSlotClock(fireAtMs);
 
-      if (!existingTags.has(tag)) {
-        const msg = DAILY_REMINDERS[(baseHour + offset) % DAILY_REMINDERS.length];
-        await self.registration.showNotification(msg.title, {
-          body: msg.body,
-          icon: './pwa-192x192.png',
-          badge: './pwa-192x192.png',
-          tag,
-          renotify: true,
-          vibrate: [150, 80, 150],
-          showTrigger: new TimestampTrigger(target.getTime()),
-          data: { url: './' }
-        });
-      }
+      await self.registration.showNotification(`${alertObj.title} [${slotClock}]`, {
+        body: alertObj.body,
+        icon: './pwa-192x192.png',
+        badge: './pwa-192x192.png',
+        sound: './pa-alert.wav',
+        tag,
+        renotify: true,
+        requireInteraction: true,
+        vibrate: [220, 90, 220, 90, 450],
+        showTrigger: new TimestampTrigger(fireAtMs),
+        data: {
+          url: `./?pa_alert=1&slot=${slotIndex}`,
+          slotIndex,
+          speech: alertObj.speech
+        }
+      });
     }
   } catch {
     // TimestampTrigger non disponible sur ce navigateur
   }
 }
 
-// Installation : mise en cache immédiate de tous les fichiers + PDF + PDF.js
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
@@ -541,7 +528,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activation : migration des PDF/JS déjà en cache, nettoyage des anciens caches et notifications
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const targetCache = await caches.open(CACHE_NAME);
@@ -555,25 +541,24 @@ self.addEventListener('activate', (event) => {
     await self.clients.claim();
 
     const alreadyInstalled = await getNotifState('appInstalled', false);
+    const permGranted = await checkNotificationPermission();
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const hasClients = clients && clients.length > 0;
-    if (alreadyInstalled || hasClients) {
-      await sendInstantInstallNotification(true);
+    if (alreadyInstalled || permGranted || (clients && clients.length > 0)) {
       await checkAndSendRevisionEndNotification();
+      await checkAndSendHalfHourPaAlert();
       await scheduleUpcomingOfflineTriggers();
     }
   })());
 });
 
-// Réception de messages Push
 self.addEventListener('push', (event) => {
   event.waitUntil((async () => {
     if (!(await checkNotificationPermission())) return;
-
-    const reminder = DAILY_REMINDERS[getHourIndex() % DAILY_REMINDERS.length];
-    let title = reminder.title;
-    let body = reminder.body;
-    let url = './';
+    const slot = Math.max(0, getSlotIndex(Date.now()));
+    const alertObj = PA_SYSTEM_ALERTS[slot % PA_SYSTEM_ALERTS.length];
+    let title = alertObj.title;
+    let body = alertObj.body;
+    let url = `./?pa_alert=1&slot=${slot}`;
 
     if (event.data) {
       try {
@@ -587,49 +572,61 @@ self.addEventListener('push', (event) => {
       }
     }
 
-    await setNotifState('lastHourlyNotifAt', Date.now());
-    await setNotifState('lastHourKey', getHourKey());
-
+    await setNotifState('lastPaSlotSent', slot);
     await self.registration.showNotification(title, {
       body,
       icon: './pwa-192x192.png',
       badge: './pwa-192x192.png',
-      tag: 'verjo-push-' + getHourKey(),
+      sound: './pa-alert.wav',
+      tag: 'verjo-pa-push-' + slot,
       renotify: true,
-      vibrate: [200, 100, 200],
-      data: { url }
+      requireInteraction: true,
+      vibrate: [220, 90, 220, 90, 450],
+      data: { url, slotIndex: slot, speech: alertObj.speech }
     });
   })());
 });
 
-// Synchronisation périodique en arrière-plan
 self.addEventListener('periodicsync', (event) => {
-  if (event.tag === 'verjo-hourly-reminder' || event.tag === 'verjo-daily-reminder') {
+  if (
+    event.tag === 'verjo-pa-30m-reminder' ||
+    event.tag === 'verjo-hourly-reminder' ||
+    event.tag === 'verjo-daily-reminder'
+  ) {
     event.waitUntil(
-      checkAndSendHourlyReminder().then(() => scheduleUpcomingOfflineTriggers())
+      checkAndSendHalfHourPaAlert().then(() => scheduleUpcomingOfflineTriggers())
     );
   }
 });
 
-// Background Sync fallback
 self.addEventListener('sync', (event) => {
-  if (event.tag === 'verjo-hourly-check' || event.tag === 'verjo-daily-check') {
+  if (
+    event.tag === 'verjo-pa-30m-check' ||
+    event.tag === 'verjo-hourly-check' ||
+    event.tag === 'verjo-daily-check'
+  ) {
     event.waitUntil(
-      checkAndSendHourlyReminder().then(() => scheduleUpcomingOfflineTriggers())
+      checkAndSendHalfHourPaAlert().then(() => scheduleUpcomingOfflineTriggers())
     );
   }
 });
 
-// Clic sur une notification
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || './';
+  const notifData = event.notification.data || {};
+  const targetUrl = notifData.url || './?pa_alert=1';
 
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {
       for (const client of clientList) {
         if ('focus' in client) {
-          return client.focus();
+          await client.focus();
+          client.postMessage({
+            type: 'PLAY_PA_BROADCAST',
+            slotIndex: notifData.slotIndex || 0,
+            speech: notifData.speech || PA_SYSTEM_ALERTS[0].speech
+          });
+          return;
         }
       }
       if (self.clients.openWindow) {
@@ -639,28 +636,19 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// Communication avec la page
 self.addEventListener('message', (event) => {
   const data = event.data || {};
-  if (data.type === 'APP_INSTALLED') {
-    event.waitUntil((async () => {
-      await setNotifState('appInstalled', true);
-      if (data.granted) {
-        await setNotifState('notifPermissionGranted', true);
-      }
-      await sendInstantInstallNotification(true);
-      await scheduleUpcomingOfflineTriggers();
-    })());
-  } else if (data.type === 'NOTIF_PERMISSION_GRANTED') {
+  if (data.type === 'APP_INSTALLED' || data.type === 'NOTIF_PERMISSION_GRANTED' || data.type === 'ACTIVATE_PA_ALERTS') {
     event.waitUntil((async () => {
       await setNotifState('notifPermissionGranted', true);
-      if (data.installed) {
+      if (data.installed || data.type === 'APP_INSTALLED') {
         await setNotifState('appInstalled', true);
       }
-      await sendInstantInstallNotification(true);
+      await sendInstantInstallNotification(false);
+      await checkAndSendHalfHourPaAlert();
       await scheduleUpcomingOfflineTriggers();
     })());
-  } else if (data.type === 'CHECK_HOURLY_NOTIF' || data.type === 'CHECK_DAILY_NOTIF') {
+  } else if (data.type === 'CHECK_PA_NOTIF' || data.type === 'CHECK_HOURLY_NOTIF' || data.type === 'CHECK_DAILY_NOTIF') {
     event.waitUntil((async () => {
       if (data.granted) {
         await setNotifState('notifPermissionGranted', true);
@@ -668,7 +656,7 @@ self.addEventListener('message', (event) => {
       if (data.installed) {
         await setNotifState('appInstalled', true);
       }
-      await checkAndSendHourlyReminder();
+      await checkAndSendHalfHourPaAlert();
       await scheduleUpcomingOfflineTriggers();
     })());
   } else if (data.type === 'SYNC_REVISION_COUNTDOWN') {
@@ -690,13 +678,12 @@ self.addEventListener('message', (event) => {
       const cache = await caches.open(CACHE_NAME);
       const urls = Array.isArray(data.urls) && data.urls.length
         ? data.urls
-        : [...PDF_ASSETS, ...PDFJS_ASSETS];
+        : [...CORE_ASSETS, ...PDF_ASSETS, ...PDFJS_ASSETS];
       await Promise.allSettled(urls.map((u) => cacheAssetSafely(cache, u)));
     })());
   }
 });
 
-// Interception des requêtes : Cache-First 100% hors-ligne (PDF + PDF.js + Assets locaux)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -710,7 +697,7 @@ self.addEventListener('fetch', (event) => {
 
   if (isSameOrigin && event.request.mode === 'navigate') {
     event.waitUntil(
-      checkAndSendHourlyReminder().then(() => scheduleUpcomingOfflineTriggers())
+      checkAndSendHalfHourPaAlert().then(() => scheduleUpcomingOfflineTriggers())
     );
 
     event.respondWith(
