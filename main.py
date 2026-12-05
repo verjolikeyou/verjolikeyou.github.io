@@ -1779,7 +1779,7 @@ BASE_TEMPLATE = """
         }
         localStorage.setItem(PA_AUTO_ENABLED_KEY, "1");
         updatePaBanner();
-        broadcastPaVoice(PA_SCRIPTS[0], 0);
+        // Pas de voix immédiate à l’activation : la diffusion automatique reste calée sur 30 minutes.
       }
 
       function initOrUpdatePaBanner() {
@@ -7761,5 +7761,6 @@ def page_ex_met_5_metres():
 # POINT D'ENTRÉE DU SERVEUR FLASK
 # =============================================================================
 if __name__ == "__main__":
-    demarrer_gardien_pa_madagascar()
+    # La voix est diffusée par le navigateur sur le haut-parleur de l’appareil client.
+    # Ne pas démarrer un second daemon audio sur le serveur (risque de doublon).
     app.run(host="0.0.0.0", port=5000, debug=False)
