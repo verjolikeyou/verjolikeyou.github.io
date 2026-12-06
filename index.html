@@ -15,7 +15,147 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <style>* { box-sizing: border-box; margin: 0; padding: 0; } body { font-family: Arial, Helvetica, sans-serif; background: linear-gradient(180deg, #E0F7FA 0%, #FFF9C4 60%, #FFE0B2 100%); min-height: 100vh; color: #2D3748; display: flex; justify-content: center; align-items: flex-start; padding: 15px; } .container, .app-container { width: 100%; max-width: 760px; background: rgba(255, 255, 255, 0.96); border: 3px solid #80DEEA; border-radius: 24px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12); padding: 22px; position: relative; overflow: hidden; } h1.titre-principal { color: #D90429; font-size: 24px; font-weight: 800; text-align: center; margin-bottom: 16px; line-height: 1.35; } .sous-titre-selection { display: block; font-size: 17px; color: #475569; font-weight: bold; margin-top: 4px; } .badge-date { display: inline-block; background: #4361EE; color: #ffffff; font-size: 14px; font-weight: bold; padding: 6px 18px; border-radius: 12px; margin-bottom: 12px; text-align: center; } .titre-lecon { color: #FF2E93; font-size: 19px; font-weight: 800; text-align: center; margin-bottom: 16px; } /* Cadre interne avec coins arrondis et bordure turquoise */ .cadre-menu { border: 3px solid #80DEEA; border-radius: 20px; padding: 16px; background: rgba(255, 255, 255, 0.5); margin-bottom: 10px; } /* Boutons 3D Bleus */ .btn-bleu { display: block; width: 100%; background-color: #4CC9F0; color: #ffffff; font-family: inherit; font-size: 16px; font-weight: bold; text-align: center; text-decoration: none; border-radius: 14px; border: 3px solid #4361EE; border-bottom: 5px solid #3A0CA3; padding: 10px 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.12s ease-in-out; user-select: none; } .btn-bleu:hover { background-color: #38B6FF; border-color: #3A0CA3; } .btn-bleu.selected, .btn-bleu:checked { background-color: #7209B7 !important; border-color: #560FA0 !important; border-bottom: 5px solid #3A0CA3 !important; color: #ffffff !important; } .btn-bleu:active { border-bottom-width: 2px; transform: translateY(3px); } /* Boutons 3D Rouges / Corail */ .btn-corail { display: block; width: 100%; background-color: #FF6B6B; color: #ffffff; font-family: inherit; font-size: 17px; font-weight: bold; text-align: center; text-decoration: none; border-radius: 14px; border: 3px solid #E63946; border-bottom: 5px solid #B71C1C; padding: 12px 14px; margin-bottom: 12px; cursor: pointer; transition: all 0.12s ease-in-out; } .btn-corail:hover { background-color: #FA5252; border-color: #B71C1C; } .btn-corail:active { border-bottom-width: 2px; transform: translateY(3px); } /* Boutons 3D Roses */ .btn-rose { display: block; width: 100%; background-color: #F0F2F5; color: #FF2E93; font-family: inherit; font-size: 15px; font-weight: 800; text-align: center; text-decoration: none; border: 3px solid #FF2E93; border-bottom: 5px solid #C40058; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; transition: all 0.12s ease-in-out; user-select: none; } .btn-rose:hover { background-color: #E5E9F0; color: #FF0040; border-color: #FF0040; border-bottom-color: #B3002D; } .btn-rose.selected { background-color: #FF2E93 !important; color: #ffffff !important; border-color: #C40058 !important; border-bottom: 5px solid #85003A !important; } .btn-rose:active { border-bottom-width: 2px; transform: translateY(3px); } /* Bouton 3D Jaune-Vert "Choose" */ .btn-choose { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background-color: #FFF3BF; border: 3px solid #FFD43B; border-bottom: 6px solid #FAB005; border-radius: 16px; padding: 10px 16px; color: #2B8A3E; font-family: Arial, Helvetica, sans-serif; font-size: 19px; font-weight: bold; text-decoration: none; cursor: pointer; transition: all 0.15s ease-in-out; margin-top: 6px; margin-bottom: 8px; } .btn-choose:hover { background-color: #FFE066; border-color: #FCC419; border-bottom: 6px solid #F59F00; } .btn-choose:active { background-color: #FFD43B; border-bottom-width: 2px; transform: translateY(4px); } /* Bouton Retour Gris */ .btn-retour { display: block; width: 100%; background-color: #6C757D; color: #ffffff; font-size: 15px; font-weight: bold; text-decoration: none; border-radius: 12px; border: none; padding: 9px 18px; margin-top: 8px; text-align: center; cursor: pointer; transition: background 0.2s; } .btn-retour:hover { background-color: #5A6268; } .cadre-contenu { background: linear-gradient(135deg, #FFF6F6 0%, #F0F4FF 100%); border: 2px solid #80DEEA; border-radius: 18px; padding: 16px; margin-bottom: 16px; line-height: 1.8; font-size: 15px; } /* Rendu Feuille de Cahier Séyès */ .cahier-seyes { background-color: #FFFFFF; background-image: linear-gradient(to right, transparent 65px, #EF4444 65px, #EF4444 67px, transparent 67px), linear-gradient(#E2E8F0 1px, transparent 1px), linear-gradient(90deg, #E2E8F0 1px, transparent 1px); background-size: 100% 100%, 22px 22px, 22px 22px; border: 3px solid #80DEEA; border-radius: 16px; padding: 20px 20px 20px 80px; margin-bottom: 16px; overflow-x: auto; } .cahier-ligne-texte { color: #1E3A8A; font-weight: bold; font-size: 16px; margin-bottom: 12px; } .dessin-wrapper { display: flex; align-items: stretch; gap: 10px; } .ruban-cote { width: 45px; background: #FFF0F5; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: space-around; font-size: 18px; padding: 10px 0; user-select: none; } .dessin-contenu { flex: 1; background: #ffffff; border: 3px solid #F97316; border-radius: 16px; padding: 16px; } table.table-calc { width: 100%; border-collapse: separate; border-spacing: 10px; font-family: 'Courier New', Courier, monospace; font-size: 16px; font-weight: bold; } table.table-calc td { background: #ffffff; border: 2px solid #80DEEA; border-radius: 12px; padding: 12px; text-align: center; vertical-align: top; } .loader-ring { display: inline-block; position: relative; width: 100px; height: 100px; margin: 16px auto; } .loader-ring div { box-sizing: border-box; display: block; position: absolute; width: 80px; height: 80px; margin: 10px; border: 8px solid #4361EE; border-radius: 50%; animation: ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; border-color: #4361EE transparent transparent transparent; } .loader-ring div:nth-child(1) { animation-delay: -0.45s; } .loader-ring div:nth-child(2) { animation-delay: -0.3s; } .loader-ring div:nth-child(3) { animation-delay: -0.15s; } @keyframes ring { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } } .scroll-vertical { max-height: 440px; overflow-y: auto; padding-right: 6px; margin-bottom: 12px; } .scroll-vertical::-webkit-scrollbar { width: 8px; } .scroll-vertical::-webkit-scrollbar-thumb { background-color: #80DEEA; border-radius: 8px; } @media (max-width: 480px) { .app-container { padding: 14px; border-radius: 20px; } .ruban-cote { display: none; } } .pdf-viewer-box { margin-bottom: 16px; border: 2px dashed #4361EE; border-radius: 14px; background: #F8FAFC; padding: 12px; } .pdf-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; } .pdf-title { font-size: 15px; font-weight: 800; color: #1E293B; } .pdf-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .pdf-btn { background: #FFFFFF; border: 2px solid #CBD5E1; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 800; color: #1E293B; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; } .pdf-btn:hover { background: #F1F5F9; border-color: #64748B; } .pdf-zoom-label { font-size: 13px; font-weight: 800; color: #475569; min-width: 44px; text-align: center; } .pdf-status { font-size: 13px; font-weight: bold; color: #475569; padding: 8px 4px; text-align: center; } .pdf-pages { display: flex; flex-direction: column; gap: 12px; align-items: center; } .pdf-page-wrap { width: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center; overflow-x: auto; } .pdf-page-wrap canvas { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; } .pdf-page-num { font-size: 12px; font-weight: bold; color: #64748B; margin-top: 6px; } .pdf-error-box { background: #FFFBEB; border: 2px dashed #F59E0B; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #92400E; line-height: 1.5; } .pdf-page-wrap canvas { max-width: 100%; height: auto !important; display: block; margin: 0 auto; border-radius: 6px; } .pdf-modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92); z-index: 9999; display: flex; flex-direction: column; padding: 10px; } .pdf-modal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; } .pdf-modal-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; align-items: center; padding-bottom: 20px; } .pdf-modal-body .pdf-page-wrap { max-width: 900px; } .revision-countdown-reserved { margin: 0 0 16px 0; } .revision-countdown-card { background: linear-gradient(135deg, #EEF2FF 0%, #E0F7FA 55%, #FFF9DB 100%); border: 3px solid #4361EE; border-radius: 18px; padding: 14px; box-shadow: 0 4px 14px rgba(67, 97, 238, 0.14); text-align: center; overflow-wrap: break-word; } .revision-countdown-badge { display: inline-block; background: #3A0CA3; color: #FFFFFF; font-size: 12px; font-weight: 800; letter-spacing: 0.3px; padding: 5px 14px; border-radius: 999px; margin-bottom: 10px; } .revision-countdown-phrase { font-size: 14px; line-height: 1.6; color: #1E293B; font-weight: 600; margin-bottom: 10px; } .revision-countdown-clock { font-size: 13px; font-weight: 800; color: #0F766E; background: rgba(255, 255, 255, 0.9); border: 1.5px solid #99F6E4; border-radius: 10px; padding: 5px 12px; display: inline-block; margin-bottom: 12px; font-variant-numeric: tabular-nums; } .revision-countdown-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 420px; margin: 0 auto; } .revision-countdown-unit { background: #FFFFFF; border: 2px solid #80DEEA; border-bottom: 4px solid #4CC9F0; border-radius: 12px; padding: 8px 4px; } .revision-countdown-unit--sec { border-color: #FF2E93; border-bottom-color: #C40058; background: #FFF0F6; } .revision-countdown-val { display: block; font-size: 20px; font-weight: 800; color: #1E3A8A; line-height: 1.15; font-variant-numeric: tabular-nums; } .revision-countdown-unit--sec .revision-countdown-val { color: #D90429; transition: transform 0.14s ease; } .revision-countdown-unit--sec .revision-countdown-val.tick-pulse { transform: scale(1.1); } .revision-countdown-lbl { display: block; font-size: 10.5px; font-weight: 800; color: #475569; text-transform: uppercase; margin-top: 3px; } @media (max-width: 420px) { .revision-countdown-card { padding: 11px 10px; } .revision-countdown-phrase { font-size: 13px; } .revision-countdown-grid { gap: 6px; } .revision-countdown-val { font-size: 18px; } .revision-countdown-lbl { font-size: 9.5px; } }.pa-command-card { background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #1E1B4B 100%); border: 3px solid #38BDF8; border-radius: 18px; padding: 14px; margin: 0 0 16px 0; color: #F8FAFC; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25); } .pa-command-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; } .pa-command-title { font-size: 14px; font-weight: 800; color: #38BDF8; } .pa-command-exam { font-size: 12px; font-weight: 800; background: #D90429; color: #FFFFFF; padding: 4px 10px; border-radius: 999px; } .pa-command-info { font-size: 13px; line-height: 1.55; color: #E2E8F0; margin-bottom: 10px; } .pa-command-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; } .pa-command-stat { background: rgba(15, 23, 42, 0.72); border: 1.5px solid #334155; border-radius: 12px; padding: 8px 10px; font-size: 12px; font-variant-numeric: tabular-nums; } .pa-command-stat strong { display: block; color: #7DD3FC; font-size: 14px; margin-top: 2px; } .pa-command-actions { display: flex; flex-wrap: wrap; gap: 8px; } .pa-btn-test { flex: 1 1 180px; background: linear-gradient(135deg, #0284C7 0%, #4361EE 100%); color: #FFFFFF; border: 2px solid #7DD3FC; border-bottom: 4px solid #1E3A8A; border-radius: 12px; padding: 9px 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .pa-btn-notif { flex: 1 1 180px; background: linear-gradient(135deg, #DB2777 0%, #9333EA 100%); color: #FFFFFF; border: 2px solid #F9A8D4; border-bottom: 4px solid #701A75; border-radius: 12px; padding: 9px 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .pa-transcript-box { margin-top: 10px; background: rgba(2, 6, 23, 0.78); border: 1px solid #38BDF8; border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #BAE6FD; line-height: 1.5; }</style>
+  <style>* { box-sizing: border-box; margin: 0; padding: 0; } body { font-family: Arial, Helvetica, sans-serif; background: linear-gradient(180deg, #E0F7FA 0%, #FFF9C4 60%, #FFE0B2 100%); min-height: 100vh; color: #2D3748; display: flex; justify-content: center; align-items: flex-start; padding: 15px; } .container, .app-container { width: 100%; max-width: 760px; background: rgba(255, 255, 255, 0.96); border: 3px solid #80DEEA; border-radius: 24px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12); padding: 22px; position: relative; overflow: hidden; } h1.titre-principal { color: #D90429; font-size: 24px; font-weight: 800; text-align: center; margin-bottom: 16px; line-height: 1.35; } .sous-titre-selection { display: block; font-size: 17px; color: #475569; font-weight: bold; margin-top: 4px; } .badge-date { display: inline-block; background: #4361EE; color: #ffffff; font-size: 14px; font-weight: bold; padding: 6px 18px; border-radius: 12px; margin-bottom: 12px; text-align: center; } .titre-lecon { color: #FF2E93; font-size: 19px; font-weight: 800; text-align: center; margin-bottom: 16px; } /* Cadre interne avec coins arrondis et bordure turquoise */ .cadre-menu { border: 3px solid #80DEEA; border-radius: 20px; padding: 16px; background: rgba(255, 255, 255, 0.5); margin-bottom: 10px; } /* Boutons 3D Bleus */ .btn-bleu { display: block; width: 100%; background-color: #4CC9F0; color: #ffffff; font-family: inherit; font-size: 16px; font-weight: bold; text-align: center; text-decoration: none; border-radius: 14px; border: 3px solid #4361EE; border-bottom: 5px solid #3A0CA3; padding: 10px 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.12s ease-in-out; user-select: none; } .btn-bleu:hover { background-color: #38B6FF; border-color: #3A0CA3; } .btn-bleu.selected, .btn-bleu:checked { background-color: #7209B7 !important; border-color: #560FA0 !important; border-bottom: 5px solid #3A0CA3 !important; color: #ffffff !important; } .btn-bleu:active { border-bottom-width: 2px; transform: translateY(3px); } /* Boutons 3D Rouges / Corail */ .btn-corail { display: block; width: 100%; background-color: #FF6B6B; color: #ffffff; font-family: inherit; font-size: 17px; font-weight: bold; text-align: center; text-decoration: none; border-radius: 14px; border: 3px solid #E63946; border-bottom: 5px solid #B71C1C; padding: 12px 14px; margin-bottom: 12px; cursor: pointer; transition: all 0.12s ease-in-out; } .btn-corail:hover { background-color: #FA5252; border-color: #B71C1C; } .btn-corail:active { border-bottom-width: 2px; transform: translateY(3px); } /* Boutons 3D Roses */ .btn-rose { display: block; width: 100%; background-color: #F0F2F5; color: #FF2E93; font-family: inherit; font-size: 15px; font-weight: 800; text-align: center; text-decoration: none; border: 3px solid #FF2E93; border-bottom: 5px solid #C40058; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; transition: all 0.12s ease-in-out; user-select: none; } .btn-rose:hover { background-color: #E5E9F0; color: #FF0040; border-color: #FF0040; border-bottom-color: #B3002D; } .btn-rose.selected { background-color: #FF2E93 !important; color: #ffffff !important; border-color: #C40058 !important; border-bottom: 5px solid #85003A !important; } .btn-rose:active { border-bottom-width: 2px; transform: translateY(3px); } /* Bouton 3D Jaune-Vert "Choose" */ .btn-choose { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background-color: #FFF3BF; border: 3px solid #FFD43B; border-bottom: 6px solid #FAB005; border-radius: 16px; padding: 10px 16px; color: #2B8A3E; font-family: Arial, Helvetica, sans-serif; font-size: 19px; font-weight: bold; text-decoration: none; cursor: pointer; transition: all 0.15s ease-in-out; margin-top: 6px; margin-bottom: 8px; } .btn-choose:hover { background-color: #FFE066; border-color: #FCC419; border-bottom: 6px solid #F59F00; } .btn-choose:active { background-color: #FFD43B; border-bottom-width: 2px; transform: translateY(4px); } /* Bouton Retour Gris */ .btn-retour { display: block; width: 100%; background-color: #6C757D; color: #ffffff; font-size: 15px; font-weight: bold; text-decoration: none; border-radius: 12px; border: none; padding: 9px 18px; margin-top: 8px; text-align: center; cursor: pointer; transition: background 0.2s; } .btn-retour:hover { background-color: #5A6268; } .cadre-contenu { background: linear-gradient(135deg, #FFF6F6 0%, #F0F4FF 100%); border: 2px solid #80DEEA; border-radius: 18px; padding: 16px; margin-bottom: 16px; line-height: 1.8; font-size: 15px; } /* Rendu Feuille de Cahier Séyès */ .cahier-seyes { background-color: #FFFFFF; background-image: linear-gradient(to right, transparent 65px, #EF4444 65px, #EF4444 67px, transparent 67px), linear-gradient(#E2E8F0 1px, transparent 1px), linear-gradient(90deg, #E2E8F0 1px, transparent 1px); background-size: 100% 100%, 22px 22px, 22px 22px; border: 3px solid #80DEEA; border-radius: 16px; padding: 20px 20px 20px 80px; margin-bottom: 16px; overflow-x: auto; } .cahier-ligne-texte { color: #1E3A8A; font-weight: bold; font-size: 16px; margin-bottom: 12px; } .dessin-wrapper { display: flex; align-items: stretch; gap: 10px; } .ruban-cote { width: 45px; background: #FFF0F5; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: space-around; font-size: 18px; padding: 10px 0; user-select: none; } .dessin-contenu { flex: 1; background: #ffffff; border: 3px solid #F97316; border-radius: 16px; padding: 16px; } table.table-calc { width: 100%; border-collapse: separate; border-spacing: 10px; font-family: 'Courier New', Courier, monospace; font-size: 16px; font-weight: bold; } table.table-calc td { background: #ffffff; border: 2px solid #80DEEA; border-radius: 12px; padding: 12px; text-align: center; vertical-align: top; } .loader-ring { display: inline-block; position: relative; width: 100px; height: 100px; margin: 16px auto; } .loader-ring div { box-sizing: border-box; display: block; position: absolute; width: 80px; height: 80px; margin: 10px; border: 8px solid #4361EE; border-radius: 50%; animation: ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; border-color: #4361EE transparent transparent transparent; } .loader-ring div:nth-child(1) { animation-delay: -0.45s; } .loader-ring div:nth-child(2) { animation-delay: -0.3s; } .loader-ring div:nth-child(3) { animation-delay: -0.15s; } @keyframes ring { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } } .scroll-vertical { max-height: 440px; overflow-y: auto; padding-right: 6px; margin-bottom: 12px; } .scroll-vertical::-webkit-scrollbar { width: 8px; } .scroll-vertical::-webkit-scrollbar-thumb { background-color: #80DEEA; border-radius: 8px; } @media (max-width: 480px) { .app-container { padding: 14px; border-radius: 20px; } .ruban-cote { display: none; } } .pdf-viewer-box { margin-bottom: 16px; border: 2px dashed #4361EE; border-radius: 14px; background: #F8FAFC; padding: 12px; } .pdf-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; } .pdf-title { font-size: 15px; font-weight: 800; color: #1E293B; } .pdf-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .pdf-btn { background: #FFFFFF; border: 2px solid #CBD5E1; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 800; color: #1E293B; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; } .pdf-btn:hover { background: #F1F5F9; border-color: #64748B; } .pdf-zoom-label { font-size: 13px; font-weight: 800; color: #475569; min-width: 44px; text-align: center; } .pdf-status { font-size: 13px; font-weight: bold; color: #475569; padding: 8px 4px; text-align: center; } .pdf-pages { display: flex; flex-direction: column; gap: 12px; align-items: center; } .pdf-page-wrap { width: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center; overflow-x: auto; } .pdf-page-wrap canvas { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; } .pdf-page-num { font-size: 12px; font-weight: bold; color: #64748B; margin-top: 6px; } .pdf-error-box { background: #FFFBEB; border: 2px dashed #F59E0B; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #92400E; line-height: 1.5; } .pdf-page-wrap canvas { max-width: 100%; height: auto !important; display: block; margin: 0 auto; border-radius: 6px; } .pdf-modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92); z-index: 9999; display: flex; flex-direction: column; padding: 10px; } .pdf-modal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; } .pdf-modal-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; align-items: center; padding-bottom: 20px; } .pdf-modal-body .pdf-page-wrap { max-width: 900px; } .revision-countdown-reserved { margin: 0 0 16px 0; } .revision-countdown-card { background: linear-gradient(135deg, #EEF2FF 0%, #E0F7FA 55%, #FFF9DB 100%); border: 3px solid #4361EE; border-radius: 18px; padding: 14px; box-shadow: 0 4px 14px rgba(67, 97, 238, 0.14); text-align: center; overflow-wrap: break-word; } .revision-countdown-badge { display: inline-block; background: #3A0CA3; color: #FFFFFF; font-size: 12px; font-weight: 800; letter-spacing: 0.3px; padding: 5px 14px; border-radius: 999px; margin-bottom: 10px; } .revision-countdown-phrase { font-size: 14px; line-height: 1.6; color: #1E293B; font-weight: 600; margin-bottom: 10px; } .revision-countdown-clock { font-size: 13px; font-weight: 800; color: #0F766E; background: rgba(255, 255, 255, 0.9); border: 1.5px solid #99F6E4; border-radius: 10px; padding: 5px 12px; display: inline-block; margin-bottom: 12px; font-variant-numeric: tabular-nums; } .revision-countdown-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 420px; margin: 0 auto; } .revision-countdown-unit { background: #FFFFFF; border: 2px solid #80DEEA; border-bottom: 4px solid #4CC9F0; border-radius: 12px; padding: 8px 4px; } .revision-countdown-unit--sec { border-color: #FF2E93; border-bottom-color: #C40058; background: #FFF0F6; } .revision-countdown-val { display: block; font-size: 20px; font-weight: 800; color: #1E3A8A; line-height: 1.15; font-variant-numeric: tabular-nums; } .revision-countdown-unit--sec .revision-countdown-val { color: #D90429; transition: transform 0.14s ease; } .revision-countdown-unit--sec .revision-countdown-val.tick-pulse { transform: scale(1.1); } .revision-countdown-lbl { display: block; font-size: 10.5px; font-weight: 800; color: #475569; text-transform: uppercase; margin-top: 3px; } @media (max-width: 420px) { .revision-countdown-card { padding: 11px 10px; } .revision-countdown-phrase { font-size: 13px; } .revision-countdown-grid { gap: 6px; } .revision-countdown-val { font-size: 18px; } .revision-countdown-lbl { font-size: 9.5px; } }.pa-command-card { background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #1E1B4B 100%); border: 3px solid #38BDF8; border-radius: 18px; padding: 14px; margin: 0 0 16px 0; color: #F8FAFC; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25); } .pa-command-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; } .pa-command-title { font-size: 14px; font-weight: 800; color: #38BDF8; } .pa-command-exam { font-size: 12px; font-weight: 800; background: #D90429; color: #FFFFFF; padding: 4px 10px; border-radius: 999px; } .pa-command-info { font-size: 13px; line-height: 1.55; color: #E2E8F0; margin-bottom: 10px; } .pa-command-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; } .pa-command-stat { background: rgba(15, 23, 42, 0.72); border: 1.5px solid #334155; border-radius: 12px; padding: 8px 10px; font-size: 12px; font-variant-numeric: tabular-nums; } .pa-command-stat strong { display: block; color: #7DD3FC; font-size: 14px; margin-top: 2px; } .pa-command-actions { display: flex; flex-wrap: wrap; gap: 8px; } .pa-btn-test { flex: 1 1 180px; background: linear-gradient(135deg, #0284C7 0%, #4361EE 100%); color: #FFFFFF; border: 2px solid #7DD3FC; border-bottom: 4px solid #1E3A8A; border-radius: 12px; padding: 9px 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .pa-btn-notif { flex: 1 1 180px; background: linear-gradient(135deg, #DB2777 0%, #9333EA 100%); color: #FFFFFF; border: 2px solid #F9A8D4; border-bottom: 4px solid #701A75; border-radius: 12px; padding: 9px 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .pa-transcript-box { margin-top: 10px; background: rgba(2, 6, 23, 0.78); border: 1px solid #38BDF8; border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #BAE6FD; line-height: 1.5; }
+/* Commandes de lecture réservées aux pages de la Méthode Boscher */
+.boscher-reader-panel {
+  width: 100%;
+  margin: 0 auto 16px;
+  padding: 13px;
+  border: 2px solid #86C5DA;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #EFFAFF 0%, #FDF2F8 100%);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  text-align: center;
+}
+.boscher-reader-title {
+  display: block;
+  margin: 0 0 5px;
+  color: #1E3A8A;
+  font-size: 16px;
+  font-weight: 800;
+}
+.boscher-reader-description {
+  display: block;
+  margin: 0 0 11px;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.boscher-reader-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+}
+.boscher-reader-btn {
+  flex: 1 1 125px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 2px solid #1D4ED8;
+  border-bottom: 4px solid #1E40AF;
+  border-radius: 12px;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.boscher-reader-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+.boscher-reader-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+.boscher-reader-btn--pause { background: #7C3AED; border-color: #6D28D9; border-bottom-color: #4C1D95; }
+.boscher-reader-btn--stop { background: #E11D48; border-color: #BE123C; border-bottom-color: #881337; }
+.boscher-reader-status {
+  display: block;
+  min-height: 20px;
+  margin-top: 9px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+@media (max-width: 420px) {
+  .boscher-reader-panel { padding: 10px; }
+  .boscher-reader-btn { flex-basis: 100%; }
+}
+
+  
+/* Haut-parleurs individuels réservés aux caractères de la Méthode Boscher */
+.boscher-character-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  gap: 2px;
+  margin: 1px 2px;
+  line-height: 1.15;
+}
+.boscher-character-glyph {
+  display: inline-block;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  padding: 0 1px;
+  min-width: 0.55em;
+  text-align: center;
+}
+.boscher-character-sound {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 23px;
+  width: 23px;
+  min-width: 23px;
+  height: 23px;
+  min-height: 23px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #0E7490;
+  border-radius: 7px;
+  background: #E0F2FE;
+  color: #075985;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.boscher-character-sound:active {
+  background: #BAE6FD;
+  transform: scale(0.94);
+}
+.boscher-character-sound:focus-visible {
+  outline: 3px solid #F59E0B;
+  outline-offset: 2px;
+}
+.boscher-character-sound[aria-pressed="true"] {
+  background: #CFFAFE;
+  border-color: #0891B2;
+}
+@media (max-width: 420px) {
+  .boscher-character-control { gap: 1px; margin-left: 1px; margin-right: 1px; }
+  .boscher-character-sound {
+    flex-basis: 21px;
+    width: 21px;
+    min-width: 21px;
+    height: 21px;
+    min-height: 21px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+}
+
+
+/* Boutons anglais : lecture de l'expression entière, sans découper les mots. */
+.english-phrase-speaker { display:inline-flex; vertical-align:middle; margin:2px 5px 2px 0; }
+.english-reading-panel { border-color:#93C5FD; background:#EFF6FF; }
+</style>
   <style id="verjo-normal-font">
     html, body, body * {
       font-family: Arial, Helvetica, sans-serif !important;
@@ -777,12 +917,821 @@
     window.addEventListener("load", function() {
       setTimeout(prewarmOfflineAssets, 500);
     });
+
+    // Lecteur vocal réservé aux interfaces détaillées de la Méthode Boscher.
+    // Les textes des autres matières et leurs boutons ne sont pas modifiés.
+    const boscherReaderState = {
+      active: false,
+      paused: false,
+      token: 0,
+      chunks: [],
+      index: 0,
+      currentUtterance: null,
+      statusElement: null,
+      pauseButton: null,
+      characterActive: false,
+      characterButton: null
+    };
+
+    function boscherChooseFrenchFemaleVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const femaleNames = [
+        'hortense', 'denise', 'julie', 'amelie', 'amélie', 'audrey', 'marie',
+        'lea', 'léa', 'celine', 'céline', 'virginie', 'claire', 'elsa',
+        'charlotte', 'alice', 'camille', 'manon', 'emma', 'louise', 'chloe',
+        'chloé', 'pauline', 'margaux', 'isabelle', 'femme', 'female'
+      ];
+      const maleNames = [
+        'thomas', 'paul', 'henri', 'daniel', 'nicolas', 'remy', 'rémy',
+        'alain', 'pierre', 'claude', 'male', 'homme'
+      ];
+      let best = null;
+      let bestScore = -10000;
+      for (const voice of voices) {
+        const language = String(voice.lang || '').toLowerCase();
+        const name = String(voice.name || '').toLowerCase();
+        if (!language.startsWith('fr') && !name.includes('french')) continue;
+        let score = language === 'fr-fr' ? 40 : 15;
+        if (voice.localService) score += 12;
+        for (const part of femaleNames) if (name.includes(part)) score += 100;
+        for (const part of maleNames) if (name.includes(part)) score -= 120;
+        if (score > bestScore) {
+          bestScore = score;
+          best = voice;
+        }
+      }
+      return best;
+    }
+
+    function boscherCollectText(node) {
+      if (!node) return '';
+      if (node.nodeType === Node.TEXT_NODE) return node.nodeValue || '';
+      if (node.nodeType !== Node.ELEMENT_NODE) return '';
+      if (node.classList && node.classList.contains('badge-date')) return '';
+      const tag = node.tagName.toLowerCase();
+      if (tag === 'br') return ', ';
+      let result = '';
+      for (const child of Array.from(node.childNodes)) {
+        result += boscherCollectText(child);
+      }
+      if (['p', 'div', 'li'].includes(tag)) result += '\n';
+      return result;
+    }
+
+    function boscherGetReadingText(lessonElement) {
+      const raw = boscherCollectText(lessonElement);
+      return raw
+        // Dans les lignes de lecture Boscher, certains mots sont séparés en syllabes.
+        // On recolle les découpages pédagogiques connus avant la synthèse vocale.
+        .replace(/\bplan\s+che\b/giu, 'planche')
+        .replace(/\bmeu\s+ble\b/giu, 'meuble')
+        .replace(/\béta\s+bli\b/giu, 'établi')
+        .replace(/\bta\s+ble\b/giu, 'table')
+        .replace(/\bflû\s+te\b/giu, 'flûte')
+        .replace(/\bplu\s+me\b/giu, 'plume')
+        .replace(/\bpro\s+blè\s+me\b/giu, 'problème')
+        .replace(/\bbra\s+vo\b/giu, 'bravo')
+        .replace(/\bflo\s+ra\b/giu, 'Flora')
+        .replace(/\bun\s+fleu\s+ve\b/giu, 'un fleuve')
+        .replace(/\bje\s+plan\s+te\b/giu, 'je plante')
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, ' ')
+        .replace(/[✦•►➜◆▪]/g, ' ')
+        .replace(/[|]/g, ', ')
+        .replace(/\+/g, ' plus ')
+        .replace(/=/g, ' égal ')
+        .replace(/[ \t]*\n+[ \t]*/g, '. ')
+        .replace(/\s+\.\s+/g, ', ')
+        .replace(/([.!?])\.\s*/g, '$1 ')
+        .replace(/([,;])\s*[,;]+/g, '$1 ')
+        .replace(/\s+([,.!?;:])/g, '$1')
+        .replace(/([,.!?;:])(?=\S)/g, '$1 ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function boscherSplitReading(text, maxLength) {
+      const limit = maxLength || 230;
+      const sentences = text.match(/[^.!?]+[.!?]?/g) || [text];
+      const chunks = [];
+      let current = '';
+      for (let sentence of sentences) {
+        sentence = sentence.trim();
+        if (!sentence) continue;
+        if (sentence.length > limit) {
+          if (current) { chunks.push(current.trim()); current = ''; }
+          const words = sentence.split(/\s+/);
+          let part = '';
+          for (const word of words) {
+            if (part && (part + ' ' + word).length > limit) {
+              chunks.push(part.trim());
+              part = word;
+            } else {
+              part = part ? part + ' ' + word : word;
+            }
+          }
+          if (part) current = part;
+          continue;
+        }
+        if (current && (current + ' ' + sentence).length > limit) {
+          chunks.push(current.trim());
+          current = sentence;
+        } else {
+          current = current ? current + ' ' + sentence : sentence;
+        }
+      }
+      if (current.trim()) chunks.push(current.trim());
+      return chunks;
+    }
+
+    function boscherSetReaderStatus(message) {
+      if (boscherReaderState.statusElement) {
+        boscherReaderState.statusElement.textContent = message;
+      }
+    }
+
+    function boscherStopReading(message) {
+      if (!boscherReaderState.active && !boscherReaderState.paused && !boscherReaderState.characterActive) return;
+      boscherReaderState.token += 1;
+      boscherReaderState.active = false;
+      boscherReaderState.paused = false;
+      boscherReaderState.currentUtterance = null;
+      boscherReaderState.characterActive = false;
+      if (boscherReaderState.characterButton) boscherReaderState.characterButton.setAttribute('aria-pressed', 'false');
+      boscherReaderState.characterButton = null;
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      if (boscherReaderState.pauseButton) {
+        boscherReaderState.pauseButton.textContent = '⏸ Pause';
+      }
+      boscherSetReaderStatus(message || 'Lecture arrêtée.');
+    }
+
+    function boscherSpeakNext(token) {
+      if (token !== boscherReaderState.token || !boscherReaderState.active || boscherReaderState.paused) return;
+      if (boscherReaderState.index >= boscherReaderState.chunks.length) {
+        boscherReaderState.active = false;
+        boscherReaderState.currentUtterance = null;
+        if (boscherReaderState.pauseButton) boscherReaderState.pauseButton.textContent = '⏸ Pause';
+        boscherSetReaderStatus('Lecture terminée. Vous pouvez réécouter la leçon.');
+        return;
+      }
+      const phrase = boscherReaderState.chunks[boscherReaderState.index++];
+      const utterance = new SpeechSynthesisUtterance(phrase);
+      const frenchVoice = boscherChooseFrenchFemaleVoice();
+      utterance.lang = 'fr-FR';
+      if (frenchVoice) utterance.voice = frenchVoice;
+      utterance.rate = 0.66;
+      utterance.pitch = 1.08;
+      utterance.volume = 0.90;
+      boscherReaderState.currentUtterance = utterance;
+      utterance.onend = function() {
+        if (token !== boscherReaderState.token || !boscherReaderState.active) return;
+        boscherReaderState.currentUtterance = null;
+        setTimeout(function() { boscherSpeakNext(token); }, 260);
+      };
+      utterance.onerror = function(event) {
+        if (token !== boscherReaderState.token) return;
+        if (event && (event.error === 'canceled' || event.error === 'interrupted')) return;
+        boscherReaderState.active = false;
+        boscherReaderState.currentUtterance = null;
+        boscherSetReaderStatus('La lecture vocale a rencontré un problème. Vérifiez la voix française dans les paramètres Android.');
+      };
+      try {
+        window.speechSynthesis.speak(utterance);
+      } catch (error) {
+        boscherReaderState.active = false;
+        boscherSetReaderStatus('La lecture vocale n’est pas disponible sur cet appareil.');
+      }
+    }
+
+    function boscherStartReading(lessonElement) {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        boscherSetReaderStatus('La lecture vocale n’est pas prise en charge par ce navigateur.');
+        return;
+      }
+      const text = boscherGetReadingText(lessonElement);
+      const chunks = boscherSplitReading(text, 230);
+      if (!chunks.length) {
+        boscherSetReaderStatus('Aucun texte de lecture n’a été trouvé sur cette page.');
+        return;
+      }
+      // Le clic de l'enfant démarre immédiatement la synthèse vocale.
+      if (boscherReaderState.characterButton) boscherReaderState.characterButton.setAttribute('aria-pressed', 'false');
+      boscherReaderState.characterButton = null;
+      boscherReaderState.characterActive = false;
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      boscherReaderState.token += 1;
+      boscherReaderState.active = true;
+      boscherReaderState.paused = false;
+      boscherReaderState.chunks = chunks;
+      boscherReaderState.index = 0;
+      if (boscherReaderState.pauseButton) boscherReaderState.pauseButton.textContent = '⏸ Pause';
+      const voice = boscherChooseFrenchFemaleVoice();
+      boscherSetReaderStatus(voice
+        ? 'Voix française sélectionnée. Lecture avec une intonation douce.'
+        : 'Recherche d’une voix française. La voix disponible sera utilisée si nécessaire.');
+      boscherSpeakNext(boscherReaderState.token);
+    }
+
+
+    // Lecture individuelle de chaque lettre isolée et de chaque chiffre affiché
+    // dans les pages détaillées de la Méthode Boscher uniquement.
+    function boscherCharacterSpokenForm(character) {
+      const ch = String(character || '').toLocaleLowerCase('fr-FR');
+      const digits = {
+        '0': 'zéro', '1': 'un', '2': 'deux', '3': 'trois', '4': 'quatre',
+        '5': 'cinq', '6': 'six', '7': 'sept', '8': 'huit', '9': 'neuf'
+      };
+      if (Object.prototype.hasOwnProperty.call(digits, ch)) return digits[ch];
+      const graphemes = {
+        'ch': 'le son ch, comme dans chat', 'ou': 'le son ou, comme dans roue',
+        'on': 'le son on, comme dans son', 'oi': 'le son oi, comme dans moi',
+        'an': 'le son an, comme dans dans', 'in': 'le son in, comme dans lapin',
+        'br': 'le son br, comme dans bras', 'fr': 'le son fr, comme dans frais',
+        'bl': 'le son bl, comme dans bleu', 'cl': 'le son cl, comme dans clé',
+        'eau': 'le son eau, comme dans bateau', 'ain': 'le son ain, comme dans pain',
+        'ein': 'le son ein, comme dans plein', 'ien': 'le son ien, comme dans chien',
+        'oin': 'le son oin, comme dans loin', 'gn': 'le son gn, comme dans montagne',
+        'ph': 'le son ph, comme dans photo', 'qu': 'le son qu, comme dans quatre'
+      };
+      if (Object.prototype.hasOwnProperty.call(graphemes, ch)) return graphemes[ch];
+      const names = {
+        'a': 'a', 'b': 'bé', 'c': 'cé', 'd': 'dé', 'e': 'e', 'é': 'é',
+        'è': 'e accent grave', 'ê': 'e accent circonflexe', 'ë': 'e tréma',
+        'f': 'effe', 'g': 'gé', 'h': 'ache', 'i': 'i', 'j': 'ji',
+        'k': 'ka', 'l': 'elle', 'm': 'emme', 'n': 'enne', 'o': 'o',
+        'p': 'pé', 'q': 'ku', 'r': 'erre', 's': 'esse', 't': 'té',
+        'u': 'u', 'v': 'vé', 'w': 'double vé', 'x': 'iks', 'y': 'i grec', 'z': 'zède',
+        'à': 'a accent grave', 'â': 'a accent circonflexe', 'ä': 'a tréma',
+        'ç': 'c cédille', 'î': 'i accent circonflexe', 'ï': 'i tréma',
+        'ô': 'o accent circonflexe', 'ö': 'o tréma', 'ù': 'u accent grave',
+        'û': 'u accent circonflexe', 'ü': 'u tréma', 'ÿ': 'y tréma'
+      };
+      return names[ch] || ch;
+    }
+
+    function boscherSpeakCharacter(character, sourceButton) {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        boscherSetReaderStatus('La lecture vocale n’est pas disponible sur cet appareil.');
+        return;
+      }
+      // Un caractère demandé interrompt proprement une lecture complète en cours.
+      if (boscherReaderState.active || boscherReaderState.paused || boscherReaderState.characterActive) {
+        boscherStopReading('Lecture individuelle du caractère.');
+      }
+      if (boscherReaderState.characterButton) boscherReaderState.characterButton.setAttribute('aria-pressed', 'false');
+      boscherReaderState.characterButton = null;
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      boscherReaderState.token += 1;
+      const token = boscherReaderState.token;
+      boscherReaderState.active = false;
+      boscherReaderState.paused = false;
+      boscherReaderState.characterActive = true;
+      boscherReaderState.characterButton = sourceButton || null;
+      const spoken = boscherCharacterSpokenForm(character);
+      const utterance = new SpeechSynthesisUtterance(spoken);
+      utterance.lang = 'fr-FR';
+      const voice = boscherChooseFrenchFemaleVoice();
+      if (voice) utterance.voice = voice;
+      // Débit très doux pour laisser à l'enfant le temps d'entendre le caractère.
+      utterance.rate = 0.60;
+      utterance.pitch = 1.08;
+      utterance.volume = 0.88;
+      if (sourceButton) sourceButton.setAttribute('aria-pressed', 'true');
+      boscherSetReaderStatus('Écoute du caractère : ' + character);
+      utterance.onend = function() {
+        if (token !== boscherReaderState.token) return;
+        if (sourceButton) sourceButton.setAttribute('aria-pressed', 'false');
+        boscherReaderState.characterActive = false;
+        if (boscherReaderState.characterButton === sourceButton) boscherReaderState.characterButton = null;
+        boscherSetReaderStatus('Caractère lu : ' + character + '. Touchez un autre haut-parleur pour continuer.');
+      };
+      utterance.onerror = function(event) {
+        if (token !== boscherReaderState.token) return;
+        if (sourceButton) sourceButton.setAttribute('aria-pressed', 'false');
+        boscherReaderState.characterActive = false;
+        if (boscherReaderState.characterButton === sourceButton) boscherReaderState.characterButton = null;
+        if (event && (event.error === 'canceled' || event.error === 'interrupted')) return;
+        boscherSetReaderStatus('La lecture de ce caractère a échoué. Vérifiez la voix française de votre appareil.');
+      };
+      // Petit délai après cancel() pour améliorer la compatibilité avec Android Chrome.
+      setTimeout(function() {
+        if (token !== boscherReaderState.token) return;
+        try { window.speechSynthesis.speak(utterance); }
+        catch (error) {
+          if (sourceButton) sourceButton.setAttribute('aria-pressed', 'false');
+          boscherReaderState.characterActive = false;
+          if (boscherReaderState.characterButton === sourceButton) boscherReaderState.characterButton = null;
+          boscherSetReaderStatus('Impossible de lire ce caractère sur cet appareil.');
+        }
+      }, 90);
+    }
+
+    function boscherCreateCharacterSpeaker(character, side) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'boscher-character-sound';
+      button.textContent = '🔊';
+      button.setAttribute('aria-label', 'Écouter le caractère ' + character + ' (' + side + ')');
+      button.setAttribute('title', 'Écouter ' + character);
+      button.setAttribute('aria-pressed', 'false');
+      button.dataset.boscherCharacterSpeaker = '1';
+      button.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        boscherSpeakCharacter(character, button);
+      });
+      return button;
+    }
+
+    function boscherAddCharacterSpeakers(lessonElement) {
+      if (!lessonElement || lessonElement.dataset.boscherCharacterSpeakersAdded === '1') return 0;
+      // Les graphèmes fréquents sont prioritaires : ch/ou/on/oi/an/in et les groupes
+      // consonantiques sont traités comme une seule unité, jamais lettre par lettre.
+      const graphemeSource = '(?:eau|ain|ein|ien|oin|ch|ou|on|oi|an|in|br|fr|bl|cl|gn|ph|qu)';
+      const tokenSource = '(?:' + graphemeSource + '|[\\p{L}\\p{M}]|[0-9]+)';
+      const boundaryPattern = new RegExp('(^|[^\\p{L}\\p{M}0-9])(' + tokenSource + ')(?=$|[^\\p{L}\\p{M}0-9])', 'iu');
+      const walker = document.createTreeWalker(lessonElement, NodeFilter.SHOW_TEXT, {
+        acceptNode: function(node) {
+          const parent = node.parentElement;
+          if (!parent || !node.nodeValue) return NodeFilter.FILTER_REJECT;
+          if (parent.closest('button, a, script, style, .badge-date, .boscher-reader-panel, .boscher-character-control')) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return boundaryPattern.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const textNodes = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+      const tokenPattern = new RegExp('(^|[^\\p{L}\\p{M}0-9])(' + tokenSource + ')(?=$|[^\\p{L}\\p{M}0-9])', 'giu');
+      let count = 0;
+      for (const textNode of textNodes) {
+        const source = textNode.nodeValue || '';
+        const matches = Array.from(source.matchAll(tokenPattern));
+        if (!matches.length || !textNode.parentNode) continue;
+        const fragment = document.createDocumentFragment();
+        let cursor = 0;
+        for (const match of matches) {
+          const matchStart = match.index;
+          const separator = match[1] || '';
+          const characterToken = match[2] || '';
+          const characters = /^[0-9]+$/.test(characterToken) ? Array.from(characterToken) : [characterToken];
+          const characterStart = matchStart + separator.length;
+          const characterEnd = characterStart + characterToken.length;
+          if (matchStart > cursor) fragment.appendChild(document.createTextNode(source.slice(cursor, matchStart)));
+          if (separator) fragment.appendChild(document.createTextNode(separator));
+
+          for (const character of characters) {
+            const wrapper = document.createElement('span');
+            wrapper.className = 'boscher-character-control';
+            wrapper.setAttribute('data-boscher-character', character);
+            wrapper.appendChild(boscherCreateCharacterSpeaker(character, 'gauche'));
+
+            const glyph = document.createElement('span');
+            glyph.className = 'boscher-character-glyph';
+            glyph.textContent = character;
+            wrapper.appendChild(glyph);
+            wrapper.appendChild(boscherCreateCharacterSpeaker(character, 'droite'));
+            fragment.appendChild(wrapper);
+            count += 1;
+          }
+          cursor = characterEnd;
+        }
+        if (cursor < source.length) fragment.appendChild(document.createTextNode(source.slice(cursor)));
+        textNode.parentNode.replaceChild(fragment, textNode);
+      }
+      lessonElement.dataset.boscherCharacterSpeakersAdded = '1';
+      return count;
+    }
+
+    function initBoscherReadingControls(route) {
+      const isBoscherLesson = /^\/methode-boscher\/[^/]+$/.test(route || '');
+      if (!isBoscherLesson) return;
+      const heading = appEl.querySelector('h1.titre-principal');
+      const lesson = appEl.querySelector('.cadre-contenu');
+      if (!heading || !lesson) return;
+
+      // Deux haut-parleurs entourent chaque lettre isolée et chaque chiffre.
+      // Les mots des phrases restent intacts : seuls les caractères autonomes sont ciblés.
+      const characterCount = boscherAddCharacterSpeakers(lesson);
+
+      const panel = document.createElement('section');
+      panel.className = 'boscher-reader-panel';
+      panel.setAttribute('aria-label', 'Lecture vocale de la leçon Méthode Boscher');
+
+      const title = document.createElement('span');
+      title.className = 'boscher-reader-title';
+      title.textContent = '🎧 Écouter la leçon';
+
+      const description = document.createElement('span');
+      description.className = 'boscher-reader-description';
+      description.textContent = 'Touchez le haut-parleur à gauche ou à droite d’une lettre ou d’un chiffre pour l’entendre seul. Utilisez Lire pour écouter toute la leçon, à vitesse lente et douce. Une voix française féminine sera choisie si elle est installée.';
+
+      const actions = document.createElement('div');
+      actions.className = 'boscher-reader-actions';
+
+      const playButton = document.createElement('button');
+      playButton.type = 'button';
+      playButton.className = 'boscher-reader-btn';
+      playButton.textContent = '🔊 Lire la leçon';
+      playButton.addEventListener('click', function() {
+        boscherStartReading(lesson);
+      });
+
+      const pauseButton = document.createElement('button');
+      pauseButton.type = 'button';
+      pauseButton.className = 'boscher-reader-btn boscher-reader-btn--pause';
+      pauseButton.textContent = '⏸ Pause';
+      pauseButton.addEventListener('click', function() {
+        if (!('speechSynthesis' in window)) return;
+        if (boscherReaderState.paused) {
+          boscherReaderState.paused = false;
+          try { window.speechSynthesis.resume(); } catch (e) {}
+          pauseButton.textContent = '⏸ Pause';
+          boscherSetReaderStatus('Lecture reprise.');
+        } else if (boscherReaderState.active) {
+          boscherReaderState.paused = true;
+          try { window.speechSynthesis.pause(); } catch (e) {}
+          pauseButton.textContent = '▶️ Reprendre';
+          boscherSetReaderStatus('Lecture en pause.');
+        }
+      });
+
+      const stopButton = document.createElement('button');
+      stopButton.type = 'button';
+      stopButton.className = 'boscher-reader-btn boscher-reader-btn--stop';
+      stopButton.textContent = '⏹ Arrêter';
+      stopButton.addEventListener('click', function() {
+        boscherStopReading('Lecture arrêtée. Appuyez sur Lire pour recommencer.');
+      });
+
+      actions.appendChild(playButton);
+      actions.appendChild(pauseButton);
+      actions.appendChild(stopButton);
+
+      const status = document.createElement('span');
+      status.className = 'boscher-reader-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      status.textContent = 'Prêt : ' + characterCount + ' caractères et chiffres peuvent être écoutés individuellement.';
+
+      panel.appendChild(title);
+      panel.appendChild(description);
+      panel.appendChild(actions);
+      panel.appendChild(status);
+      heading.insertAdjacentElement('afterend', panel);
+
+      boscherReaderState.statusElement = status;
+      boscherReaderState.pauseButton = pauseButton;
+    }
+
+    // -------------------------------------------------------------------------
+    // ENGLISH: semantic phrase reading for all three Greeting lessons.
+    // The speaker reads the complete expression (for example, "Good morning
+    // everybody"), not the first isolated letter of a word.
+    // -------------------------------------------------------------------------
+    const ENGLISH_LETTER_NAMES = {
+      a:'ay', b:'bee', c:'see', d:'dee', e:'ee', f:'eff', g:'jee', h:'aitch',
+      i:'eye', j:'jay', k:'kay', l:'ell', m:'em', n:'en', o:'oh', p:'pee',
+      q:'cue', r:'ar', s:'ess', t:'tee', u:'you', v:'vee', w:'double you',
+      x:'ex', y:'why', z:'zed'
+    };
+    const ENGLISH_DIGITS = {
+      '0':'zero','1':'one','2':'two','3':'three','4':'four',
+      '5':'five','6':'six','7':'seven','8':'eight','9':'nine'
+    };
+    const ENGLISH_KNOWN_WORDS = new Set((
+      'good morning afternoon evening bye goodbye hello hi everybody everyone class teacher how are you i am im very well thank thanks ' +
+      'please what is your name my name this that these those yes no fine today welcome see meet nice to where from ' +
+      'red blue yellow green black white orange pink purple brown grey gray color colour one two three four five six seven eight nine ten ' +
+      'cat dog bird fish book pen pencil ruler bag school boy girl mother father sister brother friend sun moon star apple banana ' +
+      'a an the and or to of in on at it he she we they me you his her our their have has do does can are was were be ' +
+      'goodbye afternoon morning teacher student pupils children everybody thankyou thank you very much see you later ' +
+      'apple ball car doll door egg eye face hand head house kite leg nose orange table window yellow moon star'
+    ).toLowerCase().split(/\s+/));
+    let englishSpeechToken = 0;
+
+    function englishCleanPhrase(value) {
+      return String(value || '')
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, ' ')
+        .replace(/\b(?:the\s+)?(?:teacher|class|pupil|student)\s*:\s*/gi, ' ')
+        .replace(/^\s*\d+\s*[).:-]\s*/, '')
+        .replace(/[\s\u00A0]+/g, ' ')
+        .replace(/\s+([,.!?;:])/g, '$1')
+        .trim();
+    }
+
+    function englishLooksLikePhrase(phrase) {
+      const clean = englishCleanPhrase(phrase);
+      if (!clean || !/[a-z]/i.test(clean)) return false;
+      const words = clean.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
+      if (!words.length) return false;
+      const known = words.filter(word => ENGLISH_KNOWN_WORDS.has(word) || ENGLISH_KNOWN_WORDS.has(word.replace(/'s$/, ''))).length;
+      // Require meaningful English evidence; this prevents French instructions
+      // from being sent to the English voice just because they contain one letter.
+      const ratio = known / words.length;
+      return (known >= 2 && ratio >= 0.65) || (known >= 1 && words.length <= 2);
+    }
+
+    function englishChooseVoice() {
+      const voices = window.speechSynthesis ? (window.speechSynthesis.getVoices() || []) : [];
+      return voices.find(v => /^en-GB$/i.test(v.lang || '') && /female|serena|kate|libby|sonia/i.test(v.name || ''))
+        || voices.find(v => /^en-GB$/i.test(v.lang || ''))
+        || voices.find(v => /^en(-|_)/i.test(v.lang || '') && /female|samantha|zira|aria|jenny|emma/i.test(v.name || ''))
+        || voices.find(v => /^en(-|_)/i.test(v.lang || ''))
+        || null;
+    }
+
+    function englishSpeakPhrase(phrase, button, status) {
+      const spoken = englishCleanPhrase(phrase);
+      if (!spoken) return;
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        if (status) status.textContent = 'Speech is not available on this device.';
+        return;
+      }
+      const token = ++englishSpeechToken;
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      const utterance = new SpeechSynthesisUtterance(spoken);
+      const voice = englishChooseVoice();
+      utterance.lang = voice && voice.lang ? voice.lang : 'en-GB';
+      if (voice) utterance.voice = voice;
+      utterance.rate = 0.82;
+      utterance.pitch = 1.02;
+      utterance.volume = 1;
+      if (button) button.setAttribute('aria-pressed', 'true');
+      if (status) status.textContent = 'Listening: ' + spoken;
+      utterance.onend = function() {
+        if (token !== englishSpeechToken) return;
+        if (button) button.setAttribute('aria-pressed', 'false');
+        if (status) status.textContent = 'Finished: ' + spoken;
+      };
+      utterance.onerror = function(event) {
+        if (token !== englishSpeechToken) return;
+        if (button) button.setAttribute('aria-pressed', 'false');
+        if (event && (event.error === 'canceled' || event.error === 'interrupted')) return;
+        if (status) status.textContent = 'Could not play the English phrase. Check that an English voice is installed.';
+      };
+      // A short delay after cancel() avoids clipped first words on Android Chrome.
+      setTimeout(function() {
+        if (token !== englishSpeechToken) return;
+        try { window.speechSynthesis.speak(utterance); }
+        catch (e) {
+          if (button) button.setAttribute('aria-pressed', 'false');
+          if (status) status.textContent = 'The English voice could not start on this device.';
+        }
+      }, 100);
+    }
+
+    function englishCreateSpeaker(phrase, status, label) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'boscher-character-sound english-phrase-speaker';
+      button.textContent = '🔊';
+      button.title = 'Listen to: ' + phrase;
+      button.setAttribute('aria-label', 'Listen to the complete English phrase: ' + phrase);
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        englishSpeakPhrase(phrase, button, status);
+      });
+      return button;
+    }
+
+    function englishAddPhraseSpeakers(lesson, status) {
+      if (!lesson || lesson.dataset.englishPhraseSpeakersReady === '1') return;
+      const blockSelector = 'p, li, td, h2, h3, div';
+      const blocks = Array.from(lesson.querySelectorAll(blockSelector)).filter(el => {
+        if (el.closest('button,a,script,style,svg,.english-phrase-speaker,.boscher-character-control')) return false;
+        // Process only leaf text blocks. This avoids duplicate buttons on nested cards.
+        return !el.querySelector('div,p,li,table,ul,ol');
+      });
+
+      for (const block of blocks) {
+        if (block.querySelector('.english-phrase-speaker')) continue;
+        const hasBreaks = Array.from(block.childNodes).some(n => n.nodeType === 1 && n.tagName === 'BR');
+        if (hasBreaks) {
+          // Each line between <br> tags is one complete spoken turn/phrase.
+          let segmentNodes = [];
+          const children = Array.from(block.childNodes);
+          const flushSegment = (anchor) => {
+            const holder = document.createElement('span');
+            for (const node of segmentNodes) holder.appendChild(node.cloneNode(true));
+            const phrase = englishCleanPhrase(holder.textContent || '');
+            if (englishLooksLikePhrase(phrase)) {
+              const speaker = englishCreateSpeaker(phrase, status);
+              block.dataset.englishLineRead = '1';
+              if (anchor && anchor.parentNode === block) block.insertBefore(speaker, anchor);
+              else block.appendChild(speaker);
+            }
+            segmentNodes = [];
+          };
+          for (const node of children) {
+            if (node.nodeType === 1 && node.tagName === 'BR') flushSegment(node);
+            else segmentNodes.push(node);
+          }
+          flushSegment(null);
+        } else {
+          const phrase = englishCleanPhrase(block.textContent || '');
+          if (englishLooksLikePhrase(phrase)) {
+            block.dataset.englishLineRead = '1';
+            block.insertBefore(englishCreateSpeaker(phrase, status), block.firstChild);
+          }
+        }
+      }
+
+      // In mixed French/English exercise instructions, add a speaker only to
+      // clearly marked English vocabulary spans (e.g. the word "yellow").
+      const inlineTargets = Array.from(lesson.querySelectorAll('b,strong,em,span')).filter(el => {
+        if (el.closest('.english-phrase-speaker,.english-character-control,button,a,script,style,svg')) return false;
+        if (el.querySelector('b,strong,em,span')) return false;
+        if (el.parentElement && el.parentElement.closest('[data-english-line-read="1"]')) return false;
+        const phrase = englishCleanPhrase(el.textContent || '');
+        if (/^(?:the\s+)?(?:teacher|class|pupil|student)$/i.test(phrase)) return false;
+        const words = phrase.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
+        return words.length > 0 && words.length <= 4 && words.every(w => ENGLISH_KNOWN_WORDS.has(w) || ENGLISH_KNOWN_WORDS.has(w.replace(/'s$/, '')));
+      });
+      for (const target of inlineTargets) {
+        if (target.querySelector('.english-phrase-speaker')) continue;
+        const phrase = englishCleanPhrase(target.textContent || '');
+        const speaker = englishCreateSpeaker(phrase, status);
+        target.insertBefore(speaker, target.firstChild);
+      }
+      lesson.dataset.englishPhraseSpeakersReady = '1';
+    }
+
+    function initEnglishReadingControls(route) {
+      if (!/^\/anglais\/greeting-[123]$/.test(route || '')) return;
+      const lessons = Array.from(appEl.querySelectorAll('.cadre-contenu'));
+      if (!lessons.length || lessons.every(lesson => lesson.dataset.englishSpeakerReady === '1')) return;
+      const status = document.createElement('div');
+      status.className = 'boscher-reader-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      status.textContent = 'Ready: tap a speaker to hear a complete English word or phrase.';
+      const panel = document.createElement('section');
+      panel.className = 'boscher-reader-panel english-reading-panel';
+      const title = document.createElement('span');
+      title.className = 'boscher-reader-title';
+      title.textContent = '🔊 English pronunciation';
+      const desc = document.createElement('span');
+      desc.className = 'boscher-reader-description';
+      desc.textContent = 'Each speaker reads the complete English expression, with its meaning and word order preserved. For example, “Good morning everybody” is read as one phrase, not as the letter G.';
+      panel.append(title, desc, status);
+      lessons[0].insertAdjacentElement('beforebegin', panel);
+      for (const lesson of lessons) {
+        if (lesson.dataset.englishSpeakerReady === '1') continue;
+        englishAddPhraseSpeakers(lesson, status);
+        lesson.dataset.englishSpeakerReady = '1';
+      }
+    }
+
+    // Narratrice française : annonce les actions de l'application lorsqu'elle est activée.
+    const NARRATOR_STORAGE_KEY = 'verjo_narratrice_fille_active_v1';
+    let narratorEnabled = false;
+    let narratorVoices = [];
+    let narratorLastText = '';
+    let narratorLastAt = 0;
+
+    try { narratorEnabled = localStorage.getItem(NARRATOR_STORAGE_KEY) === '1'; } catch (e) {}
+
+    function narratorLoadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      try { narratorVoices = window.speechSynthesis.getVoices() || []; } catch (e) { narratorVoices = []; }
+    }
+
+    function narratorChooseFrenchVoice() {
+      narratorLoadVoices();
+      const french = narratorVoices.filter(v => /^fr(?:-|_)/i.test(v.lang || ''));
+      if (!french.length) return null;
+      // Les noms connus sont des indices ; si aucun nom féminin n'est identifiable,
+      // on prend une voix française disponible plutôt que de bloquer la narration.
+      const femaleHints = /female|woman|femme|am[eé]lie|audrey|celine|céline|denise|eloise|hortense|julie|lea|léa|marie|pauline|sylvie|virginie|alice|claire|sophie/i;
+      return french.find(v => femaleHints.test(v.name || '')) || french[0];
+    }
+
+    function narratorSpeak(text, force) {
+      const phrase = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!phrase || (!force && !narratorEnabled)) return;
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+      const now = Date.now();
+      if (phrase === narratorLastText && now - narratorLastAt < 900) return;
+      narratorLastText = phrase;
+      narratorLastAt = now;
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      const utterance = new SpeechSynthesisUtterance(phrase);
+      const voice = narratorChooseFrenchVoice();
+      utterance.lang = voice && voice.lang ? voice.lang : 'fr-FR';
+      if (voice) utterance.voice = voice;
+      utterance.rate = 0.94;
+      utterance.pitch = 1.12;
+      utterance.volume = 1;
+      try { window.speechSynthesis.speak(utterance); } catch (e) {}
+    }
+
+    function narratorDescribeClick(target) {
+      if (!target) return '';
+      const button = target.closest('button, a, [role="button"], input[type="button"], input[type="submit"]');
+      if (!button) return '';
+      if (button.id === 'narrator-toggle' || button.matches('.boscher-character-sound, .english-phrase-speaker, .boscher-character-control, .english-character-control')) return '';
+      if (button.disabled || button.getAttribute('aria-disabled') === 'true') return '';
+      const clean = value => String(value || '').replace(/[🔊🔈🔉🔔➜←→⭐✨📘📖🎨✏️]/g, ' ').replace(/\s+/g, ' ').trim();
+      const label = clean(button.getAttribute('aria-label') || button.getAttribute('data-titre') || button.innerText || button.value || button.title);
+      if (!label) return '';
+
+      if (button.id === 'btn-valider') {
+        const selected = appEl.querySelector('.btn-option.selected');
+        const choice = clean((selected && (selected.getAttribute('data-titre') || selected.innerText)) || 'votre choix');
+        return 'Vous validez ' + choice + '. Je vous accompagne dans cette partie du programme.';
+      }
+      if (button.classList.contains('btn-option')) {
+        return 'Vous avez sélectionné ' + label + '. Appuyez sur Choose pour ouvrir cette partie.';
+      }
+      if (button.classList.contains('btn-retour') || /revenir|retour|précédent|precedent/i.test(label)) {
+        return 'Vous cliquez sur ' + label + '. Ce bouton vous ramène à la page précédente ou au menu.';
+      }
+      if (/notification/i.test(label)) return 'Vous avez choisi les notifications. Cette commande permet de gérer les rappels de l’application.';
+      if (/pause|reprendre|lecture|écouter|ecouter|haut-parleur/i.test(label)) return 'Vous cliquez sur ' + label + '. Cette commande contrôle la lecture audio de la leçon.';
+      if (/agrandir|plein écran|plein ecran/i.test(label)) return 'Vous cliquez sur ' + label + '. Cette commande agrandit l’affichage.';
+      if (/fermer|annuler/i.test(label)) return 'Vous cliquez sur ' + label + '. Cette commande ferme ou annule cette action.';
+      return 'Vous avez cliqué sur ' + label + '.';
+    }
+
+    function narratorInstallClickListener() {
+      if (document.documentElement.dataset.verjoNarratorListener === '1') return;
+      document.documentElement.dataset.verjoNarratorListener = '1';
+      document.addEventListener('click', function(event) {
+        if (!narratorEnabled) return;
+        const description = narratorDescribeClick(event.target);
+        if (description) narratorSpeak(description, false);
+      }, true);
+    }
+
+    function narratorRenderHomeControl() {
+      if (!appEl || !appEl.querySelector('.cadre-menu') || appEl.querySelector('#narrator-panel')) return;
+      const panel = document.createElement('section');
+      panel.id = 'narrator-panel';
+      panel.setAttribute('aria-label', 'Réglage de la narratrice');
+      panel.style.cssText = 'margin:12px 0 14px;padding:13px;border:2px solid #8B5CF6;border-radius:15px;background:linear-gradient(135deg,#F5F3FF,#EFF6FF);text-align:center;';
+      const heading = document.createElement('div');
+      heading.textContent = '🎙️ Narratrice fille – explications en français';
+      heading.style.cssText = 'font-weight:800;color:#4C1D95;font-size:16px;margin-bottom:6px;';
+      const explanation = document.createElement('p');
+      explanation.textContent = 'Quand elle est activée, la narratrice explique les boutons et les actions sur lesquels vous appuyez dans VerjoOnlyElevenProgram.';
+      explanation.style.cssText = 'font-size:13px;line-height:1.5;color:#334155;margin:0 0 10px;';
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.id = 'narrator-toggle';
+      toggle.className = 'btn-retour';
+      toggle.style.cssText = 'margin:0 auto;background:#6D28D9;max-width:360px;';
+      const status = document.createElement('div');
+      status.id = 'narrator-status';
+      status.setAttribute('aria-live', 'polite');
+      status.style.cssText = 'font-size:12px;color:#475569;margin-top:8px;font-weight:700;';
+      function refresh() {
+        toggle.textContent = narratorEnabled ? '🔊 Narratrice : ACTIVÉE — Désactiver' : '🔇 Narratrice : DÉSACTIVÉE — Activer';
+        toggle.setAttribute('aria-pressed', narratorEnabled ? 'true' : 'false');
+        status.textContent = narratorEnabled ? 'La narratrice annoncera vos clics en français.' : 'La narration est coupée. Vous pouvez la réactiver à tout moment.';
+      }
+      toggle.addEventListener('click', function() {
+        narratorEnabled = !narratorEnabled;
+        try { localStorage.setItem(NARRATOR_STORAGE_KEY, narratorEnabled ? '1' : '0'); } catch (e) {}
+        if (narratorEnabled) {
+          refresh();
+          narratorSpeak('Bonjour ! Je suis votre narratrice. Je vais vous expliquer en français les boutons et les actions que vous choisissez dans VerjoOnlyElevenProgram.', true);
+        } else {
+          try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+          refresh();
+        }
+      });
+      refresh();
+      panel.append(heading, explanation, toggle, status);
+      const menu = appEl.querySelector('.cadre-menu');
+      menu.insertBefore(panel, menu.querySelector('.btn-option') || menu.firstChild);
+    }
+
+    if ('speechSynthesis' in window) {
+      narratorLoadVoices();
+      window.speechSynthesis.onvoiceschanged = narratorLoadVoices;
+    }
+    narratorInstallClickListener();
+
     function renderRoute() {
       if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
       const rawHash = window.location.hash.replace(/^#/, "");
       const route = rawHash && rawHash.startsWith("/") ? rawHash : "/";
+      if (boscherReaderState.active || boscherReaderState.paused || boscherReaderState.characterActive) {
+        boscherStopReading("Lecture arrêtée lors du changement de page.");
+      }
+      boscherReaderState.statusElement = null;
+      boscherReaderState.pauseButton = null;
       appEl.innerHTML = PAGES[route] || PAGES["/"];
+      if (route === "/") narratorRenderHomeControl();
       wireMenuInteractions();
+      initBoscherReadingControls(route);
+      initEnglishReadingControls(route);
       initPdfViewers();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
