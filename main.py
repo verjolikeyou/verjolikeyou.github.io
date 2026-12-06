@@ -311,7 +311,6 @@ BASE_TEMPLATE = """
     <title>{{ titre_page|default("Programme en 11 eme") }}</title>
     <meta name="theme-color" content="#4CC9F0">
     <link rel="manifest" href="/manifest.json">
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <style>
         * {
             box-sizing: border-box;
@@ -595,7 +594,7 @@ BASE_TEMPLATE = """
             width: 100%;
             border-collapse: separate;
             border-spacing: 10px;
-            font-family: 'Courier New', Courier, monospace;
+            font-family: Arial, Helvetica, sans-serif;
             font-size: 16px;
             font-weight: bold;
         }
@@ -863,6 +862,16 @@ BASE_TEMPLATE = """
             color: #BAE6FD;
             line-height: 1.5;
         }
+
+        /* Police d'ecriture normale et uniforme sur PC et Android */
+        html, body, body * {
+            font-family: Arial, Helvetica, sans-serif !important;
+            font-kerning: normal;
+            font-variant-ligatures: normal;
+        }
+        button, input, select, textarea {
+            font-family: Arial, Helvetica, sans-serif !important;
+        }
     </style>
 </head>
 <body>
@@ -943,7 +952,7 @@ BASE_TEMPLATE = """
       function normalizePdfKey(rawPath) {
         return extractFileName(rawPath)
           .toLowerCase()
-          .replace(/['\u2019\u2018_\s]+/g, " ")
+          .replace(/['\u2019\u2018_\\s]+/g, " ")
           .trim();
       }
       function isPdf(buf) {
