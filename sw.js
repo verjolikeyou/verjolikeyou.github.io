@@ -1,9 +1,9 @@
 // Service Worker 100% Hors-Ligne â€” Programme en 11Ã¨me (VerjoOnlyElevenProgram)
 // Compatible GitHub Pages, Serveur Python local, Vite PWA et PWABuilder Android APK
-// Inclut : Cache Hors-Ligne (12 PDF Dessin + PDF.js + Audio PA ./pa-alert.wav) + Migration Offline + police normale UTF-8
+// Inclut : Cache Hors-Ligne (12 PDF Dessin + PDF.js + Audio PA ./pa-alert.wav) + Migration Offline
 // + Alertes PA toutes les 15 minutes dÃ¨s 19h00 Madagascar (2026-12-05) pour l'examen du Lundi 07 dÃ©cembre 2026
 
-const CACHE_NAME = 'prog-11eme-offline-v13';
+const CACHE_NAME = 'prog-11eme-offline-v17';
 const NOTIF_DB_NAME = 'verjo-eleven-notif-db';
 const NOTIF_STORE_NAME = 'state';
 const REVISION_COUNTDOWN_KEY = 'revisionCountdownV2';
