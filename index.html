@@ -1589,13 +1589,14 @@
     }
 
     // Narratrice française : annonce les actions de l'application lorsqu'elle est activée.
-    const NARRATOR_STORAGE_KEY = 'verjo_narratrice_fille_active_v1';
-    let narratorEnabled = false;
+    const NARRATOR_STORAGE_KEY = 'verjo_narratrice_fille_active_v2';
+    // Activée par défaut lors de la première installation ; l'utilisateur peut la couper.
+    let narratorEnabled = true;
     let narratorVoices = [];
     let narratorLastText = '';
     let narratorLastAt = 0;
 
-    try { narratorEnabled = localStorage.getItem(NARRATOR_STORAGE_KEY) === '1'; } catch (e) {}
+    try { const savedNarratorSetting = localStorage.getItem(NARRATOR_STORAGE_KEY); narratorEnabled = savedNarratorSetting === null ? true : savedNarratorSetting === '1'; } catch (e) { narratorEnabled = true; }
 
     function narratorLoadVoices() {
       if (!('speechSynthesis' in window)) return;
@@ -1632,31 +1633,47 @@
     }
 
     function narratorDescribeClick(target) {
-      if (!target) return '';
-      const button = target.closest('button, a, [role="button"], input[type="button"], input[type="submit"]');
-      if (!button) return '';
-      if (button.id === 'narrator-toggle' || button.matches('.boscher-character-sound, .english-phrase-speaker, .boscher-character-control, .english-character-control')) return '';
-      if (button.disabled || button.getAttribute('aria-disabled') === 'true') return '';
-      const clean = value => String(value || '').replace(/[🔊🔈🔉🔔➜←→⭐✨📘📖🎨✏️]/g, ' ').replace(/\s+/g, ' ').trim();
-      const label = clean(button.getAttribute('aria-label') || button.getAttribute('data-titre') || button.innerText || button.value || button.title);
-      if (!label) return '';
+      if (!target || !target.closest) return '';
+      const ignored = target.closest('#narrator-panel, .boscher-character-sound, .english-phrase-speaker, .boscher-character-control, .english-character-control, audio, video, input, textarea, select, [contenteditable="true"]');
+      if (ignored) return '';
 
-      if (button.id === 'btn-valider') {
+      // Repère d'abord le vrai élément interactif, puis le texte précis touché.
+      const interactive = target.closest('button, a, [role="button"], [onclick], label, summary, .btn-option, .btn-retour, li, [tabindex]');
+      let clickedText = '';
+      const clean = value => String(value || '')
+        .replace(/[🔊🔈🔉🔔➜←→⭐✨📘📖🎨✏️]/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+
+      if (interactive) {
+        if (interactive.disabled || interactive.getAttribute('aria-disabled') === 'true') return '';
+        clickedText = clean(interactive.getAttribute('aria-label') || interactive.getAttribute('data-titre') || interactive.innerText || interactive.value || interactive.title);
+      }
+      if (!clickedText) {
+        // Inclut les paragraphes, titres, mots, consignes et textes ordinaires cliqués,
+        // même s'ils ne sont pas des boutons ou des liens.
+        const textElement = target.closest('p, span, strong, b, em, i, h1, h2, h3, h4, h5, h6, li, td, th, label, div');
+        clickedText = clean((textElement || target).innerText || (textElement || target).textContent);
+      }
+      if (!clickedText) return '';
+      if (clickedText.length > 190) clickedText = clickedText.slice(0, 187).trim() + '…';
+
+      if (interactive && interactive.id === 'btn-valider') {
         const selected = appEl.querySelector('.btn-option.selected');
         const choice = clean((selected && (selected.getAttribute('data-titre') || selected.innerText)) || 'votre choix');
         return 'Vous validez ' + choice + '. Je vous accompagne dans cette partie du programme.';
       }
-      if (button.classList.contains('btn-option')) {
-        return 'Vous avez sélectionné ' + label + '. Appuyez sur Choose pour ouvrir cette partie.';
+      if (interactive && interactive.classList.contains('btn-option')) {
+        return 'Vous avez sélectionné ' + clickedText + '. Ce choix correspond à cette partie du programme.';
       }
-      if (button.classList.contains('btn-retour') || /revenir|retour|précédent|precedent/i.test(label)) {
-        return 'Vous cliquez sur ' + label + '. Ce bouton vous ramène à la page précédente ou au menu.';
+      if (interactive && (interactive.classList.contains('btn-retour') || /revenir|retour|précédent|precedent/i.test(clickedText))) {
+        return 'Vous cliquez sur ' + clickedText + '. Cette commande vous ramène à la page précédente ou au menu.';
       }
-      if (/notification/i.test(label)) return 'Vous avez choisi les notifications. Cette commande permet de gérer les rappels de l’application.';
-      if (/pause|reprendre|lecture|écouter|ecouter|haut-parleur/i.test(label)) return 'Vous cliquez sur ' + label + '. Cette commande contrôle la lecture audio de la leçon.';
-      if (/agrandir|plein écran|plein ecran/i.test(label)) return 'Vous cliquez sur ' + label + '. Cette commande agrandit l’affichage.';
-      if (/fermer|annuler/i.test(label)) return 'Vous cliquez sur ' + label + '. Cette commande ferme ou annule cette action.';
-      return 'Vous avez cliqué sur ' + label + '.';
+      if (/notification/i.test(clickedText)) return 'Vous avez choisi les notifications. Cette commande permet de gérer les rappels de l’application.';
+      if (/pause|reprendre|lecture|écouter|ecouter|haut-parleur/i.test(clickedText)) return 'Vous cliquez sur ' + clickedText + '. Cette commande contrôle la lecture audio de la leçon.';
+      if (/agrandir|plein écran|plein ecran/i.test(clickedText)) return 'Vous cliquez sur ' + clickedText + '. Cette commande agrandit l’affichage.';
+      if (/fermer|annuler/i.test(clickedText)) return 'Vous cliquez sur ' + clickedText + '. Cette commande ferme ou annule cette action.';
+      if (interactive) return 'Vous avez cliqué sur « ' + clickedText + ' ». Je vous explique cette commande : elle permet de choisir ou d’ouvrir l’élément indiqué.';
+      return 'Vous avez touché le texte suivant : « ' + clickedText + ' ». Je le lis pour vous.';
     }
 
     function narratorInstallClickListener() {
@@ -1679,7 +1696,7 @@
       heading.textContent = '🎙️ Narratrice fille – explications en français';
       heading.style.cssText = 'font-weight:800;color:#4C1D95;font-size:16px;margin-bottom:6px;';
       const explanation = document.createElement('p');
-      explanation.textContent = 'Quand elle est activée, la narratrice explique les boutons et les actions sur lesquels vous appuyez dans VerjoOnlyElevenProgram.';
+      explanation.textContent = 'Quand elle est activée, la narratrice lit les écritures que vous touchez et explique les boutons, consignes, titres, choix et actions dans VerjoOnlyElevenProgram.';
       explanation.style.cssText = 'font-size:13px;line-height:1.5;color:#334155;margin:0 0 10px;';
       const toggle = document.createElement('button');
       toggle.type = 'button';
@@ -1693,14 +1710,14 @@
       function refresh() {
         toggle.textContent = narratorEnabled ? '🔊 Narratrice : ACTIVÉE — Désactiver' : '🔇 Narratrice : DÉSACTIVÉE — Activer';
         toggle.setAttribute('aria-pressed', narratorEnabled ? 'true' : 'false');
-        status.textContent = narratorEnabled ? 'La narratrice annoncera vos clics en français.' : 'La narration est coupée. Vous pouvez la réactiver à tout moment.';
+        status.textContent = narratorEnabled ? 'La narratrice lira les textes touchés et expliquera vos clics en français.' : 'La narration est coupée. Vous pouvez la réactiver à tout moment.';
       }
       toggle.addEventListener('click', function() {
         narratorEnabled = !narratorEnabled;
         try { localStorage.setItem(NARRATOR_STORAGE_KEY, narratorEnabled ? '1' : '0'); } catch (e) {}
         if (narratorEnabled) {
           refresh();
-          narratorSpeak('Bonjour ! Je suis votre narratrice. Je vais vous expliquer en français les boutons et les actions que vous choisissez dans VerjoOnlyElevenProgram.', true);
+          narratorSpeak('Bonjour ! Je suis votre narratrice. Je suis activée. Touchez un texte, un titre, une consigne ou un bouton : je le lirai et je vous expliquerai son rôle en français.', true);
         } else {
           try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
           refresh();
