@@ -199,7 +199,7 @@ _PA_MESSAGES_OFFLINE = [
     ("ALERTE PA - VerjoOnlyElevenProgram", "Attention. Alerte systeme Verjo Only Eleven Program. Rappel prioritaire : l'examen commence lundi sept decembre deux mille vingt-six. Preparez vos revisions immediatement."),
     ("SYSTEME PA - VerjoOnlyElevenProgram", "Transmission haute priorite Verjo Only Eleven Program. Verifiez le verbe avoir au temps present et les pronoms personnels. Examen lundi sept decembre deux mille vingt-six."),
     ("COMMANDEMENT PA - VerjoOnlyElevenProgram", "Alerte du module geometrie Verjo Only Eleven Program. Controlez les lignes perpendiculaires et les lignes paralleles pour l'examen du lundi sept decembre deux mille vingt-six."),
-    ("PROTOCOLE OFFLINE - VerjoOnlyElevenProgram", "Ici le systeme central Verjo Only Eleven Program. Chaque cycle de trente minutes est decisif. Objectif examen : lundi sept decembre deux mille vingt-six.")
+    ("PROTOCOLE OFFLINE - VerjoOnlyElevenProgram", "Ici le systeme central Verjo Only Eleven Program. Chaque cycle de quinze minutes est decisif. Objectif examen : lundi sept decembre deux mille vingt-six.")
 ]
 
 def _diffuser_alerte_pa_systeme(slot_idx):
@@ -248,7 +248,7 @@ def _boucle_gardien_pa_madagascar():
     tz_mada = timezone(timedelta(hours=3))
     anchor_dt = datetime(2026, 12, 5, 19, 0, 0, tzinfo=tz_mada)
     anchor_ts = anchor_dt.timestamp()
-    interval_sec = 30 * 60
+    interval_sec = 15 * 60
     last_slot = -1
     while True:
         try:
@@ -270,7 +270,7 @@ def demarrer_gardien_pa_madagascar():
         if _PA_DAEMON_STARTED:
             return
         _PA_DAEMON_STARTED = True
-        t = threading.Thread(target=_boucle_gardien_pa_madagascar, daemon=True, name="VerjoPA30MinMadagascar")
+        t = threading.Thread(target=_boucle_gardien_pa_madagascar, daemon=True, name="VerjoPA15MinMadagascar")
         t.start()
 
 def rendre_bloc_pdf(nom_pdf, titre_bloc, couleur, candidats):
@@ -319,7 +319,7 @@ BASE_TEMPLATE = """
             padding: 0;
         }
         body {
-            font-family: "Comic Sans MS", "Comic Neue", "Fredoka", Arial, sans-serif;
+            font-family: Arial, Helvetica, sans-serif;
             background: linear-gradient(180deg, #E0F7FA 0%, #FFF9C4 60%, #FFE0B2 100%);
             min-height: 100vh;
             color: #2D3748;
@@ -495,7 +495,7 @@ BASE_TEMPLATE = """
             border-radius: 16px;
             padding: 10px 16px;
             color: #2B8A3E;
-            font-family: "Fredoka", "Arial Rounded MT Bold", "Comic Sans MS", sans-serif;
+            font-family: Arial, Helvetica, sans-serif;
             font-size: 19px;
             font-weight: bold;
             text-decoration: none;
@@ -1258,7 +1258,7 @@ BASE_TEMPLATE = """
         } else {
           mondayOffsetDays = 1 - p.day;
         }
-        // Lundi à 07h30m00s heure de Madagascar (UTC+3) = 04h30m00s UTC
+        // Lundi à 07h15m00s heure de Madagascar (UTC+3) = 04h15m00s UTC
         const startMs = Date.UTC(p.year, p.month, p.date + mondayOffsetDays, 4, 30, 0, 0);
         // Vendredi à 16h00m00s heure de Madagascar (UTC+3) = 13h00m00s UTC
         const endMs = Date.UTC(p.year, p.month, p.date + mondayOffsetDays + 4, 13, 0, 0, 0);
@@ -1400,8 +1400,8 @@ BASE_TEMPLATE = """
           const startParts = getMadagascarParts(state.startMs);
           const endParts = getMadagascarParts(state.endMs);
           const phraseHtml = isBeforeStart
-            ? 'La séance de révision commencera le <b>' + formatMadaDate(startParts) + '</b> à <b>07 h 30 min 00 s</b> (heure de Madagascar) et prendra fin le <b>' + formatMadaDate(endParts) + '</b> à <b>16 h 00 min 00 s</b>.'
-            : 'La séance de révision a officiellement commencé le <b>' + formatMadaDate(startParts) + '</b> à <b>07 h 30 min 00 s</b> (heure de Madagascar) et prendra fin le <b>' + formatMadaDate(endParts) + '</b> à <b>16 h 00 min 00 s</b>.';
+            ? 'La séance de révision commencera le <b>' + formatMadaDate(startParts) + '</b> à <b>07 h 15 min 00 s</b> (heure de Madagascar) et prendra fin le <b>' + formatMadaDate(endParts) + '</b> à <b>16 h 00 min 00 s</b>.'
+            : 'La séance de révision a officiellement commencé le <b>' + formatMadaDate(startParts) + '</b> à <b>07 h 15 min 00 s</b> (heure de Madagascar) et prendra fin le <b>' + formatMadaDate(endParts) + '</b> à <b>16 h 00 min 00 s</b>.';
           slot.innerHTML =
             '<div class="revision-countdown-card" role="region" aria-label="Minuteur de révision">' +
               '<div class="revision-countdown-badge">⏳ Session de révision officielle (Madagascar)</div>' +
@@ -1502,12 +1502,12 @@ BASE_TEMPLATE = """
 
       // =========================================================================
       // SYSTÈME PA HAUT-PARLEUR (VOIX FÉMININE BASE MILITAIRE / VAISSEAU, 100% HORS-LIGNE)
-      // Rappel toutes les 30 minutes dès 19h00 (Madagascar UTC+3) pour Lundi 07 décembre 2026
+      // Rappel toutes les 15 minutes dès 19h00 (Madagascar UTC+3) pour Lundi 07 décembre 2026
       // =========================================================================
       const PA_ANCHOR_UTC_MS = Date.UTC(2026, 11, 5, 16, 0, 0, 0); // 2026-12-05 19:00:00 Madagascar (UTC+3)
       const PA_EXAM_UTC_MS = Date.UTC(2026, 11, 7, 4, 30, 0, 0);  // 2026-12-07 07:30:00 Madagascar (UTC+3)
-      const PA_INTERVAL_MS = 30 * 60 * 1000;
-      const PA_LAST_SLOT_KEY = "verjo_pa_last_spoken_slot_v1";
+      const PA_INTERVAL_MS = 15 * 60 * 1000;
+      const PA_LAST_SLOT_KEY = "verjo_pa_last_spoken_slot_15m_v2";
       const PA_AUTO_ENABLED_KEY = "verjo_pa_auto_speaker_v1";
 
       const PA_SCRIPTS = [
@@ -1515,7 +1515,7 @@ BASE_TEMPLATE = """
         "Transmission haute priorité, Verjo Only Eleven Program. Vérification de conjugaison requise. Révisez le verbe avoir au temps présent et les pronoms personnels sujets. L'examen débute lundi sept décembre deux mille vingt-six.",
         "Alerte du module géométrie, Verjo Only Eleven Program. Contrôlez les lignes perpendiculaires et les lignes parallèles. Échéance confirmée : lundi sept décembre deux mille vingt-six.",
         "Système d'alerte Verjo Only Eleven Program. Initialisation du module arithmétique. Entraînez-vous aux soustractions et au système métrique avant l'examen de lundi sept décembre deux mille vingt-six.",
-        "Ici le système central Verjo Only Eleven Program. Chaque cycle de trente minutes est décisif. Maintenez votre concentration pour l'examen du lundi sept décembre deux mille vingt-six.",
+        "Ici le système central Verjo Only Eleven Program. Chaque cycle de quinze minutes est décisif. Maintenez votre concentration pour l'examen du lundi sept décembre deux mille vingt-six.",
         "Balayage de révision en cours sur Verjo Only Eleven Program. Module français : vérifiez les sons et la grammaire. L'examen officiel démarre lundi sept décembre deux mille vingt-six.",
         "Annonce générale Verjo Only Eleven Program. Modules anglais et leçons de chose en attente de validation. Préparez-vous pour lundi sept décembre deux mille vingt-six.",
         "Protocole hors-ligne opérationnel, Verjo Only Eleven Program. Tous les cours sont actifs sans connexion. Objectif examen : lundi sept décembre deux mille vingt-six."
@@ -1758,13 +1758,13 @@ BASE_TEMPLATE = """
               if ("periodicSync" in reg) {
                 const perm = await navigator.permissions.query({ name: "periodic-background-sync" });
                 if (perm.state === "granted") {
-                  await reg.periodicSync.register("verjo-pa-30m-reminder", { minInterval: 30 * 60 * 1000 });
+                  await reg.periodicSync.register("verjo-pa-15m-reminder", { minInterval: 15 * 60 * 1000 });
                 }
               }
             } catch (e) {}
             try {
               if ("sync" in reg) {
-                await reg.sync.register("verjo-pa-30m-check");
+                await reg.sync.register("verjo-pa-15m-check");
               }
             } catch (e) {}
             const target = reg.active || navigator.serviceWorker.controller;
@@ -1779,7 +1779,7 @@ BASE_TEMPLATE = """
         }
         localStorage.setItem(PA_AUTO_ENABLED_KEY, "1");
         updatePaBanner();
-        // Pas de voix immédiate à l’activation : la diffusion automatique reste calée sur 30 minutes.
+        // Pas de voix immédiate à l’activation : la diffusion automatique reste calée sur 15 minutes.
       }
 
       function initOrUpdatePaBanner() {
@@ -1799,15 +1799,15 @@ BASE_TEMPLATE = """
                 '<span class="pa-command-exam">EXAMEN : LUNDI 07 DÉC. 2026</span>' +
               '</div>' +
               '<p class="pa-command-info">' +
-                'Annonces haut-parleur automatiques toutes les <b>30 minutes</b> dès <b>19h00 (Madagascar)</b> pour l\'examen de <b>VerjoOnlyElevenProgram</b>.' +
+                'Annonces haut-parleur automatiques toutes les <b>15 minutes</b> dès <b>19h00 (Madagascar)</b> pour l\'examen de <b>VerjoOnlyElevenProgram</b>.' +
               '</p>' +
               '<div class="pa-command-grid">' +
                 '<div class="pa-command-stat">Prochaine alerte (<span id="pa-next-hour">' + nextTimeStr + '</span> Mada)<strong id="pa-next-cd">' + formatShortCountdown(nextMs - nowMs) + '</strong></div>' +
-                '<div class="pa-command-stat">Notifications APK / Hors-ligne<strong id="pa-notif-state">' + (notifOk ? "ACTIVES (30 min)" : "À ACTIVER") + '</strong></div>' +
+                '<div class="pa-command-stat">Notifications APK / Hors-ligne<strong id="pa-notif-state">' + (notifOk ? "ACTIVES (15 min)" : "À ACTIVER") + '</strong></div>' +
               '</div>' +
               '<div class="pa-command-actions">' +
                 '<button type="button" id="btn-test-pa-voice" class="pa-btn-test">🔊 Tester Voix PA (Haut-parleur)</button>' +
-                '<button type="button" id="btn-arm-pa-notif" class="pa-btn-notif">' + (notifOk ? "✅ Alertes 30 min Programmées" : "🔔 Activer Alertes 30 min (Hors-ligne)") + '</button>' +
+                '<button type="button" id="btn-arm-pa-notif" class="pa-btn-notif">' + (notifOk ? "✅ Alertes 15 min Programmées" : "🔔 Activer Alertes 15 min (Hors-ligne)") + '</button>' +
               '</div>' +
               '<div class="pa-transcript-box" id="pa-transcript-text">📡 Canal PA prêt : style haut-parleur d\'urgence militaire/vaisseau spatial — 100% hors-ligne.</div>' +
             '</div>';
@@ -1831,8 +1831,8 @@ BASE_TEMPLATE = """
           const armBtn = document.getElementById("btn-arm-pa-notif");
           if (nextHourEl) nextHourEl.textContent = nextTimeStr;
           if (nextCdEl) nextCdEl.textContent = formatShortCountdown(nextMs - nowMs);
-          if (stEl) stEl.textContent = notifOk ? "ACTIVES (30 min)" : "À ACTIVER";
-          if (armBtn) armBtn.textContent = notifOk ? "✅ Alertes 30 min Programmées" : "🔔 Activer Alertes 30 min (Hors-ligne)";
+          if (stEl) stEl.textContent = notifOk ? "ACTIVES (15 min)" : "À ACTIVER";
+          if (armBtn) armBtn.textContent = notifOk ? "✅ Alertes 15 min Programmées" : "🔔 Activer Alertes 15 min (Hors-ligne)";
         }
       }
 
