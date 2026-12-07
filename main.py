@@ -1805,8 +1805,16 @@ def afficher(corps_html):
     # Les boutons principaux « Leçons » et « Exercices », ainsi que les autres
     # matières, restent strictement inchangés.
     chemin = request.path or ""
-    est_francais = chemin.startswith("/francais/lecons") or chemin.startswith("/francais/exercices")
-    est_mathematiques = chemin.startswith("/mathematiques/lecons") or chemin.startswith("/mathematiques/exercices")
+    # Les menus de catégories /francais/exercices et /mathematiques/lecons
+    # restent sans repère. Celui-ci est réservé aux sous-menus intérieurs.
+    est_francais = (
+        chemin.startswith("/francais/lecons/")
+        or chemin.startswith("/francais/exercices/")
+    )
+    est_mathematiques = (
+        chemin.startswith("/mathematiques/lecons/")
+        or chemin.startswith("/mathematiques/exercices/")
+    )
     if est_francais or est_mathematiques:
         import re
         libelle = "Leçon du 1er trimestre" if "/lecons" in chemin else "Exercice du 1er trimestre"
