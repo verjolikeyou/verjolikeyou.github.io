@@ -884,13 +884,392 @@ BASE_TEMPLATE = """
         button, input, select, textarea {
             font-family: Arial, Helvetica, sans-serif !important;
         }
+
+        /* =========================================================================
+           NARRATEUR GENERAL + PROFESSEURE LEA (IA HORS-LIGNE MULTI-LANGUES)
+           ========================================================================= */
+        .verjo-narratrice-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: linear-gradient(90deg, #F0F9FF 0%, #FDF2F8 100%);
+            border: 2px solid #67E8F9;
+            border-radius: 16px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+        }
+        .verjo-narratrice-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #1E1B4B;
+        }
+        .verjo-narratrice-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .verjo-narr-btn {
+            border: none;
+            border-radius: 11px;
+            padding: 8px 13px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            color: #FFFFFF;
+            background: #2563EB;
+        }
+        .verjo-narr-btn:hover { background: #1D4ED8; }
+        .verjo-narr-stop { background: #E11D48; display: none; }
+        .verjo-narr-stop.visible { display: inline-block; }
+
+        .lea-ia-card {
+            background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+            border: 3px solid #38BDF8;
+            border-radius: 20px;
+            padding: 14px;
+            margin: 0 0 18px 0;
+            box-shadow: 0 8px 22px rgba(2, 132, 199, 0.14);
+        }
+        .lea-ia-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 2px solid #E0F2FE;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .lea-ia-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #1E1B4B;
+        }
+        .lea-ia-subtitle {
+            font-size: 12px;
+            font-weight: 700;
+            color: #0369A1;
+        }
+        .lea-ia-top-grid {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 560px) {
+            .lea-ia-top-grid {
+                grid-template-columns: 1fr;
+                justify-items: center;
+                text-align: center;
+            }
+        }
+        .lea-face-wrap {
+            width: 142px;
+            height: 142px;
+            border-radius: 50%;
+            border: 3px solid #38BDF8;
+            background: linear-gradient(180deg, #E0F2FE 0%, #FCE7F3 100%);
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .lea-face-wrap.is-speaking {
+            border-color: #0284C7;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.5);
+        }
+        .lea-face-wrap.is-listening {
+            border-color: #10B981;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.45);
+        }
+        .lea-controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .lea-btn-primary {
+            background: #4F46E5;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 12px;
+            padding: 9px 14px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .lea-btn-pause {
+            background: #F59E0B;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 12px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: none;
+        }
+        .lea-btn-stop {
+            background: #E11D48;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 12px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: none;
+        }
+        .lea-spoken-status {
+            font-size: 12px;
+            font-weight: 800;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+        .lea-msg-form {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .lea-msg-input {
+            flex: 1;
+            min-width: 0;
+            border: 2px solid #67E8F9;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0F172A;
+            background: #FFFFFF;
+        }
+        .lea-mic-btn, .lea-send-btn {
+            min-width: 44px;
+            min-height: 44px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            border: 2px solid;
+        }
+        .lea-mic-btn {
+            background: #ECFDF5;
+            border-color: #6EE7B7;
+            color: #065F46;
+        }
+        .lea-mic-btn.is-listening {
+            background: #059669;
+            border-color: #047857;
+            color: #FFFFFF;
+        }
+        .lea-send-btn {
+            background: #0284C7;
+            border-color: #0369A1;
+            color: #FFFFFF;
+            padding: 0 14px;
+        }
+        .lea-selector-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #334155;
+            margin: 6px 0 4px 0;
+        }
+        .lea-lang-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .lea-dur-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .lea-chip-btn {
+            border: 2px solid #CBD5E1;
+            background: #FFFFFF;
+            color: #1E293B;
+            border-radius: 11px;
+            padding: 7px 4px;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+        }
+        .lea-chip-btn.active-lang {
+            background: #4F46E5;
+            border-color: #4338CA;
+            color: #FFFFFF;
+        }
+        .lea-chip-btn.active-dur {
+            background: #E11D48;
+            border-color: #BE123C;
+            color: #FFFFFF;
+        }
+        .lea-output-box {
+            background: #FFFFFF;
+            border: 2px solid #BAE6FD;
+            border-radius: 14px;
+            padding: 12px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #1E293B;
+        }
+        .lea-output-box.out-of-scope {
+            background: #FFF1F2;
+            border-color: #FDA4AF;
+            color: #881337;
+            font-weight: 800;
+        }
+        .lea-active-word {
+            background: #FDE68A;
+            color: #1E1B4B;
+            font-weight: 900;
+            padding: 1px 4px;
+            border-radius: 4px;
+        }
+        .lea-kw-links {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        .lea-kw-link {
+            display: block;
+            text-decoration: none;
+            background: #EFF6FF;
+            border: 1.5px solid #93C5FD;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #1E3A8A;
+        }
+        .lea-kw-link:hover { background: #DBEAFE; }
     </style>
 </head>
 <body>
     <div class="container">
         <div id="revision-countdown-slot" class="revision-countdown-reserved"></div>
         <div id="pa-alert-command-slot"></div>
-        {{ contenu|safe }}
+
+        <!-- NARRATEUR GENERAL CONSERVE & INDEPENDANT -->
+        <div class="verjo-narratrice-bar" role="region" aria-label="Narratrice générale de la page">
+            <span class="verjo-narratrice-title">🎙️ Narratrice générale de VerjoOnlyElevenProgram · Voix hors-ligne</span>
+            <div class="verjo-narratrice-actions">
+                <button type="button" id="btn-narratrice-lire" class="verjo-narr-btn">🔊 Écouter la narratrice</button>
+                <button type="button" id="btn-narratrice-stop" class="verjo-narr-btn verjo-narr-stop">⏹️ Arrêter</button>
+            </div>
+        </div>
+
+        <!-- ASSISTANT IA FILLE : PROFESSEURE LEA (100% HORS-LIGNE, BOUCHE SYNCHRONISEE PAR MOT) -->
+        <section class="lea-ia-card" id="lea-teacher-panel" role="region" aria-label="Professeure Léa IA VerjoOnlyElevenProgram">
+            <div class="lea-ia-header">
+                <div>
+                    <div class="lea-ia-title">👩🏻‍🏫 Professeure Léa · IA Hors-Ligne (VerjoOnlyElevenProgram)</div>
+                    <div class="lea-ia-subtitle" id="lea-route-label">Programme en 11ème · Français · Anglais · Espagnol · 中文 · Malagasy</div>
+                </div>
+                <button type="button" id="lea-btn-explain-page" class="lea-chip-btn" style="padding:7px 12px; border-color:#38BDF8; color:#0369A1;">📖 Expliquer cette page</button>
+            </div>
+
+            <div class="lea-ia-top-grid">
+                <div class="lea-face-wrap" id="lea-face-wrap" data-mouth-state="rest" data-spoken-word="">
+                    <svg viewBox="0 0 220 220" width="100%" height="100%" aria-label="Visage animé de Professeure Léa">
+                        <defs>
+                            <linearGradient id="leaHair" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#5C3A28"/>
+                                <stop offset="50%" stop-color="#3F2417"/>
+                                <stop offset="100%" stop-color="#26140C"/>
+                            </linearGradient>
+                            <linearGradient id="leaSkin" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#FFE6D5"/>
+                                <stop offset="65%" stop-color="#FAD0B8"/>
+                                <stop offset="100%" stop-color="#F2B89B"/>
+                            </linearGradient>
+                            <linearGradient id="leaJacket" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#2563EB"/>
+                                <stop offset="100%" stop-color="#4F46E5"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="110" cy="110" r="110" fill="#EFF6FF"/>
+                        <path d="M44 92 C36 142, 34 188, 52 214 L168 214 C186 188, 184 142, 176 92 C166 42, 54 42, 44 92 Z" fill="url(#leaHair)"/>
+                        <path d="M46 220 C52 182, 76 172, 110 172 C144 172, 168 182, 174 220 Z" fill="url(#leaJacket)"/>
+                        <path d="M84 173 L110 198 L136 173 L126 168 L110 183 L94 168 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+                        <path d="M97 154 L97 177 Q110 186 123 177 L123 154 Z" fill="#F5C0A3"/>
+                        <rect x="54" y="98" width="12" height="26" rx="6" fill="#818CF8" stroke="#FFFFFF" stroke-width="2"/>
+                        <rect x="154" y="98" width="12" height="26" rx="6" fill="#818CF8" stroke="#FFFFFF" stroke-width="2"/>
+                        <path id="lea-face-oval" d="M67 96 C67 60, 153 60, 153 96 C153 132, 134 159, 110 159 C86 159, 67 132, 67 96 Z" fill="url(#leaSkin)"/>
+                        <ellipse cx="83" cy="122" rx="9" ry="5" fill="#FB7185" opacity="0.28"/>
+                        <ellipse cx="137" cy="122" rx="9" ry="5" fill="#FB7185" opacity="0.28"/>
+                        <path d="M79 92 Q89 86.5 99 90.5" fill="none" stroke="#4A2C1D" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M121 90.5 Q131 86.5 141 92" fill="none" stroke="#4A2C1D" stroke-width="2.4" stroke-linecap="round"/>
+                        <g id="lea-eyes-open">
+                            <ellipse cx="89" cy="105" rx="10" ry="9" fill="#FFFFFF"/>
+                            <circle cx="89.5" cy="105.5" r="6.3" fill="#1D4ED8"/>
+                            <circle cx="89.5" cy="106" r="3" fill="#0F172A"/>
+                            <circle cx="87" cy="102.5" r="2.2" fill="#FFFFFF"/>
+                            <path d="M78 102 Q89 94.5 100 102" fill="none" stroke="#2D1910" stroke-width="2.6" stroke-linecap="round"/>
+                            <ellipse cx="131" cy="105" rx="10" ry="9" fill="#FFFFFF"/>
+                            <circle cx="130.5" cy="105.5" r="6.3" fill="#1D4ED8"/>
+                            <circle cx="130.5" cy="106" r="3" fill="#0F172A"/>
+                            <circle cx="128" cy="102.5" r="2.2" fill="#FFFFFF"/>
+                            <path d="M120 102 Q131 94.5 142 102" fill="none" stroke="#2D1910" stroke-width="2.6" stroke-linecap="round"/>
+                        </g>
+                        <path d="M109 116 Q107 123 111.5 124.5" fill="none" stroke="#DC987A" stroke-width="1.9" stroke-linecap="round"/>
+                        <g id="lea-mouth-group">
+                            <path d="M97 139.5 Q110 145.5 123 139.5" fill="none" stroke="#D9466E" stroke-width="2.6" stroke-linecap="round"/>
+                        </g>
+                        <path d="M57 98 C56 54, 85 36, 110 36 C135 36, 164 54, 163 98 C156 76, 141 64, 127 62 C119 72, 108 77, 94 79 C82 81, 69 80, 57 98 Z" fill="url(#leaHair)"/>
+                        <g transform="translate(136, 67) rotate(16)">
+                            <rect x="-10" y="-3" width="20" height="6" rx="3" fill="#FF2E93" stroke="#FFF1F2" stroke-width="1"/>
+                            <circle cx="-6" cy="0" r="2.2" fill="#FDE047"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="lea-controls-row">
+                        <button type="button" id="lea-btn-speak" class="lea-btn-primary">🔊 Écouter Léa</button>
+                        <button type="button" id="lea-btn-pause" class="lea-btn-pause">⏸️ Pause</button>
+                        <button type="button" id="lea-btn-stop" class="lea-btn-stop">⏹️ Stop</button>
+                    </div>
+                    <div class="lea-spoken-status" id="lea-spoken-status">🇫🇷 Français · Explication de 10 min prête (100% hors-ligne)</div>
+
+                    <form class="lea-msg-form" id="lea-msg-form">
+                        <input type="text" id="lea-msg-input" class="lea-msg-input" placeholder="Pose ta question (ex : l', le, good morning, good, carotte…)">
+                        <button type="button" id="lea-mic-btn" class="lea-mic-btn" title="Parler au micro">🎤</button>
+                        <button type="submit" id="lea-send-btn" class="lea-send-btn">Envoyer</button>
+                    </form>
+                    <div id="lea-mic-note" style="display:none; font-size:11.5px; font-weight:700; color:#92400E; margin-bottom:6px;"></div>
+                </div>
+            </div>
+
+            <div class="lea-selector-label">🌐 Choisir la langue de réponse et de traduction :</div>
+            <div class="lea-lang-grid" id="lea-lang-grid">
+                <button type="button" class="lea-chip-btn active-lang" data-lang="fr">🇫🇷 Français</button>
+                <button type="button" class="lea-chip-btn" data-lang="en">🇬🇧 Anglais</button>
+                <button type="button" class="lea-chip-btn" data-lang="es">🇪🇸 Espagnol</button>
+                <button type="button" class="lea-chip-btn" data-lang="zh">🇨🇳 Chinois</button>
+                <button type="button" class="lea-chip-btn" data-lang="mg">🇲🇬 Malagasy</button>
+            </div>
+
+            <div class="lea-selector-label">⏱️ Choisir la durée de l'explication :</div>
+            <div class="lea-dur-grid" id="lea-dur-grid">
+                <button type="button" class="lea-chip-btn" data-dur="5">5 minutes</button>
+                <button type="button" class="lea-chip-btn active-dur" data-dur="10">10 minutes</button>
+                <button type="button" class="lea-chip-btn" data-dur="15">15 minutes</button>
+                <button type="button" class="lea-chip-btn" data-dur="20">20 minutes</button>
+            </div>
+
+            <div class="lea-kw-links" id="lea-kw-links" style="display:none;"></div>
+            <div class="lea-output-box" id="lea-output-box"></div>
+        </section>
+
+        <main id="verjo-curriculum-main">
+            {{ contenu|safe }}
+        </main>
     </div>
 
     <script>
@@ -1795,9 +2174,554 @@ BASE_TEMPLATE = """
       }
     })();
     </script>
+
+    <!-- INDEX COMPLET DES PAGES DE VERJOONLYELEVENPROGRAM (INJECTE COTE SERVEUR FLASK) -->
+    <script id="verjo-program-index-data" type="application/json">{{ verjo_index_json|safe }}</script>
+    <script>
+    (function() {
+      // =========================================================================
+      // 1. NARRATEUR GENERAL DE L'APPLICATION (CONSERVE & INDEPENDANT)
+      // =========================================================================
+      const narrPlayBtn = document.getElementById("btn-narratrice-lire");
+      const narrStopBtn = document.getElementById("btn-narratrice-stop");
+      const mainZone = document.getElementById("verjo-curriculum-main");
+
+      function stopNarratriceOnly() {
+        if ("speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        if (narrStopBtn) narrStopBtn.classList.remove("visible");
+      }
+
+      if (narrPlayBtn && mainZone) {
+        narrPlayBtn.addEventListener("click", function() {
+          if (!("speechSynthesis" in window)) return;
+          stopLeaSpeech();
+          window.speechSynthesis.cancel();
+          const txt = (mainZone.innerText || "").replace(/← Revenir[\s\S]*/, "").trim() || "VerjoOnlyElevenProgram";
+          const utt = new SpeechSynthesisUtterance(txt);
+          const isAnglais = window.location.pathname.indexOf("/anglais") === 0;
+          utt.lang = isAnglais ? "en-GB" : "fr-FR";
+          utt.rate = window.location.pathname.indexOf("/methode-boscher/") === 0 ? 0.72 : 0.84;
+          utt.pitch = 1.08;
+          if (narrStopBtn) narrStopBtn.classList.add("visible");
+          utt.onend = function() { if (narrStopBtn) narrStopBtn.classList.remove("visible"); };
+          utt.onerror = function() { if (narrStopBtn) narrStopBtn.classList.remove("visible"); };
+          window.speechSynthesis.speak(utt);
+        });
+      }
+      if (narrStopBtn) {
+        narrStopBtn.addEventListener("click", stopNarratriceOnly);
+      }
+
+      // =========================================================================
+      // 2. PROFESSEURE LEA : LIP-SYNC PHONETIQUE PAR MOT + RECHERCHE MULTI-MOTS
+      // =========================================================================
+      const STRICT_REFUSAL = "Désolé,je suis l'assistant de VerjolikeYou concernant seulement exactement à VerjoOnlyElevenProgram";
+      const LANG_CFG = {
+        fr: { label: "🇫🇷 Français", tts: "fr-FR", rec: "fr-FR" },
+        en: { label: "🇬🇧 Anglais", tts: "en-GB", rec: "en-US" },
+        es: { label: "🇪🇸 Espagnol", tts: "es-ES", rec: "es-ES" },
+        zh: { label: "🇨🇳 Chinois", tts: "zh-CN", rec: "zh-CN" },
+        mg: { label: "🇲🇬 Malagasy", tts: "mg-MG", rec: "mg-MG" }
+      };
+
+      const LEXICON = {
+        "l'": { fr: "l' (article défini élidé devant voyelle : l'école)", en: "the (elided before vowel)", es: "el / la (antes de vocal)", zh: "这 / 那 (元音前定冠词 l')", mg: "ny (alohan'ny zanapeo, oh: l'école)" },
+        "l": { fr: "l' / le · lettre L", en: "the / letter L", es: "el / la / letra L", zh: "定冠词 l / 字母 L", mg: "ny / litera L" },
+        "le": { fr: "le (article défini masculin singulier)", en: "the (masculine)", es: "el", zh: "这 / 那个（阳性）", mg: "ny (endrika lahy tokana)" },
+        "la": { fr: "la (article défini féminin singulier)", en: "the (feminine)", es: "la", zh: "这 / 那个（阴性）", mg: "ny (endrika vavy tokana)" },
+        "les": { fr: "les (article défini pluriel)", en: "the (plural)", es: "los / las", zh: "这些 / 那些（复数）", mg: "ny (maro)" },
+        "good": { fr: "bon / bien (dans good morning, good afternoon, good bye)", en: "good", es: "bueno / bien", zh: "好 (hǎo)", mg: "tsara" },
+        "good morning": { fr: "bonjour (le matin)", en: "good morning", es: "buenos días", zh: "早上好 (zǎo shang hǎo)", mg: "manao ahoana (maraina)" },
+        "good afternoon": { fr: "bonjour (l'après-midi)", en: "good afternoon", es: "buenas tardes", zh: "下午好 (xià wǔ hǎo)", mg: "manao ahoana (tolakandro)" },
+        "good bye": { fr: "au revoir", en: "goodbye", es: "adiós", zh: "再见 (zài jiàn)", mg: "veloma" },
+        "morning": { fr: "matin", en: "morning", es: "mañana", zh: "早上 (zǎo shang)", mg: "maraina" },
+        "avoir": { fr: "verbe avoir (j'ai, tu as, il a, nous avons, vous avez, ils ont)", en: "to have", es: "tener / haber", zh: "有 (yǒu)", mg: "manana" },
+        "ai": { fr: "j'ai (verbe avoir)", en: "I have", es: "tengo", zh: "我有", mg: "manana aho" },
+        "as": { fr: "tu as (verbe avoir)", en: "you have", es: "tienes", zh: "你有", mg: "manana ianao" },
+        "a": { fr: "il/elle/on a (verbe avoir) · lettre a", en: "has / letter a", es: "tiene / letra a", zh: "他有 / 字母 a", mg: "manana izy / litera a" },
+        "carotte": { fr: "carotte", en: "carrot", es: "zanahoria", zh: "胡萝卜 (hú luó bo)", mg: "karaoty" },
+        "cartable": { fr: "cartable", en: "school bag", es: "mochila escolar", zh: "书包 (shū bāo)", mg: "kitapo fianarana" },
+        "fraise": { fr: "fraise", en: "strawberry", es: "fresa", zh: "草莓 (cǎo méi)", mg: "frezy" },
+        "panda": { fr: "panda", en: "panda", es: "panda", zh: "熊猫 (xióng māo)", mg: "panda" },
+        "crayon": { fr: "crayon", en: "pencil", es: "lápiz", zh: "铅笔 (qiān bǐ)", mg: "pensily" },
+        "princesse": { fr: "princesse", en: "princess", es: "princesa", zh: "公主 (gōng zhǔ)", mg: "andriambavy" },
+        "fille": { fr: "fille", en: "girl", es: "niña", zh: "女孩 (nǚ hái)", mg: "zazavavy" },
+        "poisson": { fr: "poisson", en: "fish", es: "pez / pescado", zh: "鱼 (yú)", mg: "trondro" },
+        "canard": { fr: "canard", en: "duck", es: "pato", zh: "鸭子 (yā zi)", mg: "dokotra / ganagana" },
+        "oiseau": { fr: "oiseau", en: "bird", es: "pájaro", zh: "鸟 (niǎo)", mg: "vorona" },
+        "serpent": { fr: "serpent", en: "snake", es: "serpiente", zh: "蛇 (shé)", mg: "bibilava" },
+        "grenouille": { fr: "grenouille", en: "frog", es: "rana", zh: "青蛙 (qīng wā)", mg: "sahona" },
+        "soustraction": { fr: "soustraction", en: "subtraction", es: "resta", zh: "减法 (jiǎn fǎ)", mg: "fanesorana" },
+        "addition": { fr: "addition", en: "addition", es: "suma", zh: "加法 (jiā fǎ)", mg: "fanampiana" },
+        "geometrie": { fr: "géométrie", en: "geometry", es: "geometría", zh: "几何 (jǐ hé)", mg: "jeometria" },
+        "paralleles": { fr: "lignes parallèles", en: "parallel lines", es: "líneas paralelas", zh: "平行线", mg: "tsipika mifanitsy" },
+        "perpendiculaire": { fr: "perpendiculaire", en: "perpendicular", es: "perpendicular", zh: "垂直线", mg: "mifanapaka mahitsy" },
+        "boscher": { fr: "Méthode Boscher", en: "Boscher Method", es: "Método Boscher", zh: "博舍拼读法", mg: "Fomba Boscher" }
+      };
+
+      const SHORT_KWS = new Set(["l'", "j'", "l", "le", "la", "les", "un", "une", "a", "ai", "as", "ont", "i", "u", "o", "e", "ar", "or", "ou", "on", "oi", "an", "in", "good", "sun", "moon", "bye"]);
+      const STOPWORDS = new Set(["et", "ou", "de", "du", "des", "dans", "pour", "avec", "sur", "explique", "expliquer", "expliquez", "traduis", "traduire", "comment", "quoi", "quel", "quelle", "est", "sont", "cest", "quest", "bonjour", "salut", "merci", "svp", "etc", "en", "francais", "anglais", "espagnol", "chinois", "malagasy", "english", "spanish", "chinese", "minutes", "min"]);
+      const OFF_TOPIC = ["football", "soccer", "coupe du monde", "pizza", "burger", "meteo", "bitcoin", "crypto", "netflix", "marvel", "python", "javascript", "react", "dinosaure", "jurassique", "president", "election", "minecraft", "fortnite"];
+      const PHRASES = ["good morning", "good afternoon", "good bye", "thank you", "how are you", "very well", "verbe avoir", "articles definis", "methode boscher", "lecons de chose", "lignes paralleles", "pose et effectue"];
+
+      let PROGRAM_INDEX = [];
+      try {
+        const rawJson = document.getElementById("verjo-program-index-data");
+        if (rawJson && rawJson.textContent) PROGRAM_INDEX = JSON.parse(rawJson.textContent);
+      } catch (e) {}
+
+      let ALL_WORDS = new Set(Object.keys(LEXICON));
+      SHORT_KWS.forEach(function(k) { ALL_WORDS.add(k); });
+      ["verjo", "verjolikeyou", "verjoonlyelevenprogram", "11eme", "onzieme", "narratrice", "cahier", "programme"].forEach(function(k) { ALL_WORDS.add(k); });
+      PROGRAM_INDEX.forEach(function(item) {
+        normalizeStr((item.title || "") + " " + (item.text || "")).split(/\s+/).forEach(function(w) {
+          if (w.length >= 2 || SHORT_KWS.has(w)) ALL_WORDS.add(w);
+        });
+      });
+
+      function normalizeStr(s) {
+        return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’`\-]/g, " ").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      }
+
+      function extractTokens(raw) {
+        const src = String(raw || "").trim();
+        const low = src.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const norm = normalizeStr(src);
+        const out = [];
+        const push = function(t) { if (t && out.indexOf(t) === -1) out.push(t); };
+        PHRASES.forEach(function(p) { if (norm.indexOf(p) !== -1) push(p); });
+        const re = /\b([lj])['’]/gi;
+        let m;
+        while ((m = re.exec(low)) !== null) push(m[1].toLowerCase() + "'");
+        norm.split(/\s+/).forEach(function(w) { if (w) push(w); });
+        return out;
+      }
+
+      // Phonetic viseme SVG drawer
+      const faceWrap = document.getElementById("lea-face-wrap");
+      const mouthGroup = document.getElementById("lea-mouth-group");
+      const faceOval = document.getElementById("lea-face-oval");
+      function setMouthViseme(viseme) {
+        if (!mouthGroup || !faceWrap) return;
+        faceWrap.setAttribute("data-mouth-state", viseme);
+        const drop = viseme === "wide" ? 2.6 : viseme === "round" ? 1.8 : viseme === "medium" ? 1.4 : viseme === "spread" ? 0.9 : viseme === "small" ? 0.6 : 0;
+        if (faceOval) {
+          faceOval.setAttribute("d", "M67 96 C67 60, 153 60, 153 96 C153 132, 134 " + (159 + drop) + ", 110 " + (159 + drop) + " C86 " + (159 + drop) + ", 67 132, 67 96 Z");
+        }
+        if (viseme === "mbp") {
+          mouthGroup.innerHTML = '<path d="M96 140 Q110 137.8 124 140 Q110 142.2 96 140 Z" fill="#D9466E" stroke="#BE123C" stroke-width="1.6"/><path d="M95 140 Q110 140.4 125 140" fill="none" stroke="#881337" stroke-width="1.5" stroke-linecap="round"/>';
+        } else if (viseme === "fv") {
+          mouthGroup.innerHTML = '<path d="M97 139 Q110 137 123 139 Q120 145.5 110 145.5 Q100 145.5 97 139 Z" fill="#E11D48" stroke="#BE123C" stroke-width="1.7"/><path d="M100.5 138.8 Q110 139.6 119.5 138.8 L118 142 Q110 142.6 102 142 Z" fill="#FFFFFF"/>';
+        } else if (viseme === "spread") {
+          mouthGroup.innerHTML = '<path d="M93.5 138.5 Q110 136 126.5 138.5 Q123 145.5 110 145.5 Q97 145.5 93.5 138.5 Z" fill="#9F1239" stroke="#E11D48" stroke-width="1.8"/><path d="M97 138.8 Q110 140.2 123 138.8 L121.5 141.4 Q110 142 98.5 141.4 Z" fill="#FFFFFF"/>';
+        } else if (viseme === "round") {
+          mouthGroup.innerHTML = '<ellipse cx="110" cy="141.2" rx="7.8" ry="7.4" fill="#881337" stroke="#E11D48" stroke-width="2.1"/><ellipse cx="110" cy="136.8" rx="4.4" ry="1.6" fill="#FFFFFF" opacity="0.9"/><ellipse cx="110" cy="144.6" rx="4.8" ry="2.4" fill="#FB7185"/>';
+        } else if (viseme === "wide") {
+          mouthGroup.innerHTML = '<path d="M94 137.5 Q110 134 126 137.5 Q123 152.2 110 152.2 Q97 152.2 94 137.5 Z" fill="#881337" stroke="#E11D48" stroke-width="2"/><path d="M97.5 137.8 Q110 140 122.5 137.8 Q120.5 141.8 110 141.8 Q99.5 141.8 97.5 137.8 Z" fill="#FFFFFF"/><ellipse cx="110" cy="148.5" rx="8" ry="2.8" fill="#FB7185"/>';
+        } else if (viseme === "medium") {
+          mouthGroup.innerHTML = '<path d="M96 138 Q110 135 124 138 Q121 147.8 110 147.8 Q99 147.8 96 138 Z" fill="#9F1239" stroke="#E11D48" stroke-width="1.9"/><path d="M100 138.2 Q110 140 120 138.2 Q118 141.2 110 141.2 Q102 141.2 100 138.2 Z" fill="#FFFFFF"/><ellipse cx="110" cy="145.2" rx="6.5" ry="2.1" fill="#FB7185"/>';
+        } else if (viseme === "small") {
+          mouthGroup.innerHTML = '<ellipse cx="110" cy="140.5" rx="7.5" ry="4.5" fill="#9D174D" stroke="#E11D48" stroke-width="1.8"/><ellipse cx="110" cy="139" rx="5.2" ry="1.8" fill="#FFF1F2" opacity="0.88"/>';
+        } else {
+          mouthGroup.innerHTML = '<path d="M97 139.5 Q110 145.5 123 139.5" fill="none" stroke="#D9466E" stroke-width="2.6" stroke-linecap="round"/>';
+        }
+      }
+
+      function wordToPhoneticSteps(rawWord, rate) {
+        const f = 0.88 / (rate || 0.88);
+        const low = String(rawWord || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "");
+        const steps = [];
+        const pushS = function(v, ms) {
+          const prev = steps[steps.length - 1];
+          const d = Math.round(ms * f);
+          if (prev && prev.v === v) prev.ms = Math.min(240, prev.ms + Math.round(d * 0.5));
+          else steps.push({ v: v, ms: d });
+        };
+        let i = 0;
+        while (i < low.length) {
+          const ch = low[i], n2 = low.slice(i, i + 2), n3 = low.slice(i, i + 3);
+          if (/[\u4e00-\u9fff]/.test(ch)) { pushS("medium", 90); pushS("wide", 120); i += 1; continue; }
+          if (!/[a-z]/.test(ch)) { i += 1; continue; }
+          if (n3 === "eau" || n3 === "oeu") { pushS("round", 130); i += 3; continue; }
+          if (n2 === "ph") { pushS("fv", 85); i += 2; continue; }
+          if (n2 === "ou" || n2 === "oo" || n2 === "au" || n2 === "on" || n2 === "om" || n2 === "eu") { pushS("round", 125); i += 2; continue; }
+          if (n2 === "oi" || n2 === "oy") { pushS("round", 85); pushS("wide", 105); i += 2; continue; }
+          if (n2 === "an" || n2 === "am" || n2 === "en" || n2 === "em") { pushS("wide", 125); i += 2; continue; }
+          if (n2 === "ai" || n2 === "ei" || n2 === "ee" || n2 === "ea" || n2 === "in" || n2 === "im") { pushS("spread", 120); i += 2; continue; }
+          if (n2 === "ch" || n2 === "sh" || n2 === "th" || n2 === "qu" || n2 === "gn") { pushS("medium", 90); i += 2; continue; }
+          if (ch === "m" || ch === "b" || ch === "p") pushS("mbp", 80);
+          else if (ch === "f" || ch === "v") pushS("fv", 85);
+          else if (ch === "a") pushS("wide", 130);
+          else if (ch === "o" || ch === "u" || ch === "w") pushS("round", 125);
+          else if (ch === "i" || ch === "y") pushS("spread", 115);
+          else if (ch === "e") pushS(i === low.length - 1 && low.length > 2 ? "small" : "spread", 95);
+          else pushS("medium", 80);
+          i += 1;
+        }
+        return steps.length ? steps : [{ v: "small", ms: 90 }];
+      }
+
+      function buildWordTimeline(text, rate) {
+        const re = /([A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ0-9]+)*['’]?|[\u4e00-\u9fff]+)(?:[ \t]*([.,!?;:\n…]+))?/g;
+        const list = [];
+        let m, t = 0, idx = 0;
+        while ((m = re.exec(text)) !== null) {
+          const steps = wordToPhoneticSteps(m[1], rate);
+          const dur = steps.reduce(function(a, b) { return a + b.ms; }, 0);
+          const pMs = /[.!?\n…]/.test(m[2] || "") ? 260 : /[,;:]/.test(m[2] || "") ? 140 : 35;
+          list.push({ index: idx++, word: m[1], startChar: m.index, endChar: m.index + m[1].length, startMs: t, endMs: t + dur, pauseMs: pMs, steps: steps });
+          t += dur + pMs;
+        }
+        return list;
+      }
+
+      let selectedLang = "fr";
+      let selectedDur = 10;
+      let currentReplyText = "";
+      let currentInScope = true;
+      let wordTimeline = [];
+      let stepTimers = [];
+      let fallbackTimers = [];
+      let speakToken = 0;
+      let hasBoundary = false;
+
+      const outputBox = document.getElementById("lea-output-box");
+      const kwLinksBox = document.getElementById("lea-kw-links");
+      const spokenStatus = document.getElementById("lea-spoken-status");
+      const speakBtn = document.getElementById("lea-btn-speak");
+      const pauseBtn = document.getElementById("lea-btn-pause");
+      const stopBtn = document.getElementById("lea-btn-stop");
+
+      function clearLeaTimers() {
+        stepTimers.forEach(clearTimeout); stepTimers = [];
+        fallbackTimers.forEach(clearTimeout); fallbackTimers = [];
+      }
+
+      function stopLeaSpeech() {
+        speakToken += 1;
+        hasBoundary = false;
+        clearLeaTimers();
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        if (faceWrap) {
+          faceWrap.classList.remove("is-speaking");
+          faceWrap.setAttribute("data-spoken-word", "");
+        }
+        setMouthViseme("rest");
+        renderTextWithHighlight(null);
+        if (pauseBtn) pauseBtn.style.display = "none";
+        if (stopBtn) stopBtn.style.display = "none";
+        if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Explication de " + selectedDur + " min prête (100% hors-ligne)";
+      }
+
+      function renderTextWithHighlight(activeIdx) {
+        if (!outputBox) return;
+        if (!currentInScope) {
+          outputBox.classList.add("out-of-scope");
+          outputBox.textContent = currentReplyText;
+          return;
+        }
+        outputBox.classList.remove("out-of-scope");
+        if (activeIdx === null || !wordTimeline[activeIdx]) {
+          outputBox.style.whiteSpace = "pre-line";
+          outputBox.textContent = currentReplyText;
+          return;
+        }
+        const w = wordTimeline[activeIdx];
+        const before = currentReplyText.slice(0, w.startChar);
+        const mid = currentReplyText.slice(w.startChar, w.endChar);
+        const after = currentReplyText.slice(w.endChar);
+        outputBox.innerHTML = "";
+        outputBox.style.whiteSpace = "pre-line";
+        outputBox.appendChild(document.createTextNode(before));
+        const mk = document.createElement("mark");
+        mk.className = "lea-active-word";
+        mk.textContent = mid;
+        outputBox.appendChild(mk);
+        outputBox.appendChild(document.createTextNode(after));
+      }
+
+      function articulateWord(wEntry, token) {
+        if (token !== speakToken) return;
+        stepTimers.forEach(clearTimeout); stepTimers = [];
+        if (faceWrap) faceWrap.setAttribute("data-spoken-word", wEntry.word);
+        if (spokenStatus) spokenStatus.textContent = "🗣️ Mot prononcé : « " + wEntry.word + " » · " + LANG_CFG[selectedLang].label;
+        renderTextWithHighlight(wEntry.index);
+        let offset = 0;
+        wEntry.steps.forEach(function(st) {
+          const tId = setTimeout(function() {
+            if (token !== speakToken) return;
+            setMouthViseme(st.v);
+          }, offset);
+          stepTimers.push(tId);
+          offset += st.ms;
+        });
+        stepTimers.push(setTimeout(function() {
+          if (token !== speakToken) return;
+          setMouthViseme(wEntry.pauseMs >= 130 ? "rest" : "small");
+        }, offset));
+      }
+
+      function speakCurrentReply() {
+        stopLeaSpeech();
+        if (!currentReplyText) return;
+        speakToken += 1;
+        const token = speakToken;
+        wordTimeline = buildWordTimeline(currentReplyText, 0.88);
+        if (faceWrap) faceWrap.classList.add("is-speaking");
+        if (pauseBtn) pauseBtn.style.display = "inline-block";
+        if (stopBtn) stopBtn.style.display = "inline-block";
+
+        const scheduleFallback = function() {
+          fallbackTimers.forEach(clearTimeout); fallbackTimers = [];
+          wordTimeline.forEach(function(w) {
+            fallbackTimers.push(setTimeout(function() {
+              if (token !== speakToken || hasBoundary) return;
+              articulateWord(w, token);
+            }, w.startMs));
+          });
+        };
+
+        if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+          const utt = new SpeechSynthesisUtterance(currentReplyText);
+          utt.lang = selectedLang === "mg" ? "fr-FR" : LANG_CFG[selectedLang].tts;
+          utt.rate = 0.88;
+          utt.pitch = 1.08;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const female = voices.find(function(v) { return /female|femme|hortense|denise|julie|amelie|alice|marie|claire|samantha|victoria/i.test(v.name || ""); });
+          if (female) utt.voice = female;
+          utt.onboundary = function(ev) {
+            if (token !== speakToken || typeof ev.charIndex !== "number") return;
+            if (!hasBoundary) { hasBoundary = true; fallbackTimers.forEach(clearTimeout); fallbackTimers = []; }
+            const found = wordTimeline.find(function(w) { return ev.charIndex >= w.startChar && ev.charIndex < w.endChar; }) ||
+                          wordTimeline.find(function(w) { return w.startChar >= ev.charIndex; });
+            if (found) articulateWord(found, token);
+          };
+          utt.onstart = scheduleFallback;
+          utt.onend = function() { if (token === speakToken) stopLeaSpeech(); };
+          utt.onerror = function() { scheduleFallback(); };
+          window.speechSynthesis.speak(utt);
+          fallbackTimers.push(setTimeout(function() {
+            if (token === speakToken && !hasBoundary) scheduleFallback();
+          }, 120));
+        } else {
+          scheduleFallback();
+        }
+      }
+
+      function answerQuery(rawQuery, shouldSpeak) {
+        const q = String(rawQuery || "").trim() || "Explique cette page VerjoOnlyElevenProgram";
+        const norm = normalizeStr(q);
+        for (let i = 0; i < OFF_TOPIC.length; i++) {
+          if (norm.indexOf(OFF_TOPIC[i]) !== -1) {
+            currentInScope = false;
+            currentReplyText = STRICT_REFUSAL;
+            if (kwLinksBox) kwLinksBox.style.display = "none";
+            renderTextWithHighlight(null);
+            if (shouldSpeak) speakCurrentReply();
+            return;
+          }
+        }
+        const toks = extractTokens(q);
+        const content = toks.filter(function(t) {
+          if (t === "l'" || t === "j'" || t.indexOf(" ") !== -1) return true;
+          if (STOPWORDS.has(t)) return false;
+          return t.length >= 2 || SHORT_KWS.has(t) || /^[0-9]+$/.test(t);
+        });
+        const explicitShorts = toks.filter(function(t) { return SHORT_KWS.has(t) && ["bonjour", "salut", "merci"].indexOf(t) === -1; });
+        const hasProgramPhrase = /verjo|11eme|onzieme|cette page|cette lecon|ce cours/.test(norm);
+        const matched = content.filter(function(t) { return ALL_WORDS.has(t); });
+
+        if (!hasProgramPhrase && !/\d+\s*[+\-]\s*\d+/.test(q) && content.length === 0 && explicitShorts.length === 0) {
+          currentInScope = false; currentReplyText = STRICT_REFUSAL;
+          if (kwLinksBox) kwLinksBox.style.display = "none";
+          renderTextWithHighlight(null);
+          if (shouldSpeak) speakCurrentReply();
+          return;
+        }
+        if (!hasProgramPhrase && content.length > 0 && (matched.length === 0 || (content.length >= 3 && matched.length / content.length < 0.4))) {
+          currentInScope = false; currentReplyText = STRICT_REFUSAL;
+          if (kwLinksBox) kwLinksBox.style.display = "none";
+          renderTextWithHighlight(null);
+          if (shouldSpeak) speakCurrentReply();
+          return;
+        }
+
+        // Cross-program multi-keyword match
+        currentInScope = true;
+        const kwSearch = (content.length ? content : explicitShorts).slice(0, 6);
+        const foundPages = [];
+        const linksHtml = [];
+        kwSearch.forEach(function(kw) {
+          if (kw === "l" && kwSearch.indexOf("l'") !== -1) return;
+          let best = null, bestSc = 0;
+          PROGRAM_INDEX.forEach(function(p) {
+            if (p.route === "/") return;
+            let sc = 0;
+            if (kw === "l'" && (p.route.indexOf("articles-definis") !== -1 || p.route.indexOf("le-et-la") !== -1 || p.route.indexOf("le-les") !== -1)) sc += 20;
+            if ((kw === "le" || kw === "la" || kw === "les") && (p.route.indexOf("articles-definis") !== -1 || p.route.indexOf("le-et-la") !== -1 || p.route.indexOf("le-les") !== -1)) sc += 18;
+            if ((kw === "good" || kw === "good morning") && p.route.indexOf("/anglais") === 0) sc += 18;
+            if (normalizeStr(p.title).indexOf(kw) !== -1) sc += 10;
+            if (normalizeStr(p.text).indexOf(kw) !== -1) sc += 5;
+            if (sc > bestSc) { bestSc = sc; best = p; }
+          });
+          const lex = LEXICON[kw];
+          if (best || lex) {
+            foundPages.push("• « " + kw + " » : " + (lex ? lex[selectedLang] : kw) + (best ? " → " + best.title : ""));
+            if (best) linksHtml.push('<a class="lea-kw-link" href="' + best.route + '">📖 ' + kw + ' · ' + best.title + ' →</a>');
+          }
+        });
+
+        if (kwLinksBox) {
+          if (linksHtml.length) { kwLinksBox.innerHTML = linksHtml.join(""); kwLinksBox.style.display = "flex"; }
+          else { kwLinksBox.style.display = "none"; }
+        }
+
+        const pageTxt = mainZone ? (mainZone.innerText || "").replace(/← Revenir[\s\S]*/, "").replace(/\s+/g, " ").trim() : "";
+        const introByLang = {
+          fr: "Bonjour mon élève ! Je suis Léa. Prenons doucement " + selectedDur + " minutes ensemble pour bien comprendre cette leçon de VerjoOnlyElevenProgram.",
+          en: "Hello my student! I am Léa. Let us calmly spend " + selectedDur + " minutes together explaining this VerjoOnlyElevenProgram lesson.",
+          es: "¡Hola querido alumno! Soy Léa. Tomemos con calma " + selectedDur + " minutos juntos para explicar esta lección de VerjoOnlyElevenProgram.",
+          zh: "你好，亲爱的同学！我是女老师 Léa。让我们用安静的 " + selectedDur + " 分钟一起学习 VerjoOnlyElevenProgram。",
+          mg: "Manahoana ry mpianatra malala! Izaho no Léa. Andeha haka " + selectedDur + " minitra am-pilaminana isika hanazavana ity lesona VerjoOnlyElevenProgram ity."
+        };
+        const depthNote = selectedDur >= 15
+          ? "\n\nMéthode complète (" + selectedDur + " min) : 1) Lis chaque règle à voix haute, 2) Observe l'exemple exact du cahier, 3) Entraîne-toi pas à pas sans te presser."
+          : "\n\nAstuce (" + selectedDur + " min) : Avance mot par mot avec calme comme en classe de 11ème.";
+
+        const lines = [introByLang[selectedLang]];
+        if (foundPages.length) lines.push("\nMots-clés trouvés :\n" + foundPages.join("\n"));
+        if (pageTxt) lines.push("\nContenu de cette page : " + pageTxt.slice(0, selectedDur * 32));
+        lines.push(depthNote);
+
+        currentReplyText = lines.join("\n");
+        renderTextWithHighlight(null);
+        if (shouldSpeak) speakCurrentReply();
+      }
+
+      document.querySelectorAll("#lea-lang-grid .lea-chip-btn").forEach(function(b) {
+        b.addEventListener("click", function() {
+          selectedLang = b.getAttribute("data-lang") || "fr";
+          document.querySelectorAll("#lea-lang-grid .lea-chip-btn").forEach(function(x) { x.classList.remove("active-lang"); });
+          b.classList.add("active-lang");
+          const val = (document.getElementById("lea-msg-input") || {}).value || "";
+          answerQuery(val, false);
+        });
+      });
+
+      document.querySelectorAll("#lea-dur-grid .lea-chip-btn").forEach(function(b) {
+        b.addEventListener("click", function() {
+          selectedDur = parseInt(b.getAttribute("data-dur") || "10", 10);
+          document.querySelectorAll("#lea-dur-grid .lea-chip-btn").forEach(function(x) { x.classList.remove("active-dur"); });
+          b.classList.add("active-dur");
+          const val = (document.getElementById("lea-msg-input") || {}).value || "";
+          answerQuery(val, false);
+        });
+      });
+
+      const form = document.getElementById("lea-msg-form");
+      if (form) {
+        form.addEventListener("submit", function(ev) {
+          ev.preventDefault();
+          const inp = document.getElementById("lea-msg-input");
+          if (inp && inp.value.trim()) answerQuery(inp.value, true);
+        });
+      }
+      const explainPageBtn = document.getElementById("lea-btn-explain-page");
+      if (explainPageBtn) explainPageBtn.addEventListener("click", function() { answerQuery("Explique cette page VerjoOnlyElevenProgram", true); });
+      if (speakBtn) speakBtn.addEventListener("click", speakCurrentReply);
+      if (stopBtn) stopBtn.addEventListener("click", stopLeaSpeech);
+      if (pauseBtn) pauseBtn.addEventListener("click", function() {
+        if ("speechSynthesis" in window) {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          else window.speechSynthesis.pause();
+        }
+      });
+
+      const micBtn = document.getElementById("lea-mic-btn");
+      const micNote = document.getElementById("lea-mic-note");
+      if (micBtn) {
+        micBtn.addEventListener("click", function() {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) {
+            if (micNote) { micNote.style.display = "block"; micNote.textContent = "Reconnaissance vocale native indisponible hors-ligne : tape ta question ci-dessus."; }
+            return;
+          }
+          stopLeaSpeech();
+          const rec = new SR();
+          rec.lang = LANG_CFG[selectedLang].rec;
+          if (faceWrap) faceWrap.classList.add("is-listening");
+          micBtn.classList.add("is-listening");
+          rec.onresult = function(ev) {
+            const tr = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+            const inp = document.getElementById("lea-msg-input");
+            if (inp && tr) { inp.value = tr; answerQuery(tr, true); }
+          };
+          rec.onend = function() {
+            if (faceWrap) faceWrap.classList.remove("is-listening");
+            micBtn.classList.remove("is-listening");
+          };
+          rec.start();
+        });
+      }
+
+      answerQuery("Explique cette page VerjoOnlyElevenProgram", false);
+    })();
+    </script>
 </body>
 </html>
 """
+
+_VERJO_INDEX_CACHE = None
+_VERJO_INDEX_BUILDING = False
+
+def _get_verjo_program_index_json():
+    """Construit automatiquement l'index complet des 163 routes de VerjoOnlyElevenProgram (100% hors-ligne)."""
+    global _VERJO_INDEX_CACHE, _VERJO_INDEX_BUILDING
+    if _VERJO_INDEX_CACHE is not None:
+        return _VERJO_INDEX_CACHE
+    if _VERJO_INDEX_BUILDING:
+        return "[]"
+    _VERJO_INDEX_BUILDING = True
+    import html as _html_mod
+    import json as _json_mod
+    import re as _re_mod
+    entries = []
+    skip_routes = {"/favicon.ico", "/google6de0069661b79218.html", "/sw.js", "/manifest.json", "/icon.svg", "/pa-alert.wav"}
+    try:
+        routes_to_index = []
+        for rule in app.url_map.iter_rules():
+            r_str = str(rule.rule)
+            if "<" in r_str or r_str in skip_routes or r_str.endswith((".js", ".png", ".pdf")):
+                continue
+            routes_to_index.append(r_str)
+        if "BOSCHER_CONTENUS" in globals():
+            for bk in BOSCHER_CONTENUS.keys():
+                routes_to_index.append(f"/methode-boscher/{bk}")
+
+        with app.test_client() as client:
+            for r_str in routes_to_index:
+                try:
+                    resp = client.get(r_str)
+                    raw_html = resp.get_data(as_text=True)
+                    m_main = _re_mod.search(r'<main id="verjo-curriculum-main">([\s\S]*?)</main>', raw_html, _re_mod.IGNORECASE)
+                    body_html = m_main.group(1) if m_main else raw_html
+                    m_title = _re_mod.search(r'<div class="titre-lecon"[^>]*>([\s\S]*?)</div>|<h1[^>]*class="titre-principal"[^>]*>([\s\S]*?)</h1>', body_html, _re_mod.IGNORECASE)
+                    title = ""
+                    if m_title:
+                        title = _re_mod.sub(r"<[^>]+>", " ", (m_title.group(1) or m_title.group(2) or "")).strip()
+                    clean = _re_mod.sub(r"<script[\s\S]*?</script>|<style[\s\S]*?</style>|<svg[\s\S]*?</svg>|<[^>]+>", " ", body_html, flags=_re_mod.IGNORECASE)
+                    clean = _re_mod.sub(r"\s+", " ", _html_mod.unescape(clean)).strip()
+                    entries.append({"route": r_str, "title": title or r_str, "text": clean[:900]})
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    finally:
+        _VERJO_INDEX_BUILDING = False
+    _VERJO_INDEX_CACHE = _json_mod.dumps(entries, ensure_ascii=False)
+    return _VERJO_INDEX_CACHE
 
 def afficher(corps_html):
     # Le repère de trimestre est réservé aux boutons de sélection situés
@@ -1831,7 +2755,7 @@ def afficher(corps_html):
                 tag = tag[:-1] + " data-trimestre-label=\"" + libelle + "\">"
             return tag
         corps_html = re.sub(r'<button\b[^>]*>', marquer_bouton, corps_html, flags=re.IGNORECASE)
-    return render_template_string(BASE_TEMPLATE, contenu=corps_html)
+    return render_template_string(BASE_TEMPLATE, contenu=corps_html, verjo_index_json=_get_verjo_program_index_json())
 
 # =============================================================================
 # 1ÈRE INTERFACE : ACCUEIL ET SÉLECTION DE MATIÈRE
