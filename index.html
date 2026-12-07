@@ -172,6 +172,57 @@
 .english-phrase-speaker { display:inline-flex; vertical-align:middle; margin:2px 5px 2px 0; }
 .english-reading-panel { border-color:#93C5FD; background:#EFF6FF; }
 </style>
+
+<style id="verjo-narrator-subtitle-style">
+  #verjo-narrator-subtitle {
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 20000;
+    display: none;
+    width: min(900px, calc(100% - 24px));
+    margin: 0 auto;
+    padding: 11px 16px;
+    border: 3px solid #FDE047;
+    border-bottom: 5px solid #A21CAF;
+    border-radius: 15px;
+    background: linear-gradient(110deg, #312E81 0%, #6D28D9 48%, #BE185D 100%);
+    color: #FFFFFF;
+    box-shadow: 0 6px 24px rgba(30, 27, 75, 0.38);
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: clamp(14px, 2.2vw, 17px);
+    font-weight: 800;
+    line-height: 1.45;
+    letter-spacing: 0.1px;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,.35);
+  }
+  #verjo-narrator-subtitle::before {
+    content: "🎙️ Narratrice : ";
+    color: #FEF08A;
+    white-space: nowrap;
+  }
+  #verjo-narrator-subtitle.is-speaking {
+    display: block;
+    animation: verjoSubtitleIn .18s ease-out;
+  }
+  @keyframes verjoSubtitleIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (max-width: 480px) {
+    #verjo-narrator-subtitle {
+      bottom: max(8px, env(safe-area-inset-bottom));
+      padding: 9px 11px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+  }
+</style>
+
   <style id="verjo-normal-font">
     html, body, body * {
       font-family: Arial, Helvetica, sans-serif !important;
@@ -1588,14 +1639,53 @@
       return french.find(v => femaleHints.test(v.name || '')) || french[0];
     }
 
+    let narratorSubtitleHideTimer = null;
+
+    function narratorSubtitleElement() {
+      let subtitle = document.getElementById('verjo-narrator-subtitle');
+      if (!subtitle) {
+        subtitle = document.createElement('div');
+        subtitle.id = 'verjo-narrator-subtitle';
+        subtitle.setAttribute('role', 'status');
+        subtitle.setAttribute('aria-live', 'polite');
+        subtitle.setAttribute('aria-atomic', 'true');
+        document.body.appendChild(subtitle);
+      }
+      return subtitle;
+    }
+
+    function narratorShowSubtitle(phrase) {
+      if (!narratorEnabled) return;
+      const subtitle = narratorSubtitleElement();
+      subtitle.textContent = phrase;
+      subtitle.classList.add('is-speaking');
+      if (narratorSubtitleHideTimer) clearTimeout(narratorSubtitleHideTimer);
+      narratorSubtitleHideTimer = setTimeout(function() {
+        subtitle.classList.remove('is-speaking');
+      }, Math.max(5000, Math.min(14000, phrase.length * 65)));
+    }
+
+    function narratorHideSubtitle() {
+      if (narratorSubtitleHideTimer) {
+        clearTimeout(narratorSubtitleHideTimer);
+        narratorSubtitleHideTimer = null;
+      }
+      const subtitle = document.getElementById('verjo-narrator-subtitle');
+      if (subtitle) subtitle.classList.remove('is-speaking');
+    }
+
     function narratorSpeak(text, force) {
       const phrase = String(text || '').replace(/\s+/g, ' ').trim();
       if (!phrase || (!force && !narratorEnabled)) return;
-      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
       const now = Date.now();
       if (phrase === narratorLastText && now - narratorLastAt < 900) return;
       narratorLastText = phrase;
       narratorLastAt = now;
+
+      // Le sous-titre reprend exactement le texte prononcé par la narratrice.
+      narratorShowSubtitle(phrase);
+
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
       try { window.speechSynthesis.cancel(); } catch (e) {}
       const utterance = new SpeechSynthesisUtterance(phrase);
       const voice = narratorChooseFrenchVoice();
@@ -1604,6 +1694,13 @@
       utterance.rate = 0.94;
       utterance.pitch = 1.12;
       utterance.volume = 1;
+      utterance.onend = function() {
+        if (narratorSubtitleHideTimer) clearTimeout(narratorSubtitleHideTimer);
+        narratorSubtitleHideTimer = setTimeout(narratorHideSubtitle, 2200);
+      };
+      utterance.onerror = function() {
+        // Le texte reste visible même si la synthèse vocale échoue.
+      };
       try { window.speechSynthesis.speak(utterance); } catch (e) {}
     }
 
@@ -1718,6 +1815,7 @@
           narratorSpeak('Bonjour ! Je suis votre narratrice. Je suis activée. Touchez un texte, un titre, une consigne ou un bouton : je le lirai et je vous expliquerai son rôle en français.', true);
         } else {
           try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+          narratorHideSubtitle();
           refresh();
         }
       });
