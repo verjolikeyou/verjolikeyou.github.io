@@ -15,7 +15,23 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <style>* { box-sizing: border-box; margin: 0; padding: 0; } body { font-family: Arial, Helvetica, sans-serif; background: linear-gradient(180deg, #E0F7FA 0%, #FFF9C4 60%, #FFE0B2 100%); min-height: 100vh; color: #2D3748; display: flex; justify-content: center; align-items: flex-start; padding: 15px; } .container, .app-container { width: 100%; max-width: 760px; background: rgba(255, 255, 255, 0.96); border: 3px solid #80DEEA; border-radius: 24px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12); padding: 22px; position: relative; overflow: hidden; } h1.titre-principal { color: #D90429; font-size: 24px; font-weight: 800; text-align: center; margin-bottom: 16px; line-height: 1.35; } .sous-titre-selection { display: block; font-size: 17px; color: #475569; font-weight: bold; margin-top: 4px; } .badge-date { display: inline-block; background: #4361EE; color: #ffffff; font-size: 14px; font-weight: bold; padding: 6px 18px; border-radius: 12px; margin-bottom: 12px; text-align: center; } .titre-lecon { color: #FF2E93; font-size: 19px; font-weight: 800; text-align: center; margin-bottom: 16px; } /* Cadre interne avec coins arrondis et bordure turquoise */ .cadre-menu { border: 3px solid #80DEEA; border-radius: 20px; padding: 16px; background: rgba(255, 255, 255, 0.5); margin-bottom: 10px; } /* Boutons 3D Bleus */ .btn-bleu { display: block; width: 100%; background-color: #4CC9F0; color: #ffffff; font-family: inherit; font-size: 16px; font-weight: bold; text-align: center; text-decoration: none; border-radius: 14px; border: 3px solid #4361EE; border-bottom: 5px solid #3A0CA3; padding: 10px 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.12s ease-in-out; user-select: none; } .btn-bleu:hover { background-color: #38B6FF; border-color: #3A0CA3; } .btn-bleu.selected, .btn-bleu:checked { background-color: #7209B7 !important; border-color: #560FA0 !important; border-bottom: 5px solid #3A0CA3 !important; color: #ffffff !important; } .btn-bleu:active { border-bottom-width: 2px; transform: translateY(3px); } /* Boutons 3D Rouges / Corail */ .btn-corail { display: block; width: 100%; background-color: #FF6B6B; color: #ffffff; font-family: inherit; font-size: 17px; font-weight: bold; text-align: center; text-decoration: none; border-radius: 14px; border: 3px solid #E63946; border-bottom: 5px solid #B71C1C; padding: 12px 14px; margin-bottom: 12px; cursor: pointer; transition: all 0.12s ease-in-out; } .btn-corail:hover { background-color: #FA5252; border-color: #B71C1C; } .btn-corail:active { border-bottom-width: 2px; transform: translateY(3px); } /* Boutons 3D Roses */ .btn-rose { display: block; width: 100%; background-color: #F0F2F5; color: #FF2E93; font-family: inherit; font-size: 15px; font-weight: 800; text-align: center; text-decoration: none; border: 3px solid #FF2E93; border-bottom: 5px solid #C40058; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; transition: all 0.12s ease-in-out; user-select: none; } .btn-rose:hover { background-color: #E5E9F0; color: #FF0040; border-color: #FF0040; border-bottom-color: #B3002D; } .btn-rose.selected { background-color: #FF2E93 !important; color: #ffffff !important; border-color: #C40058 !important; border-bottom: 5px solid #85003A !important; } .btn-rose:active { border-bottom-width: 2px; transform: translateY(3px); } /* Bouton 3D Jaune-Vert "Choose" */ .btn-choose { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background-color: #FFF3BF; border: 3px solid #FFD43B; border-bottom: 6px solid #FAB005; border-radius: 16px; padding: 10px 16px; color: #2B8A3E; font-family: Arial, Helvetica, sans-serif; font-size: 19px; font-weight: bold; text-decoration: none; cursor: pointer; transition: all 0.15s ease-in-out; margin-top: 6px; margin-bottom: 8px; } .btn-choose:hover { background-color: #FFE066; border-color: #FCC419; border-bottom: 6px solid #F59F00; } .btn-choose:active { background-color: #FFD43B; border-bottom-width: 2px; transform: translateY(4px); } /* Bouton Retour Gris */ .btn-retour { display: block; width: 100%; background-color: #6C757D; color: #ffffff; font-size: 15px; font-weight: bold; text-decoration: none; border-radius: 12px; border: none; padding: 9px 18px; margin-top: 8px; text-align: center; cursor: pointer; transition: background 0.2s; } .btn-retour:hover { background-color: #5A6268; } .cadre-contenu { background: linear-gradient(135deg, #FFF6F6 0%, #F0F4FF 100%); border: 2px solid #80DEEA; border-radius: 18px; padding: 16px; margin-bottom: 16px; line-height: 1.8; font-size: 15px; } /* Rendu Feuille de Cahier Séyès */ .cahier-seyes { background-color: #FFFFFF; background-image: linear-gradient(to right, transparent 65px, #EF4444 65px, #EF4444 67px, transparent 67px), linear-gradient(#E2E8F0 1px, transparent 1px), linear-gradient(90deg, #E2E8F0 1px, transparent 1px); background-size: 100% 100%, 22px 22px, 22px 22px; border: 3px solid #80DEEA; border-radius: 16px; padding: 20px 20px 20px 80px; margin-bottom: 16px; overflow-x: auto; } .cahier-ligne-texte { color: #1E3A8A; font-weight: bold; font-size: 16px; margin-bottom: 12px; } .dessin-wrapper { display: flex; align-items: stretch; gap: 10px; } .ruban-cote { width: 45px; background: #FFF0F5; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: space-around; font-size: 18px; padding: 10px 0; user-select: none; } .dessin-contenu { flex: 1; background: #ffffff; border: 3px solid #F97316; border-radius: 16px; padding: 16px; } table.table-calc { width: 100%; border-collapse: separate; border-spacing: 10px; font-family: 'Courier New', Courier, monospace; font-size: 16px; font-weight: bold; } table.table-calc td { background: #ffffff; border: 2px solid #80DEEA; border-radius: 12px; padding: 12px; text-align: center; vertical-align: top; } .loader-ring { display: inline-block; position: relative; width: 100px; height: 100px; margin: 16px auto; } .loader-ring div { box-sizing: border-box; display: block; position: absolute; width: 80px; height: 80px; margin: 10px; border: 8px solid #4361EE; border-radius: 50%; animation: ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; border-color: #4361EE transparent transparent transparent; } .loader-ring div:nth-child(1) { animation-delay: -0.45s; } .loader-ring div:nth-child(2) { animation-delay: -0.3s; } .loader-ring div:nth-child(3) { animation-delay: -0.15s; } @keyframes ring { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } } .scroll-vertical { max-height: 440px; overflow-y: auto; padding-right: 6px; margin-bottom: 12px; } .scroll-vertical::-webkit-scrollbar { width: 8px; } .scroll-vertical::-webkit-scrollbar-thumb { background-color: #80DEEA; border-radius: 8px; } @media (max-width: 480px) { .app-container { padding: 14px; border-radius: 20px; } .ruban-cote { display: none; } } .pdf-viewer-box { margin-bottom: 16px; border: 2px dashed #4361EE; border-radius: 14px; background: #F8FAFC; padding: 12px; } .pdf-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; } .pdf-title { font-size: 15px; font-weight: 800; color: #1E293B; } .pdf-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .pdf-btn { background: #FFFFFF; border: 2px solid #CBD5E1; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 800; color: #1E293B; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; } .pdf-btn:hover { background: #F1F5F9; border-color: #64748B; } .pdf-zoom-label { font-size: 13px; font-weight: 800; color: #475569; min-width: 44px; text-align: center; } .pdf-status { font-size: 13px; font-weight: bold; color: #475569; padding: 8px 4px; text-align: center; } .pdf-pages { display: flex; flex-direction: column; gap: 12px; align-items: center; } .pdf-page-wrap { width: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center; overflow-x: auto; } .pdf-page-wrap canvas { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; } .pdf-page-num { font-size: 12px; font-weight: bold; color: #64748B; margin-top: 6px; } .pdf-error-box { background: #FFFBEB; border: 2px dashed #F59E0B; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #92400E; line-height: 1.5; } .pdf-page-wrap canvas { max-width: 100%; height: auto !important; display: block; margin: 0 auto; border-radius: 6px; } .pdf-modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92); z-index: 9999; display: flex; flex-direction: column; padding: 10px; } .pdf-modal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; } .pdf-modal-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; align-items: center; padding-bottom: 20px; } .pdf-modal-body .pdf-page-wrap { max-width: 900px; } .revision-countdown-reserved { margin: 0 0 16px 0; } .revision-countdown-card { background: linear-gradient(135deg, #EEF2FF 0%, #E0F7FA 55%, #FFF9DB 100%); border: 3px solid #4361EE; border-radius: 18px; padding: 14px; box-shadow: 0 4px 14px rgba(67, 97, 238, 0.14); text-align: center; overflow-wrap: break-word; } .revision-countdown-badge { display: inline-block; background: #3A0CA3; color: #FFFFFF; font-size: 12px; font-weight: 800; letter-spacing: 0.3px; padding: 5px 14px; border-radius: 999px; margin-bottom: 10px; } .revision-countdown-phrase { font-size: 14px; line-height: 1.6; color: #1E293B; font-weight: 600; margin-bottom: 10px; } .revision-countdown-clock { font-size: 13px; font-weight: 800; color: #0F766E; background: rgba(255, 255, 255, 0.9); border: 1.5px solid #99F6E4; border-radius: 10px; padding: 5px 12px; display: inline-block; margin-bottom: 12px; font-variant-numeric: tabular-nums; } .revision-countdown-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 420px; margin: 0 auto; } .revision-countdown-unit { background: #FFFFFF; border: 2px solid #80DEEA; border-bottom: 4px solid #4CC9F0; border-radius: 12px; padding: 8px 4px; } .revision-countdown-unit--sec { border-color: #FF2E93; border-bottom-color: #C40058; background: #FFF0F6; } .revision-countdown-val { display: block; font-size: 20px; font-weight: 800; color: #1E3A8A; line-height: 1.15; font-variant-numeric: tabular-nums; } .revision-countdown-unit--sec .revision-countdown-val { color: #D90429; transition: transform 0.14s ease; } .revision-countdown-unit--sec .revision-countdown-val.tick-pulse { transform: scale(1.1); } .revision-countdown-lbl { display: block; font-size: 10.5px; font-weight: 800; color: #475569; text-transform: uppercase; margin-top: 3px; } @media (max-width: 420px) { .revision-countdown-card { padding: 11px 10px; } .revision-countdown-phrase { font-size: 13px; } .revision-countdown-grid { gap: 6px; } .revision-countdown-val { font-size: 18px; } .revision-countdown-lbl { font-size: 9.5px; } }.pa-command-card { background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #1E1B4B 100%); border: 3px solid #38BDF8; border-radius: 18px; padding: 14px; margin: 0 0 16px 0; color: #F8FAFC; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25); } .pa-command-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; } .pa-command-title { font-size: 14px; font-weight: 800; color: #38BDF8; } .pa-command-exam { font-size: 12px; font-weight: 800; background: #D90429; color: #FFFFFF; padding: 4px 10px; border-radius: 999px; } .pa-command-info { font-size: 13px; line-height: 1.55; color: #E2E8F0; margin-bottom: 10px; } .pa-command-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; } .pa-command-stat { background: rgba(15, 23, 42, 0.72); border: 1.5px solid #334155; border-radius: 12px; padding: 8px 10px; font-size: 12px; font-variant-numeric: tabular-nums; } .pa-command-stat strong { display: block; color: #7DD3FC; font-size: 14px; margin-top: 2px; } .pa-command-actions { display: flex; flex-wrap: wrap; gap: 8px; } .pa-btn-test { flex: 1 1 180px; background: linear-gradient(135deg, #0284C7 0%, #4361EE 100%); color: #FFFFFF; border: 2px solid #7DD3FC; border-bottom: 4px solid #1E3A8A; border-radius: 12px; padding: 9px 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .pa-btn-notif { flex: 1 1 180px; background: linear-gradient(135deg, #DB2777 0%, #9333EA 100%); color: #FFFFFF; border: 2px solid #F9A8D4; border-bottom: 4px solid #701A75; border-radius: 12px; padding: 9px 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .pa-transcript-box { margin-top: 10px; background: rgba(2, 6, 23, 0.78); border: 1px solid #38BDF8; border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #BAE6FD; line-height: 1.5; }
+  <style>* { box-sizing: border-box; margin: 0; padding: 0; } body { font-family: Arial, Helvetica, sans-serif; background: linear-gradient(180deg, #E0F7FA 0%, #FFF9C4 60%, #FFE0B2 100%); min-height: 100vh; color: #2D3748; display: flex; justify-content: center; align-items: flex-start; padding: 15px; } .container, .app-container { width: 100%; max-width: 760px; background: rgba(255, 255, 255, 0.96); border: 3px solid #80DEEA; border-radius: 24px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12); padding: 22px; position: relative; overflow: hidden; } h1.titre-principal { color: #D90429; font-size: 24px; font-weight: 800; text-align: center; margin-bottom: 16px; line-height: 1.35; } .sous-titre-selection { display: block; font-size: 17px; color: #475569; font-weight: bold; margin-top: 4px; } .badge-date { display: inline-block; background: #4361EE; color: #ffffff; font-size: 14px; font-weight: bold; padding: 6px 18px; border-radius: 12px; margin-bottom: 12px; text-align: center; } .titre-lecon { color: #FF2E93; font-size: 19px; font-weight: 800; text-align: center; margin-bottom: 16px; } /* Cadre interne avec coins arrondis et bordure turquoise */ .cadre-menu { border: 3px solid #80DEEA; border-radius: 20px; padding: 16px; background: rgba(255, 255, 255, 0.5); margin-bottom: 10px; } /* Boutons 3D Bleus */ .btn-bleu { display: block; width: 100%; background-color: #4CC9F0; color: #ffffff; font-family: inherit; font-size: 16px; font-weight: bold; text-align: center; text-decoration: none; border-radius: 14px; border: 3px solid #4361EE; border-bottom: 5px solid #3A0CA3; padding: 10px 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.12s ease-in-out; user-select: none; } .btn-bleu:hover { background-color: #38B6FF; border-color: #3A0CA3; } .btn-bleu.selected, .btn-bleu:checked { background-color: #7209B7 !important; border-color: #560FA0 !important; border-bottom: 5px solid #3A0CA3 !important; color: #ffffff !important; } .btn-bleu:active { border-bottom-width: 2px; transform: translateY(3px); } /* Boutons 3D Rouges / Corail */ .btn-corail { display: block; width: 100%; background-color: #FF6B6B; color: #ffffff; font-family: inherit; font-size: 17px; font-weight: bold; text-align: center; text-decoration: none; border-radius: 14px; border: 3px solid #E63946; border-bottom: 5px solid #B71C1C; padding: 12px 14px; margin-bottom: 12px; cursor: pointer; transition: all 0.12s ease-in-out; } .btn-corail:hover { background-color: #FA5252; border-color: #B71C1C; } .btn-corail:active { border-bottom-width: 2px; transform: translateY(3px); } /* Boutons 3D Roses */ .btn-rose { display: block; width: 100%; background-color: #F0F2F5; color: #FF2E93; font-family: inherit; font-size: 15px; font-weight: 800; text-align: center; text-decoration: none; border: 3px solid #FF2E93; border-bottom: 5px solid #C40058; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; transition: all 0.12s ease-in-out; user-select: none; } .btn-rose:hover { background-color: #E5E9F0; color: #FF0040; border-color: #FF0040; border-bottom-color: #B3002D; } .btn-rose.selected { background-color: #FF2E93 !important; color: #ffffff !important; border-color: #C40058 !important; border-bottom: 5px solid #85003A !important; } .btn-rose:active { border-bottom-width: 2px; transform: translateY(3px); }
+/* Repère du premier trimestre : uniquement sur les boutons internes Français/Mathématiques */
+.btn-trimestre-interieur::after {
+  content: attr(data-trimestre-label);
+  display: block;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 46, 147, 0.25);
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: .15px;
+  color: #8A174F;
+  white-space: normal;
+}
+.btn-rose.selected.btn-trimestre-interieur::after { color: #FFFFFF; border-top-color: rgba(255,255,255,.45); }
+ /* Bouton 3D Jaune-Vert "Choose" */ .btn-choose { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background-color: #FFF3BF; border: 3px solid #FFD43B; border-bottom: 6px solid #FAB005; border-radius: 16px; padding: 10px 16px; color: #2B8A3E; font-family: Arial, Helvetica, sans-serif; font-size: 19px; font-weight: bold; text-decoration: none; cursor: pointer; transition: all 0.15s ease-in-out; margin-top: 6px; margin-bottom: 8px; } .btn-choose:hover { background-color: #FFE066; border-color: #FCC419; border-bottom: 6px solid #F59F00; } .btn-choose:active { background-color: #FFD43B; border-bottom-width: 2px; transform: translateY(4px); } /* Bouton Retour Gris */ .btn-retour { display: block; width: 100%; background-color: #6C757D; color: #ffffff; font-size: 15px; font-weight: bold; text-decoration: none; border-radius: 12px; border: none; padding: 9px 18px; margin-top: 8px; text-align: center; cursor: pointer; transition: background 0.2s; } .btn-retour:hover { background-color: #5A6268; } .cadre-contenu { background: linear-gradient(135deg, #FFF6F6 0%, #F0F4FF 100%); border: 2px solid #80DEEA; border-radius: 18px; padding: 16px; margin-bottom: 16px; line-height: 1.8; font-size: 15px; } /* Rendu Feuille de Cahier Séyès */ .cahier-seyes { background-color: #FFFFFF; background-image: linear-gradient(to right, transparent 65px, #EF4444 65px, #EF4444 67px, transparent 67px), linear-gradient(#E2E8F0 1px, transparent 1px), linear-gradient(90deg, #E2E8F0 1px, transparent 1px); background-size: 100% 100%, 22px 22px, 22px 22px; border: 3px solid #80DEEA; border-radius: 16px; padding: 20px 20px 20px 80px; margin-bottom: 16px; overflow-x: auto; } .cahier-ligne-texte { color: #1E3A8A; font-weight: bold; font-size: 16px; margin-bottom: 12px; } .dessin-wrapper { display: flex; align-items: stretch; gap: 10px; } .ruban-cote { width: 45px; background: #FFF0F5; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: space-around; font-size: 18px; padding: 10px 0; user-select: none; } .dessin-contenu { flex: 1; background: #ffffff; border: 3px solid #F97316; border-radius: 16px; padding: 16px; } table.table-calc { width: 100%; border-collapse: separate; border-spacing: 10px; font-family: 'Courier New', Courier, monospace; font-size: 16px; font-weight: bold; } table.table-calc td { background: #ffffff; border: 2px solid #80DEEA; border-radius: 12px; padding: 12px; text-align: center; vertical-align: top; } .loader-ring { display: inline-block; position: relative; width: 100px; height: 100px; margin: 16px auto; } .loader-ring div { box-sizing: border-box; display: block; position: absolute; width: 80px; height: 80px; margin: 10px; border: 8px solid #4361EE; border-radius: 50%; animation: ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; border-color: #4361EE transparent transparent transparent; } .loader-ring div:nth-child(1) { animation-delay: -0.45s; } .loader-ring div:nth-child(2) { animation-delay: -0.3s; } .loader-ring div:nth-child(3) { animation-delay: -0.15s; } @keyframes ring { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } } .scroll-vertical { max-height: 440px; overflow-y: auto; padding-right: 6px; margin-bottom: 12px; } .scroll-vertical::-webkit-scrollbar { width: 8px; } .scroll-vertical::-webkit-scrollbar-thumb { background-color: #80DEEA; border-radius: 8px; } @media (max-width: 480px) { .app-container { padding: 14px; border-radius: 20px; } .ruban-cote { display: none; } } .pdf-viewer-box { margin-bottom: 16px; border: 2px dashed #4361EE; border-radius: 14px; background: #F8FAFC; padding: 12px; } .pdf-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; } .pdf-title { font-size: 15px; font-weight: 800; color: #1E293B; } .pdf-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .pdf-btn { background: #FFFFFF; border: 2px solid #CBD5E1; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 800; color: #1E293B; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; } .pdf-btn:hover { background: #F1F5F9; border-color: #64748B; } .pdf-zoom-label { font-size: 13px; font-weight: 800; color: #475569; min-width: 44px; text-align: center; } .pdf-status { font-size: 13px; font-weight: bold; color: #475569; padding: 8px 4px; text-align: center; } .pdf-pages { display: flex; flex-direction: column; gap: 12px; align-items: center; } .pdf-page-wrap { width: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center; overflow-x: auto; } .pdf-page-wrap canvas { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; } .pdf-page-num { font-size: 12px; font-weight: bold; color: #64748B; margin-top: 6px; } .pdf-error-box { background: #FFFBEB; border: 2px dashed #F59E0B; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #92400E; line-height: 1.5; } .pdf-page-wrap canvas { max-width: 100%; height: auto !important; display: block; margin: 0 auto; border-radius: 6px; } .pdf-modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92); z-index: 9999; display: flex; flex-direction: column; padding: 10px; } .pdf-modal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; } .pdf-modal-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; align-items: center; padding-bottom: 20px; } .pdf-modal-body .pdf-page-wrap { max-width: 900px; } .revision-countdown-reserved { margin: 0 0 16px 0; } .revision-countdown-card { background: linear-gradient(135deg, #EEF2FF 0%, #E0F7FA 55%, #FFF9DB 100%); border: 3px solid #4361EE; border-radius: 18px; padding: 14px; box-shadow: 0 4px 14px rgba(67, 97, 238, 0.14); text-align: center; overflow-wrap: break-word; } .revision-countdown-badge { display: inline-block; background: #3A0CA3; color: #FFFFFF; font-size: 12px; font-weight: 800; letter-spacing: 0.3px; padding: 5px 14px; border-radius: 999px; margin-bottom: 10px; } .revision-countdown-phrase { font-size: 14px; line-height: 1.6; color: #1E293B; font-weight: 600; margin-bottom: 10px; } .revision-countdown-clock { font-size: 13px; font-weight: 800; color: #0F766E; background: rgba(255, 255, 255, 0.9); border: 1.5px solid #99F6E4; border-radius: 10px; padding: 5px 12px; display: inline-block; margin-bottom: 12px; font-variant-numeric: tabular-nums; } .revision-countdown-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 420px; margin: 0 auto; } .revision-countdown-unit { background: #FFFFFF; border: 2px solid #80DEEA; border-bottom: 4px solid #4CC9F0; border-radius: 12px; padding: 8px 4px; } .revision-countdown-unit--sec { border-color: #FF2E93; border-bottom-color: #C40058; background: #FFF0F6; } .revision-countdown-val { display: block; font-size: 20px; font-weight: 800; color: #1E3A8A; line-height: 1.15; font-variant-numeric: tabular-nums; } .revision-countdown-unit--sec .revision-countdown-val { color: #D90429; transition: transform 0.14s ease; } .revision-countdown-unit--sec .revision-countdown-val.tick-pulse { transform: scale(1.1); } .revision-countdown-lbl { display: block; font-size: 10.5px; font-weight: 800; color: #475569; text-transform: uppercase; margin-top: 3px; } @media (max-width: 420px) { .revision-countdown-card { padding: 11px 10px; } .revision-countdown-phrase { font-size: 13px; } .revision-countdown-grid { gap: 6px; } .revision-countdown-val { font-size: 18px; } .revision-countdown-lbl { font-size: 9.5px; } }.pa-command-card { background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #1E1B4B 100%); border: 3px solid #38BDF8; border-radius: 18px; padding: 14px; margin: 0 0 16px 0; color: #F8FAFC; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25); } .pa-command-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; } .pa-command-title { font-size: 14px; font-weight: 800; color: #38BDF8; } .pa-command-exam { font-size: 12px; font-weight: 800; background: #D90429; color: #FFFFFF; padding: 4px 10px; border-radius: 999px; } .pa-command-info { font-size: 13px; line-height: 1.55; color: #E2E8F0; margin-bottom: 10px; } .pa-command-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; } .pa-command-stat { background: rgba(15, 23, 42, 0.72); border: 1.5px solid #334155; border-radius: 12px; padding: 8px 10px; font-size: 12px; font-variant-numeric: tabular-nums; } .pa-command-stat strong { display: block; color: #7DD3FC; font-size: 14px; margin-top: 2px; } .pa-command-actions { display: flex; flex-wrap: wrap; gap: 8px; } .pa-btn-test { flex: 1 1 180px; background: linear-gradient(135deg, #0284C7 0%, #4361EE 100%); color: #FFFFFF; border: 2px solid #7DD3FC; border-bottom: 4px solid #1E3A8A; border-radius: 12px; padding: 9px 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .pa-btn-notif { flex: 1 1 180px; background: linear-gradient(135deg, #DB2777 0%, #9333EA 100%); color: #FFFFFF; border: 2px solid #F9A8D4; border-bottom: 4px solid #701A75; border-radius: 12px; padding: 9px 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .pa-transcript-box { margin-top: 10px; background: rgba(2, 6, 23, 0.78); border: 1px solid #38BDF8; border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #BAE6FD; line-height: 1.5; }
 /* Commandes de lecture réservées aux pages de la Méthode Boscher */
 .boscher-reader-panel {
   width: 100%;
@@ -214,22 +230,13 @@
       }
 
       function computeRevisionSessionMs(refUtcMs) {
-        const p = getMadagascarParts(refUtcMs);
-        let mondayOffsetDays;
-        if (p.day === 0) {
-          mondayOffsetDays = 1;
-        } else if (p.day === 6) {
-          mondayOffsetDays = 2;
-        } else if (p.day === 5 && p.hours >= 16) {
-          mondayOffsetDays = 3;
-        } else {
-          mondayOffsetDays = 1 - p.day;
-        }
-        // Lundi à 07h15m00s heure de Madagascar (UTC+3) = 04h15m00s UTC
-        const startMs = Date.UTC(p.year, p.month, p.date + mondayOffsetDays, 4, 30, 0, 0);
-        // Vendredi à 16h00m00s heure de Madagascar (UTC+3) = 13h00m00s UTC
-        const endMs = Date.UTC(p.year, p.month, p.date + mondayOffsetDays + 4, 13, 0, 0, 0);
-        return { startMs: startMs, endMs: endMs };
+        // Dates fixes de l'examen : Madagascar UTC+3.
+        // Lundi 07/12/2026 à 08:00 = 05:00 UTC.
+        // Vendredi 11/12/2026 à 16:00 = 13:00 UTC.
+        return {
+          startMs: Date.UTC(2026, 11, 7, 5, 0, 0, 0),
+          endMs: Date.UTC(2026, 11, 11, 13, 0, 0, 0)
+        };
       }
 
       function readRevLocal() {
@@ -312,18 +319,17 @@
       }
 
       function getOrCreateRevStateSync() {
-        let state = readRevLocal();
-        if (!state) {
-          const win = computeRevisionSessionMs(Date.now());
-          state = {
-            startMs: win.startMs,
-            endMs: win.endMs,
-            completed: false
-          };
-          writeRevLocal(state);
-          writeRevIdb(state);
-          notifySwRevisionState(state);
-        }
+        // On force les dates exactes demandées, même si un ancien compte à rebours
+        // est encore enregistré dans localStorage ou IndexedDB.
+        const win = computeRevisionSessionMs(Date.now());
+        const state = {
+          startMs: win.startMs,
+          endMs: win.endMs,
+          completed: Date.now() >= win.endMs
+        };
+        writeRevLocal(state);
+        writeRevIdb(state);
+        notifySwRevisionState(state);
         return state;
       }
 
@@ -339,43 +345,41 @@
 
       function renderCountdownIntoSlot(slot, state) {
         const nowMs = Date.now();
-        const remainingMs = state.endMs - nowMs;
-        if (state.completed || remainingMs <= 0) {
-          state.completed = true;
-          writeRevLocal(state);
-          writeRevIdb(state);
-          notifySwRevisionState(state);
-          removeRevisionCountdownDom();
-          return;
-        }
-
         const isBeforeStart = nowMs < state.startMs;
+        const isFinished = nowMs >= state.endMs;
         const targetMs = isBeforeStart ? state.startMs : state.endMs;
-        const diffMs = Math.max(0, targetMs - nowMs);
+        const diffMs = isFinished ? 0 : Math.max(0, targetMs - nowMs);
         const totalSecs = Math.floor(diffMs / 1000);
         const days = Math.floor(totalSecs / 86400);
         const hours = Math.floor((totalSecs % 86400) / 3600);
         const mins = Math.floor((totalSecs % 3600) / 60);
         const secs = totalSecs % 60;
-
         const nowParts = getMadagascarParts(nowMs);
         const nowTimeStr = formatMadaTime(nowParts);
 
         let dEl = slot.querySelector("#rev-cd-days");
-        if (!dEl || slot.getAttribute("data-before-start") !== String(isBeforeStart)) {
-          slot.setAttribute("data-before-start", String(isBeforeStart));
+        const phase = isBeforeStart ? "before" : (isFinished ? "finished" : "active");
+        if (!dEl || slot.getAttribute("data-exam-phase") !== phase) {
+          slot.setAttribute("data-exam-phase", phase);
           const startParts = getMadagascarParts(state.startMs);
           const endParts = getMadagascarParts(state.endMs);
-          const phraseHtml = isBeforeStart
-            ? 'La séance de révision commencera le <b>' + formatMadaDate(startParts) + '</b> à <b>07 h 15 min 00 s</b> (heure de Madagascar) et prendra fin le <b>' + formatMadaDate(endParts) + '</b> à <b>16 h 00 min 00 s</b>.'
-            : 'La séance de révision a officiellement commencé le <b>' + formatMadaDate(startParts) + '</b> à <b>07 h 15 min 00 s</b> (heure de Madagascar) et prendra fin le <b>' + formatMadaDate(endParts) + '</b> à <b>16 h 00 min 00 s</b>.';
+          let phraseHtml;
+          let badge;
+          if (isBeforeStart) {
+            badge = "⏳ COMPTE À REBOURS AVANT L’EXAMEN";
+            phraseHtml = "L’examen commence le <b>" + formatMadaDate(startParts) + "</b> à <b>08 h 00</b> et se termine le <b>" + formatMadaDate(endParts) + "</b> à <b>16 h 00</b> (heure de Madagascar).";
+          } else if (isFinished) {
+            badge = "✅ PÉRIODE D’EXAMEN TERMINÉE";
+            phraseHtml = "La période d’examen s’est terminée le <b>" + formatMadaDate(endParts) + "</b> à <b>16 h 00</b> (heure de Madagascar).";
+          } else {
+            badge = "📝 EXAMEN EN COURS";
+            phraseHtml = "L’examen a commencé le <b>" + formatMadaDate(startParts) + "</b> à <b>08 h 00</b>. Il se termine le <b>" + formatMadaDate(endParts) + "</b> à <b>16 h 00</b> (heure de Madagascar).";
+          }
           slot.innerHTML =
-            '<div class="revision-countdown-card" role="region" aria-label="Minuteur de révision">' +
-              '<div class="revision-countdown-badge">⌛ Session de révision officielle (Madagascar)</div>' +
+            '<div class="revision-countdown-card" role="region" aria-label="Compte à rebours de l’examen">' +
+              '<div class="revision-countdown-badge">' + badge + '</div>' +
               '<p class="revision-countdown-phrase">' + phraseHtml + '</p>' +
-              '<div class="revision-countdown-clock">' +
-                '🕒 Heure actuelle à Madagascar : <span id="rev-mada-now">' + nowTimeStr + '</span>' +
-              '</div>' +
+              '<div class="revision-countdown-clock">🕒 Heure actuelle à Madagascar : <span id="rev-mada-now">' + nowTimeStr + '</span></div>' +
               '<div class="revision-countdown-grid">' +
                 '<div class="revision-countdown-unit"><span class="revision-countdown-val" id="rev-cd-days">' + pad2(days) + '</span><span class="revision-countdown-lbl">Jours</span></div>' +
                 '<div class="revision-countdown-unit"><span class="revision-countdown-val" id="rev-cd-hours">' + pad2(hours) + '</span><span class="revision-countdown-lbl">Heures</span></div>' +
@@ -391,7 +395,6 @@
         const mEl = slot.querySelector("#rev-cd-mins");
         const sEl = slot.querySelector("#rev-cd-secs");
         const clkEl = slot.querySelector("#rev-mada-now");
-
         dEl.textContent = pad2(days);
         if (hEl) hEl.textContent = pad2(hours);
         if (mEl) mEl.textContent = pad2(mins);
@@ -401,54 +404,17 @@
           if (revLastShownSecond !== secs) {
             revLastShownSecond = secs;
             sEl.classList.add("tick-pulse");
-            setTimeout(function() {
-              if (sEl) sEl.classList.remove("tick-pulse");
-            }, 140);
+            setTimeout(function() { sEl.classList.remove("tick-pulse"); }, 140);
           }
         }
       }
 
       function initRevisionCountdown() {
-        if (revIntervalId) {
-          clearInterval(revIntervalId);
-          revIntervalId = null;
-        }
+        if (revIntervalId) clearInterval(revIntervalId);
+        revIntervalId = null;
         const slot = document.getElementById("revision-countdown-slot");
         if (!slot) return;
-
-        let activeState = getOrCreateRevStateSync();
-        if (activeState.completed || Date.now() >= activeState.endMs) {
-          activeState.completed = true;
-          writeRevLocal(activeState);
-          writeRevIdb(activeState);
-          notifySwRevisionState(activeState);
-          removeRevisionCountdownDom();
-          return;
-        }
-
-        readRevIdb().then(function(idbState) {
-          if (idbState && (idbState.startMs !== activeState.startMs || idbState.endMs !== activeState.endMs || idbState.completed !== activeState.completed)) {
-            if (idbState.completed || Date.now() >= idbState.endMs) {
-              idbState.completed = true;
-              writeRevLocal(idbState);
-              writeRevIdb(idbState);
-              notifySwRevisionState(idbState);
-              removeRevisionCountdownDom();
-              return;
-            }
-            activeState = idbState;
-            writeRevLocal(activeState);
-            const currentSlot = document.getElementById("revision-countdown-slot");
-            if (currentSlot) {
-              currentSlot.innerHTML = "";
-              renderCountdownIntoSlot(currentSlot, activeState);
-            }
-          } else {
-            writeRevIdb(activeState);
-          }
-          notifySwRevisionState(activeState);
-        });
-
+        const activeState = getOrCreateRevStateSync();
         renderCountdownIntoSlot(slot, activeState);
         revIntervalId = setInterval(function() {
           const currentSlot = document.getElementById("revision-countdown-slot");
@@ -458,7 +424,15 @@
             return;
           }
           renderCountdownIntoSlot(currentSlot, activeState);
-        }, 250);
+          const now = Date.now();
+          const completed = now >= activeState.endMs;
+          if (activeState.completed !== completed) {
+            activeState.completed = completed;
+            writeRevLocal(activeState);
+            writeRevIdb(activeState);
+            notifySwRevisionState(activeState);
+          }
+        }, 1000);
       }
 
     function renderLoading(matiere, targetHash) {
@@ -1595,6 +1569,7 @@
     let narratorVoices = [];
     let narratorLastText = '';
     let narratorLastAt = 0;
+    let narratorVariationIndex = 0;
 
     try { const savedNarratorSetting = localStorage.getItem(NARRATOR_STORAGE_KEY); narratorEnabled = savedNarratorSetting === null ? true : savedNarratorSetting === '1'; } catch (e) { narratorEnabled = true; }
 
@@ -1637,43 +1612,66 @@
       const ignored = target.closest('#narrator-panel, .boscher-character-sound, .english-phrase-speaker, .boscher-character-control, .english-character-control, audio, video, input, textarea, select, [contenteditable="true"]');
       if (ignored) return '';
 
-      // Repère d'abord le vrai élément interactif, puis le texte précis touché.
       const interactive = target.closest('button, a, [role="button"], [onclick], label, summary, .btn-option, .btn-retour, li, [tabindex]');
-      let clickedText = '';
       const clean = value => String(value || '')
         .replace(/[🔊🔈🔉🔔➜←→⭐✨📘📖🎨✏️]/g, ' ')
         .replace(/\s+/g, ' ').trim();
-
+      let clickedText = '';
       if (interactive) {
         if (interactive.disabled || interactive.getAttribute('aria-disabled') === 'true') return '';
         clickedText = clean(interactive.getAttribute('aria-label') || interactive.getAttribute('data-titre') || interactive.innerText || interactive.value || interactive.title);
       }
       if (!clickedText) {
-        // Inclut les paragraphes, titres, mots, consignes et textes ordinaires cliqués,
-        // même s'ils ne sont pas des boutons ou des liens.
         const textElement = target.closest('p, span, strong, b, em, i, h1, h2, h3, h4, h5, h6, li, td, th, label, div');
         clickedText = clean((textElement || target).innerText || (textElement || target).textContent);
       }
       if (!clickedText) return '';
-      if (clickedText.length > 190) clickedText = clickedText.slice(0, 187).trim() + '…';
+      if (clickedText.length > 150) clickedText = clickedText.slice(0, 147).trim() + '…';
+
+      const intros = [
+        'Très bien, regardons cela ensemble.',
+        'Je vais vous guider étape par étape.',
+        'Voici ce que cette commande signifie.',
+        'Prenons un instant pour comprendre cette partie.',
+        'Je vous explique simplement ce que vous venez de choisir.'
+      ];
+      const intro = intros[narratorVariationIndex++ % intros.length];
+      let detail = 'Cette commande ouvre ou sélectionne la partie indiquée. Vous pouvez ensuite lire les consignes, suivre les étapes affichées et utiliser le bouton de validation lorsque vous avez terminé.';
+      const t = clickedText.toLocaleLowerCase('fr-FR');
 
       if (interactive && interactive.id === 'btn-valider') {
         const selected = appEl.querySelector('.btn-option.selected');
         const choice = clean((selected && (selected.getAttribute('data-titre') || selected.innerText)) || 'votre choix');
-        return 'Vous validez ' + choice + '. Je vous accompagne dans cette partie du programme.';
+        return intro + ' Vous allez valider « ' + choice + ' ». Vérifiez d’abord que cette matière est bien celle que vous souhaitez ouvrir. Le bouton de validation confirme votre sélection et vous conduit vers le contenu correspondant.';
       }
       if (interactive && interactive.classList.contains('btn-option')) {
-        return 'Vous avez sélectionné ' + clickedText + '. Ce choix correspond à cette partie du programme.';
+        return intro + ' Vous avez sélectionné « ' + clickedText + ' ». Cette option indique la matière ou le chapitre que vous voulez étudier. Prenez le temps de lire son titre, puis appuyez sur le bouton de validation pour continuer.';
       }
-      if (interactive && (interactive.classList.contains('btn-retour') || /revenir|retour|précédent|precedent/i.test(clickedText))) {
-        return 'Vous cliquez sur ' + clickedText + '. Cette commande vous ramène à la page précédente ou au menu.';
+      if (/retour|précédent|precedent|revenir|menu principal/.test(t)) {
+        detail = 'Cette commande vous ramène à l’écran précédent ou au menu. Elle vous permet de changer de rubrique sans devoir fermer toute l’application.';
+      } else if (/notification|rappel|alerte/.test(t)) {
+        detail = 'Cette partie concerne les notifications et les rappels. Elle vous aide à voir les annonces importantes de l’application. Les rappels restent distincts de ma narration : je continue à expliquer vos actions lorsque la narratrice est activée.';
+      } else if (/pause|reprendre|lecture|écouter|ecouter|haut-parleur|son/.test(t)) {
+        detail = 'Cette commande contrôle la lecture audio. Pause arrête momentanément la lecture, Reprendre continue à partir de l’endroit où elle s’était arrêtée, et le haut-parleur permet d’écouter le texte prononcé.';
+      } else if (/agrandir|plein écran|plein ecran/.test(t)) {
+        detail = 'Cette commande agrandit la zone d’affichage pour rendre les textes et les exercices plus faciles à lire. Vous pouvez revenir à la taille précédente avec la même commande si elle est disponible.';
+      } else if (/français|francais|math|arithmétique|arithmetique|anglais|dessin|boscher|leçon|lecon/.test(t)) {
+        detail = 'Vous ouvrez une matière d’apprentissage. Commencez par lire le titre et la consigne, observez l’exemple, puis réalisez l’exercice à votre rythme. Si une commande de lecture est proposée, vous pouvez l’utiliser pour entendre la leçon.';
+      } else if (/valider|choisir|choose|commencer|ouvrir|continuer|suivant/.test(t)) {
+        detail = 'Cette action confirme votre choix et permet de passer à l’étape suivante. Attendez que le contenu se charge, puis lisez les instructions avant de commencer.';
+      } else if (/question|réponse|reponse|exercice|calcul|mot|phrase/.test(t)) {
+        detail = 'L’élément touché appartient à une activité. Lisez attentivement la consigne, réfléchissez à votre réponse, puis sélectionnez la proposition qui correspond à votre travail.';
+      } else if (/quitter|fermer|annuler/.test(t)) {
+        detail = 'Cette commande ferme la fenêtre ou annule l’opération en cours. Utilisez-la seulement lorsque vous souhaitez réellement quitter cette étape.';
       }
-      if (/notification/i.test(clickedText)) return 'Vous avez choisi les notifications. Cette commande permet de gérer les rappels de l’application.';
-      if (/pause|reprendre|lecture|écouter|ecouter|haut-parleur/i.test(clickedText)) return 'Vous cliquez sur ' + clickedText + '. Cette commande contrôle la lecture audio de la leçon.';
-      if (/agrandir|plein écran|plein ecran/i.test(clickedText)) return 'Vous cliquez sur ' + clickedText + '. Cette commande agrandit l’affichage.';
-      if (/fermer|annuler/i.test(clickedText)) return 'Vous cliquez sur ' + clickedText + '. Cette commande ferme ou annule cette action.';
-      if (interactive) return 'Vous avez cliqué sur « ' + clickedText + ' ». Je vous explique cette commande : elle permet de choisir ou d’ouvrir l’élément indiqué.';
-      return 'Vous avez touché le texte suivant : « ' + clickedText + ' ». Je le lis pour vous.';
+
+      const label = interactive ? 'Vous avez appuyé sur « ' + clickedText + ' ». ' : 'Vous avez touché le texte « ' + clickedText + ' ». ';
+      const variation = narratorVariationIndex % 3 === 0
+        ? 'Gardez cette explication en tête et avancez tranquillement.'
+        : narratorVariationIndex % 3 === 1
+          ? 'Vous pouvez procéder calmement, une étape après l’autre.'
+          : 'Si nécessaire, relisez la consigne avant de poursuivre.';
+      return intro + ' ' + label + detail + ' ' + variation;
     }
 
     function narratorInstallClickListener() {
@@ -1745,6 +1743,18 @@
       boscherReaderState.statusElement = null;
       boscherReaderState.pauseButton = null;
       appEl.innerHTML = PAGES[route] || PAGES["/"];
+      // Repère du premier trimestre sur les boutons internes des menus
+      // Français/Mathématiques uniquement. Les boutons principaux et les
+      // autres matières ne sont pas modifiés.
+      const estMenuFrancais = route.startsWith("/francais/lecons") || route.startsWith("/francais/exercices");
+      const estMenuMathematiques = route.startsWith("/mathematiques/lecons") || route.startsWith("/mathematiques/exercices");
+      if (estMenuFrancais || estMenuMathematiques) {
+        const libelleTrimestre = route.includes("/lecons") ? "Leçon du 1er trimestre" : "Exercice du 1er trimestre";
+        appEl.querySelectorAll('.cadre-menu .btn-option[data-url]').forEach(function(bouton) {
+          bouton.classList.add("btn-trimestre-interieur");
+          bouton.setAttribute("data-trimestre-label", libelleTrimestre);
+        });
+      }
       if (route === "/") narratorRenderHomeControl();
       wireMenuInteractions();
       initBoscherReadingControls(route);
@@ -1884,19 +1894,19 @@
       const PA_AUTO_ENABLED_KEY = "verjo_pa_auto_speaker_v1";
       const MADA_OFFSET_MS = 3 * 3600 * 1000;
       const PA_SCRIPTS = [
-        "Attention. Alerte système Verjo Only Eleven Program. Protocole d'examen activé. Rappel prioritaire : l'examen commence lundi sept décembre deux mille vingt-six. Préparez vos révisions immédiatement.",
-        "Transmission haute priorité, Verjo Only Eleven Program. Vérification de conjugaison requise. Révisez le verbe avoir au temps présent et les pronoms personnels sujets. L'examen débute lundi sept décembre deux mille vingt-six.",
-        "Alerte du module géométrie, Verjo Only Eleven Program. Contrôlez les lignes perpendiculaires et les lignes parallèles. Échéance confirmée : lundi sept décembre deux mille vingt-six.",
-        "Système d'alerte Verjo Only Eleven Program. Initialisation du module arithmétique. Entraînez-vous aux soustractions et au système métrique avant l'examen de lundi sept décembre deux mille vingt-six.",
-        "Ici le système central Verjo Only Eleven Program. Chaque cycle de quinze minutes est décisif. Maintenez votre concentration pour l'examen du lundi sept décembre deux mille vingt-six.",
-        "Balayage de révision en cours sur Verjo Only Eleven Program. Module français : vérifiez les sons et la grammaire. L'examen officiel démarre lundi sept décembre deux mille vingt-six.",
-        "Annonce générale Verjo Only Eleven Program. Modules anglais et leçons de chose en attente de validation. Préparez-vous pour lundi sept décembre deux mille vingt-six.",
-        "Protocole hors-ligne opérationnel, Verjo Only Eleven Program. Tous les cours sont actifs sans connexion. Objectif examen : lundi sept décembre deux mille vingt-six."
+        "Attention. Alerte système Verjo Only Eleven Program. Protocole d'examen activé. Rappel prioritaire : l'examen commence lundi sept décembre deux mille vingt-six à huit heures. Préparez vos révisions immédiatement.",
+        "Transmission haute priorité, Verjo Only Eleven Program. Vérification de conjugaison requise. Révisez le verbe avoir au temps présent et les pronoms personnels sujets. L'examen débute lundi sept décembre deux mille vingt-six à huit heures.",
+        "Alerte du module géométrie, Verjo Only Eleven Program. Contrôlez les lignes perpendiculaires et les lignes parallèles. Échéance confirmée : lundi sept décembre deux mille vingt-six à huit heures.",
+        "Système d'alerte Verjo Only Eleven Program. Initialisation du module arithmétique. Entraînez-vous aux soustractions et au système métrique avant l'examen de lundi sept décembre deux mille vingt-six à huit heures.",
+        "Ici le système central Verjo Only Eleven Program. Chaque cycle de quinze minutes est décisif. Maintenez votre concentration pour l'examen du lundi sept décembre deux mille vingt-six à huit heures.",
+        "Balayage de révision en cours sur Verjo Only Eleven Program. Module français : vérifiez les sons et la grammaire. L'examen officiel démarre lundi sept décembre deux mille vingt-six à huit heures.",
+        "Annonce générale Verjo Only Eleven Program. Modules anglais et leçons de chose en attente de validation. Préparez-vous pour lundi sept décembre deux mille vingt-six à huit heures.",
+        "Protocole hors-ligne opérationnel, Verjo Only Eleven Program. Tous les cours sont actifs sans connexion. Objectif examen : lundi sept décembre deux mille vingt-six à huit heures."
       ];
 
       let paAudioCtx = null;
       let paImpulseBuf = null;
-      let paIsSpeaking = false;
+      
 
       function p2(n) { return String(n).padStart(2, "0"); }
       function madaParts(ms) {
@@ -1922,22 +1932,7 @@
       function unlockPa() { ensureCtx(); }
       document.addEventListener("pointerdown", unlockPa, { passive: true });
 
-      function pickFemaleFr() {
-        if (!("speechSynthesis" in window)) return null;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const fem = ["hortense","denise","julie","amelie","amélie","audrey","marie","lea","léa","celine","céline","virginie","claire","elsa","charlotte","fra","vlf","female","femme","fille"];
-        const mal = ["thomas","paul","henri","daniel","nicolas","remy","rémy","alain","pierre","claude","male","homme"];
-        let best = null, scoreBest = -999;
-        for (const v of voices) {
-          const l = (v.lang || "").toLowerCase(), n = (v.name || "").toLowerCase();
-          if (!l.startsWith("fr") && n.indexOf("french") === -1) continue;
-          let s = (l === "fr-fr" ? 20 : 0) + (v.localService ? 25 : 0);
-          for (const f of fem) if (n.includes(f)) s += 45;
-          for (const m of mal) if (n.includes(m)) s -= 70;
-          if (s > scoreBest) { scoreBest = s; best = v; }
-        }
-        return best;
-      }
+      /* Les rappels PA ne produisent plus de discours vocal. */
 
       function playChime(mode) {
         try {
@@ -1968,34 +1963,14 @@
       }
 
       function broadcastPa(customScript, slotIndex) {
-        if (paIsSpeaking) return;
         const idx = Number.isFinite(slotIndex) ? Math.abs(slotIndex) : 0;
         const script = customScript || PA_SCRIPTS[idx % PA_SCRIPTS.length];
         const tx = document.getElementById("pa-transcript-text");
-        if (tx) tx.textContent = "📡 Diffusion haut-parleur : « " + script + " »";
+        if (tx) tx.textContent = "🔔 Rappel sans voix : « " + script + " »";
         playChime("intro");
         try { const a = new Audio("./pa-alert.wav"); a.volume = 0.9; a.play().catch(function(){}); } catch(e) {}
-        if (!("speechSynthesis" in window)) return;
-        try {
-          window.speechSynthesis.cancel();
-          const go = function() {
-            paIsSpeaking = true;
-            const u = new SpeechSynthesisUtterance(script);
-            const fv = pickFemaleFr();
-            if (fv) u.voice = fv;
-            u.lang = "fr-FR"; u.rate = 0.94; u.pitch = 1.12; u.volume = 1.0;
-            u.onend = function() { paIsSpeaking = false; playChime("outro"); };
-            u.onerror = function() { paIsSpeaking = false; };
-            setTimeout(function() { try { window.speechSynthesis.speak(u); } catch(e){ paIsSpeaking = false; } }, 680);
-          };
-          const vs = window.speechSynthesis.getVoices();
-          if (vs && vs.length) go();
-          else {
-            let done = false;
-            window.speechSynthesis.onvoiceschanged = function() { if (!done) { done = true; go(); } };
-            setTimeout(function() { if (!done) { done = true; go(); } }, 250);
-          }
-        } catch(e) { paIsSpeaking = false; }
+        // Aucun discours vocal n'est joué par les rappels PA.
+        // La narratrice générale reste activée séparément.
       }
 
       async function armNotifs() {
@@ -2028,7 +2003,7 @@
         const ok = typeof Notification !== "undefined" && Notification.permission === "granted";
 
         if (!el.querySelector(".pa-command-card")) {
-          el.innerHTML = '<div class="pa-command-card"><div class="pa-command-top"><span class="pa-command-title">🎙️ SYSTÈME PA · VOIX FÉMININE HORS-LIGNE</span><span class="pa-command-exam">EXAMEN : LUNDI 07 DÉC. 2026</span></div><p class="pa-command-info">Annonces haut-parleur automatiques toutes les <b>15 minutes</b> dès <b>19h00 (Madagascar)</b> pour l\'examen de <b>VerjoOnlyElevenProgram</b>.</p><div class="pa-command-grid"><div class="pa-command-stat">Prochaine alerte (<span id="pa-next-hour">'+p2(np.hours)+'h'+p2(np.minutes)+'</span> Mada)<strong id="pa-next-cd">'+cdStr+'</strong></div><div class="pa-command-stat">Notifications APK / Hors-ligne<strong id="pa-notif-state">'+(ok?"ACTIVES (15 min)":"À ACTIVER")+'</strong></div></div><div class="pa-command-actions"><button type="button" id="btn-test-pa-voice" class="pa-btn-test">🔊 Tester Voix PA (Haut-parleur)</button><button type="button" id="btn-arm-pa-notif" class="pa-btn-notif">'+(ok?"✓ Alertes 15 min Programmées":"🔔 Activer Alertes 15 min (Hors-ligne)")+'</button></div><div class="pa-transcript-box" id="pa-transcript-text">📡 Canal PA prêt : style haut-parleur d\'urgence militaire/vaisseau spatial — 100% hors-ligne.</div></div>';
+          el.innerHTML = '<div class="pa-command-card"><div class="pa-command-top"><span class="pa-command-title">🔔 SYSTÈME PA · RAPPELS SANS VOIX</span><span class="pa-command-exam">EXAMEN : LUNDI 07 DÉC. 2026 · 08H00</span></div><p class="pa-command-info">Annonces haut-parleur automatiques toutes les <b>15 minutes</b> dès <b>19h00 (Madagascar)</b> pour l\'examen de <b>VerjoOnlyElevenProgram</b>.</p><div class="pa-command-grid"><div class="pa-command-stat">Prochaine alerte (<span id="pa-next-hour">'+p2(np.hours)+'h'+p2(np.minutes)+'</span> Mada)<strong id="pa-next-cd">'+cdStr+'</strong></div><div class="pa-command-stat">Notifications APK / Hors-ligne<strong id="pa-notif-state">'+(ok?"ACTIVES (15 min)":"À ACTIVER")+'</strong></div></div><div class="pa-command-actions"><button type="button" id="btn-test-pa-voice" class="pa-btn-test">🔔 Tester le signal du rappel</button><button type="button" id="btn-arm-pa-notif" class="pa-btn-notif">'+(ok?"✓ Alertes 15 min Programmées":"🔔 Activer Alertes 15 min (Hors-ligne)")+'</button></div><div class="pa-transcript-box" id="pa-transcript-text">📡 Canal PA prêt : style haut-parleur d\'urgence militaire/vaisseau spatial — 100% hors-ligne.</div></div>';
           document.getElementById("btn-test-pa-voice").addEventListener("click", function() {
             unlockPa();
             const sl = Math.max(0, Math.floor((Date.now() - PA_ANCHOR_UTC_MS) / PA_INTERVAL_MS));
