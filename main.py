@@ -203,6 +203,7 @@ _PA_MESSAGES_OFFLINE = [
 ]
 
 def _diffuser_alerte_pa_systeme(slot_idx):
+    """Rappel PA silencieux côté voix : conserve uniquement le signal sonore et les notifications."""
     titre, msg = _PA_MESSAGES_OFFLINE[slot_idx % len(_PA_MESSAGES_OFFLINE)]
     wav_bytes = generer_pa_alert_wav_bytes()
     tmp_wav = dossier_application() / ".verjo_pa_alert_cache.wav"
@@ -214,33 +215,28 @@ def _diffuser_alerte_pa_systeme(slot_idx):
 
     try:
         if sys.platform.startswith("win"):
-            ps_script = (
-                "Add-Type -AssemblyName System.Speech; "
-                "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-                "$v = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like 'fr*' -and $_.VoiceInfo.Gender -eq 'Female' } | Select-Object -First 1; "
-                "if ($v) { $s.SelectVoice($v.VoiceInfo.Name) }; "
-                "$s.Rate = -1; "
-                f"$s.Speak('{msg.replace(chr(39), chr(39)*2)}');"
-            )
             if tmp_wav and tmp_wav.is_file():
-                subprocess.Popen(["powershell", "-NoProfile", "-Command", f"(New-Object Media.SoundPlayer '{tmp_wav}').PlaySync(); {ps_script}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.Popen(
+                    ["powershell", "-NoProfile", "-Command",
+                     f"(New-Object Media.SoundPlayer '{tmp_wav}').PlaySync()"],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                )
         elif sys.platform == "darwin":
             if tmp_wav and tmp_wav.is_file():
                 subprocess.Popen(["afplay", str(tmp_wav)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            subprocess.Popen(["say", "-v", "Amélie", "-r", "170", msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            subprocess.Popen(["osascript", "-e", f'display notification "{msg}" with title "{titre}"'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.Popen(
+                ["osascript", "-e", f'display notification "{msg}" with title "{titre}"'],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            )
         else:
             if shutil.which("notify-send"):
-                subprocess.Popen(["notify-send", "-u", "critical", titre, msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.Popen(["notify-send", "-u", "critical", titre, msg],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             if tmp_wav and tmp_wav.is_file():
                 for player in ("aplay", "paplay", "pw-play"):
                     if shutil.which(player):
                         subprocess.Popen([player, str(tmp_wav)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                         break
-            if shutil.which("espeak-ng"):
-                subprocess.Popen(["espeak-ng", "-v", "fr+f3", "-s", "145", "-p", "62", msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            elif shutil.which("spd-say"):
-                subprocess.Popen(["spd-say", "-l", "fr", "-t", "female1", msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except Exception:
         pass
 
@@ -480,6 +476,22 @@ BASE_TEMPLATE = """
             border-bottom-width: 2px;
             transform: translateY(3px);
         }
+/* Repère du premier trimestre : uniquement sur les boutons internes Français/Mathématiques */
+.btn-trimestre-interieur::after {
+  content: attr(data-trimestre-label);
+  display: block;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 46, 147, 0.25);
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: .15px;
+  color: #8A174F;
+  white-space: normal;
+}
+.btn-rose.selected.btn-trimestre-interieur::after { color: #FFFFFF; border-top-color: rgba(255,255,255,.45); }
+
 
         /* Bouton 3D Jaune-Vert "Choose" */
         .btn-choose {
@@ -1256,22 +1268,13 @@ BASE_TEMPLATE = """
       }
 
       function computeRevisionSessionMs(refUtcMs) {
-        const p = getMadagascarParts(refUtcMs);
-        let mondayOffsetDays;
-        if (p.day === 0) {
-          mondayOffsetDays = 1;
-        } else if (p.day === 6) {
-          mondayOffsetDays = 2;
-        } else if (p.day === 5 && p.hours >= 16) {
-          mondayOffsetDays = 3;
-        } else {
-          mondayOffsetDays = 1 - p.day;
-        }
-        // Lundi à 07h15m00s heure de Madagascar (UTC+3) = 04h15m00s UTC
-        const startMs = Date.UTC(p.year, p.month, p.date + mondayOffsetDays, 4, 30, 0, 0);
-        // Vendredi à 16h00m00s heure de Madagascar (UTC+3) = 13h00m00s UTC
-        const endMs = Date.UTC(p.year, p.month, p.date + mondayOffsetDays + 4, 13, 0, 0, 0);
-        return { startMs: startMs, endMs: endMs };
+        // Dates fixes de l'examen : Madagascar UTC+3.
+        // Lundi 07/12/2026 à 08:00 = 05:00 UTC.
+        // Vendredi 11/12/2026 à 16:00 = 13:00 UTC.
+        return {
+          startMs: Date.UTC(2026, 11, 7, 5, 0, 0, 0),
+          endMs: Date.UTC(2026, 11, 11, 13, 0, 0, 0)
+        };
       }
 
       function readRevLocal() {
@@ -1354,18 +1357,17 @@ BASE_TEMPLATE = """
       }
 
       function getOrCreateRevStateSync() {
-        let state = readRevLocal();
-        if (!state) {
-          const win = computeRevisionSessionMs(Date.now());
-          state = {
-            startMs: win.startMs,
-            endMs: win.endMs,
-            completed: false
-          };
-          writeRevLocal(state);
-          writeRevIdb(state);
-          notifySwRevisionState(state);
-        }
+        // On force les dates exactes demandées, même si un ancien compte à rebours
+        // est encore enregistré dans localStorage ou IndexedDB.
+        const win = computeRevisionSessionMs(Date.now());
+        const state = {
+          startMs: win.startMs,
+          endMs: win.endMs,
+          completed: Date.now() >= win.endMs
+        };
+        writeRevLocal(state);
+        writeRevIdb(state);
+        notifySwRevisionState(state);
         return state;
       }
 
@@ -1381,43 +1383,41 @@ BASE_TEMPLATE = """
 
       function renderCountdownIntoSlot(slot, state) {
         const nowMs = Date.now();
-        const remainingMs = state.endMs - nowMs;
-        if (state.completed || remainingMs <= 0) {
-          state.completed = true;
-          writeRevLocal(state);
-          writeRevIdb(state);
-          notifySwRevisionState(state);
-          removeRevisionCountdownDom();
-          return;
-        }
-
         const isBeforeStart = nowMs < state.startMs;
+        const isFinished = nowMs >= state.endMs;
         const targetMs = isBeforeStart ? state.startMs : state.endMs;
-        const diffMs = Math.max(0, targetMs - nowMs);
+        const diffMs = isFinished ? 0 : Math.max(0, targetMs - nowMs);
         const totalSecs = Math.floor(diffMs / 1000);
         const days = Math.floor(totalSecs / 86400);
         const hours = Math.floor((totalSecs % 86400) / 3600);
         const mins = Math.floor((totalSecs % 3600) / 60);
         const secs = totalSecs % 60;
-
         const nowParts = getMadagascarParts(nowMs);
         const nowTimeStr = formatMadaTime(nowParts);
 
         let dEl = slot.querySelector("#rev-cd-days");
-        if (!dEl || slot.getAttribute("data-before-start") !== String(isBeforeStart)) {
-          slot.setAttribute("data-before-start", String(isBeforeStart));
+        const phase = isBeforeStart ? "before" : (isFinished ? "finished" : "active");
+        if (!dEl || slot.getAttribute("data-exam-phase") !== phase) {
+          slot.setAttribute("data-exam-phase", phase);
           const startParts = getMadagascarParts(state.startMs);
           const endParts = getMadagascarParts(state.endMs);
-          const phraseHtml = isBeforeStart
-            ? 'La séance de révision commencera le <b>' + formatMadaDate(startParts) + '</b> à <b>07 h 15 min 00 s</b> (heure de Madagascar) et prendra fin le <b>' + formatMadaDate(endParts) + '</b> à <b>16 h 00 min 00 s</b>.'
-            : 'La séance de révision a officiellement commencé le <b>' + formatMadaDate(startParts) + '</b> à <b>07 h 15 min 00 s</b> (heure de Madagascar) et prendra fin le <b>' + formatMadaDate(endParts) + '</b> à <b>16 h 00 min 00 s</b>.';
+          let phraseHtml;
+          let badge;
+          if (isBeforeStart) {
+            badge = "⏳ COMPTE À REBOURS AVANT L’EXAMEN";
+            phraseHtml = "L’examen commence le <b>" + formatMadaDate(startParts) + "</b> à <b>08 h 00</b> et se termine le <b>" + formatMadaDate(endParts) + "</b> à <b>16 h 00</b> (heure de Madagascar).";
+          } else if (isFinished) {
+            badge = "✅ PÉRIODE D’EXAMEN TERMINÉE";
+            phraseHtml = "La période d’examen s’est terminée le <b>" + formatMadaDate(endParts) + "</b> à <b>16 h 00</b> (heure de Madagascar).";
+          } else {
+            badge = "📝 EXAMEN EN COURS";
+            phraseHtml = "L’examen a commencé le <b>" + formatMadaDate(startParts) + "</b> à <b>08 h 00</b>. Il se termine le <b>" + formatMadaDate(endParts) + "</b> à <b>16 h 00</b> (heure de Madagascar).";
+          }
           slot.innerHTML =
-            '<div class="revision-countdown-card" role="region" aria-label="Minuteur de révision">' +
-              '<div class="revision-countdown-badge">⏳ Session de révision officielle (Madagascar)</div>' +
+            '<div class="revision-countdown-card" role="region" aria-label="Compte à rebours de l’examen">' +
+              '<div class="revision-countdown-badge">' + badge + '</div>' +
               '<p class="revision-countdown-phrase">' + phraseHtml + '</p>' +
-              '<div class="revision-countdown-clock">' +
-                '🕒 Heure actuelle à Madagascar : <span id="rev-mada-now">' + nowTimeStr + '</span>' +
-              '</div>' +
+              '<div class="revision-countdown-clock">🕒 Heure actuelle à Madagascar : <span id="rev-mada-now">' + nowTimeStr + '</span></div>' +
               '<div class="revision-countdown-grid">' +
                 '<div class="revision-countdown-unit"><span class="revision-countdown-val" id="rev-cd-days">' + pad2(days) + '</span><span class="revision-countdown-lbl">Jours</span></div>' +
                 '<div class="revision-countdown-unit"><span class="revision-countdown-val" id="rev-cd-hours">' + pad2(hours) + '</span><span class="revision-countdown-lbl">Heures</span></div>' +
@@ -1433,7 +1433,6 @@ BASE_TEMPLATE = """
         const mEl = slot.querySelector("#rev-cd-mins");
         const sEl = slot.querySelector("#rev-cd-secs");
         const clkEl = slot.querySelector("#rev-mada-now");
-
         dEl.textContent = pad2(days);
         if (hEl) hEl.textContent = pad2(hours);
         if (mEl) mEl.textContent = pad2(mins);
@@ -1443,54 +1442,17 @@ BASE_TEMPLATE = """
           if (revLastShownSecond !== secs) {
             revLastShownSecond = secs;
             sEl.classList.add("tick-pulse");
-            setTimeout(function() {
-              if (sEl) sEl.classList.remove("tick-pulse");
-            }, 140);
+            setTimeout(function() { sEl.classList.remove("tick-pulse"); }, 140);
           }
         }
       }
 
       function initRevisionCountdown() {
-        if (revIntervalId) {
-          clearInterval(revIntervalId);
-          revIntervalId = null;
-        }
+        if (revIntervalId) clearInterval(revIntervalId);
+        revIntervalId = null;
         const slot = document.getElementById("revision-countdown-slot");
         if (!slot) return;
-
-        let activeState = getOrCreateRevStateSync();
-        if (activeState.completed || Date.now() >= activeState.endMs) {
-          activeState.completed = true;
-          writeRevLocal(activeState);
-          writeRevIdb(activeState);
-          notifySwRevisionState(activeState);
-          removeRevisionCountdownDom();
-          return;
-        }
-
-        readRevIdb().then(function(idbState) {
-          if (idbState && (idbState.startMs !== activeState.startMs || idbState.endMs !== activeState.endMs || idbState.completed !== activeState.completed)) {
-            if (idbState.completed || Date.now() >= idbState.endMs) {
-              idbState.completed = true;
-              writeRevLocal(idbState);
-              writeRevIdb(idbState);
-              notifySwRevisionState(idbState);
-              removeRevisionCountdownDom();
-              return;
-            }
-            activeState = idbState;
-            writeRevLocal(activeState);
-            const currentSlot = document.getElementById("revision-countdown-slot");
-            if (currentSlot) {
-              currentSlot.innerHTML = "";
-              renderCountdownIntoSlot(currentSlot, activeState);
-            }
-          } else {
-            writeRevIdb(activeState);
-          }
-          notifySwRevisionState(activeState);
-        });
-
+        const activeState = getOrCreateRevStateSync();
         renderCountdownIntoSlot(slot, activeState);
         revIntervalId = setInterval(function() {
           const currentSlot = document.getElementById("revision-countdown-slot");
@@ -1500,7 +1462,15 @@ BASE_TEMPLATE = """
             return;
           }
           renderCountdownIntoSlot(currentSlot, activeState);
-        }, 250);
+          const now = Date.now();
+          const completed = now >= activeState.endMs;
+          if (activeState.completed !== completed) {
+            activeState.completed = completed;
+            writeRevLocal(activeState);
+            writeRevIdb(activeState);
+            notifySwRevisionState(activeState);
+          }
+        }, 1000);
       }
 
       if (document.readyState === "loading") {
@@ -1510,30 +1480,30 @@ BASE_TEMPLATE = """
       }
 
       // =========================================================================
-      // SYSTÈME PA HAUT-PARLEUR (VOIX FÉMININE BASE MILITAIRE / VAISSEAU, 100% HORS-LIGNE)
-      // Rappel toutes les 15 minutes dès 19h00 (Madagascar UTC+3) pour Lundi 07 décembre 2026
+      // SYSTÈME PA : RAPPELS SONORES ET NOTIFICATIONS SANS VOIX
+      // Rappel toutes les 15 minutes dès 19h00 (Madagascar UTC+3) pour Lundi 07 décembre 2026 à 08h00
       // =========================================================================
       const PA_ANCHOR_UTC_MS = Date.UTC(2026, 11, 5, 16, 0, 0, 0); // 2026-12-05 19:00:00 Madagascar (UTC+3)
-      const PA_EXAM_UTC_MS = Date.UTC(2026, 11, 7, 4, 30, 0, 0);  // 2026-12-07 07:30:00 Madagascar (UTC+3)
+      const PA_EXAM_UTC_MS = Date.UTC(2026, 11, 7, 5, 0, 0, 0);  // 2026-12-07 07:30:00 Madagascar (UTC+3)
       const PA_INTERVAL_MS = 15 * 60 * 1000;
       const PA_LAST_SLOT_KEY = "verjo_pa_last_spoken_slot_15m_v2";
       const PA_AUTO_ENABLED_KEY = "verjo_pa_auto_speaker_v1";
 
       const PA_SCRIPTS = [
-        "Attention. Alerte système Verjo Only Eleven Program. Protocole d'examen activé. Rappel prioritaire : l'examen commence lundi sept décembre deux mille vingt-six. Préparez vos révisions immédiatement.",
-        "Transmission haute priorité, Verjo Only Eleven Program. Vérification de conjugaison requise. Révisez le verbe avoir au temps présent et les pronoms personnels sujets. L'examen débute lundi sept décembre deux mille vingt-six.",
-        "Alerte du module géométrie, Verjo Only Eleven Program. Contrôlez les lignes perpendiculaires et les lignes parallèles. Échéance confirmée : lundi sept décembre deux mille vingt-six.",
-        "Système d'alerte Verjo Only Eleven Program. Initialisation du module arithmétique. Entraînez-vous aux soustractions et au système métrique avant l'examen de lundi sept décembre deux mille vingt-six.",
-        "Ici le système central Verjo Only Eleven Program. Chaque cycle de quinze minutes est décisif. Maintenez votre concentration pour l'examen du lundi sept décembre deux mille vingt-six.",
-        "Balayage de révision en cours sur Verjo Only Eleven Program. Module français : vérifiez les sons et la grammaire. L'examen officiel démarre lundi sept décembre deux mille vingt-six.",
-        "Annonce générale Verjo Only Eleven Program. Modules anglais et leçons de chose en attente de validation. Préparez-vous pour lundi sept décembre deux mille vingt-six.",
-        "Protocole hors-ligne opérationnel, Verjo Only Eleven Program. Tous les cours sont actifs sans connexion. Objectif examen : lundi sept décembre deux mille vingt-six."
+        "Attention. Alerte système Verjo Only Eleven Program. Protocole d'examen activé. Rappel prioritaire : l'examen commence lundi sept décembre deux mille vingt-six à huit heures. Préparez vos révisions immédiatement.",
+        "Transmission haute priorité, Verjo Only Eleven Program. Vérification de conjugaison requise. Révisez le verbe avoir au temps présent et les pronoms personnels sujets. L'examen débute lundi sept décembre deux mille vingt-six à huit heures.",
+        "Alerte du module géométrie, Verjo Only Eleven Program. Contrôlez les lignes perpendiculaires et les lignes parallèles. Échéance confirmée : lundi sept décembre deux mille vingt-six à huit heures.",
+        "Système d'alerte Verjo Only Eleven Program. Initialisation du module arithmétique. Entraînez-vous aux soustractions et au système métrique avant l'examen de lundi sept décembre deux mille vingt-six à huit heures.",
+        "Ici le système central Verjo Only Eleven Program. Chaque cycle de quinze minutes est décisif. Maintenez votre concentration pour l'examen du lundi sept décembre deux mille vingt-six à huit heures.",
+        "Balayage de révision en cours sur Verjo Only Eleven Program. Module français : vérifiez les sons et la grammaire. L'examen officiel démarre lundi sept décembre deux mille vingt-six à huit heures.",
+        "Annonce générale Verjo Only Eleven Program. Modules anglais et leçons de chose en attente de validation. Préparez-vous pour lundi sept décembre deux mille vingt-six à huit heures.",
+        "Protocole hors-ligne opérationnel, Verjo Only Eleven Program. Tous les cours sont actifs sans connexion. Objectif examen : lundi sept décembre deux mille vingt-six à huit heures."
       ];
 
       let paAudioCtx = null;
       let paImpulseBuf = null;
       let paAudioUnlocked = false;
-      let paIsSpeaking = false;
+      
 
       function ensurePaAudioContext() {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1567,36 +1537,7 @@ BASE_TEMPLATE = """
       document.addEventListener("pointerdown", unlockPaAudio, { passive: true });
       document.addEventListener("keydown", unlockPaAudio, { passive: true });
 
-      function pickFemaleFrenchVoice() {
-        if (!("speechSynthesis" in window)) return null;
-        const voices = window.speechSynthesis.getVoices() || [];
-        if (!voices.length) return null;
-        const femaleHints = ["hortense", "denise", "julie", "amelie", "amélie", "audrey", "marie", "lea", "léa", "celine", "céline", "virginie", "claire", "elsa", "charlotte", "sylvie", "chloe", "chloé", "fra", "vlf", "female", "femme", "fille"];
-        const maleHints = ["thomas", "paul", "henri", "daniel", "nicolas", "remy", "rémy", "alain", "pierre", "claude", "male", "homme"];
-
-        let best = null;
-        let bestScore = -999;
-        for (let i = 0; i < voices.length; i++) {
-          const v = voices[i];
-          const lang = (v.lang || "").toLowerCase();
-          const name = (v.name || "").toLowerCase();
-          if (!lang.startsWith("fr") && name.indexOf("french") === -1 && name.indexOf("français") === -1) continue;
-          let score = 0;
-          if (lang === "fr-fr") score += 20;
-          if (v.localService) score += 25; // Priorité 100% hors-ligne
-          for (const f of femaleHints) {
-            if (name.indexOf(f) !== -1) score += 45;
-          }
-          for (const m of maleHints) {
-            if (name.indexOf(m) !== -1) score -= 70;
-          }
-          if (score > bestScore) {
-            bestScore = score;
-            best = v;
-          }
-        }
-        return best;
-      }
+      /* La voix parlée est désactivée uniquement pour les rappels PA. */
 
       function playPaChimeAndCarrier(mode) {
         try {
@@ -1673,62 +1614,14 @@ BASE_TEMPLATE = """
       }
 
       function broadcastPaVoice(customScript, slotIndex) {
-        if (paIsSpeaking) return;
         const idx = Number.isFinite(slotIndex) ? Math.abs(slotIndex) : 0;
         const script = customScript || PA_SCRIPTS[idx % PA_SCRIPTS.length];
-
         const txEl = document.getElementById("pa-transcript-text");
-        if (txEl) {
-          txEl.textContent = "📡 Diffusion haut-parleur : « " + script + " »";
-        }
-
+        if (txEl) txEl.textContent = "🔔 Rappel sans voix : « " + script + " »";
         playPaChimeAndCarrier("intro");
         playFallbackPaWav();
-
-        if (!("speechSynthesis" in window)) return;
-        try {
-          window.speechSynthesis.cancel();
-          const speakNow = function() {
-            paIsSpeaking = true;
-            const utter = new SpeechSynthesisUtterance(script);
-            const femVoice = pickFemaleFrenchVoice();
-            if (femVoice) utter.voice = femVoice;
-            utter.lang = "fr-FR";
-            utter.rate = 0.94;
-            utter.pitch = 1.12;
-            utter.volume = 1.0;
-            utter.onend = function() {
-              paIsSpeaking = false;
-              playPaChimeAndCarrier("outro");
-            };
-            utter.onerror = function() {
-              paIsSpeaking = false;
-            };
-            setTimeout(function() {
-              try {
-                window.speechSynthesis.speak(utter);
-              } catch (err) {
-                paIsSpeaking = false;
-              }
-            }, 680);
-          };
-          const vs = window.speechSynthesis.getVoices();
-          if (vs && vs.length) {
-            speakNow();
-          } else {
-            let fired = false;
-            window.speechSynthesis.onvoiceschanged = function() {
-              if (fired) return;
-              fired = true;
-              speakNow();
-            };
-            setTimeout(function() {
-              if (!fired) { fired = true; speakNow(); }
-            }, 250);
-          }
-        } catch (e) {
-          paIsSpeaking = false;
-        }
+        // La synthèse vocale est volontairement désactivée pour les rappels.
+        // La narratrice générale de l'application reste indépendante et active.
       }
 
       if ("speechSynthesis" in window) {
@@ -1804,8 +1697,8 @@ BASE_TEMPLATE = """
           slotEl.innerHTML =
             '<div class="pa-command-card" role="region" aria-label="Système PA d\'alerte examen">' +
               '<div class="pa-command-top">' +
-                '<span class="pa-command-title">🎙️ SYSTÈME PA · VOIX FÉMININE HORS-LIGNE</span>' +
-                '<span class="pa-command-exam">EXAMEN : LUNDI 07 DÉC. 2026</span>' +
+                '<span class="pa-command-title">🔔 SYSTÈME PA · RAPPELS SANS VOIX</span>' +
+                '<span class="pa-command-exam">EXAMEN : LUNDI 07 DÉC. 2026 · 08H00</span>' +
               '</div>' +
               '<p class="pa-command-info">' +
                 'Annonces haut-parleur automatiques toutes les <b>15 minutes</b> dès <b>19h00 (Madagascar)</b> pour l\'examen de <b>VerjoOnlyElevenProgram</b>.' +
@@ -1815,7 +1708,7 @@ BASE_TEMPLATE = """
                 '<div class="pa-command-stat">Notifications APK / Hors-ligne<strong id="pa-notif-state">' + (notifOk ? "ACTIVES (15 min)" : "À ACTIVER") + '</strong></div>' +
               '</div>' +
               '<div class="pa-command-actions">' +
-                '<button type="button" id="btn-test-pa-voice" class="pa-btn-test">🔊 Tester Voix PA (Haut-parleur)</button>' +
+                '<button type="button" id="btn-test-pa-voice" class="pa-btn-test">🔔 Tester le signal du rappel</button>' +
                 '<button type="button" id="btn-arm-pa-notif" class="pa-btn-notif">' + (notifOk ? "✅ Alertes 15 min Programmées" : "🔔 Activer Alertes 15 min (Hors-ligne)") + '</button>' +
               '</div>' +
               '<div class="pa-transcript-box" id="pa-transcript-text">📡 Canal PA prêt : style haut-parleur d\'urgence militaire/vaisseau spatial — 100% hors-ligne.</div>' +
@@ -1907,6 +1800,29 @@ BASE_TEMPLATE = """
 """
 
 def afficher(corps_html):
+    # Le repère de trimestre est réservé aux boutons de sélection situés
+    # à l'intérieur des menus Leçons/Exercices de Français et Mathématiques.
+    # Les boutons principaux « Leçons » et « Exercices », ainsi que les autres
+    # matières, restent strictement inchangés.
+    chemin = request.path or ""
+    est_francais = chemin.startswith("/francais/lecons") or chemin.startswith("/francais/exercices")
+    est_mathematiques = chemin.startswith("/mathematiques/lecons") or chemin.startswith("/mathematiques/exercices")
+    if est_francais or est_mathematiques:
+        import re
+        libelle = "Leçon du 1er trimestre" if "/lecons" in chemin else "Exercice du 1er trimestre"
+        def marquer_bouton(match):
+            tag = match.group(0)
+            classe = re.search(r'class=(\"|\')([^\"\']*)\1', tag)
+            if not classe or "btn-option" not in classe.group(2).split() or "data-url=" not in tag:
+                return tag
+            classes = classe.group(2)
+            if "btn-trimestre-interieur" not in classes.split():
+                nouvelles = classes + " btn-trimestre-interieur"
+                tag = tag[:classe.start(2)] + nouvelles + tag[classe.end(2):]
+            if "data-trimestre-label=" not in tag:
+                tag = tag[:-1] + " data-trimestre-label=\"" + libelle + "\">"
+            return tag
+        corps_html = re.sub(r'<button\b[^>]*>', marquer_bouton, corps_html, flags=re.IGNORECASE)
     return render_template_string(BASE_TEMPLATE, contenu=corps_html)
 
 # =============================================================================
