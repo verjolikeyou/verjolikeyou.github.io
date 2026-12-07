@@ -1746,8 +1746,16 @@
       // Repère du premier trimestre sur les boutons internes des menus
       // Français/Mathématiques uniquement. Les boutons principaux et les
       // autres matières ne sont pas modifiés.
-      const estMenuFrancais = route.startsWith("/francais/lecons") || route.startsWith("/francais/exercices");
-      const estMenuMathematiques = route.startsWith("/mathematiques/lecons") || route.startsWith("/mathematiques/exercices");
+      // Les deux écrans de catégories montrés restent sans repère.
+      // Le repère est conservé sur les boutons des sous-menus intérieurs.
+      const estMenuFrancais = (
+        route.startsWith("/francais/lecons/") ||
+        route.startsWith("/francais/exercices/")
+      );
+      const estMenuMathematiques = (
+        route.startsWith("/mathematiques/lecons/") ||
+        route.startsWith("/mathematiques/exercices/")
+      );
       if (estMenuFrancais || estMenuMathematiques) {
         const libelleTrimestre = route.includes("/lecons") ? "Leçon du 1er trimestre" : "Exercice du 1er trimestre";
         appEl.querySelectorAll('.cadre-menu .btn-option[data-url]').forEach(function(bouton) {
