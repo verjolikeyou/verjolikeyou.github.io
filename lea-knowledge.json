@@ -1,0 +1,794 @@
+{
+  "version": 3,
+  "languages": [
+    "fr",
+    "en",
+    "es",
+    "zh",
+    "mg"
+  ],
+  "description": "Lexique hors-ligne VerjoOnlyElevenProgram. Traductions courtes de vocabulaire courant.",
+  "entries": {
+    "pomme": {
+      "fr": "pomme",
+      "en": "apple",
+      "es": "manzana",
+      "zh": "苹果",
+      "mg": "paoma",
+      "category": "fruit"
+    },
+    "banane": {
+      "fr": "banane",
+      "en": "banana",
+      "es": "plátano",
+      "zh": "香蕉",
+      "mg": "akondro",
+      "category": "fruit"
+    },
+    "mangue": {
+      "fr": "mangue",
+      "en": "mango",
+      "es": "mango",
+      "zh": "芒果",
+      "mg": "manga",
+      "category": "fruit"
+    },
+    "orange": {
+      "fr": "orange",
+      "en": "orange",
+      "es": "naranja",
+      "zh": "橙子",
+      "mg": "voasary",
+      "category": "fruit"
+    },
+    "raisin": {
+      "fr": "raisin",
+      "en": "grape",
+      "es": "uva",
+      "zh": "葡萄",
+      "mg": "voaloboka",
+      "category": "fruit"
+    },
+    "pastèque": {
+      "fr": "pastèque",
+      "en": "watermelon",
+      "es": "sandía",
+      "zh": "西瓜",
+      "mg": "voarano",
+      "category": "fruit"
+    },
+    "tomate": {
+      "fr": "tomate",
+      "en": "tomato",
+      "es": "tomate",
+      "zh": "西红柿",
+      "mg": "voatabia",
+      "category": "vegetable"
+    },
+    "pomme de terre": {
+      "fr": "pomme de terre",
+      "en": "potato",
+      "es": "patata",
+      "zh": "土豆",
+      "mg": "ovy",
+      "category": "vegetable"
+    },
+    "carotte": {
+      "fr": "carotte",
+      "en": "carrot",
+      "es": "zanahoria",
+      "zh": "胡萝卜",
+      "mg": "karaoty",
+      "category": "vegetable"
+    },
+    "oignon": {
+      "fr": "oignon",
+      "en": "onion",
+      "es": "cebolla",
+      "zh": "洋葱",
+      "mg": "tongolo",
+      "category": "vegetable"
+    },
+    "pain": {
+      "fr": "pain",
+      "en": "bread",
+      "es": "pan",
+      "zh": "面包",
+      "mg": "mofo",
+      "category": "food"
+    },
+    "lait": {
+      "fr": "lait",
+      "en": "milk",
+      "es": "leche",
+      "zh": "牛奶",
+      "mg": "ronono",
+      "category": "food"
+    },
+    "eau": {
+      "fr": "eau",
+      "en": "water",
+      "es": "agua",
+      "zh": "水",
+      "mg": "rano",
+      "category": "drink"
+    },
+    "poisson": {
+      "fr": "poisson",
+      "en": "fish",
+      "es": "pez",
+      "zh": "鱼",
+      "mg": "trondro",
+      "category": "animal"
+    },
+    "chien": {
+      "fr": "chien",
+      "en": "dog",
+      "es": "perro",
+      "zh": "狗",
+      "mg": "alika",
+      "category": "animal"
+    },
+    "chat": {
+      "fr": "chat",
+      "en": "cat",
+      "es": "gato",
+      "zh": "猫",
+      "mg": "saka",
+      "category": "animal"
+    },
+    "cheval": {
+      "fr": "cheval",
+      "en": "horse",
+      "es": "caballo",
+      "zh": "马",
+      "mg": "soavaly",
+      "category": "animal"
+    },
+    "oiseau": {
+      "fr": "oiseau",
+      "en": "bird",
+      "es": "pájaro",
+      "zh": "鸟",
+      "mg": "vorona",
+      "category": "animal"
+    },
+    "vache": {
+      "fr": "vache",
+      "en": "cow",
+      "es": "vaca",
+      "zh": "奶牛",
+      "mg": "omby",
+      "category": "animal"
+    },
+    "poule": {
+      "fr": "poule",
+      "en": "hen",
+      "es": "gallina",
+      "zh": "母鸡",
+      "mg": "akoho vavy",
+      "category": "animal"
+    },
+    "papillon": {
+      "fr": "papillon",
+      "en": "butterfly",
+      "es": "mariposa",
+      "zh": "蝴蝶",
+      "mg": "lolo",
+      "category": "animal"
+    },
+    "maison": {
+      "fr": "maison",
+      "en": "house",
+      "es": "casa",
+      "zh": "房子",
+      "mg": "trano",
+      "category": "home"
+    },
+    "porte": {
+      "fr": "porte",
+      "en": "door",
+      "es": "puerta",
+      "zh": "门",
+      "mg": "varavarana",
+      "category": "home"
+    },
+    "fenêtre": {
+      "fr": "fenêtre",
+      "en": "window",
+      "es": "ventana",
+      "zh": "窗户",
+      "mg": "varavarankely",
+      "category": "home"
+    },
+    "chaise": {
+      "fr": "chaise",
+      "en": "chair",
+      "es": "silla",
+      "zh": "椅子",
+      "mg": "seza",
+      "category": "home"
+    },
+    "table": {
+      "fr": "table",
+      "en": "table",
+      "es": "mesa",
+      "zh": "桌子",
+      "mg": "latabatra",
+      "category": "home"
+    },
+    "lit": {
+      "fr": "lit",
+      "en": "bed",
+      "es": "cama",
+      "zh": "床",
+      "mg": "fandriana",
+      "category": "home"
+    },
+    "école": {
+      "fr": "école",
+      "en": "school",
+      "es": "escuela",
+      "zh": "学校",
+      "mg": "sekoly",
+      "category": "school"
+    },
+    "livre": {
+      "fr": "livre",
+      "en": "book",
+      "es": "libro",
+      "zh": "书",
+      "mg": "boky",
+      "category": "school"
+    },
+    "stylo": {
+      "fr": "stylo",
+      "en": "pen",
+      "es": "bolígrafo",
+      "zh": "钢笔",
+      "mg": "penina",
+      "category": "school"
+    },
+    "crayon": {
+      "fr": "crayon",
+      "en": "pencil",
+      "es": "lápiz",
+      "zh": "铅笔",
+      "mg": "pensily",
+      "category": "school"
+    },
+    "cartable": {
+      "fr": "cartable",
+      "en": "schoolbag",
+      "es": "mochila",
+      "zh": "书包",
+      "mg": "kitapo fianarana",
+      "category": "school"
+    },
+    "professeur": {
+      "fr": "professeur",
+      "en": "teacher",
+      "es": "profesor",
+      "zh": "老师",
+      "mg": "mpampianatra",
+      "category": "job"
+    },
+    "médecin": {
+      "fr": "médecin",
+      "en": "doctor",
+      "es": "médico",
+      "zh": "医生",
+      "mg": "dokotera",
+      "category": "job"
+    },
+    "boulanger": {
+      "fr": "boulanger",
+      "en": "baker",
+      "es": "panadero",
+      "zh": "面包师",
+      "mg": "mpanao mofo",
+      "category": "job"
+    },
+    "conducteur": {
+      "fr": "conducteur",
+      "en": "driver",
+      "es": "conductor",
+      "zh": "司机",
+      "mg": "mpamily",
+      "category": "job"
+    },
+    "agriculteur": {
+      "fr": "agriculteur",
+      "en": "farmer",
+      "es": "agricultor",
+      "zh": "农民",
+      "mg": "mpamboly",
+      "category": "job"
+    },
+    "matin": {
+      "fr": "matin",
+      "en": "morning",
+      "es": "mañana",
+      "zh": "早上",
+      "mg": "maraina",
+      "category": "time"
+    },
+    "après-midi": {
+      "fr": "après-midi",
+      "en": "afternoon",
+      "es": "tarde",
+      "zh": "下午",
+      "mg": "tolakandro",
+      "category": "time"
+    },
+    "soir": {
+      "fr": "soir",
+      "en": "evening",
+      "es": "noche",
+      "zh": "晚上",
+      "mg": "hariva",
+      "category": "time"
+    },
+    "nuit": {
+      "fr": "nuit",
+      "en": "night",
+      "es": "noche",
+      "zh": "夜晚",
+      "mg": "alina",
+      "category": "time"
+    },
+    "lundi": {
+      "fr": "lundi",
+      "en": "Monday",
+      "es": "lunes",
+      "zh": "星期一",
+      "mg": "alatsinainy",
+      "category": "calendar"
+    },
+    "mardi": {
+      "fr": "mardi",
+      "en": "Tuesday",
+      "es": "martes",
+      "zh": "星期二",
+      "mg": "talata",
+      "category": "calendar"
+    },
+    "mercredi": {
+      "fr": "mercredi",
+      "en": "Wednesday",
+      "es": "miércoles",
+      "zh": "星期三",
+      "mg": "alarobia",
+      "category": "calendar"
+    },
+    "jeudi": {
+      "fr": "jeudi",
+      "en": "Thursday",
+      "es": "jueves",
+      "zh": "星期四",
+      "mg": "alakamisy",
+      "category": "calendar"
+    },
+    "vendredi": {
+      "fr": "vendredi",
+      "en": "Friday",
+      "es": "viernes",
+      "zh": "星期五",
+      "mg": "zoma",
+      "category": "calendar"
+    },
+    "samedi": {
+      "fr": "samedi",
+      "en": "Saturday",
+      "es": "sábado",
+      "zh": "星期六",
+      "mg": "sabotsy",
+      "category": "calendar"
+    },
+    "dimanche": {
+      "fr": "dimanche",
+      "en": "Sunday",
+      "es": "domingo",
+      "zh": "星期日",
+      "mg": "alahady",
+      "category": "calendar"
+    },
+    "printemps": {
+      "fr": "printemps",
+      "en": "spring",
+      "es": "primavera",
+      "zh": "春天",
+      "mg": "lohataona",
+      "category": "season"
+    },
+    "été": {
+      "fr": "été",
+      "en": "summer",
+      "es": "verano",
+      "zh": "夏天",
+      "mg": "fahavaratra",
+      "category": "season"
+    },
+    "automne": {
+      "fr": "automne",
+      "en": "autumn",
+      "es": "otoño",
+      "zh": "秋天",
+      "mg": "fararano",
+      "category": "season"
+    },
+    "hiver": {
+      "fr": "hiver",
+      "en": "winter",
+      "es": "invierno",
+      "zh": "冬天",
+      "mg": "ririnina",
+      "category": "season"
+    },
+    "rouge": {
+      "fr": "rouge",
+      "en": "red",
+      "es": "rojo",
+      "zh": "红色",
+      "mg": "mena",
+      "category": "colour"
+    },
+    "bleu": {
+      "fr": "bleu",
+      "en": "blue",
+      "es": "azul",
+      "zh": "蓝色",
+      "mg": "manga",
+      "category": "colour"
+    },
+    "vert": {
+      "fr": "vert",
+      "en": "green",
+      "es": "verde",
+      "zh": "绿色",
+      "mg": "maitso",
+      "category": "colour"
+    },
+    "jaune": {
+      "fr": "jaune",
+      "en": "yellow",
+      "es": "amarillo",
+      "zh": "黄色",
+      "mg": "mavo",
+      "category": "colour"
+    },
+    "noir": {
+      "fr": "noir",
+      "en": "black",
+      "es": "negro",
+      "zh": "黑色",
+      "mg": "mainty",
+      "category": "colour"
+    },
+    "blanc": {
+      "fr": "blanc",
+      "en": "white",
+      "es": "blanco",
+      "zh": "白色",
+      "mg": "fotsy",
+      "category": "colour"
+    },
+    "grand": {
+      "fr": "grand",
+      "en": "big",
+      "es": "grande",
+      "zh": "大",
+      "mg": "lehibe",
+      "category": "adjective"
+    },
+    "petit": {
+      "fr": "petit",
+      "en": "small",
+      "es": "pequeño",
+      "zh": "小",
+      "mg": "kely",
+      "category": "adjective"
+    },
+    "rapide": {
+      "fr": "rapide",
+      "en": "fast",
+      "es": "rápido",
+      "zh": "快",
+      "mg": "haingana",
+      "category": "adjective"
+    },
+    "lent": {
+      "fr": "lent",
+      "en": "slow",
+      "es": "lento",
+      "zh": "慢",
+      "mg": "miadana",
+      "category": "adjective"
+    },
+    "heureux": {
+      "fr": "heureux",
+      "en": "happy",
+      "es": "feliz",
+      "zh": "快乐",
+      "mg": "faly",
+      "category": "emotion"
+    },
+    "triste": {
+      "fr": "triste",
+      "en": "sad",
+      "es": "triste",
+      "zh": "难过",
+      "mg": "malahelo",
+      "category": "emotion"
+    },
+    "curieux": {
+      "fr": "curieux",
+      "en": "curious",
+      "es": "curioso",
+      "zh": "好奇",
+      "mg": "liana",
+      "category": "emotion"
+    },
+    "fatigué": {
+      "fr": "fatigué",
+      "en": "tired",
+      "es": "cansado",
+      "zh": "疲倦",
+      "mg": "reraka",
+      "category": "emotion"
+    },
+    "fier": {
+      "fr": "fier",
+      "en": "proud",
+      "es": "orgulloso",
+      "zh": "自豪",
+      "mg": "rehareha",
+      "category": "emotion"
+    },
+    "ami": {
+      "fr": "ami",
+      "en": "friend",
+      "es": "amigo",
+      "zh": "朋友",
+      "mg": "namana",
+      "category": "people"
+    },
+    "famille": {
+      "fr": "famille",
+      "en": "family",
+      "es": "familia",
+      "zh": "家庭",
+      "mg": "fianakaviana",
+      "category": "people"
+    },
+    "mère": {
+      "fr": "mère",
+      "en": "mother",
+      "es": "madre",
+      "zh": "母亲",
+      "mg": "reny",
+      "category": "people"
+    },
+    "père": {
+      "fr": "père",
+      "en": "father",
+      "es": "padre",
+      "zh": "父亲",
+      "mg": "ray",
+      "category": "people"
+    },
+    "frère": {
+      "fr": "frère",
+      "en": "brother",
+      "es": "hermano",
+      "zh": "兄弟",
+      "mg": "rahalahy",
+      "category": "people"
+    },
+    "sœur": {
+      "fr": "sœur",
+      "en": "sister",
+      "es": "hermana",
+      "zh": "姐妹",
+      "mg": "rahavavy",
+      "category": "people"
+    },
+    "bus": {
+      "fr": "bus",
+      "en": "bus",
+      "es": "autobús",
+      "zh": "公共汽车",
+      "mg": "fiara fitateram-bahoaka",
+      "category": "transport"
+    },
+    "voiture": {
+      "fr": "voiture",
+      "en": "car",
+      "es": "coche",
+      "zh": "汽车",
+      "mg": "fiara",
+      "category": "transport"
+    },
+    "vélo": {
+      "fr": "vélo",
+      "en": "bicycle",
+      "es": "bicicleta",
+      "zh": "自行车",
+      "mg": "bisikileta",
+      "category": "transport"
+    },
+    "train": {
+      "fr": "train",
+      "en": "train",
+      "es": "tren",
+      "zh": "火车",
+      "mg": "lalam-by",
+      "category": "transport"
+    },
+    "avion": {
+      "fr": "avion",
+      "en": "airplane",
+      "es": "avión",
+      "zh": "飞机",
+      "mg": "fiaramanidina",
+      "category": "transport"
+    },
+    "football": {
+      "fr": "football",
+      "en": "football",
+      "es": "fútbol",
+      "zh": "足球",
+      "mg": "baolina kitra",
+      "category": "sport"
+    },
+    "basketball": {
+      "fr": "basketball",
+      "en": "basketball",
+      "es": "baloncesto",
+      "zh": "篮球",
+      "mg": "basket",
+      "category": "sport"
+    },
+    "natation": {
+      "fr": "natation",
+      "en": "swimming",
+      "es": "natación",
+      "zh": "游泳",
+      "mg": "lomano",
+      "category": "sport"
+    },
+    "dessin": {
+      "fr": "dessin",
+      "en": "drawing",
+      "es": "dibujo",
+      "zh": "绘画",
+      "mg": "sary",
+      "category": "hobby"
+    },
+    "musique": {
+      "fr": "musique",
+      "en": "music",
+      "es": "música",
+      "zh": "音乐",
+      "mg": "mozika",
+      "category": "hobby"
+    },
+    "lecture": {
+      "fr": "lecture",
+      "en": "reading",
+      "es": "lectura",
+      "zh": "阅读",
+      "mg": "famakiana",
+      "category": "hobby"
+    },
+    "danse": {
+      "fr": "danse",
+      "en": "dance",
+      "es": "baile",
+      "zh": "舞蹈",
+      "mg": "dihy",
+      "category": "hobby"
+    },
+    "soleil": {
+      "fr": "soleil",
+      "en": "sun",
+      "es": "sol",
+      "zh": "太阳",
+      "mg": "masoandro",
+      "category": "weather"
+    },
+    "pluie": {
+      "fr": "pluie",
+      "en": "rain",
+      "es": "lluvia",
+      "zh": "雨",
+      "mg": "orana",
+      "category": "weather"
+    },
+    "nuage": {
+      "fr": "nuage",
+      "en": "cloud",
+      "es": "nube",
+      "zh": "云",
+      "mg": "rahona",
+      "category": "weather"
+    },
+    "vent": {
+      "fr": "vent",
+      "en": "wind",
+      "es": "viento",
+      "zh": "风",
+      "mg": "rivotra",
+      "category": "weather"
+    },
+    "chaud": {
+      "fr": "chaud",
+      "en": "hot",
+      "es": "caliente",
+      "zh": "热",
+      "mg": "mafana",
+      "category": "weather"
+    },
+    "froid": {
+      "fr": "froid",
+      "en": "cold",
+      "es": "frío",
+      "zh": "冷",
+      "mg": "mangatsiaka",
+      "category": "weather"
+    },
+    "heure": {
+      "fr": "heure",
+      "en": "hour",
+      "es": "hora",
+      "zh": "小时",
+      "mg": "ora",
+      "category": "time"
+    },
+    "minute": {
+      "fr": "minute",
+      "en": "minute",
+      "es": "minuto",
+      "zh": "分钟",
+      "mg": "minitra",
+      "category": "time"
+    }
+  },
+  "phrase_templates": {
+    "fr": {
+      "question": [
+        "Peux-tu donner un exemple ?",
+        "Quel mot nouveau retiens-tu ?",
+        "Veux-tu essayer une petite phrase ?"
+      ]
+    },
+    "en": {
+      "question": [
+        "Can you give an example?",
+        "Which new word will you remember?",
+        "Would you like to try a short sentence?"
+      ]
+    },
+    "es": {
+      "question": [
+        "¿Puedes dar un ejemplo?",
+        "¿Qué palabra nueva recuerdas?",
+        "¿Quieres probar una frase corta?"
+      ]
+    },
+    "zh": {
+      "question": [
+        "你能举一个例子吗？",
+        "你记住了哪个新词？",
+        "你想试着造一个短句吗？"
+      ]
+    },
+    "mg": {
+      "question": [
+        "Afaka manome ohatra ve ianao?",
+        "Inona ilay teny vaovao tadidinao?",
+        "Te hanandrana fehezanteny fohy ve ianao?"
+      ]
+    }
+  }
+}

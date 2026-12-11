@@ -1,0 +1,22 @@
+VERJOONLYELEVENPROGRAM — VERSION AMÉLIORÉE DE PROFESSEURE LÉA
+
+Fichiers complets : main.py, index.html, sw.js, lea-knowledge.json.
+
+INSTALLATION
+1. Remplacer main.py, index.html et sw.js par les versions de ce dossier.
+2. Garder lea-knowledge.json dans le même dossier que main.py.
+3. Redémarrer le serveur Flask.
+4. Actualiser/republier l'application PWA puis PWABuilder pour renouveler le cache hors-ligne.
+
+AMÉLIORATIONS AJOUTÉES
+- Mémoire locale persistante et historique pouvant conserver jusqu'à 500 messages (selon la capacité de stockage du navigateur).
+- Restauration du contexte récent après fermeture et réouverture.
+- Recherche des anciennes discussions, résumé des échanges et affichage des informations mémorisées.
+- Possibilité d'effacer la mémoire locale depuis l'interface.
+- Extraction de préférences, centres d'intérêt et objectifs d'apprentissage simples.
+- Meilleure reprise des questions courtes de suivi, histoires interactives, mini-quiz et mot du jour.
+- Sous-titre permanent multilingue sous le visage de Léa.
+- Le chargement de la page ne crée plus un faux nouveau tour de conversation à chaque ouverture.
+
+LIMITES IMPORTANTES
+La mémoire est stockée localement dans le navigateur/appareil : elle n'est pas automatiquement synchronisée entre plusieurs appareils ou navigateurs. Le moteur reste un assistant hors-ligne fondé sur des règles, des contenus et des modèles de réponse ; il ne possède pas les capacités génératives illimitées d'un grand modèle connecté. Les 50 idées constituent un programme d'amélioration ; toutes ne peuvent pas être garanties comme entièrement réalisées par cette version.
