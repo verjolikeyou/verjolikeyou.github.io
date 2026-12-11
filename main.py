@@ -1148,12 +1148,130 @@ BASE_TEMPLATE = """
             color: #1E3A8A;
         }
         .lea-kw-link:hover { background: #DBEAFE; }
+
+        body.bonne-vacance-mode {
+            background: linear-gradient(135deg, #FEF08A 0%, #FDBA74 30%, #F9A8D4 65%, #7DD3FC 100%) !important;
+            background-attachment: fixed !important;
+        }
+        .container.bonne-vacance-mode,
+        .app-container.bonne-vacance-mode {
+            border: 4px solid #F59E0B !important;
+            background: linear-gradient(180deg, rgba(255, 251, 235, 0.97) 0%, rgba(255, 255, 255, 0.97) 55%, rgba(240, 249, 255, 0.97) 100%) !important;
+            box-shadow: 0 18px 46px rgba(217, 119, 6, 0.30) !important;
+        }
+        .bonne-vacance-global-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: linear-gradient(90deg, #F59E0B 0%, #EC4899 52%, #0EA5E9 100%);
+            color: #FFFFFF;
+            border-radius: 16px;
+            padding: 10px 16px;
+            margin-bottom: 14px;
+            font-size: 14px;
+            font-weight: 800;
+            box-shadow: 0 6px 18px rgba(236, 72, 153, 0.25);
+        }
+        .bonne-vacance-card {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FCE7F3 50%, #E0F2FE 100%);
+            border: 4px solid #F59E0B;
+            border-radius: 22px;
+            padding: 20px 16px;
+            text-align: center;
+            box-shadow: 0 10px 28px rgba(245, 158, 11, 0.24);
+        }
+        .bonne-vacance-pill {
+            display: inline-block;
+            background: linear-gradient(90deg, #E11D48, #D97706);
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        .bonne-vacance-title {
+            font-size: clamp(28px, 6vw, 44px);
+            font-weight: 900;
+            line-height: 1.15;
+            margin: 4px 0 8px 0;
+            background: linear-gradient(90deg, #E11D48 0%, #D97706 48%, #0284C7 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .bonne-vacance-subtitle {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        .bonne-vacance-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+        .bonne-vacance-chip {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #FBBF24;
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #92400E;
+        }
+        .lea-chat-thread {
+            max-height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #F8FAFC;
+            border: 2px solid #BAE6FD;
+            border-radius: 14px;
+        }
+        .lea-chat-msg {
+            border-radius: 12px;
+            padding: 8px 11px;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+        .lea-chat-msg.is-user {
+            align-self: flex-end;
+            max-width: 86%;
+            background: #E0E7FF;
+            border: 1.5px solid #A5B4FC;
+            color: #1E1B4B;
+            font-weight: 700;
+        }
+        .lea-chat-msg.is-lea {
+            align-self: flex-start;
+            max-width: 94%;
+            background: #FFFFFF;
+            border: 1.5px solid #BAE6FD;
+            color: #1E293B;
+        }
+        .lea-chat-role {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #64748B;
+            margin-bottom: 2px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div id="revision-countdown-slot" class="revision-countdown-reserved"></div>
-        <div id="pa-alert-command-slot"></div>
 
         <!-- NARRATEUR GENERAL CONSERVE & INDEPENDANT -->
         <div class="verjo-narratrice-bar" role="region" aria-label="Narratrice générale de la page">
@@ -1168,8 +1286,8 @@ BASE_TEMPLATE = """
         <section class="lea-ia-card" id="lea-teacher-panel" role="region" aria-label="Professeure Léa IA VerjoOnlyElevenProgram">
             <div class="lea-ia-header">
                 <div>
-                    <div class="lea-ia-title">👩🏻‍🏫 Professeure Léa · IA Hors-Ligne (VerjoOnlyElevenProgram)</div>
-                    <div class="lea-ia-subtitle" id="lea-route-label">Programme en 11ème · Français · Anglais · Espagnol · 中文 · Malagasy</div>
+                    <div class="lea-ia-title">👩🏻‍🏫 Professeure Léa · Conversation &amp; Programme 11ème</div>
+                    <div class="lea-ia-subtitle" id="lea-route-label">Vie quotidienne (bonjour, repas, météo…) · Fenêtre de contexte active · 5 langues</div>
                 </div>
                 <button type="button" id="lea-btn-explain-page" class="lea-chip-btn" style="padding:7px 12px; border-color:#38BDF8; color:#0369A1;">📖 Expliquer cette page</button>
             </div>
@@ -1238,7 +1356,7 @@ BASE_TEMPLATE = """
                     <div class="lea-spoken-status" id="lea-spoken-status">🇫🇷 Français · Explication de 10 min prête (100% hors-ligne)</div>
 
                     <form class="lea-msg-form" id="lea-msg-form">
-                        <input type="text" id="lea-msg-input" class="lea-msg-input" placeholder="Pose ta question (ex : l', le, good morning, good, carotte…)">
+                        <input type="text" id="lea-msg-input" class="lea-msg-input" placeholder="Parle de tout (ex : bonjour, quel est notre plat, météo, gomme…)">
                         <button type="button" id="lea-mic-btn" class="lea-mic-btn" title="Parler au micro">🎤</button>
                         <button type="submit" id="lea-send-btn" class="lea-send-btn">Envoyer</button>
                     </form>
@@ -1264,6 +1382,7 @@ BASE_TEMPLATE = """
             </div>
 
             <div class="lea-kw-links" id="lea-kw-links" style="display:none;"></div>
+            <div class="lea-chat-thread" id="lea-chat-thread" aria-live="polite"></div>
             <div class="lea-output-box" id="lea-output-box"></div>
         </section>
 
@@ -1289,7 +1408,9 @@ BASE_TEMPLATE = """
         ["./fraise1.pdf", "./Fraise1.pdf", "/pdf/fraise1.pdf", "./pdfs/fraise1.pdf", "./fraise1_ce37244b.pdf", "./assets/aistudio/fraise1_ce37244b.pdf"],
         ["./fraise.pdf", "./Fraise.pdf", "/pdf/fraise.pdf", "./pdfs/fraise.pdf", "./fraise_8a13cc81.pdf", "./assets/aistudio/fraise_8a13cc81.pdf"],
         ["./panda1.pdf", "./Panda1.pdf", "/pdf/panda1.pdf", "./pdfs/panda1.pdf", "./panda1_78633843.pdf", "./assets/aistudio/panda1_78633843.pdf"],
-        ["./panda.pdf", "./Panda.pdf", "/pdf/panda.pdf", "./pdfs/panda.pdf", "./panda_fb09720f.pdf", "./assets/aistudio/panda_fb09720f.pdf"]
+        ["./panda.pdf", "./Panda.pdf", "/pdf/panda.pdf", "./pdfs/panda.pdf", "./panda_fb09720f.pdf", "./assets/aistudio/panda_fb09720f.pdf"],
+        ["./Gomme1.pdf", "./gomme1.pdf", "/pdf/Gomme1.pdf", "./pdfs/Gomme1.pdf", "./Gomme1_82122170.pdf", "./assets/aistudio/Gomme1_82122170.pdf"],
+        ["./Gomme.pdf", "./gomme.pdf", "/pdf/Gomme.pdf", "./pdfs/Gomme.pdf", "./Gomme_af0824dc.pdf", "./assets/aistudio/Gomme_af0824dc.pdf"]
       ];
 
       function openPdfDb() {
@@ -1760,10 +1881,159 @@ BASE_TEMPLATE = """
         });
       }
 
+      // =========================================================================
+      // VOIX MILITAIRE FÉMININE SILENCIEUSE TOUTES LES 1 HEURE + FIN D'EXAMEN
+      // - Aucun bouton de test ni texte dans l'interface pour l'annonce horaire.
+      // - À la fin : "cinq, quatre, trois, deux, un, Bonne vacance !" + affichage stylé.
+      // =========================================================================
+      const MIL_HOURLY_SLOT_KEY = "verjo_mil_hourly_slot_v1";
+      const MIL_HOURLY_AT_KEY = "verjo_mil_hourly_at_v1";
+      const MIL_END_SPOKEN_KEY = "verjo_mil_end_spoken_v1";
+      const MIL_ONE_HOUR_MS = 3600 * 1000;
+      const MIL_END_SPEECH = "cinq, quatre, trois, deux, un, Bonne vacance !";
+      let milLastHourSlot = null;
+      let milLastSpokenAt = null;
+      let milEndSpoken = false;
+      let milPendingSpeech = null;
+
+      function isForceEndExamUrl() {
+        try {
+          const p = new URLSearchParams(window.location.search || "");
+          return p.get("end_exam") === "1";
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function pickMilitaryFemaleVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const frVoices = voices.filter(function(v) { return /^fr\b/i.test(v.lang || ""); });
+        const pool = frVoices.length ? frVoices : voices;
+        const femaleRe = /female|femme|hortense|denise|julie|amelie|marie|claire|celine|lea|eloise|brigitte|sylvie|virginie|nathalie|samantha|victoria/i;
+        return pool.find(function(v) { return femaleRe.test(v.name || ""); }) || frVoices[0] || voices[0] || null;
+      }
+
+      function speakMilitaryFemale(text) {
+        if (!text || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
+        try {
+          const synth = window.speechSynthesis;
+          synth.cancel();
+          const utt = new SpeechSynthesisUtterance(text);
+          utt.lang = "fr-FR";
+          utt.rate = 0.96;
+          utt.pitch = 1.05;
+          utt.volume = 1;
+          const v = pickMilitaryFemaleVoice();
+          if (v) utt.voice = v;
+          utt.onerror = function() { milPendingSpeech = text; };
+          synth.speak(utt);
+        } catch (e) {
+          milPendingSpeech = text;
+        }
+      }
+
+      function formatRemainingExamSpeech(diffMs) {
+        const safeMs = Math.max(0, diffMs);
+        const totalMins = Math.floor(safeMs / 60000);
+        const d = Math.floor(totalMins / 1440);
+        const h = Math.floor((totalMins % 1440) / 60);
+        const m = totalMins % 60;
+        const parts = [];
+        if (d > 0) parts.push(d + " " + (d > 1 ? "jours" : "jour"));
+        if (h > 0) parts.push(h + " " + (h > 1 ? "heures" : "heure"));
+        if (m > 0) parts.push(m + " " + (m > 1 ? "minutes" : "minute"));
+        if (!parts.length) return "Il reste moins d'une minute";
+        return "Il reste " + parts.join(" ");
+      }
+
+      function applyHolidayUiStyle(active) {
+        const container = document.querySelector(".container, .app-container");
+        if (active) {
+          document.body.classList.add("bonne-vacance-mode");
+          if (container) {
+            container.classList.add("bonne-vacance-mode");
+            if (!container.querySelector(".bonne-vacance-global-banner")) {
+              const bar = document.createElement("div");
+              bar.className = "bonne-vacance-global-banner";
+              bar.innerHTML = "<span>🌴☀️ BONNE VACANCE !</span><span>🎉 Programme en 11 eme · Mission accomplie</span>";
+              container.insertBefore(bar, container.firstChild);
+            }
+          }
+        } else {
+          document.body.classList.remove("bonne-vacance-mode");
+          if (container) container.classList.remove("bonne-vacance-mode");
+        }
+      }
+
+      function initMilitaryAudioRefs(state) {
+        try {
+          const sSlot = localStorage.getItem(MIL_HOURLY_SLOT_KEY);
+          const sAt = localStorage.getItem(MIL_HOURLY_AT_KEY);
+          const now = Date.now();
+          if (sSlot !== null && Number.isFinite(parseInt(sSlot, 10))) {
+            milLastHourSlot = parseInt(sSlot, 10);
+          } else if (now >= state.startMs && now < state.endMs) {
+            milLastHourSlot = Math.floor((now - state.startMs) / MIL_ONE_HOUR_MS);
+            milLastSpokenAt = now;
+            localStorage.setItem(MIL_HOURLY_SLOT_KEY, String(milLastHourSlot));
+            localStorage.setItem(MIL_HOURLY_AT_KEY, String(now));
+          }
+          if (sAt !== null && Number.isFinite(parseInt(sAt, 10))) {
+            milLastSpokenAt = parseInt(sAt, 10);
+          }
+          if (localStorage.getItem(MIL_END_SPOKEN_KEY) === String(state.endMs) && !isForceEndExamUrl()) {
+            milEndSpoken = true;
+          }
+        } catch (e) {}
+      }
+
+      function replayPendingMilitarySpeech() {
+        if (milPendingSpeech) {
+          const t = milPendingSpeech;
+          milPendingSpeech = null;
+          speakMilitaryFemale(t);
+        }
+      }
+      document.addEventListener("pointerdown", replayPendingMilitarySpeech, { passive: true });
+      document.addEventListener("keydown", replayPendingMilitarySpeech, { passive: true });
+
+      function checkMilitarySchedule(state) {
+        const now = Date.now();
+        const forced = isForceEndExamUrl();
+        const isFinished = forced || now >= state.endMs;
+        if (isFinished) {
+          applyHolidayUiStyle(true);
+          if (!milEndSpoken) {
+            milEndSpoken = true;
+            try { if (!forced) localStorage.setItem(MIL_END_SPOKEN_KEY, String(state.endMs)); } catch (e) {}
+            speakMilitaryFemale(MIL_END_SPEECH);
+          }
+          return;
+        }
+        if (now >= state.startMs && now < state.endMs) {
+          const diffMs = Math.max(0, state.endMs - now);
+          const hourSlot = Math.floor((now - state.startMs) / MIL_ONE_HOUR_MS);
+          const cooldownOk = milLastSpokenAt === null || (now - milLastSpokenAt) >= (MIL_ONE_HOUR_MS - 5000);
+          const slotAdv = milLastHourSlot !== null && hourSlot > milLastHourSlot && cooldownOk;
+          const oneHourElapsed = milLastSpokenAt !== null && (now - milLastSpokenAt) >= MIL_ONE_HOUR_MS;
+          if (slotAdv || oneHourElapsed) {
+            milLastHourSlot = hourSlot;
+            milLastSpokenAt = now;
+            try {
+              localStorage.setItem(MIL_HOURLY_SLOT_KEY, String(hourSlot));
+              localStorage.setItem(MIL_HOURLY_AT_KEY, String(now));
+            } catch (e) {}
+            speakMilitaryFemale(formatRemainingExamSpeech(diffMs));
+          }
+        }
+      }
+
       function renderCountdownIntoSlot(slot, state) {
         const nowMs = Date.now();
-        const isBeforeStart = nowMs < state.startMs;
-        const isFinished = nowMs >= state.endMs;
+        const forced = isForceEndExamUrl();
+        const isBeforeStart = !forced && nowMs < state.startMs;
+        const isFinished = forced || nowMs >= state.endMs;
         const targetMs = isBeforeStart ? state.startMs : state.endMs;
         const diffMs = isFinished ? 0 : Math.max(0, targetMs - nowMs);
         const totalSecs = Math.floor(diffMs / 1000);
@@ -1774,8 +2044,27 @@ BASE_TEMPLATE = """
         const nowParts = getMadagascarParts(nowMs);
         const nowTimeStr = formatMadaTime(nowParts);
 
-        let dEl = slot.querySelector("#rev-cd-days");
         const phase = isBeforeStart ? "before" : (isFinished ? "finished" : "active");
+        if (isFinished) {
+          applyHolidayUiStyle(true);
+          if (slot.getAttribute("data-exam-phase") !== "finished") {
+            slot.setAttribute("data-exam-phase", "finished");
+            slot.innerHTML =
+              '<div class="bonne-vacance-card" role="region" aria-label="Bonne vacance">' +
+                '<div class="bonne-vacance-pill">✨ FIN DES EXAMENS · MADAGASCAR ✨</div>' +
+                '<h2 class="bonne-vacance-title">Bonne vacance !</h2>' +
+                '<p class="bonne-vacance-subtitle">Félicitations pour tous tes efforts en 11ème ! Profite pleinement de tes vacances bien méritées.</p>' +
+                '<div class="bonne-vacance-chips">' +
+                  '<span class="bonne-vacance-chip">☀️ Repos &amp; Soleil</span>' +
+                  '<span class="bonne-vacance-chip">🎨 Dessin &amp; Jeux</span>' +
+                  '<span class="bonne-vacance-chip">🌴 Joyeuses Vacances</span>' +
+                '</div>' +
+              '</div>';
+          }
+          return;
+        }
+
+        let dEl = slot.querySelector("#rev-cd-days");
         if (!dEl || slot.getAttribute("data-exam-phase") !== phase) {
           slot.setAttribute("data-exam-phase", phase);
           const startParts = getMadagascarParts(state.startMs);
@@ -1785,9 +2074,6 @@ BASE_TEMPLATE = """
           if (isBeforeStart) {
             badge = "⏳ COMPTE À REBOURS AVANT L’EXAMEN";
             phraseHtml = "L’examen commence le <b>" + formatMadaDate(startParts) + "</b> à <b>08 h 00</b> et se termine le <b>" + formatMadaDate(endParts) + "</b> à <b>16 h 00</b> (heure de Madagascar).";
-          } else if (isFinished) {
-            badge = "✅ PÉRIODE D’EXAMEN TERMINÉE";
-            phraseHtml = "La période d’examen s’est terminée le <b>" + formatMadaDate(endParts) + "</b> à <b>16 h 00</b> (heure de Madagascar).";
           } else {
             badge = "📝 EXAMEN EN COURS";
             phraseHtml = "L’examen a commencé le <b>" + formatMadaDate(startParts) + "</b> à <b>08 h 00</b>. Il se termine le <b>" + formatMadaDate(endParts) + "</b> à <b>16 h 00</b> (heure de Madagascar).";
@@ -1832,7 +2118,9 @@ BASE_TEMPLATE = """
         const slot = document.getElementById("revision-countdown-slot");
         if (!slot) return;
         const activeState = getOrCreateRevStateSync();
+        initMilitaryAudioRefs(activeState);
         renderCountdownIntoSlot(slot, activeState);
+        checkMilitarySchedule(activeState);
         revIntervalId = setInterval(function() {
           const currentSlot = document.getElementById("revision-countdown-slot");
           if (!currentSlot) {
@@ -1841,6 +2129,7 @@ BASE_TEMPLATE = """
             return;
           }
           renderCountdownIntoSlot(currentSlot, activeState);
+          checkMilitarySchedule(activeState);
           const now = Date.now();
           const completed = now >= activeState.endMs;
           if (activeState.completed !== completed) {
@@ -1856,321 +2145,6 @@ BASE_TEMPLATE = """
         document.addEventListener("DOMContentLoaded", initRevisionCountdown);
       } else {
         initRevisionCountdown();
-      }
-
-      // =========================================================================
-      // SYSTÈME PA : RAPPELS SONORES ET NOTIFICATIONS SANS VOIX
-      // Rappel toutes les 15 minutes dès 19h00 (Madagascar UTC+3) pour Lundi 07 décembre 2026 à 08h00
-      // =========================================================================
-      const PA_ANCHOR_UTC_MS = Date.UTC(2026, 11, 5, 16, 0, 0, 0); // 2026-12-05 19:00:00 Madagascar (UTC+3)
-      const PA_EXAM_UTC_MS = Date.UTC(2026, 11, 7, 5, 0, 0, 0);  // 2026-12-07 07:30:00 Madagascar (UTC+3)
-      const PA_INTERVAL_MS = 15 * 60 * 1000;
-      const PA_LAST_SLOT_KEY = "verjo_pa_last_spoken_slot_15m_v2";
-      const PA_AUTO_ENABLED_KEY = "verjo_pa_auto_speaker_v1";
-
-      const PA_SCRIPTS = [
-        "Attention. Alerte système Verjo Only Eleven Program. Protocole d'examen activé. Rappel prioritaire : l'examen commence lundi sept décembre deux mille vingt-six à huit heures. Préparez vos révisions immédiatement.",
-        "Transmission haute priorité, Verjo Only Eleven Program. Vérification de conjugaison requise. Révisez le verbe avoir au temps présent et les pronoms personnels sujets. L'examen débute lundi sept décembre deux mille vingt-six à huit heures.",
-        "Alerte du module géométrie, Verjo Only Eleven Program. Contrôlez les lignes perpendiculaires et les lignes parallèles. Échéance confirmée : lundi sept décembre deux mille vingt-six à huit heures.",
-        "Système d'alerte Verjo Only Eleven Program. Initialisation du module arithmétique. Entraînez-vous aux soustractions et au système métrique avant l'examen de lundi sept décembre deux mille vingt-six à huit heures.",
-        "Ici le système central Verjo Only Eleven Program. Chaque cycle de quinze minutes est décisif. Maintenez votre concentration pour l'examen du lundi sept décembre deux mille vingt-six à huit heures.",
-        "Balayage de révision en cours sur Verjo Only Eleven Program. Module français : vérifiez les sons et la grammaire. L'examen officiel démarre lundi sept décembre deux mille vingt-six à huit heures.",
-        "Annonce générale Verjo Only Eleven Program. Modules anglais et leçons de chose en attente de validation. Préparez-vous pour lundi sept décembre deux mille vingt-six à huit heures.",
-        "Protocole hors-ligne opérationnel, Verjo Only Eleven Program. Tous les cours sont actifs sans connexion. Objectif examen : lundi sept décembre deux mille vingt-six à huit heures."
-      ];
-
-      let paAudioCtx = null;
-      let paImpulseBuf = null;
-      let paAudioUnlocked = false;
-      
-
-      function ensurePaAudioContext() {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return null;
-        if (!paAudioCtx) {
-          paAudioCtx = new Ctx();
-        }
-        if (paAudioCtx.state === "suspended") {
-          paAudioCtx.resume().catch(function() {});
-        }
-        if (!paImpulseBuf && paAudioCtx) {
-          const sr = paAudioCtx.sampleRate;
-          const len = Math.floor(sr * 0.36);
-          const ir = paAudioCtx.createBuffer(2, len, sr);
-          for (let ch = 0; ch < 2; ch++) {
-            const data = ir.getChannelData(ch);
-            for (let i = 0; i < len; i++) {
-              const decay = Math.exp(-i / (sr * 0.095));
-              data[i] = (Math.random() * 2 - 1) * decay * 0.25;
-            }
-          }
-          paImpulseBuf = ir;
-        }
-        return paAudioCtx;
-      }
-
-      function unlockPaAudio() {
-        paAudioUnlocked = true;
-        ensurePaAudioContext();
-      }
-      document.addEventListener("pointerdown", unlockPaAudio, { passive: true });
-      document.addEventListener("keydown", unlockPaAudio, { passive: true });
-
-      /* La voix parlée est désactivée uniquement pour les rappels PA. */
-
-      function playPaChimeAndCarrier(mode) {
-        try {
-          const ctx = ensurePaAudioContext();
-          if (!ctx) return;
-          const now = ctx.currentTime;
-
-          // Chaîne PA haut-parleur militaire : bandpass intercom + compresseur + réverbération hangar
-          const bp = ctx.createBiquadFilter();
-          bp.type = "bandpass";
-          bp.frequency.setValueAtTime(1450, now);
-          bp.Q.setValueAtTime(0.65, now);
-
-          const comp = ctx.createDynamicsCompressor();
-          comp.threshold.setValueAtTime(-16, now);
-          comp.ratio.setValueAtTime(6, now);
-
-          const master = ctx.createGain();
-          master.gain.setValueAtTime(0.75, now);
-
-          bp.connect(comp);
-          comp.connect(master);
-          master.connect(ctx.destination);
-
-          if (paImpulseBuf) {
-            const conv = ctx.createConvolver();
-            conv.buffer = paImpulseBuf;
-            const wet = ctx.createGain();
-            wet.gain.setValueAtTime(0.22, now);
-            bp.connect(conv);
-            conv.connect(wet);
-            wet.connect(master);
-          }
-
-          function tone(startOff, dur, freq, peak) {
-            const osc = ctx.createOscillator();
-            const sub = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.type = "triangle";
-            sub.type = "sine";
-            osc.frequency.setValueAtTime(freq, now + startOff);
-            sub.frequency.setValueAtTime(freq * 1.5, now + startOff);
-            g.gain.setValueAtTime(0.0001, now + startOff);
-            g.gain.exponentialRampToValueAtTime(peak, now + startOff + 0.018);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + startOff + dur);
-            osc.connect(g);
-            sub.connect(g);
-            g.connect(bp);
-            osc.start(now + startOff);
-            sub.start(now + startOff);
-            osc.stop(now + startOff + dur + 0.03);
-            sub.stop(now + startOff + dur + 0.03);
-          }
-
-          if (mode === "outro") {
-            tone(0.0, 0.14, 739.99, 0.20);
-            tone(0.11, 0.22, 554.37, 0.16);
-          } else {
-            // Squelch PTT + triple tonalité radar militaire/vaisseau
-            tone(0.0, 0.07, 1760.0, 0.10);
-            tone(0.06, 0.30, 554.37, 0.26);
-            tone(0.25, 0.34, 739.99, 0.28);
-            tone(0.46, 0.55, 987.77, 0.30);
-          }
-        } catch (e) {}
-      }
-
-      function playFallbackPaWav() {
-        try {
-          const audio = new Audio("/pa-alert.wav");
-          audio.volume = 0.9;
-          audio.play().catch(function() {});
-        } catch (e) {}
-      }
-
-      function broadcastPaVoice(customScript, slotIndex) {
-        const idx = Number.isFinite(slotIndex) ? Math.abs(slotIndex) : 0;
-        const script = customScript || PA_SCRIPTS[idx % PA_SCRIPTS.length];
-        const txEl = document.getElementById("pa-transcript-text");
-        if (txEl) txEl.textContent = "🔔 Rappel sans voix : « " + script + " »";
-        playPaChimeAndCarrier("intro");
-        playFallbackPaWav();
-        // La synthèse vocale est volontairement désactivée pour les rappels.
-        // La narratrice générale de l'application reste indépendante et active.
-      }
-
-      if ("speechSynthesis" in window) {
-        try { window.speechSynthesis.getVoices(); } catch (e) {}
-      }
-
-      function getCurrentPaSlot(nowMs) {
-        if (nowMs < PA_ANCHOR_UTC_MS) return -1;
-        return Math.floor((nowMs - PA_ANCHOR_UTC_MS) / PA_INTERVAL_MS);
-      }
-
-      function getNextPaTriggerMs(nowMs) {
-        if (nowMs < PA_ANCHOR_UTC_MS) return PA_ANCHOR_UTC_MS;
-        const slot = getCurrentPaSlot(nowMs);
-        return PA_ANCHOR_UTC_MS + (slot + 1) * PA_INTERVAL_MS;
-      }
-
-      function formatShortCountdown(ms) {
-        const s = Math.max(0, Math.floor(ms / 1000));
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const sec = s % 60;
-        if (h > 0) return pad2(h) + "h " + pad2(m) + "m " + pad2(sec) + "s";
-        return pad2(m) + "m " + pad2(sec) + "s";
-      }
-
-      async function activateOfflinePaNotifications() {
-        unlockPaAudio();
-        if (typeof Notification !== "undefined" && Notification.permission !== "granted") {
-          try { await Notification.requestPermission(); } catch (e) {}
-        }
-        if ("serviceWorker" in navigator) {
-          try {
-            const reg = await navigator.serviceWorker.ready;
-            try {
-              if ("periodicSync" in reg) {
-                const perm = await navigator.permissions.query({ name: "periodic-background-sync" });
-                if (perm.state === "granted") {
-                  await reg.periodicSync.register("verjo-pa-15m-reminder", { minInterval: 15 * 60 * 1000 });
-                }
-              }
-            } catch (e) {}
-            try {
-              if ("sync" in reg) {
-                await reg.sync.register("verjo-pa-15m-check");
-              }
-            } catch (e) {}
-            const target = reg.active || navigator.serviceWorker.controller;
-            if (target) {
-              target.postMessage({
-                type: "ACTIVATE_PA_ALERTS",
-                granted: typeof Notification !== "undefined" && Notification.permission === "granted",
-                installed: true
-              });
-            }
-          } catch (e) {}
-        }
-        localStorage.setItem(PA_AUTO_ENABLED_KEY, "1");
-        updatePaBanner();
-        // Pas de voix immédiate à l’activation : la diffusion automatique reste calée sur 15 minutes.
-      }
-
-      function initOrUpdatePaBanner() {
-        const slotEl = document.getElementById("pa-alert-command-slot");
-        if (!slotEl) return;
-        const nowMs = Date.now();
-        const nextMs = getNextPaTriggerMs(nowMs);
-        const nextParts = getMadagascarParts(nextMs);
-        const nextTimeStr = pad2(nextParts.hours) + "h" + pad2(nextParts.minutes);
-        const notifOk = typeof Notification !== "undefined" && Notification.permission === "granted";
-
-        if (!slotEl.querySelector(".pa-command-card")) {
-          slotEl.innerHTML =
-            '<div class="pa-command-card" role="region" aria-label="Système PA d\'alerte examen">' +
-              '<div class="pa-command-top">' +
-                '<span class="pa-command-title">🔔 SYSTÈME PA · RAPPELS SANS VOIX</span>' +
-                '<span class="pa-command-exam">EXAMEN : LUNDI 07 DÉC. 2026 · 08H00</span>' +
-              '</div>' +
-              '<p class="pa-command-info">' +
-                'Annonces haut-parleur automatiques toutes les <b>15 minutes</b> dès <b>19h00 (Madagascar)</b> pour l\'examen de <b>VerjoOnlyElevenProgram</b>.' +
-              '</p>' +
-              '<div class="pa-command-grid">' +
-                '<div class="pa-command-stat">Prochaine alerte (<span id="pa-next-hour">' + nextTimeStr + '</span> Mada)<strong id="pa-next-cd">' + formatShortCountdown(nextMs - nowMs) + '</strong></div>' +
-                '<div class="pa-command-stat">Notifications APK / Hors-ligne<strong id="pa-notif-state">' + (notifOk ? "ACTIVES (15 min)" : "À ACTIVER") + '</strong></div>' +
-              '</div>' +
-              '<div class="pa-command-actions">' +
-                '<button type="button" id="btn-test-pa-voice" class="pa-btn-test">🔔 Tester le signal du rappel</button>' +
-                '<button type="button" id="btn-arm-pa-notif" class="pa-btn-notif">' + (notifOk ? "✅ Alertes 15 min Programmées" : "🔔 Activer Alertes 15 min (Hors-ligne)") + '</button>' +
-              '</div>' +
-              '<div class="pa-transcript-box" id="pa-transcript-text">📡 Canal PA prêt : style haut-parleur d\'urgence militaire/vaisseau spatial — 100% hors-ligne.</div>' +
-            '</div>';
-
-          const testBtn = document.getElementById("btn-test-pa-voice");
-          if (testBtn) {
-            testBtn.addEventListener("click", function() {
-              unlockPaAudio();
-              const s = Math.max(0, getCurrentPaSlot(Date.now()));
-              broadcastPaVoice(PA_SCRIPTS[s % PA_SCRIPTS.length], s);
-            });
-          }
-          const armBtn = document.getElementById("btn-arm-pa-notif");
-          if (armBtn) {
-            armBtn.addEventListener("click", activateOfflinePaNotifications);
-          }
-        } else {
-          const nextHourEl = document.getElementById("pa-next-hour");
-          const nextCdEl = document.getElementById("pa-next-cd");
-          const stEl = document.getElementById("pa-notif-state");
-          const armBtn = document.getElementById("btn-arm-pa-notif");
-          if (nextHourEl) nextHourEl.textContent = nextTimeStr;
-          if (nextCdEl) nextCdEl.textContent = formatShortCountdown(nextMs - nowMs);
-          if (stEl) stEl.textContent = notifOk ? "ACTIVES (15 min)" : "À ACTIVER";
-          if (armBtn) armBtn.textContent = notifOk ? "✅ Alertes 15 min Programmées" : "🔔 Activer Alertes 15 min (Hors-ligne)";
-        }
-      }
-
-      function updatePaBanner() {
-        initOrUpdatePaBanner();
-      }
-
-      function checkHalfHourSpeakerSchedule() {
-        const nowMs = Date.now();
-        initOrUpdatePaBanner();
-        const slot = getCurrentPaSlot(nowMs);
-        if (slot < 0) return;
-
-        const lastSaved = parseInt(localStorage.getItem(PA_LAST_SLOT_KEY) || "-1", 10);
-        const slotStartMs = PA_ANCHOR_UTC_MS + slot * PA_INTERVAL_MS;
-        const autoOn = localStorage.getItem(PA_AUTO_ENABLED_KEY) !== "0";
-
-        if (autoOn && slot > lastSaved && (nowMs - slotStartMs) <= 4 * 60 * 1000) {
-          localStorage.setItem(PA_LAST_SLOT_KEY, String(slot));
-          broadcastPaVoice(PA_SCRIPTS[slot % PA_SCRIPTS.length], slot);
-          if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
-            navigator.serviceWorker.controller.postMessage({
-              type: "CHECK_PA_NOTIF",
-              granted: typeof Notification !== "undefined" && Notification.permission === "granted",
-              installed: true
-            });
-          }
-        }
-      }
-
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.addEventListener("message", function(ev) {
-          const d = ev.data || {};
-          if (d.type === "PLAY_PA_BROADCAST") {
-            broadcastPaVoice(d.speech, d.slotIndex || 0);
-          }
-        });
-      }
-
-      function bootPaScheduler() {
-        initOrUpdatePaBanner();
-        setInterval(checkHalfHourSpeakerSchedule, 1000);
-        try {
-          const params = new URLSearchParams(window.location.search || "");
-          if (params.get("pa_alert") === "1") {
-            const slotIdx = parseInt(params.get("slot") || "0", 10) || 0;
-            setTimeout(function() {
-              broadcastPaVoice(PA_SCRIPTS[slotIdx % PA_SCRIPTS.length], slotIdx);
-            }, 350);
-          }
-        } catch (e) {}
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", bootPaScheduler);
-      } else {
-        bootPaScheduler();
       }
     })();
     </script>
@@ -2215,9 +2189,10 @@ BASE_TEMPLATE = """
       }
 
       // =========================================================================
-      // 2. PROFESSEURE LEA : LIP-SYNC PHONETIQUE PAR MOT + RECHERCHE MULTI-MOTS
+      // 2. PROFESSEURE LEA : CONVERSATION QUOTIDIENNE + FENETRE DE CONTEXTE + COURS
       // =========================================================================
-      const STRICT_REFUSAL = "Désolé,je suis l'assistant de VerjolikeYou concernant seulement exactement à VerjoOnlyElevenProgram";
+      const CONTEXT_MEMORY_RULE = "Oui, une IA retient les messages situés plus haut dans la même discussion grâce à sa fenêtre de contexte, tant que la limite maximale de mots (tokens) n'est pas dépassée.";
+      const MAX_CONTEXT_TOKENS = 2048;
       const LANG_CFG = {
         fr: { label: "🇫🇷 Français", tts: "fr-FR", rec: "fr-FR" },
         en: { label: "🇬🇧 Anglais", tts: "en-GB", rec: "en-US" },
@@ -2227,44 +2202,39 @@ BASE_TEMPLATE = """
       };
 
       const LEXICON = {
-        "l'": { fr: "l' (article défini élidé devant voyelle : l'école)", en: "the (elided before vowel)", es: "el / la (antes de vocal)", zh: "这 / 那 (元音前定冠词 l')", mg: "ny (alohan'ny zanapeo, oh: l'école)" },
-        "l": { fr: "l' / le · lettre L", en: "the / letter L", es: "el / la / letra L", zh: "定冠词 l / 字母 L", mg: "ny / litera L" },
-        "le": { fr: "le (article défini masculin singulier)", en: "the (masculine)", es: "el", zh: "这 / 那个（阳性）", mg: "ny (endrika lahy tokana)" },
-        "la": { fr: "la (article défini féminin singulier)", en: "the (feminine)", es: "la", zh: "这 / 那个（阴性）", mg: "ny (endrika vavy tokana)" },
-        "les": { fr: "les (article défini pluriel)", en: "the (plural)", es: "los / las", zh: "这些 / 那些（复数）", mg: "ny (maro)" },
-        "good": { fr: "bon / bien (dans good morning, good afternoon, good bye)", en: "good", es: "bueno / bien", zh: "好 (hǎo)", mg: "tsara" },
-        "good morning": { fr: "bonjour (le matin)", en: "good morning", es: "buenos días", zh: "早上好 (zǎo shang hǎo)", mg: "manao ahoana (maraina)" },
-        "good afternoon": { fr: "bonjour (l'après-midi)", en: "good afternoon", es: "buenas tardes", zh: "下午好 (xià wǔ hǎo)", mg: "manao ahoana (tolakandro)" },
-        "good bye": { fr: "au revoir", en: "goodbye", es: "adiós", zh: "再见 (zài jiàn)", mg: "veloma" },
-        "morning": { fr: "matin", en: "morning", es: "mañana", zh: "早上 (zǎo shang)", mg: "maraina" },
-        "avoir": { fr: "verbe avoir (j'ai, tu as, il a, nous avons, vous avez, ils ont)", en: "to have", es: "tener / haber", zh: "有 (yǒu)", mg: "manana" },
-        "ai": { fr: "j'ai (verbe avoir)", en: "I have", es: "tengo", zh: "我有", mg: "manana aho" },
-        "as": { fr: "tu as (verbe avoir)", en: "you have", es: "tienes", zh: "你有", mg: "manana ianao" },
-        "a": { fr: "il/elle/on a (verbe avoir) · lettre a", en: "has / letter a", es: "tiene / letra a", zh: "他有 / 字母 a", mg: "manana izy / litera a" },
-        "carotte": { fr: "carotte", en: "carrot", es: "zanahoria", zh: "胡萝卜 (hú luó bo)", mg: "karaoty" },
-        "cartable": { fr: "cartable", en: "school bag", es: "mochila escolar", zh: "书包 (shū bāo)", mg: "kitapo fianarana" },
-        "fraise": { fr: "fraise", en: "strawberry", es: "fresa", zh: "草莓 (cǎo méi)", mg: "frezy" },
-        "panda": { fr: "panda", en: "panda", es: "panda", zh: "熊猫 (xióng māo)", mg: "panda" },
-        "crayon": { fr: "crayon", en: "pencil", es: "lápiz", zh: "铅笔 (qiān bǐ)", mg: "pensily" },
-        "princesse": { fr: "princesse", en: "princess", es: "princesa", zh: "公主 (gōng zhǔ)", mg: "andriambavy" },
-        "fille": { fr: "fille", en: "girl", es: "niña", zh: "女孩 (nǚ hái)", mg: "zazavavy" },
-        "poisson": { fr: "poisson", en: "fish", es: "pez / pescado", zh: "鱼 (yú)", mg: "trondro" },
-        "canard": { fr: "canard", en: "duck", es: "pato", zh: "鸭子 (yā zi)", mg: "dokotra / ganagana" },
-        "oiseau": { fr: "oiseau", en: "bird", es: "pájaro", zh: "鸟 (niǎo)", mg: "vorona" },
-        "serpent": { fr: "serpent", en: "snake", es: "serpiente", zh: "蛇 (shé)", mg: "bibilava" },
-        "grenouille": { fr: "grenouille", en: "frog", es: "rana", zh: "青蛙 (qīng wā)", mg: "sahona" },
-        "soustraction": { fr: "soustraction", en: "subtraction", es: "resta", zh: "减法 (jiǎn fǎ)", mg: "fanesorana" },
-        "addition": { fr: "addition", en: "addition", es: "suma", zh: "加法 (jiā fǎ)", mg: "fanampiana" },
-        "geometrie": { fr: "géométrie", en: "geometry", es: "geometría", zh: "几何 (jǐ hé)", mg: "jeometria" },
-        "paralleles": { fr: "lignes parallèles", en: "parallel lines", es: "líneas paralelas", zh: "平行线", mg: "tsipika mifanitsy" },
-        "perpendiculaire": { fr: "perpendiculaire", en: "perpendicular", es: "perpendicular", zh: "垂直线", mg: "mifanapaka mahitsy" },
+        "l'": { fr: "l' (article défini élidé devant voyelle : l'école)", en: "the (elided before vowel)", es: "el / la (antes de vocal)", zh: "这 / 那 (元音前定冠词 l')", mg: "ny (alohan'ny zanapeo)" },
+        "le": { fr: "le (article défini masculin singulier)", en: "the (masculine)", es: "el", zh: "这 / 那个", mg: "ny (lahy tokana)" },
+        "la": { fr: "la (article défini féminin singulier)", en: "the (feminine)", es: "la", zh: "这 / 那个", mg: "ny (vavy tokana)" },
+        "les": { fr: "les (article défini pluriel)", en: "the (plural)", es: "los / las", zh: "这些 / 那些", mg: "ny (maro)" },
+        "good morning": { fr: "bonjour (le matin)", en: "good morning", es: "buenos días", zh: "早上好", mg: "manao ahoana (maraina)" },
+        "good afternoon": { fr: "bonjour (l'après-midi)", en: "good afternoon", es: "buenas tardes", zh: "下午好", mg: "manao ahoana (tolakandro)" },
+        "good bye": { fr: "au revoir", en: "goodbye", es: "adiós", zh: "再见", mg: "veloma" },
+        "avoir": { fr: "verbe avoir (j'ai, tu as, il a, nous avons, vous avez, ils ont)", en: "to have", es: "tener", zh: "有", mg: "manana" },
+        "carotte": { fr: "carotte", en: "carrot", es: "zanahoria", zh: "胡萝卜", mg: "karaoty" },
+        "cartable": { fr: "cartable", en: "school bag", es: "mochila escolar", zh: "书包", mg: "kitapo fianarana" },
+        "fraise": { fr: "fraise", en: "strawberry", es: "fresa", zh: "草莓", mg: "frezy" },
+        "panda": { fr: "panda", en: "panda", es: "panda", zh: "熊猫", mg: "panda" },
+        "crayon": { fr: "crayon", en: "pencil", es: "lápiz", zh: "铅笔", mg: "pensily" },
+        "princesse": { fr: "princesse", en: "princess", es: "princesa", zh: "公主", mg: "andriambavy" },
+        "fille": { fr: "fille", en: "girl", es: "niña", zh: "女孩", mg: "zazavavy" },
+        "gomme": { fr: "gomme kawaii (8-Gomme · Gomme.pdf & Gomme1.pdf)", en: "cute eraser", es: "goma de borrar", zh: "橡皮擦", mg: "gaoma famafana" },
+        "poisson": { fr: "poisson", en: "fish", es: "pez", zh: "鱼", mg: "trondro" },
+        "canard": { fr: "canard", en: "duck", es: "pato", zh: "鸭子", mg: "ganagana" },
+        "soustraction": { fr: "soustraction", en: "subtraction", es: "resta", zh: "减法", mg: "fanesorana" },
+        "addition": { fr: "addition", en: "addition", es: "suma", zh: "加法", mg: "fanampiana" },
+        "geometrie": { fr: "géométrie", en: "geometry", es: "geometría", zh: "几何", mg: "jeometria" },
         "boscher": { fr: "Méthode Boscher", en: "Boscher Method", es: "Método Boscher", zh: "博舍拼读法", mg: "Fomba Boscher" }
       };
 
-      const SHORT_KWS = new Set(["l'", "j'", "l", "le", "la", "les", "un", "une", "a", "ai", "as", "ont", "i", "u", "o", "e", "ar", "or", "ou", "on", "oi", "an", "in", "good", "sun", "moon", "bye"]);
-      const STOPWORDS = new Set(["et", "ou", "de", "du", "des", "dans", "pour", "avec", "sur", "explique", "expliquer", "expliquez", "traduis", "traduire", "comment", "quoi", "quel", "quelle", "est", "sont", "cest", "quest", "bonjour", "salut", "merci", "svp", "etc", "en", "francais", "anglais", "espagnol", "chinois", "malagasy", "english", "spanish", "chinese", "minutes", "min"]);
-      const OFF_TOPIC = ["football", "soccer", "coupe du monde", "pizza", "burger", "meteo", "bitcoin", "crypto", "netflix", "marvel", "python", "javascript", "react", "dinosaure", "jurassique", "president", "election", "minecraft", "fortnite"];
-      const PHRASES = ["good morning", "good afternoon", "good bye", "thank you", "how are you", "very well", "verbe avoir", "articles definis", "methode boscher", "lecons de chose", "lignes paralleles", "pose et effectue"];
+      const DAILY_DISHES = [
+        "du romazava bien chaud avec du riz blanc et des brèdes mafana",
+        "du riz cantonnais maison aux légumes croquants et dés de poulet doré",
+        "du ravitoto au porc tendre accompagné de riz fumant et de lasary",
+        "du poulet rôti aux herbes avec une purée douce et des carottes sautées",
+        "des pâtes savoureuses à la sauce tomate fraîche et basilic parfumé",
+        "du poisson grillé au citron avec du riz parfumé et une salade croquante",
+        "une bonne soupe de légumes du jardin accompagnée de pain chaud"
+      ];
 
       let PROGRAM_INDEX = [];
       try {
@@ -2272,34 +2242,58 @@ BASE_TEMPLATE = """
         if (rawJson && rawJson.textContent) PROGRAM_INDEX = JSON.parse(rawJson.textContent);
       } catch (e) {}
 
-      let ALL_WORDS = new Set(Object.keys(LEXICON));
-      SHORT_KWS.forEach(function(k) { ALL_WORDS.add(k); });
-      ["verjo", "verjolikeyou", "verjoonlyelevenprogram", "11eme", "onzieme", "narratrice", "cahier", "programme"].forEach(function(k) { ALL_WORDS.add(k); });
-      PROGRAM_INDEX.forEach(function(item) {
-        normalizeStr((item.title || "") + " " + (item.text || "")).split(/\s+/).forEach(function(w) {
-          if (w.length >= 2 || SHORT_KWS.has(w)) ALL_WORDS.add(w);
-        });
-      });
-
       function normalizeStr(s) {
         return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’`\-]/g, " ").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
       }
 
-      function extractTokens(raw) {
-        const src = String(raw || "").trim();
-        const low = src.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        const norm = normalizeStr(src);
-        const out = [];
-        const push = function(t) { if (t && out.indexOf(t) === -1) out.push(t); };
-        PHRASES.forEach(function(p) { if (norm.indexOf(p) !== -1) push(p); });
-        const re = /\b([lj])['’]/gi;
-        let m;
-        while ((m = re.exec(low)) !== null) push(m[1].toLowerCase() + "'");
-        norm.split(/\s+/).forEach(function(w) { if (w) push(w); });
-        return out;
+      function estimateTokens(txt) {
+        const c = String(txt || "").trim();
+        if (!c) return 0;
+        return Math.max(1, Math.ceil(c.split(/\s+/).length * 1.35));
       }
 
-      // Phonetic viseme SVG drawer
+      let conversationHistory = [];
+      let totalContextTokens = 0;
+      let trimmedTurnCount = 0;
+      let memoryFacts = { userName: "", currentDish: "", favoriteFoods: [], recentTopics: [] };
+
+      function pushContextTurn(role, text) {
+        const t = { role: role, text: text, tokens: estimateTokens(text) };
+        conversationHistory.push(t);
+        totalContextTokens += t.tokens;
+        while (totalContextTokens > MAX_CONTEXT_TOKENS && conversationHistory.length > 2) {
+          const removed = conversationHistory.shift();
+          if (removed) {
+            totalContextTokens -= removed.tokens;
+            trimmedTurnCount += 1;
+          }
+        }
+      }
+
+      function updateMemoryFacts(rawQ) {
+        const low = String(rawQ || "").trim();
+        const norm = normalizeStr(low);
+        const mName = low.match(/(?:je m['’]appelle|mon nom est|appelle[- ]moi)\s+([A-Za-zÀ-ÖØ-öø-ÿ]{2,20})/i);
+        if (mName) memoryFacts.userName = mName[1];
+        const mDish = low.match(/(?:notre plat(?: du jour)?(?: est| c['’]est)?|on mange|j['’]ai mangé|mon plat pr[eé]f[eé]r[eé] est|j['’]aime manger)\s+([A-Za-zÀ-ÖØ-öø-ÿ0-9 ,'-]{3,45})/i);
+        if (mDish) {
+          const d = mDish[1].replace(/[.!?]+$/, "").trim();
+          memoryFacts.currentDish = d;
+          if (memoryFacts.favoriteFoods.indexOf(d) === -1) memoryFacts.favoriteFoods.push(d);
+        }
+        const foods = ["romazava", "ravitoto", "riz", "poulet", "poisson", "pizza", "pates", "soupe", "salade", "salade de fruits", "mangue", "fraise", "carotte", "gateau", "pain", "chocolat", "crepes"];
+        foods.forEach(function(f) {
+          if (norm.indexOf(f) !== -1 && memoryFacts.favoriteFoods.indexOf(f) === -1) {
+            memoryFacts.favoriteFoods.push(f);
+            if (!memoryFacts.currentDish) memoryFacts.currentDish = f;
+          }
+        });
+        if (norm.length >= 3) {
+          memoryFacts.recentTopics.push(low.slice(0, 65));
+          if (memoryFacts.recentTopics.length > 6) memoryFacts.recentTopics.shift();
+        }
+      }
+
       const faceWrap = document.getElementById("lea-face-wrap");
       const mouthGroup = document.getElementById("lea-mouth-group");
       const faceOval = document.getElementById("lea-face-oval");
@@ -2380,7 +2374,6 @@ BASE_TEMPLATE = """
       let selectedLang = "fr";
       let selectedDur = 10;
       let currentReplyText = "";
-      let currentInScope = true;
       let wordTimeline = [];
       let stepTimers = [];
       let fallbackTimers = [];
@@ -2388,11 +2381,28 @@ BASE_TEMPLATE = """
       let hasBoundary = false;
 
       const outputBox = document.getElementById("lea-output-box");
+      const threadBox = document.getElementById("lea-chat-thread");
       const kwLinksBox = document.getElementById("lea-kw-links");
       const spokenStatus = document.getElementById("lea-spoken-status");
       const speakBtn = document.getElementById("lea-btn-speak");
       const pauseBtn = document.getElementById("lea-btn-pause");
       const stopBtn = document.getElementById("lea-btn-stop");
+
+      function renderThread() {
+        if (!threadBox) return;
+        threadBox.innerHTML = "";
+        conversationHistory.forEach(function(item) {
+          const div = document.createElement("div");
+          div.className = "lea-chat-msg " + (item.role === "user" ? "is-user" : "is-lea");
+          const roleSpan = document.createElement("span");
+          roleSpan.className = "lea-chat-role";
+          roleSpan.textContent = item.role === "user" ? "Toi" : "Professeure Léa";
+          div.appendChild(roleSpan);
+          div.appendChild(document.createTextNode(item.text));
+          threadBox.appendChild(div);
+        });
+        threadBox.scrollTop = threadBox.scrollHeight;
+      }
 
       function clearLeaTimers() {
         stepTimers.forEach(clearTimeout); stepTimers = [];
@@ -2412,16 +2422,11 @@ BASE_TEMPLATE = """
         renderTextWithHighlight(null);
         if (pauseBtn) pauseBtn.style.display = "none";
         if (stopBtn) stopBtn.style.display = "none";
-        if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Explication de " + selectedDur + " min prête (100% hors-ligne)";
+        if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg · " + totalContextTokens + "/" + MAX_CONTEXT_TOKENS + " tokens)";
       }
 
       function renderTextWithHighlight(activeIdx) {
         if (!outputBox) return;
-        if (!currentInScope) {
-          outputBox.classList.add("out-of-scope");
-          outputBox.textContent = currentReplyText;
-          return;
-        }
         outputBox.classList.remove("out-of-scope");
         if (activeIdx === null || !wordTimeline[activeIdx]) {
           outputBox.style.whiteSpace = "pre-line";
@@ -2429,17 +2434,14 @@ BASE_TEMPLATE = """
           return;
         }
         const w = wordTimeline[activeIdx];
-        const before = currentReplyText.slice(0, w.startChar);
-        const mid = currentReplyText.slice(w.startChar, w.endChar);
-        const after = currentReplyText.slice(w.endChar);
         outputBox.innerHTML = "";
         outputBox.style.whiteSpace = "pre-line";
-        outputBox.appendChild(document.createTextNode(before));
+        outputBox.appendChild(document.createTextNode(currentReplyText.slice(0, w.startChar)));
         const mk = document.createElement("mark");
         mk.className = "lea-active-word";
-        mk.textContent = mid;
+        mk.textContent = currentReplyText.slice(w.startChar, w.endChar);
         outputBox.appendChild(mk);
-        outputBox.appendChild(document.createTextNode(after));
+        outputBox.appendChild(document.createTextNode(currentReplyText.slice(w.endChar)));
       }
 
       function articulateWord(wEntry, token) {
@@ -2450,16 +2452,12 @@ BASE_TEMPLATE = """
         renderTextWithHighlight(wEntry.index);
         let offset = 0;
         wEntry.steps.forEach(function(st) {
-          const tId = setTimeout(function() {
-            if (token !== speakToken) return;
-            setMouthViseme(st.v);
-          }, offset);
+          const tId = setTimeout(function() { if (token === speakToken) setMouthViseme(st.v); }, offset);
           stepTimers.push(tId);
           offset += st.ms;
         });
         stepTimers.push(setTimeout(function() {
-          if (token !== speakToken) return;
-          setMouthViseme(wEntry.pauseMs >= 130 ? "rest" : "small");
+          if (token === speakToken) setMouthViseme(wEntry.pauseMs >= 130 ? "rest" : "small");
         }, offset));
       }
 
@@ -2510,103 +2508,166 @@ BASE_TEMPLATE = """
         }
       }
 
-      function answerQuery(rawQuery, shouldSpeak) {
-        const q = String(rawQuery || "").trim() || "Explique cette page VerjoOnlyElevenProgram";
+      function buildDailyOrCurriculumReply(rawQuery) {
+        const q = String(rawQuery || "").trim() || "Bonjour !";
         const norm = normalizeStr(q);
-        for (let i = 0; i < OFF_TOPIC.length; i++) {
-          if (norm.indexOf(OFF_TOPIC[i]) !== -1) {
-            currentInScope = false;
-            currentReplyText = STRICT_REFUSAL;
-            if (kwLinksBox) kwLinksBox.style.display = "none";
-            renderTextWithHighlight(null);
-            if (shouldSpeak) speakCurrentReply();
-            return;
+        const prefix = memoryFacts.userName ? (memoryFacts.userName + ", ") : "";
+        let linksHtml = [];
+
+        // 1. Question sur la mémoire / fenêtre de contexte de l'IA
+        if (/(memoire|fenetre de contexte|retiens|retient|souviens|tokens|plus haut|contexte|historique)/i.test(norm)) {
+          const histSummary = conversationHistory.length
+            ? "\nNous avons actuellement " + conversationHistory.length + " messages en mémoire (" + totalContextTokens + "/" + MAX_CONTEXT_TOKENS + " tokens)."
+            : "";
+          const dishNote = memoryFacts.currentDish ? (" Je me souviens aussi que nous avons parlé de « " + memoryFacts.currentDish + " ».") : "";
+          return {
+            text: CONTEXT_MEMORY_RULE + histSummary + dishNote,
+            linksHtml: []
+          };
+        }
+
+        // 2. Question sur ce qui a été dit plus haut (rappel de plat, nom, sujets)
+        if (/(quel est|c est quoi|rappelle|qu ai je dit|tu te souviens).*?(plat|nom|prenom|sujet|tout a l heure|avant)/i.test(norm) || /(mon prenom|mon nom|notre plat)/.test(norm)) {
+          if (norm.indexOf("plat") !== -1) {
+            if (memoryFacts.currentDish) {
+              return {
+                text: "Je m'en souviens bien " + prefix + "! Plus haut dans notre discussion, tu as indiqué que notre plat est : « " + memoryFacts.currentDish + " ». Ça donne vraiment faim ! On continue notre discussion sur la cuisine ou tes révisions ?",
+                linksHtml: []
+              };
+            }
+            const dish = DAILY_DISHES[conversationHistory.length % DAILY_DISHES.length];
+            memoryFacts.currentDish = dish;
+            return {
+              text: "Bonjour " + prefix + "! Pour notre repas d'aujourd'hui, je te propose un délicieux menu : " + dish + " ! Tu aimes ce plat, ou tu préfères autre chose comme un gratin, des crêpes ou une salade fraîche ?",
+              linksHtml: []
+            };
+          }
+          if (norm.indexOf("nom") !== -1 || norm.indexOf("prenom") !== -1) {
+            return {
+              text: memoryFacts.userName
+                ? ("Bien sûr ! Tu t'appelles " + memoryFacts.userName + ", je l'ai bien retenu dans cette discussion.")
+                : "Tu ne m'as pas encore donné ton prénom ! Dis-moi « Je m'appelle ... » et je le retiendrai.",
+              linksHtml: []
+            };
           }
         }
-        const toks = extractTokens(q);
-        const content = toks.filter(function(t) {
-          if (t === "l'" || t === "j'" || t.indexOf(" ") !== -1) return true;
-          if (STOPWORDS.has(t)) return false;
-          return t.length >= 2 || SHORT_KWS.has(t) || /^[0-9]+$/.test(t);
+
+        // 3. Cuisine / Repas / Plat / Faim / Boisson
+        if (/\b(plat|manger|repas|diner|dejeuner|petit dejeuner|gouter|cuisine|cuisiner|faim|boire|soif|recette|fruit|legume|romazava|ravitoto|riz|poulet|soupe|gateau|dessert)\b/.test(norm)) {
+          const dish = memoryFacts.currentDish || DAILY_DISHES[conversationHistory.length % DAILY_DISHES.length];
+          memoryFacts.currentDish = dish;
+          return {
+            text: "Mmm, quel régal de parler de cuisine ! Aujourd'hui, notre plat est " + dish + ". J'adore aussi échanger sur les saveurs de la vie quotidienne : entrées fraîches, fruits de saison (mangues, fraises, bananes), goûters maison et bons petits plats chauds. Qu'est-ce qui te ferait le plus plaisir ?",
+            linksHtml: []
+          };
+        }
+
+        // 4. Salutations et vie quotidienne
+        if (/^(bonjour|salut|coucou|bonsoir|hello|hi|good morning|good afternoon|manao ahoana|hola)\b/.test(norm) && norm.split(" ").length <= 7) {
+          const helloByLang = {
+            fr: "Bonjour " + prefix + "! Je suis ravie de discuter avec toi aujourd'hui. Comment se passe ta journée ? On peut parler de tout : ton plat du jour, la météo, ta famille, tes loisirs, tes rêves ou bien tes leçons de 11ème !",
+            en: "Hello " + prefix + "! I am happy to chat with you today about everyday life, food, weather, hobbies, or your 11th grade lessons!",
+            es: "¡Hola " + prefix + "! Qué alegría hablar contigo hoy sobre la vida diaria, tu plato favorito, tus amigos o tus clases.",
+            zh: "你好" + prefix + "！今天很高兴和你用丰富的日常词汇聊天，我们可以聊美食、天气、爱好或课程！",
+            mg: "Manao ahoana " + prefix + "! Faly miresaka aminao aho anio momba ny fiainana andavanandro, ny sakafo, ny toetrandro na ny lesona."
+          };
+          return { text: helloByLang[selectedLang] || helloByLang.fr, linksHtml: [] };
+        }
+
+        // 5. Météo / Bien-être / Famille / Loisirs / Heure / Merci / Au revoir
+        if (/\b(meteo|temps qu il fait|pluie|soleil|nuage|chaud|froid|vent)\b/.test(norm)) {
+          return { text: "Quand il fait grand soleil, c'est parfait pour jouer dehors ou faire un pique-nique ; et s'il pleut, rien de tel qu'un bon chocolat chaud, du dessin (comme la petite gomme kawaii 8-Gomme !) et une discussion tranquille à la maison. Quel temps fait-il chez toi ?", linksHtml: [] };
+        }
+        if (/\b(ca va|comment vas|fatigue|content|heureux|triste|joie|forme|bien|malade|sante)\b/.test(norm)) {
+          return { text: "Moi, je suis toujours de bonne humeur et pleine d'énergie pour papoter avec toi " + prefix + "! Et toi, comment te sens-tu aujourd'hui ? Raconte-moi ta journée, ce que tu as fait de beau ou ce qui te rend heureux.", linksHtml: [] };
+        }
+        if (/\b(famille|maman|papa|frere|soeur|ami|amie|copain|copine|maison|ecole|recreation)\b/.test(norm)) {
+          return { text: "La famille et les amis rendent chaque journée spéciale ! À la maison comme à l'école, on partage de beaux moments : les repas en famille, les jeux à la récréation, les fous rires et l'entraide pour les devoirs. De qui aimerais-tu parler ?", linksHtml: [] };
+        }
+        if (/\b(jouer|jeu|dessin|dessiner|musique|chanter|danser|film|histoire|sport|vacance|loisir|lire|livre)\b/.test(norm)) {
+          return { text: "Super programme de loisirs ! Entre le dessin (tu as vu le nouveau modèle 8-Gomme avec Gomme.pdf et Gomme1.pdf ?), la lecture, les chansons, les jeux en plein air et les futures vacances, il y a mille choses passionnantes à faire ! Qu'est-ce que tu préfères ?", linksHtml: [] };
+        }
+        if (/\b(merci|remercie|bravo|super|genial|cool|au revoir|bonne nuit|a bientot|bye|good bye)\b/.test(norm)) {
+          return { text: "Avec grand plaisir " + prefix + "! Je garde toute notre conversation en mémoire dans cette session. Reviens discuter quand tu veux de la vie quotidienne ou de tes cours !", linksHtml: [] };
+        }
+
+        // 6. Recherche dans le programme scolaire + lexique
+        const matchedPages = [];
+        PROGRAM_INDEX.forEach(function(p) {
+          if (p.route === "/") return;
+          const nt = normalizeStr(p.title + " " + p.text);
+          const words = norm.split(" ").filter(function(w) { return w.length >= 3; });
+          let sc = 0;
+          if (norm.indexOf("gomme") !== -1 && p.route.indexOf("gomme") !== -1) sc += 30;
+          words.forEach(function(w) { if (nt.indexOf(w) !== -1) sc += 5; });
+          if (sc >= 10) matchedPages.push({ p: p, sc: sc });
         });
-        const explicitShorts = toks.filter(function(t) { return SHORT_KWS.has(t) && ["bonjour", "salut", "merci"].indexOf(t) === -1; });
-        const hasProgramPhrase = /verjo|11eme|onzieme|cette page|cette lecon|ce cours/.test(norm);
-        const matched = content.filter(function(t) { return ALL_WORDS.has(t); });
+        matchedPages.sort(function(a, b) { return b.sc - a.sc; });
+        const topPages = matchedPages.slice(0, 3);
+        const isCurrentPageAsk = /cette page|cette lecon|ce cours|explique/.test(norm);
 
-        if (!hasProgramPhrase && !/\d+\s*[+\-]\s*\d+/.test(q) && content.length === 0 && explicitShorts.length === 0) {
-          currentInScope = false; currentReplyText = STRICT_REFUSAL;
-          if (kwLinksBox) kwLinksBox.style.display = "none";
-          renderTextWithHighlight(null);
-          if (shouldSpeak) speakCurrentReply();
-          return;
-        }
-        if (!hasProgramPhrase && content.length > 0 && (matched.length === 0 || (content.length >= 3 && matched.length / content.length < 0.4))) {
-          currentInScope = false; currentReplyText = STRICT_REFUSAL;
-          if (kwLinksBox) kwLinksBox.style.display = "none";
-          renderTextWithHighlight(null);
-          if (shouldSpeak) speakCurrentReply();
-          return;
-        }
-
-        // Cross-program multi-keyword match
-        currentInScope = true;
-        const kwSearch = (content.length ? content : explicitShorts).slice(0, 6);
-        const foundPages = [];
-        const linksHtml = [];
-        kwSearch.forEach(function(kw) {
-          if (kw === "l" && kwSearch.indexOf("l'") !== -1) return;
-          let best = null, bestSc = 0;
-          PROGRAM_INDEX.forEach(function(p) {
-            if (p.route === "/") return;
-            let sc = 0;
-            if (kw === "l'" && (p.route.indexOf("articles-definis") !== -1 || p.route.indexOf("le-et-la") !== -1 || p.route.indexOf("le-les") !== -1)) sc += 20;
-            if ((kw === "le" || kw === "la" || kw === "les") && (p.route.indexOf("articles-definis") !== -1 || p.route.indexOf("le-et-la") !== -1 || p.route.indexOf("le-les") !== -1)) sc += 18;
-            if ((kw === "good" || kw === "good morning") && p.route.indexOf("/anglais") === 0) sc += 18;
-            if (normalizeStr(p.title).indexOf(kw) !== -1) sc += 10;
-            if (normalizeStr(p.text).indexOf(kw) !== -1) sc += 5;
-            if (sc > bestSc) { bestSc = sc; best = p; }
+        if (topPages.length || isCurrentPageAsk) {
+          const mainZoneEl = document.getElementById("verjo-curriculum-main") || document.getElementById("app");
+          const pageTxt = mainZoneEl ? (mainZoneEl.innerText || "").replace(/← Revenir[\s\S]*/, "").replace(/\s+/g, " ").trim() : "";
+          topPages.forEach(function(item) {
+            const hrefVal = window.location.hash ? ("#" + item.p.route) : item.p.route;
+            linksHtml.push('<a class="lea-kw-link" href="' + hrefVal + '">📖 ' + item.p.title + ' →</a>');
           });
-          const lex = LEXICON[kw];
-          if (best || lex) {
-            foundPages.push("• « " + kw + " » : " + (lex ? lex[selectedLang] : kw) + (best ? " → " + best.title : ""));
-            if (best) linksHtml.push('<a class="lea-kw-link" href="' + best.route + '">📖 ' + kw + ' · ' + best.title + ' →</a>');
-          }
-        });
+          const lines = ["Avec plaisir " + prefix + "! Voici une explication claire (" + selectedDur + " min) :"];
+          if (topPages.length) lines.push("Leçon correspondante : " + topPages[0].p.title + ".");
+          if (pageTxt && isCurrentPageAsk) lines.push("Contenu de la page : " + pageTxt.slice(0, Math.min(260, selectedDur * 26)));
+          lines.push("Et si tu veux aussi parler de ta journée, de notre repas ou de tes loisirs, je suis toujours là !");
+          return { text: lines.join("\n\n"), linksHtml: linksHtml };
+        }
+
+        // 7. Réponse conversationnelle ouverte (jamais de refus strict)
+        const topicEcho = memoryFacts.currentDish
+          ? (" (et je garde aussi en tête notre plat : « " + memoryFacts.currentDish + " »)")
+          : "";
+        return {
+          text: "C'est très intéressant ce que tu me partages " + prefix + "! Je t'écoute avec attention : dans la vie de tous les jours, j'aime parler avec des mots simples et variés de tes envies, de ta journée, de la nourriture, de la météo, de tes amis ou de tes projets" + topicEcho + ". Dis-m'en un peu plus !",
+          linksHtml: []
+        };
+      }
+
+      function answerQuery(rawQuery, shouldSpeak) {
+        const q = String(rawQuery || "").trim() || "Bonjour ! Explique cette page VerjoOnlyElevenProgram";
+        updateMemoryFacts(q);
+        pushContextTurn("user", q);
+        const res = buildDailyOrCurriculumReply(q);
+        pushContextTurn("assistant", res.text);
 
         if (kwLinksBox) {
-          if (linksHtml.length) { kwLinksBox.innerHTML = linksHtml.join(""); kwLinksBox.style.display = "flex"; }
-          else { kwLinksBox.style.display = "none"; }
+          if (res.linksHtml && res.linksHtml.length) {
+            kwLinksBox.innerHTML = res.linksHtml.join("");
+            kwLinksBox.style.display = "flex";
+          } else {
+            kwLinksBox.style.display = "none";
+          }
         }
 
-        const pageTxt = mainZone ? (mainZone.innerText || "").replace(/← Revenir[\s\S]*/, "").replace(/\s+/g, " ").trim() : "";
-        const introByLang = {
-          fr: "Bonjour mon élève ! Je suis Léa. Prenons doucement " + selectedDur + " minutes ensemble pour bien comprendre cette leçon de VerjoOnlyElevenProgram.",
-          en: "Hello my student! I am Léa. Let us calmly spend " + selectedDur + " minutes together explaining this VerjoOnlyElevenProgram lesson.",
-          es: "¡Hola querido alumno! Soy Léa. Tomemos con calma " + selectedDur + " minutos juntos para explicar esta lección de VerjoOnlyElevenProgram.",
-          zh: "你好，亲爱的同学！我是女老师 Léa。让我们用安静的 " + selectedDur + " 分钟一起学习 VerjoOnlyElevenProgram。",
-          mg: "Manahoana ry mpianatra malala! Izaho no Léa. Andeha haka " + selectedDur + " minitra am-pilaminana isika hanazavana ity lesona VerjoOnlyElevenProgram ity."
-        };
-        const depthNote = selectedDur >= 15
-          ? "\n\nMéthode complète (" + selectedDur + " min) : 1) Lis chaque règle à voix haute, 2) Observe l'exemple exact du cahier, 3) Entraîne-toi pas à pas sans te presser."
-          : "\n\nAstuce (" + selectedDur + " min) : Avance mot par mot avec calme comme en classe de 11ème.";
-
-        const lines = [introByLang[selectedLang]];
-        if (foundPages.length) lines.push("\nMots-clés trouvés :\n" + foundPages.join("\n"));
-        if (pageTxt) lines.push("\nContenu de cette page : " + pageTxt.slice(0, selectedDur * 32));
-        lines.push(depthNote);
-
-        currentReplyText = lines.join("\n");
+        currentReplyText = res.text;
+        renderThread();
         renderTextWithHighlight(null);
+        if (spokenStatus) {
+          spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg · " + totalContextTokens + "/" + MAX_CONTEXT_TOKENS + " tokens)";
+        }
         if (shouldSpeak) speakCurrentReply();
       }
+
+      window.__leaOnRouteChange = function(route) {
+        const rl = document.getElementById("lea-route-label");
+        if (rl) {
+          const entry = PROGRAM_INDEX.find(function(p) { return p.route === route; });
+          rl.textContent = (entry && entry.title ? entry.title : route) + " · Conversation quotidienne & Mémoire de contexte";
+        }
+      };
 
       document.querySelectorAll("#lea-lang-grid .lea-chip-btn").forEach(function(b) {
         b.addEventListener("click", function() {
           selectedLang = b.getAttribute("data-lang") || "fr";
           document.querySelectorAll("#lea-lang-grid .lea-chip-btn").forEach(function(x) { x.classList.remove("active-lang"); });
           b.classList.add("active-lang");
-          const val = (document.getElementById("lea-msg-input") || {}).value || "";
-          answerQuery(val, false);
         });
       });
 
@@ -2615,8 +2676,6 @@ BASE_TEMPLATE = """
           selectedDur = parseInt(b.getAttribute("data-dur") || "10", 10);
           document.querySelectorAll("#lea-dur-grid .lea-chip-btn").forEach(function(x) { x.classList.remove("active-dur"); });
           b.classList.add("active-dur");
-          const val = (document.getElementById("lea-msg-input") || {}).value || "";
-          answerQuery(val, false);
         });
       });
 
@@ -2625,7 +2684,11 @@ BASE_TEMPLATE = """
         form.addEventListener("submit", function(ev) {
           ev.preventDefault();
           const inp = document.getElementById("lea-msg-input");
-          if (inp && inp.value.trim()) answerQuery(inp.value, true);
+          if (inp && inp.value.trim()) {
+            const val = inp.value;
+            inp.value = "";
+            answerQuery(val, true);
+          }
         });
       }
       const explainPageBtn = document.getElementById("lea-btn-explain-page");
@@ -2655,8 +2718,7 @@ BASE_TEMPLATE = """
           micBtn.classList.add("is-listening");
           rec.onresult = function(ev) {
             const tr = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
-            const inp = document.getElementById("lea-msg-input");
-            if (inp && tr) { inp.value = tr; answerQuery(tr, true); }
+            if (tr) answerQuery(tr, true);
           };
           rec.onend = function() {
             if (faceWrap) faceWrap.classList.remove("is-listening");
@@ -2666,7 +2728,7 @@ BASE_TEMPLATE = """
         });
       }
 
-      answerQuery("Explique cette page VerjoOnlyElevenProgram", false);
+      answerQuery("Bonjour ! Explique cette page VerjoOnlyElevenProgram", false);
     })();
     </script>
 </body>
@@ -3288,6 +3350,7 @@ def page_dessin():
             <button type="button" class="btn-rose btn-option" data-url="/dessin/princesse" data-titre="5- Princesse">5- Princesse</button>
             <button type="button" class="btn-rose btn-option" data-url="/dessin/fraise" data-titre="6- Fraise">6- Fraise</button>
             <button type="button" class="btn-rose btn-option" data-url="/dessin/panda" data-titre="7- Panda">7- Panda</button>
+            <button type="button" class="btn-rose btn-option" data-url="/dessin/gomme" data-titre="8-Gomme">8-Gomme</button>
 
             <button type="button" id="btn-valider" class="btn-choose">➜ Choose</button>
             <a href="/" class="btn-retour">← Revenir au choix</a>
@@ -3736,6 +3799,83 @@ def page_dessin_panda():
                 </div>
             </div>
             <div class="ruban-cote"><span>🌸</span><span>✏️</span><span>🐼</span><span>🎋</span><span>⭐</span></div>
+        </div>
+
+        <div style="text-align:center;">
+            <a href="/dessin" class="btn-retour">← Revenir au choix du Dessin</a>
+        </div>
+    """
+    return afficher(html)
+
+
+@app.route("/dessin/gomme")
+def page_dessin_gomme():
+    bloc_etapes_pdf = rendre_bloc_pdf("Gomme1.pdf", "📘 Étapes : Gomme1.pdf", "#0284C7", ["Gomme1.pdf", "gomme1.pdf", "Gomme1_82122170.pdf"])
+    bloc_gomme_pdf = rendre_bloc_pdf("Gomme.pdf", "🧽 Dessin : Gomme.pdf", "#EC4899", ["Gomme.pdf", "gomme.pdf", "Gomme_af0824dc.pdf"])
+
+    html = f"""
+        <div style="text-align:center; margin-bottom:12px;">
+            <span class="badge-date" style="background:#0EA5E9;">🧽 Atelier Dessin : Comment dessiner une Gomme Kawaii</span>
+        </div>
+
+        <div class="dessin-wrapper">
+            <div class="ruban-cote"><span>🧽</span><span>⭐</span><span>🎨</span><span>✏️</span><span>✨</span></div>
+            <div class="dessin-contenu" style="border-color:#0EA5E9;">
+                <p style="font-size:16px; font-weight:800; color:#0284C7; margin-bottom:8px;">📘 Étapes : Gomme1.pdf</p>
+                {bloc_etapes_pdf}
+
+                <p style="font-size:16px; font-weight:800; color:#DB2777; margin-top:12px; margin-bottom:8px;">🧽 Dessin : Gomme.pdf</p>
+                {bloc_gomme_pdf}
+
+                <div style="background:#F0F9FF;border:2px dashed #38BDF8;border-radius:12px;padding:12px;margin:12px 0;text-align:center;">
+                    <svg viewBox="0 0 260 175" style="width:100%;max-width:250px;margin:auto;display:block;">
+                        <rect x="52" y="28" width="156" height="120" rx="30" fill="#FFF1F2" stroke="#334155" stroke-width="3.5"/>
+                        <path d="M52 54 Q130 34 208 54 L208 72 Q130 52 52 72 Z" fill="#BAE6FD" stroke="#334155" stroke-width="3"/>
+                        <path d="M58 63 Q130 44 202 63" fill="none" stroke="#0284C7" stroke-width="2" stroke-dasharray="5,4"/>
+                        <circle cx="92" cy="96" r="11" fill="#1E293B"/><circle cx="96" cy="91" r="3.5" fill="#FFFFFF"/>
+                        <circle cx="168" cy="96" r="11" fill="#1E293B"/><circle cx="172" cy="91" r="3.5" fill="#FFFFFF"/>
+                        <ellipse cx="74" cy="112" rx="8" ry="4.5" fill="#FDA4AF" opacity="0.8"/>
+                        <ellipse cx="186" cy="112" rx="8" ry="4.5" fill="#FDA4AF" opacity="0.8"/>
+                        <path d="M114 114 Q130 132 146 114" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <div style="background:#F0F9FF; border:2px solid #38BDF8; border-radius:14px; padding:14px; margin-top:12px;">
+                    <p style="font-size:18px; font-weight:900; color:#0284C7; text-align:center; margin-bottom:4px;">
+                        🧽 How to Draw a Cute Kawaii Eraser — 6 Easy Steps!
+                    </p>
+                    <p style="text-align:center; font-size:13px; color:#6B7280; font-weight:bold; margin-bottom:12px;">
+                        Astuce : Utilise des traits légers au crayon d’abord, puis repasse. Garde les formes simples et arrondies !
+                    </p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div style="background:#FFFFFF; border:2px solid #BAE6FD; border-radius:10px; padding:10px;">
+                            <b style="color:#0284C7;">Étape 1 • Forme de la gomme :</b><br>
+                            Tracer un rectangle aux coins doux et arrondis (Draw a rounded rectangle with soft corners).
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #BAE6FD; border-radius:10px; padding:10px;">
+                            <b style="color:#0284C7;">Étape 2 • Étui en papier :</b><br>
+                            Ajouter une bande autour du haut de la gomme pour l’étui (Draw a band around the top).
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #BAE6FD; border-radius:10px; padding:10px;">
+                            <b style="color:#0284C7;">Étape 3 • Détails de l’étui :</b><br>
+                            Ajouter les lignes obliques et de pliage sur l’étui (Add fold lines on the wrapper).
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #BAE6FD; border-radius:10px; padding:10px;">
+                            <b style="color:#0284C7;">Étape 4 • Visage ZOOM :</b><br>
+                            Dessiner deux grands yeux ronds et un joli sourire courbé (Draw two eyes and curved smile).
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #BAE6FD; border-radius:10px; padding:10px;">
+                            <b style="color:#0284C7;">Étape 5 • Détails mignons ZOOM :</b><br>
+                            Ajouter les joues roses ovales et les petits reflets blancs dans les yeux.
+                        </div>
+                        <div style="background:#FFFFFF; border:2px solid #BAE6FD; border-radius:10px; padding:10px;">
+                            <b style="color:#DB2777;">Étape 6 • Texture &amp; finition ZOOM :</b><br>
+                            Ajouter de légers traits d’ombrage et repasser proprement le contour. Ta gomme kawaii est prête !
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="ruban-cote"><span>🌸</span><span>🖍️</span><span>🧽</span><span>📐</span><span>⭐</span></div>
         </div>
 
         <div style="text-align:center;">
