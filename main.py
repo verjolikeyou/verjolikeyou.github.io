@@ -103,6 +103,10 @@ def servir_sw():
 def servir_manifest():
     return _servir_fichier_local("manifest.json", "application/manifest+json")
 
+@app.route("/lea-knowledge.json")
+def servir_lea_knowledge():
+    return _servir_fichier_local("lea-knowledge.json", "application/json")
+
 @app.route("/icon.svg")
 def servir_icon_svg():
     return _servir_fichier_local("icon.svg", "image/svg+xml")
@@ -296,7 +300,7 @@ def rendre_bloc_pdf(nom_pdf, titre_bloc, couleur, candidats):
 # =============================================================================
 # TEMPLATE DE BASE (DESIGN EXACT, BOUTONS 3D, FOND PASTEL & CAHIER SÉYÈS)
 # =============================================================================
-BASE_TEMPLATE = """
+BASE_TEMPLATE = r"""
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -966,6 +970,18 @@ BASE_TEMPLATE = """
                 text-align: center;
             }
         }
+    .lea-face-column { display:flex; flex-direction:column; align-items:center; min-width:0; }
+    .lea-live-subtitle { display:block; width:min(100%, 300px); margin:7px auto 10px; padding:7px 11px; border-radius:12px; background:linear-gradient(135deg,#eef2ff,#fce7f3); border:1px solid #c7d2fe; color:#4338ca; font-size:11.5px; font-weight:800; line-height:1.45; text-align:center; overflow-wrap:anywhere; box-shadow:0 2px 8px rgba(79,70,229,.08); }
+    .lea-memory-tools { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid #dbeafe; border-radius: 13px; background: linear-gradient(135deg,#f8fbff,#fff7fb); color: #334155; }
+    .lea-memory-tools-title { font-size: 12px; font-weight: 800; margin-bottom: 7px; color: #4338ca; }
+    .lea-memory-search-row { display: flex; gap: 6px; }
+    .lea-memory-search-row input { min-width: 0; flex: 1; border: 1px solid #cbd5e1; border-radius: 9px; padding: 8px 9px; font: inherit; font-size: 12px; background: white; color: #1e293b; }
+    .lea-memory-search-row button, .lea-memory-actions button { border: 0; border-radius: 9px; padding: 8px 10px; background: #4f46e5; color: white; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .lea-memory-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .lea-memory-actions button { background: #e0e7ff; color: #3730a3; }
+    .lea-memory-actions button:last-child { background: #fee2e2; color: #991b1b; }
+    #lea-memory-result { display: none; max-height: 150px; overflow: auto; white-space: pre-wrap; margin-top: 8px; padding: 8px; border-radius: 8px; background: #fff; border: 1px solid #e2e8f0; font-size: 11.5px; line-height: 1.5; }
+    @media (max-width: 480px) { .lea-memory-search-row { flex-direction: column; } .lea-memory-search-row button { width: 100%; } }
         .lea-face-wrap {
             width: 142px;
             height: 142px;
@@ -1293,6 +1309,7 @@ BASE_TEMPLATE = """
             </div>
 
             <div class="lea-ia-top-grid">
+                <div class="lea-face-column">
                 <div class="lea-face-wrap" id="lea-face-wrap" data-mouth-state="rest" data-spoken-word="">
                     <svg viewBox="0 0 220 220" width="100%" height="100%" aria-label="Visage animé de Professeure Léa">
                         <defs>
@@ -1346,6 +1363,8 @@ BASE_TEMPLATE = """
                         </g>
                     </svg>
                 </div>
+                <div id="lea-live-subtitle" class="lea-live-subtitle" lang="fr" aria-live="polite">Léa vous répond en français · Sous-titre en direct</div>
+                </div>
 
                 <div>
                     <div class="lea-controls-row">
@@ -1360,6 +1379,19 @@ BASE_TEMPLATE = """
                         <button type="button" id="lea-mic-btn" class="lea-mic-btn" title="Parler au micro">🎤</button>
                         <button type="submit" id="lea-send-btn" class="lea-send-btn">Envoyer</button>
                     </form>
+                    <div class="lea-memory-tools" aria-label="Outils de mémoire de Léa">
+                        <div class="lea-memory-tools-title">🧠 Mémoire et anciennes conversations</div>
+                        <div class="lea-memory-search-row">
+                            <input id="lea-history-search" type="search" placeholder="Rechercher dans les anciennes discussions…" aria-label="Rechercher dans l’historique">
+                            <button type="button" id="lea-history-search-btn">Rechercher</button>
+                        </div>
+                        <div class="lea-memory-actions">
+                            <button type="button" id="lea-history-summary-btn">Résumé de nos échanges</button>
+                            <button type="button" id="lea-memory-show-btn">Ce que Léa retient</button>
+                            <button type="button" id="lea-memory-clear-btn">Effacer la mémoire</button>
+                        </div>
+                        <div id="lea-memory-result" role="status" aria-live="polite"></div>
+                    </div>
                     <div id="lea-mic-note" style="display:none; font-size:11.5px; font-weight:700; color:#92400E; margin-bottom:6px;"></div>
                 </div>
             </div>
@@ -2255,11 +2287,14 @@ BASE_TEMPLATE = """
       let conversationHistory = [];
       let totalContextTokens = 0;
       let trimmedTurnCount = 0;
-      let memoryFacts = { userName: "", currentDish: "", favoriteFoods: [], recentTopics: [] };
+      let memoryFacts = { userName: "", currentDish: "", favoriteFoods: [], dislikedFoods: [], recentTopics: [], interests: [], learningGoals: [], preferredStyle: "", lastOpenQuestion: "" };
+      let leaLongHistory = [];
 
       function pushContextTurn(role, text) {
         const t = { role: role, text: text, tokens: estimateTokens(text) };
         conversationHistory.push(t);
+        leaLongHistory.push({ role: role, text: String(text || ""), tokens: t.tokens, at: Date.now() });
+        if (leaLongHistory.length > 500) leaLongHistory = leaLongHistory.slice(-500);
         totalContextTokens += t.tokens;
         while (totalContextTokens > MAX_CONTEXT_TOKENS && conversationHistory.length > 2) {
           const removed = conversationHistory.shift();
@@ -2282,14 +2317,35 @@ BASE_TEMPLATE = """
           if (memoryFacts.favoriteFoods.indexOf(d) === -1) memoryFacts.favoriteFoods.push(d);
         }
         const foods = ["romazava", "ravitoto", "riz", "poulet", "poisson", "pizza", "pates", "soupe", "salade", "salade de fruits", "mangue", "fraise", "carotte", "gateau", "pain", "chocolat", "crepes"];
+        const disliked = /\\b(ne|n|pas|plus|jamais)\\b.{0,24}\\b(aime|adore|veux|mange|faim)\\b/.test(norm);
+        memoryFacts.dislikedFoods = memoryFacts.dislikedFoods || [];
         foods.forEach(function(f) {
-          if (norm.indexOf(f) !== -1 && memoryFacts.favoriteFoods.indexOf(f) === -1) {
-            memoryFacts.favoriteFoods.push(f);
-            if (!memoryFacts.currentDish) memoryFacts.currentDish = f;
+          if (norm.indexOf(f) !== -1) {
+            if (disliked) {
+              if (memoryFacts.dislikedFoods.indexOf(f) === -1) memoryFacts.dislikedFoods.push(f);
+              memoryFacts.favoriteFoods = memoryFacts.favoriteFoods.filter(function(x){return x!==f;});
+            } else {
+              if (memoryFacts.favoriteFoods.indexOf(f) === -1) memoryFacts.favoriteFoods.push(f);
+              if (!memoryFacts.currentDish) memoryFacts.currentDish = f;
+            }
           }
         });
+        const interestMatch = low.match(/(?:j'aime|j’adore|je prefere|je préfère|mon passe temps est|mon loisir est)\s+([^.!?]{3,55})/i);
+        if (interestMatch) {
+          const interest = interestMatch[1].trim();
+          memoryFacts.interests = memoryFacts.interests || [];
+          if (!memoryFacts.interests.some(function(x){ return normalizeStr(x) === normalizeStr(interest); })) memoryFacts.interests.push(interest);
+          memoryFacts.interests = memoryFacts.interests.slice(-20);
+        }
+        const goalMatch = low.match(/(?:je veux apprendre|mon objectif est|je voudrais apprendre|je souhaite apprendre)\s+([^.!?]{3,65})/i);
+        if (goalMatch) {
+          const goal = goalMatch[1].trim();
+          memoryFacts.learningGoals = memoryFacts.learningGoals || [];
+          if (!memoryFacts.learningGoals.some(function(x){ return normalizeStr(x) === normalizeStr(goal); })) memoryFacts.learningGoals.push(goal);
+          memoryFacts.learningGoals = memoryFacts.learningGoals.slice(-15);
+        }
         if (norm.length >= 3) {
-          memoryFacts.recentTopics.push(low.slice(0, 65));
+          memoryFacts.recentTopics.push(low.slice(0, 100));
           if (memoryFacts.recentTopics.length > 6) memoryFacts.recentTopics.shift();
         }
       }
@@ -2508,133 +2564,362 @@ BASE_TEMPLATE = """
         }
       }
 
-      function buildDailyOrCurriculumReply(rawQuery) {
-        const q = String(rawQuery || "").trim() || "Bonjour !";
-        const norm = normalizeStr(q);
-        const prefix = memoryFacts.userName ? (memoryFacts.userName + ", ") : "";
-        let linksHtml = [];
 
-        // 1. Question sur la mémoire / fenêtre de contexte de l'IA
-        if (/(memoire|fenetre de contexte|retiens|retient|souviens|tokens|plus haut|contexte|historique)/i.test(norm)) {
-          const histSummary = conversationHistory.length
-            ? "\nNous avons actuellement " + conversationHistory.length + " messages en mémoire (" + totalContextTokens + "/" + MAX_CONTEXT_TOKENS + " tokens)."
-            : "";
-          const dishNote = memoryFacts.currentDish ? (" Je me souviens aussi que nous avons parlé de « " + memoryFacts.currentDish + " ».") : "";
-          return {
-            text: CONTEXT_MEMORY_RULE + histSummary + dishNote,
-            linksHtml: []
-          };
+      const LEA_DAILY_BANK = {
+        fr: {
+          hello:["Bonjour ! Quel plaisir de reprendre notre conversation. Comment se passe ta journée ?","Coucou ! Je suis prête à discuter et à apprendre avec toi. Quel sujet t'intéresse aujourd'hui ?","Bonsoir ! Raconte-moi une chose intéressante de ta journée."],
+          food:["Parlons cuisine ! Un repas peut réunir des couleurs, des goûts et des traditions. Quel plat apprécies-tu le plus ?","La cuisine est un beau sujet de vocabulaire : les ingrédients, les ustensiles et les saveurs. Qu'aimes-tu préparer ou déguster ?","Pour un repas équilibré, on peut associer des céréales, des légumes et une source de protéines. Quel aliment choisirais-tu ?"],
+          weather:["La météo change notre programme : le soleil invite à sortir et la pluie donne parfois envie de lire ou de dessiner. Quel temps observes-tu ?","Observer le ciel est un bon exercice : nuages, vent, pluie ou éclaircies. Que remarques-tu aujourd'hui ?","Quand il fait chaud, pense à boire de l'eau et à chercher un endroit frais. Quel temps fait-il chez toi ?"],
+          family:["La famille et les proches peuvent partager des moments d'entraide, de discussion et de jeu. Avec qui as-tu passé du temps récemment ?","Parler de la famille permet d'apprendre les mots qui décrivent les liens et les activités. Que fais-tu volontiers avec tes proches ?"],
+          hobby:["Les loisirs permettent de découvrir de nouvelles idées : lecture, dessin, musique, sport ou jeux. Quelle activité aimerais-tu raconter ?","Un loisir peut aussi devenir une occasion d'apprendre des mots nouveaux. Qu'aimes-tu faire pendant ton temps libre ?","J'aime les sujets créatifs ! Décris-moi ton activité préférée et ce qui te plaît dedans."],
+          mood:["Merci de me dire comment tu te sens. Tu peux prendre ton temps et expliquer ce qui a rendu ta journée agréable ou difficile.","Les émotions ont des nuances : calme, curieux, fier, inquiet ou soulagé. Quel mot décrit le mieux ton humeur ?"],
+          thanks:["Avec plaisir ! Tu as fait avancer notre conversation. Quel nouveau sujet aimerais-tu découvrir ?","Je t'en prie ! Chaque échange est une occasion d'apprendre un mot ou une idée. On continue avec un thème que tu choisis ?"],
+          open:["Je t'écoute. Tu peux me raconter un événement, poser une question ou choisir un sujet du quotidien. Qu'aimerais-tu explorer ?","Bonne question ! Pour te répondre précisément, peux-tu me dire un petit détail de plus sur ce que tu veux savoir ?"]
+        },
+        en: {
+          hello:["Hello! It is lovely to continue our conversation. How is your day going?","Hi! I am ready to explore a new topic with you. What would you like to talk about?","Good evening! Tell me one interesting thing about your day."],
+          food:["Let's talk about food! A meal brings together colours, flavours and traditions. Which dish do you enjoy most?","Cooking gives us useful vocabulary: ingredients, kitchen tools and tastes. What do you like to prepare or eat?","A balanced meal can include grains, vegetables and a source of protein. What would you choose?"],
+          weather:["Weather can change our plans: sunshine invites us outside, while rain can be a good time to read or draw. What is the weather like?","Looking at the sky is a useful observation exercise: clouds, wind, rain or sunshine. What do you notice today?","When it is hot, remember to drink water and find a cool place. What is the weather like where you are?"],
+          family:["Family and friends can share helpful, happy and playful moments. Who have you spent time with recently?","Talking about family helps us learn words for relationships and activities. What do you enjoy doing with your relatives?"],
+          hobby:["Free-time activities help us discover new ideas: reading, drawing, music, sports or games. Which activity would you like to describe?","A hobby is also a chance to learn new words. What do you enjoy doing in your free time?","Creative activities are fascinating. Tell me about your favourite one and what you like about it."],
+          mood:["Thank you for telling me how you feel. Take your time and explain what made your day pleasant or difficult.","Feelings have different shades: calm, curious, proud, worried or relieved. Which word describes your mood best?"],
+          thanks:["You're welcome! You helped our conversation grow. What new topic would you like to discover?","My pleasure! Every conversation is a chance to learn a word or an idea. Shall we explore another topic?"],
+          open:["I'm listening. You can tell me about an event, ask a question or choose an everyday topic. What would you like to explore?","Good question! Could you share one more detail so I can answer more precisely?"]
+        },
+        es: {
+          hello:["¡Hola! Me alegra continuar nuestra conversación. ¿Cómo va tu día?","¡Buenas! Estoy lista para descubrir un tema contigo. ¿De qué te gustaría hablar?","¡Buenas noches! Cuéntame algo interesante de tu día."],
+          food:["¡Hablemos de comida! Una comida reúne colores, sabores y tradiciones. ¿Qué plato te gusta más?","La cocina ofrece vocabulario útil: ingredientes, utensilios y sabores. ¿Qué te gusta preparar o comer?","Una comida equilibrada puede incluir cereales, verduras y proteínas. ¿Qué elegirías?"],
+          weather:["El tiempo cambia nuestros planes: el sol invita a salir y la lluvia puede ser un buen momento para leer o dibujar. ¿Qué tiempo hace?","Observar el cielo es un buen ejercicio: nubes, viento, lluvia o claros. ¿Qué notas hoy?","Cuando hace calor, recuerda beber agua y buscar un lugar fresco. ¿Qué tiempo hace allí?"],
+          family:["La familia y los amigos comparten momentos de ayuda, alegría y juegos. ¿Con quién has pasado tiempo últimamente?","Hablar de la familia permite aprender palabras sobre relaciones y actividades. ¿Qué te gusta hacer con tus familiares?"],
+          hobby:["El tiempo libre permite descubrir ideas: lectura, dibujo, música, deporte o juegos. ¿Qué actividad quieres describir?","Una afición también ayuda a aprender palabras nuevas. ¿Qué te gusta hacer en tu tiempo libre?","Las actividades creativas son interesantes. Cuéntame cuál es tu favorita y por qué."],
+          mood:["Gracias por contarme cómo te sientes. Tómate tu tiempo y explica qué hizo tu día agradable o difícil.","Las emociones tienen matices: tranquilo, curioso, orgulloso, preocupado o aliviado. ¿Qué palabra describe tu ánimo?"],
+          thanks:["¡De nada! Nuestra conversación sigue creciendo. ¿Qué tema nuevo te gustaría descubrir?","¡Con mucho gusto! Cada charla permite aprender una palabra o una idea. ¿Seguimos?"],
+          open:["Te escucho. Puedes contarme algo, hacer una pregunta o elegir un tema cotidiano. ¿Qué quieres explorar?","¡Buena pregunta! ¿Puedes darme un detalle más para responderte con precisión?"]
+        },
+        zh: {
+          hello:["你好！很高兴继续和你聊天。你今天过得怎么样？","你好！我准备和你一起探索新话题。你想聊什么？","晚上好！告诉我今天发生的一件有趣的事吧。"],
+          food:["我们来聊美食吧！一顿饭包含颜色、味道和文化。你最喜欢什么菜？","厨房里有很多实用词汇：食材、厨具和味道。你喜欢做什么或吃什么？","均衡饮食可以包括谷物、蔬菜和蛋白质。你会选择什么？"],
+          weather:["天气会影响我们的计划：晴天适合外出，下雨时可以阅读或画画。你那里天气怎么样？","观察天空也是学习：云、风、雨或阳光。你今天看到了什么？","天气热时记得喝水，并待在凉爽的地方。你那里天气如何？"],
+          family:["家人和朋友可以一起分享帮助、快乐和游戏。你最近和谁一起度过了时间？","谈论家庭可以学习亲属关系和活动的词语。你喜欢和家人做什么？"],
+          hobby:["业余活动能带来新发现：阅读、绘画、音乐、运动或游戏。你想介绍哪种活动？","爱好也是学习新词的机会。你空闲时喜欢做什么？","创造性的活动很有趣。告诉我你最喜欢的活动以及原因。"],
+          mood:["谢谢你告诉我你的感受。慢慢说说今天什么事情让你开心或为难。","情绪有很多层次：平静、好奇、自豪、担心或放心。哪个词最符合你现在的心情？"],
+          thanks:["不客气！我们的对话又有了新的进展。你想了解什么新话题？","很乐意！每次交流都能学到一个词或一个知识。我们继续吧？"],
+          open:["我在认真听。你可以讲一件事、提出问题，或选择日常话题。你想探索什么？","好问题！请再告诉我一点细节，我就能回答得更准确。"]
+        },
+        mg: {
+          hello:["Manao ahoana! Faly manohy ny resaka aminao aho. Manao ahoana ny andronao?","Salama! Vonona hiara-hikaroka lohahevitra vaovao aminao aho. Inona no tianao horesahina?","Manao ahoana ny hariva! Tantarao zavatra mahaliana iray nitranga androany."],
+          food:["Andao hiresaka sakafo! Mampifangaro loko, tsiro ary fomba amam-panao ny sakafo. Inona no sakafo tena tianao?","Misy voambolana maro ao an-dakozia: akora, fitaovana ary tsiro. Inona no tianao andrahoina na hohanina?","Ny sakafo voalanjalanja dia mety ahitana voamaina, legioma ary proteinina. Inona no hofidinao?"],
+          weather:["Mety hanova ny fandaharam-potoana ny toetrandro: mety hivoaka rehefa masoandro, na hamaky boky rehefa avy ny orana. Manao ahoana ny andro any aminao?","Fomba fianarana tsara ny mijery ny lanitra: rahona, rivotra, orana na masoandro. Inona no hitanao androany?","Rehefa mafana ny andro dia misotroa rano ary mitadiava toerana mangatsiatsiaka. Manao ahoana ny andro any?"],
+          family:["Afaka mizara fifaliana, fifanampiana ary lalao ny fianakaviana sy ny namana. Iza no niarahanao vao haingana?","Manampy hianatra ny anaran'ny fifandraisana sy ny asa atao ny resaka momba ny fianakaviana. Inona no tianao atao miaraka amin'izy ireo?"],
+          hobby:["Manampy hahita zava-baovao ny fialam-boly: famakiana boky, sary, mozika, fanatanjahantena na lalao. Inona no tianao hotantaraina?","Fotoana hianarana voambolana vaovao koa ny fialam-boly. Inona no tianao atao rehefa malalaka?","Mahaliana ny asa famoronana. Lazao amiko ny fialam-boly tianao indrindra sy ny antony."],
+          mood:["Misaotra nizara ny fihetseham-ponao. Afaka mitantara tsikelikely izay nahafaly na nanahirana anao androany ianao.","Misy karazany ny fihetseham-po: tony, liana, mirehareha, manahy na maivamaivana. Iza no teny mifanaraka amin'ny fihetseham-ponao?"],
+          thanks:["Tsy misy fisaorana! Mandroso tsara ny resatsika. Inona indray no lohahevitra tianao ho fantatra?","Faly aho manampy! Afaka mianatra teny na hevitra vaovao isaky ny miresaka isika. Hanohy ve isika?"],
+          open:["Mihaino anao aho. Afaka mitantara zavatra iray ianao, mametraka fanontaniana, na misafidy lohahevitra andavanandro. Inona no tianao hojerentsika?","Fanontaniana tsara izany! Afaka manampy antsipiriany kely ve ianao mba hamaliako mazava kokoa?"]
         }
+      };
 
-        // 2. Question sur ce qui a été dit plus haut (rappel de plat, nom, sujets)
-        if (/(quel est|c est quoi|rappelle|qu ai je dit|tu te souviens).*?(plat|nom|prenom|sujet|tout a l heure|avant)/i.test(norm) || /(mon prenom|mon nom|notre plat)/.test(norm)) {
-          if (norm.indexOf("plat") !== -1) {
-            if (memoryFacts.currentDish) {
-              return {
-                text: "Je m'en souviens bien " + prefix + "! Plus haut dans notre discussion, tu as indiqué que notre plat est : « " + memoryFacts.currentDish + " ». Ça donne vraiment faim ! On continue notre discussion sur la cuisine ou tes révisions ?",
-                linksHtml: []
-              };
-            }
-            const dish = DAILY_DISHES[conversationHistory.length % DAILY_DISHES.length];
-            memoryFacts.currentDish = dish;
-            return {
-              text: "Bonjour " + prefix + "! Pour notre repas d'aujourd'hui, je te propose un délicieux menu : " + dish + " ! Tu aimes ce plat, ou tu préfères autre chose comme un gratin, des crêpes ou une salade fraîche ?",
-              linksHtml: []
-            };
-          }
-          if (norm.indexOf("nom") !== -1 || norm.indexOf("prenom") !== -1) {
-            return {
-              text: memoryFacts.userName
-                ? ("Bien sûr ! Tu t'appelles " + memoryFacts.userName + ", je l'ai bien retenu dans cette discussion.")
-                : "Tu ne m'as pas encore donné ton prénom ! Dis-moi « Je m'appelle ... » et je le retiendrai.",
-              linksHtml: []
-            };
-          }
-        }
+      const LEA_SEMANTIC = {
+        food:{w:5, terms:["faim","manger","dejeuner","diner","repas","gouter","cuisine","cuisiner","plat","assiette","recette","boire","soif","fruit","legume","riz","poulet","mangue","manga","sakafo","mihinana","food","hungry","eat","meal","cocinar","comida","hambre","食物","吃饭"]},
+        weather:{w:5, terms:["meteo","temps","pluie","pleut","soleil","nuage","chaud","froid","vent","weather","rain","sunny","cloud","lluvia","tiempo","天气","下雨","toetrandro","orana","masoandro"]},
+        family:{w:4, terms:["famille","maman","papa","mere","pere","frere","soeur","ami","amie","maison","ecole","family","mother","father","sister","brother","amigo","familia","家人","家庭","fianakaviana","reny","ray"]},
+        hobby:{w:4, terms:["jouer","jeu","dessin","dessiner","musique","chanter","danser","film","histoire","sport","loisir","lire","livre","hobby","game","music","draw","read","deporte","juego","音乐","运动","lalao","sary","mozika"]},
+        mood:{w:4, terms:["fatigue","content","heureux","triste","joie","inquiet","fier","curieux","peur","colere","ca va","mood","happy","sad","tired","feliz","tristeza","开心","难过","faly","reraka","malahelo"]},
+        thanks:{w:6, terms:["merci","remercie","bravo","super","genial","cool","au revoir","bonne nuit","a bientot","bye","thanks","thank you","gracias","adios","谢谢","veloma","misaotra"]}
+      };
 
-        // 3. Cuisine / Repas / Plat / Faim / Boisson
-        if (/\b(plat|manger|repas|diner|dejeuner|petit dejeuner|gouter|cuisine|cuisiner|faim|boire|soif|recette|fruit|legume|romazava|ravitoto|riz|poulet|soupe|gateau|dessert)\b/.test(norm)) {
-          const dish = memoryFacts.currentDish || DAILY_DISHES[conversationHistory.length % DAILY_DISHES.length];
-          memoryFacts.currentDish = dish;
-          return {
-            text: "Mmm, quel régal de parler de cuisine ! Aujourd'hui, notre plat est " + dish + ". J'adore aussi échanger sur les saveurs de la vie quotidienne : entrées fraîches, fruits de saison (mangues, fraises, bananes), goûters maison et bons petits plats chauds. Qu'est-ce qui te ferait le plus plaisir ?",
-            linksHtml: []
-          };
+      function leaEditDistance(a,b) {
+        a=String(a||""); b=String(b||"");
+        if (Math.abs(a.length-b.length)>2) return 99;
+        let prev=Array.from({length:b.length+1},(_,i)=>i);
+        for(let i=1;i<=a.length;i++){
+          const cur=[i];
+          for(let j=1;j<=b.length;j++) cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+          prev=cur;
         }
-
-        // 4. Salutations et vie quotidienne
-        if (/^(bonjour|salut|coucou|bonsoir|hello|hi|good morning|good afternoon|manao ahoana|hola)\b/.test(norm) && norm.split(" ").length <= 7) {
-          const helloByLang = {
-            fr: "Bonjour " + prefix + "! Je suis ravie de discuter avec toi aujourd'hui. Comment se passe ta journée ? On peut parler de tout : ton plat du jour, la météo, ta famille, tes loisirs, tes rêves ou bien tes leçons de 11ème !",
-            en: "Hello " + prefix + "! I am happy to chat with you today about everyday life, food, weather, hobbies, or your 11th grade lessons!",
-            es: "¡Hola " + prefix + "! Qué alegría hablar contigo hoy sobre la vida diaria, tu plato favorito, tus amigos o tus clases.",
-            zh: "你好" + prefix + "！今天很高兴和你用丰富的日常词汇聊天，我们可以聊美食、天气、爱好或课程！",
-            mg: "Manao ahoana " + prefix + "! Faly miresaka aminao aho anio momba ny fiainana andavanandro, ny sakafo, ny toetrandro na ny lesona."
-          };
-          return { text: helloByLang[selectedLang] || helloByLang.fr, linksHtml: [] };
-        }
-
-        // 5. Météo / Bien-être / Famille / Loisirs / Heure / Merci / Au revoir
-        if (/\b(meteo|temps qu il fait|pluie|soleil|nuage|chaud|froid|vent)\b/.test(norm)) {
-          return { text: "Quand il fait grand soleil, c'est parfait pour jouer dehors ou faire un pique-nique ; et s'il pleut, rien de tel qu'un bon chocolat chaud, du dessin (comme la petite gomme kawaii 8-Gomme !) et une discussion tranquille à la maison. Quel temps fait-il chez toi ?", linksHtml: [] };
-        }
-        if (/\b(ca va|comment vas|fatigue|content|heureux|triste|joie|forme|bien|malade|sante)\b/.test(norm)) {
-          return { text: "Moi, je suis toujours de bonne humeur et pleine d'énergie pour papoter avec toi " + prefix + "! Et toi, comment te sens-tu aujourd'hui ? Raconte-moi ta journée, ce que tu as fait de beau ou ce qui te rend heureux.", linksHtml: [] };
-        }
-        if (/\b(famille|maman|papa|frere|soeur|ami|amie|copain|copine|maison|ecole|recreation)\b/.test(norm)) {
-          return { text: "La famille et les amis rendent chaque journée spéciale ! À la maison comme à l'école, on partage de beaux moments : les repas en famille, les jeux à la récréation, les fous rires et l'entraide pour les devoirs. De qui aimerais-tu parler ?", linksHtml: [] };
-        }
-        if (/\b(jouer|jeu|dessin|dessiner|musique|chanter|danser|film|histoire|sport|vacance|loisir|lire|livre)\b/.test(norm)) {
-          return { text: "Super programme de loisirs ! Entre le dessin (tu as vu le nouveau modèle 8-Gomme avec Gomme.pdf et Gomme1.pdf ?), la lecture, les chansons, les jeux en plein air et les futures vacances, il y a mille choses passionnantes à faire ! Qu'est-ce que tu préfères ?", linksHtml: [] };
-        }
-        if (/\b(merci|remercie|bravo|super|genial|cool|au revoir|bonne nuit|a bientot|bye|good bye)\b/.test(norm)) {
-          return { text: "Avec grand plaisir " + prefix + "! Je garde toute notre conversation en mémoire dans cette session. Reviens discuter quand tu veux de la vie quotidienne ou de tes cours !", linksHtml: [] };
-        }
-
-        // 6. Recherche dans le programme scolaire + lexique
-        const matchedPages = [];
-        PROGRAM_INDEX.forEach(function(p) {
-          if (p.route === "/") return;
-          const nt = normalizeStr(p.title + " " + p.text);
-          const words = norm.split(" ").filter(function(w) { return w.length >= 3; });
-          let sc = 0;
-          if (norm.indexOf("gomme") !== -1 && p.route.indexOf("gomme") !== -1) sc += 30;
-          words.forEach(function(w) { if (nt.indexOf(w) !== -1) sc += 5; });
-          if (sc >= 10) matchedPages.push({ p: p, sc: sc });
-        });
-        matchedPages.sort(function(a, b) { return b.sc - a.sc; });
-        const topPages = matchedPages.slice(0, 3);
-        const isCurrentPageAsk = /cette page|cette lecon|ce cours|explique/.test(norm);
-
-        if (topPages.length || isCurrentPageAsk) {
-          const mainZoneEl = document.getElementById("verjo-curriculum-main") || document.getElementById("app");
-          const pageTxt = mainZoneEl ? (mainZoneEl.innerText || "").replace(/← Revenir[\s\S]*/, "").replace(/\s+/g, " ").trim() : "";
-          topPages.forEach(function(item) {
-            const hrefVal = window.location.hash ? ("#" + item.p.route) : item.p.route;
-            linksHtml.push('<a class="lea-kw-link" href="' + hrefVal + '">📖 ' + item.p.title + ' →</a>');
+        return prev[b.length];
+      }
+      const LEA_CORRECTIONS = {"bonjpur":"bonjour","météoo":"météo","meteo":"météo","manjer":"manger","mérci":"merci","salutt":"salut","famile":"famille","manguee":"mangue"};
+      function correctLeaWords(norm) {
+        return norm.split(/\s+/).map(function(word){
+          if(LEA_CORRECTIONS[word]) return LEA_CORRECTIONS[word];
+          if(word.length<5) return word;
+          const vocab=Object.keys(LEA_CORRECTIONS).concat(["bonjour","manger","météo","famille","mangue","cuisine","dessiner","musique","fatigue","soleil","pluie"]);
+          let best=word, dist=2;
+          vocab.forEach(function(v){const d=leaEditDistance(word,normalizeStr(v)); if(d<dist){dist=d;best=normalizeStr(v);}});
+          return best;
+        }).join(" ");
+      }
+      function detectLeaIntents(raw) {
+        const norm=correctLeaWords(normalizeStr(raw));
+        const chunks=norm.split(/\b(?:et puis|ensuite|mais aussi|et|puis|,|;)\b/).filter(Boolean);
+        const found=[];
+        chunks.forEach(function(chunk){
+          let best=null, score=0;
+          Object.keys(LEA_SEMANTIC).forEach(function(key){
+            const cfg=LEA_SEMANTIC[key]; let s=0;
+            cfg.terms.forEach(function(term){if((" "+chunk+" ").includes(" "+normalizeStr(term)+" ")) s+=cfg.w+(term.length>5?2:0);});
+            if(s>score){score=s;best=key;}
           });
-          const lines = ["Avec plaisir " + prefix + "! Voici une explication claire (" + selectedDur + " min) :"];
-          if (topPages.length) lines.push("Leçon correspondante : " + topPages[0].p.title + ".");
-          if (pageTxt && isCurrentPageAsk) lines.push("Contenu de la page : " + pageTxt.slice(0, Math.min(260, selectedDur * 26)));
-          lines.push("Et si tu veux aussi parler de ta journée, de notre repas ou de tes loisirs, je suis toujours là !");
-          return { text: lines.join("\n\n"), linksHtml: linksHtml };
+          if(best && !found.includes(best)) found.push(best);
+        });
+        if(!found.length){
+          Object.keys(LEA_SEMANTIC).forEach(function(key){
+            const cfg=LEA_SEMANTIC[key]; let s=0;
+            cfg.terms.forEach(function(term){if(norm.includes(normalizeStr(term))) s+=cfg.w;});
+            if(s>=cfg.w*1.5 && !found.includes(key)) found.push(key);
+          });
+        }
+        return {norm:norm,intents:found.slice(0,4)};
+      }
+      function leaPick(arr, seed) { return arr[Math.abs(seed)%arr.length]; }
+      function leaPersistentSave() {
+        try {
+          const archive = (leaLongHistory.length ? leaLongHistory : conversationHistory).slice(-500);
+          const payload = { version: 4, memoryFacts: memoryFacts, history: archive, context: conversationHistory.slice(-80), selectedLang: selectedLang, selectedDur: selectedDur, savedAt: Date.now() };
+          let serialized = JSON.stringify(payload);
+          while (serialized.length > 420000 && payload.history.length > 80) {
+            payload.history = payload.history.slice(-Math.max(80, Math.floor(payload.history.length * 0.8)));
+            serialized = JSON.stringify(payload);
+          }
+          localStorage.setItem("verjo_lea_memory_v4", serialized);
+          // Keep the previous key as a one-time compatibility backup for older app versions.
+          localStorage.setItem("verjo_lea_memory_v3", JSON.stringify({memoryFacts:memoryFacts, history:conversationHistory.slice(-40), selectedLang:selectedLang, savedAt:Date.now()}));
+        } catch(e) { /* Storage may be disabled or full; the current session still works. */ }
+      }
+      function leaPersistentLoad() {
+        try {
+          const saved = JSON.parse(localStorage.getItem("verjo_lea_memory_v4") || localStorage.getItem("verjo_lea_memory_v3") || "null");
+          if (saved && typeof saved === "object") {
+            if (saved.memoryFacts) memoryFacts = Object.assign(memoryFacts, saved.memoryFacts);
+            if (Array.isArray(saved.history)) leaLongHistory = saved.history.filter(function(x){return x && typeof x.text === "string" && ["user","assistant"].includes(x.role);}).slice(-500);
+            const restored = Array.isArray(saved.context) ? saved.context : (Array.isArray(saved.history) ? saved.history : []);
+            if (restored.length) {
+              conversationHistory = restored.filter(function(x){return x && typeof x.text === "string" && ["user","assistant"].includes(x.role);}).slice(-80);
+              totalContextTokens = conversationHistory.reduce(function(n,x){return n+(x.tokens||estimateTokens(x.text));},0);
+            }
+            if (saved.selectedLang && LANG_CFG[saved.selectedLang]) selectedLang = saved.selectedLang;
+            if (saved.selectedDur) selectedDur = Math.max(5, Math.min(20, parseInt(saved.selectedDur,10) || 10));
+          }
+        } catch(e) { leaLongHistory = []; }
+      }
+      function leaShowMemoryResult(text) {
+        const el = document.getElementById("lea-memory-result");
+        if (!el) return;
+        el.textContent = String(text || "");
+        el.style.display = "block";
+      }
+      function leaSearchHistory(term) {
+        const q = normalizeStr(term);
+        if (!q) return "Écris un mot ou une expression à rechercher.";
+        const matches = leaLongHistory.filter(function(x){ return normalizeStr(x.text).includes(q); }).slice(-12).reverse();
+        if (!matches.length) return "Je n'ai pas trouvé cette expression dans l'historique sauvegardé sur cet appareil.";
+        return matches.map(function(x){
+          const date = x.at ? new Date(x.at).toLocaleString() : "Date inconnue";
+          return "[" + date + "] " + (x.role === "user" ? "Toi" : "Léa") + " : " + x.text.slice(0,420);
+        }).join("\n\n");
+      }
+      function leaBuildHistorySummary() {
+        const recent = leaLongHistory.slice(-30);
+        if (!recent.length) return "Nous n'avons pas encore d'ancienne conversation sauvegardée.";
+        const userTurns = recent.filter(function(x){return x.role === "user";});
+        const topics = (memoryFacts.recentTopics || []).slice(-8);
+        const langName = (LANG_CFG[selectedLang] && LANG_CFG[selectedLang].label) || "Français";
+        const head = {fr:"Résumé de nos échanges",en:"Summary of our conversations",es:"Resumen de nuestras conversaciones",zh:"对话摘要",mg:"Famintinana ny resatsika"}[selectedLang];
+        return head + "\n• Messages archivés : " + leaLongHistory.length + "\n• Messages récents de l'utilisateur : " + userTurns.length + "\n• Langue actuelle : " + langName + "\n• Sujets récemment abordés : " + (topics.length ? topics.join(" ; ") : "pas encore identifiés") + "\n• Centres d'intérêt retenus : " + ((memoryFacts.interests||[]).join(", ") || "non précisés") + "\n• Objectifs d'apprentissage : " + ((memoryFacts.learningGoals||[]).join(", ") || "non précisés");
+      }
+      function leaDescribeMemory() {
+        const lines = ["Prénom : " + (memoryFacts.userName || "non communiqué"), "Plat ou aliment évoqué : " + (memoryFacts.currentDish || "aucun"), "Aliments appréciés : " + ((memoryFacts.favoriteFoods||[]).join(", ") || "non précisés"), "Aliments non appréciés : " + ((memoryFacts.dislikedFoods||[]).join(", ") || "non précisés"), "Centres d'intérêt : " + ((memoryFacts.interests||[]).join(", ") || "non précisés"), "Objectifs d'apprentissage : " + ((memoryFacts.learningGoals||[]).join(", ") || "non précisés"), "Historique conservé sur cet appareil : " + leaLongHistory.length + " messages (maximum 500)" ];
+        return lines.join("\n");
+      }
+      function setLeaSubtitle(message) {
+        const el=document.getElementById("lea-live-subtitle");
+        if(!el) return;
+        const labels={
+          fr:"Léa vous répond en français · Sous-titre en direct",
+          en:"Léa is replying in English · Live subtitle",
+          es:"Léa responde en español · Subtítulo en directo",
+          zh:"Léa 正在用中文回答 · 实时字幕",
+          mg:"Mamaly amin'ny teny malagasy i Léa · Dikanteny hita eo"
+        };
+        const clean=String(message||"").replace(/\s+/g," ").trim();
+        el.textContent=(labels[selectedLang]||labels.fr)+(clean?" — "+clean.slice(0,180):"");
+        el.setAttribute("lang",({fr:"fr",en:"en",es:"es",zh:"zh-CN",mg:"mg"})[selectedLang]||"fr");
+      }
+
+      function buildDailyOrCurriculumReply(rawQuery) {
+        const q=String(rawQuery||"").trim()||"Bonjour !";
+        const norm=normalizeStr(q);
+        const prefix=memoryFacts.userName ? memoryFacts.userName+", " : "";
+        let linksHtml=[];
+        const analysis=detectLeaIntents(q);
+        const intents=analysis.intents;
+        const seed=conversationHistory.length+q.length+selectedDur;
+        const negFood=/\b(ne|n|pas|plus|jamais|aucun|aucune)\b.{0,24}\b(faim|manger|repas|plat|aime|adore)\b/.test(norm);
+        const negation=/\b(ne|n|pas|plus|jamais|aucun|aucune)\b/.test(norm);
+
+        if (/(tu te souviens|tu te rappelles|qu'est ce que tu sais sur moi|que sais tu de moi|what do you remember|do you remember|recuerdas|mahatsiaro)/.test(norm)) {
+          return {text: leaDescribeMemory(), linksHtml: []};
+        }
+        if (/(resume notre|résume notre|resume nos|résume nos|summary of our|summarize our|resume la discussion)/.test(norm)) {
+          return {text: leaBuildHistorySummary(), linksHtml: []};
+        }
+        if (/(raconte une histoire|story|cuentame una historia|tantara)/.test(norm)) {
+          const stories = {
+            fr:"Imagine une élève qui découvre un vieux carnet dans la bibliothèque de son école. Chaque page lui propose une énigme et une nouvelle compétence. Elle décide de résoudre la première énigme avec patience. À ton avis, que trouve-t-elle dans le carnet ?",
+            en:"Imagine a student who finds an old notebook in the school library. Each page offers a riddle and a new skill. She decides to solve the first riddle patiently. What do you think she finds inside?",
+            es:"Imagina a una estudiante que encuentra un cuaderno antiguo en la biblioteca de su escuela. Cada página contiene un acertijo y una nueva habilidad. ¿Qué crees que encuentra?",
+            zh:"想象一位学生在学校图书馆发现一本旧笔记本。每一页都有一道谜题和一项新技能。你觉得她会发现什么？",
+            mg:"Alaivo sary an-tsaina ny mpianatra iray nahita kahie tranainy tao amin'ny tranombokin'ny sekoly. Misy ankamantatra sy fahaiza-manao vaovao isaky ny pejy. Inona araka ny hevitrao no ho hitany?"
+          };
+          return {text: stories[selectedLang], linksHtml: []};
+        }
+        if (/(quiz|pose moi des questions|interroge moi|test me|hazme preguntas|fanontaniana)/.test(norm)) {
+          const quizzes = {
+            fr:"Petit quiz : 1) Quel est le contraire de « généreux » ? 2) Combien font 7 × 8 ? 3) Dans une phrase, quel est le rôle d'un verbe ? Réponds une question à la fois et je corrigerai avec une explication.",
+            en:"Quick quiz: 1) What is the opposite of generous? 2) What is 7 × 8? 3) What does a verb do in a sentence? Answer one at a time and I will explain.",
+            es:"Pequeño cuestionario: 1) ¿Cuál es el contrario de generoso? 2) ¿Cuánto es 7 × 8? 3) ¿Qué función tiene un verbo? Responde una por una.",
+            zh:"小测验：1）“慷慨”的反义词是什么？2）7×8等于多少？3）动词在句子中有什么作用？请逐题回答。",
+            mg:"Fanadinana kely: 1) Inona no mifanohitra amin'ny hoe malala-tanana? 2) Firy ny 7 × 8? 3) Inona no asan'ny matoanteny ao anaty fehezanteny? Valio tsirairay."
+          };
+          return {text: quizzes[selectedLang], linksHtml: []};
+        }
+        if (/(mot du jour|word of the day|palabra del dia|teny androany)/.test(norm)) {
+          const words = {fr:"Mot du jour : « persévérance ». Cela signifie continuer ses efforts malgré les difficultés. Exemple : la persévérance aide à progresser chaque jour.",en:"Word of the day: 'perseverance'. It means continuing your efforts despite difficulties. Example: perseverance helps you improve every day.",es:"Palabra del día: «perseverancia». Significa continuar esforzándose a pesar de las dificultades.",zh:"今日词语：坚持。意思是遇到困难时仍然继续努力。",mg:"Teny androany: «faharetana». Midika hoe manohy miezaka na dia misy fahasarotana aza."};
+          return {text: words[selectedLang], linksHtml: []};
+        }
+        if (/(explique plus|developpe|développe|more details|mas detalles|hazavao bebe kokoa)/.test(norm) && conversationHistory.length) {
+          const previous = conversationHistory.slice().reverse().find(function(x){return x.role === "user";});
+          if (previous) {
+            const more = {fr:"Je reprends ton sujet précédent : « "+previous.text.slice(0,150)+" ». Pour aller plus loin, je peux le décomposer en étapes, donner un exemple concret, puis vérifier ce que tu as compris.",en:"Let's continue your previous topic: '"+previous.text.slice(0,150)+"'. I can break it into steps, give an example, and check your understanding.",es:"Continuemos con tu tema anterior: «"+previous.text.slice(0,150)+"». Puedo explicarlo paso a paso y dar un ejemplo.",zh:"我们继续上一个话题：“"+previous.text.slice(0,100)+"”。我可以分步骤解释并举例。",mg:"Tohizantsika ilay lohahevitra teo aloha: «"+previous.text.slice(0,150)+"». Hazavaiko tsikelikely ary hanome ohatra aho."};
+            return {text: more[selectedLang], linksHtml: []};
+          }
+        }
+        if(/^(bonjour|salut|coucou|bonsoir|hello|hi|good morning|good afternoon|manao ahoana|hola)\b/.test(norm) && norm.split(" ").length<=8){
+          return {text:leaPick(LEA_DAILY_BANK[selectedLang].hello,seed),linksHtml:[]};
+        }
+        if(/memoire|fenetre de contexte|retiens|retient|souviens|tokens|historique|plus haut/.test(norm)){
+          const n=conversationHistory.length;
+          const messages={
+            fr:"Je conserve localement les derniers échanges et quelques préférences sur cet appareil. Notre historique contient actuellement "+n+" messages.",
+            en:"I keep recent messages and a few preferences locally on this device. Our history currently contains "+n+" messages.",
+            es:"Guardo localmente los mensajes recientes y algunas preferencias en este dispositivo. El historial contiene "+n+" mensajes.",
+            zh:"我会在这台设备上本地保存最近的对话和部分偏好。目前历史记录有 "+n+" 条消息。",
+            mg:"Tehiriziko eto amin'ity fitaovana ity ny resaka farany sy ny safidy sasany. Misy hafatra "+n+" ao amin'ny tantarantsika."
+          };
+          return {text:messages[selectedLang],linksHtml:[]};
+        }
+        if(/quel est|rappelle|qu ai je dit|tu te souviens|notre plat|mon prenom|mon nom/.test(norm)){
+          if(norm.includes("plat")&&memoryFacts.currentDish){
+            const msg={fr:"Je me souviens de notre plat : "+memoryFacts.currentDish+". Tu veux encore parler de cuisine ?",en:"I remember our dish: "+memoryFacts.currentDish+". Would you like to talk about food again?",es:"Recuerdo nuestro plato: "+memoryFacts.currentDish+". ¿Quieres hablar de comida otra vez?",zh:"我记得我们提到的菜是："+memoryFacts.currentDish+"。你还想聊美食吗？",mg:"Tsaroako ilay sakafo noresahintsika: "+memoryFacts.currentDish+". Te hiresaka sakafo indray ve ianao?"};
+            return {text:msg[selectedLang],linksHtml:[]};
+          }
+          if(/prenom|nom/.test(norm)&&memoryFacts.userName){
+            const msg={fr:"Tu m'as dit que tu t'appelais "+memoryFacts.userName+".",en:"You told me your name is "+memoryFacts.userName+".",es:"Me dijiste que te llamas "+memoryFacts.userName+".",zh:"你告诉过我，你的名字是 "+memoryFacts.userName+"。",mg:"Nilaza tamiko ianao fa "+memoryFacts.userName+" no anaranao."};
+            return {text:msg[selectedLang],linksHtml:[]};
+          }
+        }
+        if(/comment dit on|tradu|translate|que veut dire|meaning of|significa|翻译|adika/.test(norm)){
+          const word=(q.match(/(?:dit[- ]on|traduire|traduis|translate|significa|veut dire)\s+(.+?)(?:\s+en\s+|\s+to\s+)(fran[cç]ais|anglais|espagnol|chinois|malagasy|french|english|spanish|chinese)/i)||[])[1];
+          if(word){
+            const key=normalizeStr(word).replace(/[?!.]/g,"").trim();
+            const entry=LEXICON[key]||LEXICON[key.replace(/s$/,"")];
+            if(entry){
+              const target=(norm.includes("anglais")||norm.includes("english"))?"en":(norm.includes("espagnol")||norm.includes("spanish"))?"es":(norm.includes("chinois")||norm.includes("chinese"))?"zh":(norm.includes("malagasy"))?"mg":"fr";
+              return {text:entry[target]||entry.fr,linksHtml:[]};
+            }
+          }
+        }
+        if(/synonyme|autrement|un autre mot/.test(norm)){
+          const word=norm.split(" ").slice(-1)[0];
+          const syn={grand:["immense","vaste","géant","large"],content:["joyeux","ravi","heureux","enthousiaste"],rapide:["vite","prompt","véloce"],beau:["joli","magnifique","splendide"],petit:["minuscule","court","réduit"]};
+          const list=syn[word]||syn[Object.keys(syn).find(k=>norm.includes(k))];
+          if(list) return {text:({fr:"Voici quelques synonymes : ",en:"Here are some synonyms: ",es:"Aquí tienes sinónimos: ",zh:"这些是近义词：",mg:"Ireto misy teny mitovitovy hevitra: "})[selectedLang]+list.join(", ")+".",linksHtml:[]};
+        }
+        if(/contraire|oppos[eé]|antonyme/.test(norm)){
+          const opposites={chaud:"froid",grand:"petit",rapide:"lent",clair:"sombre",heureux:"triste",ouvert:"fermé"};
+          const key=Object.keys(opposites).find(k=>norm.includes(k));
+          if(key){const t={fr:"Le contraire de "+key+" est "+opposites[key]+".",en:"The opposite of "+key+" is "+opposites[key]+".",es:"Lo contrario de "+key+" es "+opposites[key]+".",zh:key+" 的反义词是 "+opposites[key]+"。",mg:"Ny mifanohitra amin'ny "+key+" dia "+opposites[key]+"."};return {text:t[selectedLang],linksHtml:[]};}
+        }
+        if(/devinette|enigme|qui suis je|riddle/.test(norm)){
+          const riddles={fr:"Devinette : je suis jaune, je brille dans le ciel et je réchauffe la Terre. Qui suis-je ?",en:"Riddle: I am yellow, I shine in the sky and warm the Earth. What am I?",es:"Adivinanza: soy amarillo, brillo en el cielo y caliento la Tierra. ¿Qué soy?",zh:"猜谜：我呈黄色，挂在天空中，给地球带来温暖。我是什么？",mg:"Ankamantatra: mavo aho, mamirapiratra eny an-danitra ary manafana ny Tany. Inona aho?"};
+          return {text:riddles[selectedLang],linksHtml:[]};
+        }
+        if(/mot du jour|word of the day/.test(norm)){
+          const words=[["curieux","qui aime découvrir","curious","curioso","好奇","te hahalala"],["entraide","aide entre personnes","helpfulness","ayuda mutua","互相帮助","fifanampiana"],["observer","regarder avec attention","to observe","observar","观察","mandinika"]];
+          const w=words[seed%words.length];
+          const msg={fr:"Mot du jour : "+w[0]+" — "+w[1]+". Peux-tu faire une phrase avec ce mot ?",en:"Word of the day: "+w[2]+". Can you make a sentence with it?",es:"Palabra del día: "+w[3]+". ¿Puedes formar una frase?",zh:"今日词语："+w[4]+"。你能用它造句吗？",mg:"Teny androany: "+w[5]+". Afaka manao fehezanteny amin'io ve ianao?"};
+          return {text:msg[selectedLang],linksHtml:[]};
+        }
+        if(/merci|remercie|bravo|super|genial|cool|au revoir|bonne nuit|a bientot|bye|thank you|gracias|谢谢|misaotra|veloma/.test(norm)){
+          return {text:leaPick(LEA_DAILY_BANK[selectedLang].thanks,seed),linksHtml:[]};
         }
 
-        // 7. Réponse conversationnelle ouverte (jamais de refus strict)
-        const topicEcho = memoryFacts.currentDish
-          ? (" (et je garde aussi en tête notre plat : « " + memoryFacts.currentDish + " »)")
-          : "";
-        return {
-          text: "C'est très intéressant ce que tu me partages " + prefix + "! Je t'écoute avec attention : dans la vie de tous les jours, j'aime parler avec des mots simples et variés de tes envies, de ta journée, de la nourriture, de la météo, de tes amis ou de tes projets" + topicEcho + ". Dis-m'en un peu plus !",
-          linksHtml: []
-        };
+        const responses=[];
+        intents.forEach(function(intent){
+          if(intent==="food"&&negFood){
+            const m={fr:"D'accord, tu n'as pas faim pour le moment. On peut parler d'un autre sujet.",en:"All right, you are not hungry right now. We can talk about another topic.",es:"De acuerdo, ahora no tienes hambre. Podemos hablar de otro tema.",zh:"好的，你现在不饿。我们可以聊别的话题。",mg:"Ekena, tsy noana ianao amin'izao. Afaka miresaka lohahevitra hafa isika."};
+            responses.push(m[selectedLang]); return;
+          }
+          responses.push(leaPick(LEA_DAILY_BANK[selectedLang][intent],seed+responses.length*7));
+        });
+        if(/pourquoi/.test(norm)){
+          const m={fr:"Pour répondre à « pourquoi », je vais chercher la cause ou la raison.",en:"For a 'why' question, I will explain the cause or reason.",es:"Para responder a «por qué», explicaré la causa o la razón.",zh:"回答“为什么”时，我会说明原因。",mg:"Raha manontany hoe « nahoana », dia hazavaiko ny antony."};
+          responses.push(m[selectedLang]);
+        } else if(/comment/.test(norm)){
+          const m={fr:"Pour « comment », je peux présenter une méthode en quelques étapes.",en:"For 'how', I can explain a method in a few steps.",es:"Para «cómo», puedo explicar un método en unos pasos.",zh:"对于“怎样”，我可以分步骤说明方法。",mg:"Raha « ahoana », dia afaka manazava dingana vitsivitsy aho."};
+          responses.push(m[selectedLang]);
+        } else if(/quand|where|ou\b/.test(norm)){
+          const m={fr:"Ta question porte sur un moment ou un lieu ; précise lequel si tu le peux.",en:"Your question is about a time or a place; please specify which one if you can.",es:"Tu pregunta trata de un momento o un lugar; precisa cuál si puedes.",zh:"你的问题涉及时间或地点；如果可以，请说明具体是哪一个。",mg:"Momba ny fotoana na toerana ny fanontanianao; lazao mazava kokoa raha azonao atao."};
+          responses.push(m[selectedLang]);
+        }
+
+        // Recherche des leçons du programme après les thèmes du quotidien.
+        const matchedPages=[];
+        PROGRAM_INDEX.forEach(function(p){
+          if(p.route==="/") return;
+          const nt=normalizeStr(p.title+" "+p.text);
+          const words=norm.split(" ").filter(w=>w.length>=3);
+          let sc=0;
+          words.forEach(function(w){if(nt.includes(w)) sc+=5;});
+          if(sc>=10) matchedPages.push({p:p,sc:sc});
+        });
+        matchedPages.sort((a,b)=>b.sc-a.sc);
+        const topPages=matchedPages.slice(0,3);
+        const isCurrentPageAsk=/cette page|cette lecon|ce cours|explique/.test(norm);
+        if(topPages.length||isCurrentPageAsk){
+          const mainZoneEl=document.getElementById("verjo-curriculum-main")||document.getElementById("app");
+          const pageTxt=mainZoneEl?(mainZoneEl.innerText||"").replace(/← Revenir[\s\S]*/,"").replace(/\s+/g," ").trim():"";
+          topPages.forEach(function(item){const hrefVal=window.location.hash?("#"+item.p.route):item.p.route;linksHtml.push('<a class="lea-kw-link" href="'+hrefVal+'">📖 '+item.p.title+' →</a>');});
+          const labels={fr:"Leçon correspondante",en:"Related lesson",es:"Lección relacionada",zh:"相关课程",mg:"Lesona mifandraika"};
+          const lead={fr:"Voici une explication adaptée à la durée choisie ("+selectedDur+" min).",en:"Here is an explanation adapted to your selected duration ("+selectedDur+" min).",es:"Aquí tienes una explicación adaptada a la duración elegida ("+selectedDur+" min).",zh:"这是根据你选择的时长（"+selectedDur+"分钟）准备的说明。",mg:"Ity misy fanazavana mifanaraka amin'ny fotoana nofidinao ("+selectedDur+" minitra)."};
+          responses.unshift(lead[selectedLang]);
+          if(topPages.length) responses.push(labels[selectedLang]+": "+topPages[0].p.title+".");
+          if(pageTxt&&isCurrentPageAsk) responses.push(pageTxt.slice(0,Math.min(260,selectedDur*26)));
+        }
+        if(!responses.length){
+          const open=leaPick(LEA_DAILY_BANK[selectedLang].open,seed);
+          responses.push(open);
+        }
+        const detailLimit=selectedDur<=5?1:selectedDur<=10?2:selectedDur<=15?3:4;
+        let finalText=responses.slice(0,detailLimit).join("\n\n");
+        if(memoryFacts.currentDish&&intents.includes("food")&&!negFood){
+          const tail={fr:"Je me souviens aussi de notre plat évoqué précédemment : "+memoryFacts.currentDish+".",en:"I also remember the dish we mentioned earlier: "+memoryFacts.currentDish+".",es:"También recuerdo el plato que mencionamos antes: "+memoryFacts.currentDish+".",zh:"我也记得我们之前提到的菜："+memoryFacts.currentDish+"。",mg:"Tsaroako koa ilay sakafo noresahintsika teo aloha: "+memoryFacts.currentDish+"."};
+          finalText+="\n\n"+tail[selectedLang];
+        }
+        return {text:finalText,linksHtml:linksHtml};
       }
 
       function answerQuery(rawQuery, shouldSpeak) {
         const q = String(rawQuery || "").trim() || "Bonjour ! Explique cette page VerjoOnlyElevenProgram";
         updateMemoryFacts(q);
         pushContextTurn("user", q);
-        const res = buildDailyOrCurriculumReply(q);
+        const shortFollowUp = /^(pourquoi|comment|et alors|ensuite|continue|explique|plus|et ca|et cela|what about it|why|how|continue please|y despues|por que|y eso|ahoana|dia ahoana)\??$/i.test(normalizeStr(q));
+        let engineQuery = q;
+        if (shortFollowUp) {
+          const previousUser = conversationHistory.slice(0,-1).reverse().find(function(x){return x.role === "user";});
+          if (previousUser) engineQuery = q + " (contexte de la question précédente : " + previousUser.text.slice(0,180) + ")";
+        }
+        const res = buildDailyOrCurriculumReply(engineQuery);
         pushContextTurn("assistant", res.text);
 
         if (kwLinksBox) {
@@ -2649,6 +2934,8 @@ BASE_TEMPLATE = """
         currentReplyText = res.text;
         renderThread();
         renderTextWithHighlight(null);
+        setLeaSubtitle(res.text);
+        leaPersistentSave();
         if (spokenStatus) {
           spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg · " + totalContextTokens + "/" + MAX_CONTEXT_TOKENS + " tokens)";
         }
@@ -2668,12 +2955,15 @@ BASE_TEMPLATE = """
           selectedLang = b.getAttribute("data-lang") || "fr";
           document.querySelectorAll("#lea-lang-grid .lea-chip-btn").forEach(function(x) { x.classList.remove("active-lang"); });
           b.classList.add("active-lang");
+          setLeaSubtitle(currentReplyText || "");
+          leaPersistentSave();
         });
       });
 
       document.querySelectorAll("#lea-dur-grid .lea-chip-btn").forEach(function(b) {
         b.addEventListener("click", function() {
           selectedDur = parseInt(b.getAttribute("data-dur") || "10", 10);
+          leaPersistentSave();
           document.querySelectorAll("#lea-dur-grid .lea-chip-btn").forEach(function(x) { x.classList.remove("active-dur"); });
           b.classList.add("active-dur");
         });
@@ -2691,6 +2981,25 @@ BASE_TEMPLATE = """
           }
         });
       }
+      const historySearchBtn = document.getElementById("lea-history-search-btn");
+      const historySearchInput = document.getElementById("lea-history-search");
+      if (historySearchBtn && historySearchInput) historySearchBtn.addEventListener("click", function(){ leaShowMemoryResult(leaSearchHistory(historySearchInput.value)); });
+      if (historySearchInput) historySearchInput.addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); leaShowMemoryResult(leaSearchHistory(historySearchInput.value)); } });
+      const summaryBtn = document.getElementById("lea-history-summary-btn");
+      if (summaryBtn) summaryBtn.addEventListener("click", function(){ leaShowMemoryResult(leaBuildHistorySummary()); });
+      const showMemoryBtn = document.getElementById("lea-memory-show-btn");
+      if (showMemoryBtn) showMemoryBtn.addEventListener("click", function(){ leaShowMemoryResult(leaDescribeMemory()); });
+      const clearMemoryBtn = document.getElementById("lea-memory-clear-btn");
+      if (clearMemoryBtn) clearMemoryBtn.addEventListener("click", function(){
+        const msg = {fr:"Effacer la mémoire locale et l'historique sauvegardé sur cet appareil ?",en:"Clear local memory and saved history on this device?",es:"¿Borrar la memoria local y el historial guardado en este dispositivo?",zh:"要清除此设备上的本地记忆和历史记录吗？",mg:"Fafao ve ny fahatsiarovana sy ny tantara voatahiry amin'ity fitaovana ity?"}[selectedLang];
+        if (window.confirm(msg)) {
+          memoryFacts = {userName:"",currentDish:"",favoriteFoods:[],dislikedFoods:[],recentTopics:[],interests:[],learningGoals:[],preferredStyle:"",lastOpenQuestion:""};
+          conversationHistory = []; leaLongHistory = []; totalContextTokens = 0; currentReplyText = "";
+          try { localStorage.removeItem("verjo_lea_memory_v4"); localStorage.removeItem("verjo_lea_memory_v3"); } catch(e) {}
+          renderThread(); renderTextWithHighlight(null); setLeaSubtitle(""); leaShowMemoryResult("Mémoire locale effacée.");
+        }
+      });
+
       const explainPageBtn = document.getElementById("lea-btn-explain-page");
       if (explainPageBtn) explainPageBtn.addEventListener("click", function() { answerQuery("Explique cette page VerjoOnlyElevenProgram", true); });
       if (speakBtn) speakBtn.addEventListener("click", speakCurrentReply);
@@ -2728,13 +3037,30 @@ BASE_TEMPLATE = """
         });
       }
 
-      answerQuery("Bonjour ! Explique cette page VerjoOnlyElevenProgram", false);
-    })();
+      leaPersistentLoad();
+      document.querySelectorAll("#lea-lang-grid .lea-chip-btn").forEach(function(b){
+        const active=b.getAttribute("data-lang")===selectedLang;
+        b.classList.toggle("active-lang",active);
+      });
+      renderThread();
+      const durationChip = document.querySelector('#lea-dur-grid .lea-chip-btn[data-dur="' + selectedDur + '"]');
+      if (durationChip) {
+        document.querySelectorAll("#lea-dur-grid .lea-chip-btn").forEach(function(x){x.classList.remove("active-dur");});
+        durationChip.classList.add("active-dur");
+      }
+      if (conversationHistory.length) {
+        const lastAssistant = conversationHistory.slice().reverse().find(function(x){return x.role === "assistant";});
+        currentReplyText = lastAssistant ? lastAssistant.text : "";
+        renderTextWithHighlight(null);
+        setLeaSubtitle(currentReplyText);
+      } else {
+        answerQuery("Bonjour ! Explique cette page VerjoOnlyElevenProgram", false);
+      }
+  })();
     </script>
 </body>
 </html>
 """
-
 _VERJO_INDEX_CACHE = None
 _VERJO_INDEX_BUILDING = False
 
