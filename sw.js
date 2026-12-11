@@ -62,10 +62,10 @@ const PDF_FILENAMES = [
   "fraise1_ce37244b.pdf",
   "panda_fb09720f.pdf",
   "panda1_78633843.pdf",
-  "gomme.pdf",
   "Gomme.pdf",
-  "gomme1.pdf",
+  "gomme.pdf",
   "Gomme1.pdf",
+  "gomme1.pdf",
   "Gomme_af0824dc.pdf",
   "Gomme1_82122170.pdf"
 ];
@@ -346,7 +346,7 @@ async function scheduleRevisionEndTrigger(state) {
     const existing = await self.registration.getNotifications({ includeTriggered: true });
     const tag = 'verjo-revision-end-' + state.endMs;
     if (existing.some((n) => n.tag === tag)) return;
-    await self.registration.showNotification('Session de révision terminée ! ⏰', {
+    await self.registration.showNotification('Bonne vacance ! 🌴', {
       body: 'La session de révision est arrivée à son terme (vendredi à 16 h 00, heure de Madagascar).',
       icon: './pwa-192x192.png',
       badge: './pwa-192x192.png',
@@ -378,7 +378,7 @@ async function checkAndSendRevisionEndNotification() {
   state.endNotifSent = true;
   await setNotifState(REVISION_COUNTDOWN_KEY, state);
 
-  return self.registration.showNotification('Session de révision terminée ! ✓', {
+  return self.registration.showNotification('Bonne vacance ! 🌴', {
     body: 'La période de révision programmée jusqu’au vendredi à 16 h 00 (heure de Madagascar) est officiellement achevée.',
     icon: './pwa-192x192.png',
     badge: './pwa-192x192.png',
