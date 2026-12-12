@@ -2748,137 +2748,2856 @@
     }
 
       // =========================================================================
-      // 2. PROFESSEURE LEA : CONVERSATION QUOTIDIENNE + FENETRE DE CONTEXTE + COURS
+      // 2. PROFESSEURE LEA : CONVERSATION QUOTIDIENNE + MEMOIRE + PINYIN 100% HORS-LIGNE
       // =========================================================================
-      const CONTEXT_MEMORY_RULE = "Oui, une IA retient les messages situés plus haut dans la même discussion grâce à sa fenêtre de contexte, tant que la limite maximale de mots (tokens) n'est pas dépassée.";
-      const MAX_CONTEXT_TOKENS = 2048;
-      const LANG_CFG = {
-        fr: { label: "🇫🇷 Français", tts: "fr-FR", rec: "fr-FR" },
-        en: { label: "🇬🇧 Anglais", tts: "en-GB", rec: "en-US" },
-        es: { label: "🇪🇸 Espagnol", tts: "es-ES", rec: "es-ES" },
-        zh: { label: "🇨🇳 Chinois", tts: "zh-CN", rec: "zh-CN" },
-        mg: { label: "🇲🇬 Malagasy", tts: "mg-MG", rec: "mg-MG" }
-      };
+      var LeaBrainEngine = (() => {
+        var __defProp = Object.defineProperty;
+        var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+        var __getOwnPropNames = Object.getOwnPropertyNames;
+        var __hasOwnProp = Object.prototype.hasOwnProperty;
+        var __export = (target, all) => {
+          for (var name in all)
+            __defProp(target, name, { get: all[name], enumerable: true });
+        };
+        var __copyProps = (to, from, except, desc) => {
+          if (from && typeof from === "object" || typeof from === "function") {
+            for (let key of __getOwnPropNames(from))
+              if (!__hasOwnProp.call(to, key) && key !== except)
+                __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+          }
+          return to;
+        };
+        var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-      const LEXICON = {
-        "l'": { fr: "l' (article défini élidé devant voyelle : l'école)", en: "the (elided before vowel)", es: "el / la (antes de vocal)", zh: "这 / 那 (元音前定冠词 l')", mg: "ny (alohan'ny zanapeo)" },
-        "le": { fr: "le (article défini masculin singulier)", en: "the (masculine)", es: "el", zh: "这 / 那个", mg: "ny (lahy tokana)" },
-        "la": { fr: "la (article défini féminin singulier)", en: "the (feminine)", es: "la", zh: "这 / 那个", mg: "ny (vavy tokana)" },
-        "les": { fr: "les (article défini pluriel)", en: "the (plural)", es: "los / las", zh: "这些 / 那些", mg: "ny (maro)" },
-        "good morning": { fr: "bonjour (le matin)", en: "good morning", es: "buenos días", zh: "早上好", mg: "manao ahoana (maraina)" },
-        "good afternoon": { fr: "bonjour (l'après-midi)", en: "good afternoon", es: "buenas tardes", zh: "下午好", mg: "manao ahoana (tolakandro)" },
-        "good bye": { fr: "au revoir", en: "goodbye", es: "adiós", zh: "再见", mg: "veloma" },
-        "avoir": { fr: "verbe avoir (j'ai, tu as, il a, nous avons, vous avez, ils ont)", en: "to have", es: "tener", zh: "有", mg: "manana" },
-        "carotte": { fr: "carotte", en: "carrot", es: "zanahoria", zh: "胡萝卜", mg: "karaoty" },
-        "cartable": { fr: "cartable", en: "school bag", es: "mochila escolar", zh: "书包", mg: "kitapo fianarana" },
-        "fraise": { fr: "fraise", en: "strawberry", es: "fresa", zh: "草莓", mg: "frezy" },
-        "panda": { fr: "panda", en: "panda", es: "panda", zh: "熊猫", mg: "panda" },
-        "crayon": { fr: "crayon", en: "pencil", es: "lápiz", zh: "铅笔", mg: "pensily" },
-        "princesse": { fr: "princesse", en: "princess", es: "princesa", zh: "公主", mg: "andriambavy" },
-        "fille": { fr: "fille", en: "girl", es: "niña", zh: "女孩", mg: "zazavavy" },
-        "gomme": { fr: "gomme kawaii (8-Gomme · Gomme.pdf & Gomme1.pdf)", en: "cute eraser", es: "goma de borrar", zh: "橡皮擦", mg: "gaoma famafana" },
-        "poisson": { fr: "poisson", en: "fish", es: "pez", zh: "鱼", mg: "trondro" },
-        "canard": { fr: "canard", en: "duck", es: "pato", zh: "鸭子", mg: "ganagana" },
-        "soustraction": { fr: "soustraction", en: "subtraction", es: "resta", zh: "减法", mg: "fanesorana" },
-        "addition": { fr: "addition", en: "addition", es: "suma", zh: "加法", mg: "fanampiana" },
-        "geometrie": { fr: "géométrie", en: "geometry", es: "geometría", zh: "几何", mg: "jeometria" },
-        "boscher": { fr: "Méthode Boscher", en: "Boscher Method", es: "Método Boscher", zh: "博舍拼读法", mg: "Fomba Boscher" }
-      };
-      // Base lexicale complémentaire séparée du code : mise en cache par sw.js.
+        // src/utils/leaBrain.ts
+        var leaBrain_exports = {};
+        __export(leaBrain_exports, {
+          DAILY_DISHES: () => DAILY_DISHES,
+          LANG_CFG: () => LANG_CFG,
+          LEA_DAILY_BANK: () => LEA_DAILY_BANK,
+          LEA_SEMANTIC: () => LEA_SEMANTIC,
+          LEXICON: () => LEXICON,
+          MAX_CONTEXT_TOKENS: () => MAX_CONTEXT_TOKENS,
+          buildDailyOrCurriculumReply: () => buildDailyOrCurriculumReply,
+          buildWordTimeline: () => buildWordTimeline,
+          containsChinese: () => containsChinese,
+          correctLeaWords: () => correctLeaWords,
+          createInitialMemoryFacts: () => createInitialMemoryFacts,
+          detectGreetingAndWellbeing: () => detectGreetingAndWellbeing,
+          detectLeaIntents: () => detectLeaIntents,
+          estimateTokens: () => estimateTokens,
+          formatChineseReplyForDisplay: () => formatChineseReplyForDisplay,
+          formatLeaSubtitle: () => formatLeaSubtitle,
+          hanziToPinyin: () => hanziToPinyin,
+          leaBuildHistorySummary: () => leaBuildHistorySummary,
+          leaDescribeMemory: () => leaDescribeMemory,
+          leaEditDistance: () => leaEditDistance,
+          leaPick: () => leaPick,
+          leaSearchHistory: () => leaSearchHistory,
+          normalizeStr: () => normalizeStr,
+          parseTeachingCommand: () => parseTeachingCommand,
+          segmentChineseRun: () => segmentChineseRun,
+          selectOfflineVoice: () => selectOfflineVoice,
+          stripPinyinForSpeech: () => stripPinyinForSpeech,
+          updateMemoryFacts: () => updateMemoryFacts,
+          wordToPhoneticSteps: () => wordToPhoneticSteps
+        });
+        var MAX_CONTEXT_TOKENS = 2048;
+        var LANG_CFG = {
+          fr: { label: "\u{1F1EB}\u{1F1F7} Fran\xE7ais", tts: "fr-FR", rec: "fr-FR", htmlLang: "fr" },
+          en: { label: "\u{1F1EC}\u{1F1E7} Anglais", tts: "en-GB", rec: "en-US", htmlLang: "en" },
+          es: { label: "\u{1F1EA}\u{1F1F8} Espagnol", tts: "es-ES", rec: "es-ES", htmlLang: "es" },
+          zh: { label: "\u{1F1E8}\u{1F1F3} Chinois", tts: "zh-CN", rec: "zh-CN", htmlLang: "zh-CN" },
+          mg: { label: "\u{1F1F2}\u{1F1EC} Malagasy", tts: "mg-MG", rec: "mg-MG", htmlLang: "mg" }
+        };
+        var PINYIN_PHRASES = [
+          // Salutations & Ça va bien (leçons apprises + variations conversationnelles)
+          ["\u6700\u8FD1\u600E\u4E48\u6837", "zu\xECj\xECn z\u011Bnmey\xE0ng"],
+          ["\u4F60\u6700\u8FD1\u600E\u4E48\u6837", "n\u01D0 zu\xECj\xECn z\u011Bnmey\xE0ng"],
+          ["\u5F88\u9AD8\u5174\u7EE7\u7EED\u548C\u4F60\u804A\u5929", "h\u011Bn g\u0101ox\xECng j\xECx\xF9 h\xE9 n\u01D0 li\xE1oti\u0101n"],
+          ["\u5F88\u9AD8\u5174\u8BA4\u8BC6\u4F60", "h\u011Bn g\u0101ox\xECng r\xE8nshi n\u01D0"],
+          ["\u5F88\u9AD8\u5174\u542C\u5230\u4F60\u4E00\u5207\u90FD\u597D", "h\u011Bn g\u0101ox\xECng t\u012Bngd\xE0o n\u01D0 y\u012Bqi\xE8 d\u014Du h\u01CEo"],
+          ["\u5F88\u9AD8\u5174\u542C\u5230\u4F60\u8FC7\u5F97\u4E0D\u9519", "h\u011Bn g\u0101ox\xECng t\u012Bngd\xE0o n\u01D0 gu\xF2 de b\xF9cu\xF2"],
+          ["\u597D\u4E45\u4E0D\u89C1", "h\u01CEoji\u01D4 b\xF9ji\xE0n"],
+          ["\u660E\u5929\u89C1", "m\xEDngti\u0101n ji\xE0n"],
+          ["\u5F85\u4F1A\u513F\u89C1", "d\u0101ihu\xECr ji\xE0n"],
+          ["\u4E00\u5207\u90FD\u597D", "y\u012Bqi\xE8 d\u014Du h\u01CEo"],
+          ["\u6211\u5F88\u597D", "w\u01D2 h\u011Bn h\u01CEo"],
+          ["\u633A\u597D\u7684", "t\u01D0ng h\u01CEo de"],
+          ["\u86EE\u597D\u7684", "m\xE1n h\u01CEo de"],
+          ["\u597D\u6781\u4E86", "h\u01CEoj\xEDle"],
+          ["\u5403\u4E86\u5417", "ch\u012B le ma"],
+          ["\u4F60\u4EEC\u597D", "n\u01D0men h\u01CEo"],
+          ["\u65E9\u4E0A\u597D", "z\u01CEoshang h\u01CEo"],
+          ["\u4E0B\u5348\u597D", "xi\xE0w\u01D4 h\u01CEo"],
+          ["\u665A\u4E0A\u597D", "w\u01CEnshang h\u01CEo"],
+          ["\u665A\u5B89", "w\u01CEn\u2019\u0101n"],
+          ["\u65E9\u5B89", "z\u01CEo\u2019\u0101n"],
+          ["\u4F60\u597D", "n\u01D0 h\u01CEo"],
+          ["\u60A8\u597D", "n\xEDn h\u01CEo"],
+          ["\u54C8\u55BD", "h\u0101l\xF3u"],
+          ["\u8C22\u8C22", "xi\xE8xie"],
+          ["\u4E0D\u5BA2\u6C14", "b\xF9 k\xE8qi"],
+          ["\u6CA1\u5173\u7CFB", "m\xE9i gu\u0101nxi"],
+          ["\u5F88\u4E50\u610F", "h\u011Bn l\xE8y\xEC"],
+          ["\u4E0D\u9519", "b\xF9cu\xF2"],
+          ["\u5F88\u597D", "h\u011Bn h\u01CEo"],
+          ["\u592A\u597D\u4E86", "t\xE0i h\u01CEo le"],
+          ["\u518D\u89C1", "z\xE0iji\xE0n"],
+          // Conversation & Programme 11ème
+          ["\u600E\u4E48\u8BF4", "z\u011Bnme shu\u014D"],
+          ["\u4EC0\u4E48\u610F\u601D", "sh\xE9nme y\xECsi"],
+          ["\u4E3A\u4EC0\u4E48", "w\xE8ish\xE9nme"],
+          ["\u600E\u4E48\u6837", "z\u011Bnmey\xE0ng"],
+          ["\u4EC0\u4E48\u65F6\u5019", "sh\xE9nme sh\xEDhou"],
+          ["\u53CD\u4E49\u8BCD", "f\u01CEny\xECc\xED"],
+          ["\u8FD1\u4E49\u8BCD", "j\xECny\xECc\xED"],
+          ["\u5C0F\u6D4B\u9A8C", "xi\u01CEo c\xE8y\xE0n"],
+          ["\u4ECA\u65E5\u8BCD\u8BED", "j\u012Bnr\xEC c\xEDy\u01D4"],
+          ["\u5BF9\u8BDD\u6458\u8981", "du\xEChu\xE0 zh\u0101iy\xE0o"],
+          ["\u76F8\u5173\u8BFE\u7A0B", "xi\u0101nggu\u0101n k\xE8ch\xE9ng"],
+          ["\u7B14\u8BB0\u672C", "b\u01D0j\xECb\u011Bn"],
+          ["\u56FE\u4E66\u9986", "t\xFAsh\u016Bgu\u01CEn"],
+          ["\u80E1\u841D\u535C", "h\xFAlu\xF3bo"],
+          ["\u6A61\u76AE\u64E6", "xi\xE0ngp\xEDc\u0101"],
+          ["\u535A\u820D\u62FC\u8BFB\u6CD5", "b\xF3sh\u011B p\u012Bnd\xFAf\u01CE"],
+          ["\u897F\u73ED\u7259\u8BED", "X\u012Bb\u0101ny\xE1y\u01D4"],
+          ["\u9A6C\u8FBE\u52A0\u65AF\u52A0\u8BED", "M\u01CEd\xE1ji\u0101s\u012Bji\u0101y\u01D4"],
+          ["\u666E\u901A\u8BDD", "P\u01D4t\u014Dnghu\xE0"],
+          ["\u5747\u8861\u996E\u98DF", "j\u016Bnh\xE9ng y\u01D0nsh\xED"],
+          ["\u4E1A\u4F59\u6D3B\u52A8", "y\xE8y\xFA hu\xF3d\xF2ng"],
+          ["\u521B\u9020\u6027", "chu\xE0ngz\xE0ox\xECng"],
+          ["\u5386\u53F2\u8BB0\u5F55", "l\xECsh\u01D0 j\xECl\xF9"],
+          ["\u76F8\u4E92\u5E2E\u52A9", "xi\u0101ngh\xF9 b\u0101ngzh\xF9"],
+          ["\u4E92\u76F8\u5E2E\u52A9", "h\xF9xi\u0101ng b\u0101ngzh\xF9"],
+          ["\u8FC7\u5F97\u600E\u4E48\u6837", "gu\xF2 de z\u011Bnmey\xE0ng"],
+          ["\u8FC7\u5F97\u4E0D\u9519", "gu\xF2 de b\xF9cu\xF2"],
+          ["\u600E\u4E48\u6837", "z\u011Bnmey\xE0ng"],
+          ["\u4E3A\u4EC0\u4E48", "w\xE8ish\xE9nme"],
+          ["\u6211\u4EEC", "w\u01D2men"],
+          ["\u4F60\u4EEC", "n\u01D0men"],
+          ["\u4ED6\u4EEC", "t\u0101men"],
+          ["\u5979\u4EEC", "t\u0101men"],
+          ["\u4ECA\u5929", "j\u012Bnti\u0101n"],
+          ["\u660E\u5929", "m\xEDngti\u0101n"],
+          ["\u6628\u5929", "zu\xF3ti\u0101n"],
+          ["\u73B0\u5728", "xi\xE0nz\xE0i"],
+          ["\u521A\u624D", "g\u0101ngc\xE1i"],
+          ["\u4EE5\u524D", "y\u01D0qi\xE1n"],
+          ["\u4EE5\u540E", "y\u01D0h\xF2u"],
+          ["\u521A\u624D", "g\u0101ngc\xE1i"],
+          ["\u6BCF\u5929", "m\u011Biti\u0101n"],
+          ["\u6700\u8FD1", "zu\xECj\xECn"],
+          ["\u5DF2\u7ECF", "y\u01D0j\u012Bng"],
+          ["\u6B63\u5728", "zh\xE8ngz\xE0i"],
+          ["\u51C6\u5907", "zh\u01D4nb\xE8i"],
+          ["\u4E00\u8D77", "y\u012Bq\u01D0"],
+          ["\u63A2\u7D22", "t\xE0nsu\u01D2"],
+          ["\u8BDD\u9898", "hu\xE0t\xED"],
+          ["\u7F8E\u98DF", "m\u011Bish\xED"],
+          ["\u559C\u6B22", "x\u01D0huan"],
+          ["\u6700\u559C\u6B22", "zu\xEC x\u01D0huan"],
+          ["\u4E00\u987F\u996D", "y\u012B d\xF9n f\xE0n"],
+          ["\u5305\u542B", "b\u0101oh\xE1n"],
+          ["\u989C\u8272", "y\xE1ns\xE8"],
+          ["\u5473\u9053", "w\xE8id\xE0o"],
+          ["\u6587\u5316", "w\xE9nhu\xE0"],
+          ["\u53A8\u623F", "ch\xFAf\xE1ng"],
+          ["\u5F88\u591A", "h\u011Bndu\u014D"],
+          ["\u5B9E\u7528", "sh\xEDy\xF2ng"],
+          ["\u8BCD\u6C47", "c\xEDhu\xEC"],
+          ["\u98DF\u6750", "sh\xEDc\xE1i"],
+          ["\u53A8\u5177", "ch\xFAj\xF9"],
+          ["\u4EC0\u4E48", "sh\xE9nme"],
+          ["\u83DC", "c\xE0i"],
+          ["\u5403\u996D", "ch\u012Bf\xE0n"],
+          ["\u8C37\u7269", "g\u01D4w\xF9"],
+          ["\u852C\u83DC", "sh\u016Bc\xE0i"],
+          ["\u86CB\u767D\u8D28", "d\xE0nb\xE1izh\xEC"],
+          ["\u9009\u62E9", "xu\u01CEnz\xE9"],
+          ["\u5929\u6C14", "ti\u0101nq\xEC"],
+          ["\u5F71\u54CD", "y\u01D0ngxi\u01CEng"],
+          ["\u8BA1\u5212", "j\xEChu\xE0"],
+          ["\u6674\u5929", "q\xEDngti\u0101n"],
+          ["\u9002\u5408", "sh\xECh\xE9"],
+          ["\u5916\u51FA", "w\xE0ich\u016B"],
+          ["\u4E0B\u96E8", "xi\xE0y\u01D4"],
+          ["\u9605\u8BFB", "yu\xE8d\xFA"],
+          ["\u753B\u753B", "hu\xE0hu\xE0"],
+          ["\u90A3\u91CC", "n\xE0l\u01D0"],
+          ["\u89C2\u5BDF", "gu\u0101nch\xE1"],
+          ["\u5929\u7A7A", "ti\u0101nk\u014Dng"],
+          ["\u5B66\u4E60", "xu\xE9x\xED"],
+          ["\u9633\u5149", "y\xE1nggu\u0101ng"],
+          ["\u770B\u5230", "k\xE0nd\xE0o"],
+          ["\u8BB0\u5F97", "j\xECde"],
+          ["\u559D\u6C34", "h\u0113shu\u01D0"],
+          ["\u51C9\u723D", "li\xE1ngshu\u01CEng"],
+          ["\u5730\u65B9", "d\xECfang"],
+          ["\u5982\u4F55", "r\xFAh\xE9"],
+          ["\u5BB6\u4EBA", "ji\u0101r\xE9n"],
+          ["\u670B\u53CB", "p\xE9ngyou"],
+          ["\u5206\u4EAB", "f\u0113nxi\u01CEng"],
+          ["\u5E2E\u52A9", "b\u0101ngzh\xF9"],
+          ["\u5FEB\u4E50", "ku\xE0il\xE8"],
+          ["\u6E38\u620F", "y\xF3ux\xEC"],
+          ["\u5EA6\u8FC7", "d\xF9gu\xF2"],
+          ["\u65F6\u95F4", "sh\xEDji\u0101n"],
+          ["\u8C08\u8BBA", "t\xE1nl\xF9n"],
+          ["\u5BB6\u5EAD", "ji\u0101t\xEDng"],
+          ["\u4EB2\u5C5E", "q\u012Bnsh\u01D4"],
+          ["\u5173\u7CFB", "gu\u0101nx\xEC"],
+          ["\u6D3B\u52A8", "hu\xF3d\xF2ng"],
+          ["\u8BCD\u8BED", "c\xEDy\u01D4"],
+          ["\u5E26\u6765", "d\xE0il\xE1i"],
+          ["\u53D1\u73B0", "f\u0101xi\xE0n"],
+          ["\u7ED8\u753B", "hu\xEChu\xE0"],
+          ["\u97F3\u4E50", "y\u012Bnyu\xE8"],
+          ["\u8FD0\u52A8", "y\xF9nd\xF2ng"],
+          ["\u4ECB\u7ECD", "ji\xE8sh\xE0o"],
+          ["\u7231\u597D", "\xE0ih\xE0o"],
+          ["\u673A\u4F1A", "j\u012Bhu\xEC"],
+          ["\u7A7A\u95F2", "k\xF2ngxi\xE1n"],
+          ["\u6709\u8DA3", "y\u01D2uq\xF9"],
+          ["\u544A\u8BC9", "g\xE0osu"],
+          ["\u4EE5\u53CA", "y\u01D0j\xED"],
+          ["\u539F\u56E0", "yu\xE1ny\u012Bn"],
+          ["\u611F\u53D7", "g\u01CEnsh\xF2u"],
+          ["\u6162\u6162", "m\xE0nm\xE0n"],
+          ["\u8BF4\u8BF4", "shu\u014Dshuo"],
+          ["\u4E8B\u60C5", "sh\xECqing"],
+          ["\u5F00\u5FC3", "k\u0101ix\u012Bn"],
+          ["\u4E3A\u96BE", "w\xE9in\xE1n"],
+          ["\u60C5\u7EEA", "q\xEDngx\xF9"],
+          ["\u5C42\u6B21", "c\xE9ngc\xEC"],
+          ["\u5E73\u9759", "p\xEDngj\xECng"],
+          ["\u597D\u5947", "h\xE0oq\xED"],
+          ["\u81EA\u8C6A", "z\xECh\xE1o"],
+          ["\u62C5\u5FC3", "d\u0101nx\u012Bn"],
+          ["\u653E\u5FC3", "f\xE0ngx\u012Bn"],
+          ["\u54EA\u4E2A", "n\u01CEge"],
+          ["\u7B26\u5408", "f\xFAh\xE9"],
+          ["\u5FC3\u60C5", "x\u012Bnq\xEDng"],
+          ["\u5BF9\u8BDD", "du\xEChu\xE0"],
+          ["\u8FDB\u5C55", "j\xECnzh\u01CEn"],
+          ["\u4E86\u89E3", "li\u01CEoji\u011B"],
+          ["\u6BCF\u6B21", "m\u011Bic\xEC"],
+          ["\u4EA4\u6D41", "ji\u0101oli\xFA"],
+          ["\u5B66\u5230", "xu\xE9 d\xE0o"],
+          ["\u77E5\u8BC6", "zh\u012Bshi"],
+          ["\u7EE7\u7EED", "j\xECx\xF9"],
+          ["\u8BA4\u771F", "r\xE8nzh\u0113n"],
+          ["\u95EE\u9898", "w\xE8nt\xED"],
+          ["\u7EC6\u8282", "x\xECji\xE9"],
+          ["\u56DE\u7B54", "hu\xEDd\xE1"],
+          ["\u51C6\u786E", "zh\u01D4nqu\xE8"],
+          ["\u60F3\u8C61", "xi\u01CEngxi\xE0ng"],
+          ["\u5B66\u751F", "xu\xE9sheng"],
+          ["\u5B66\u6821", "xu\xE9xi\xE0o"],
+          ["\u53D1\u73B0", "f\u0101xi\xE0n"],
+          ["\u8C1C\u9898", "m\xEDt\xED"],
+          ["\u6280\u80FD", "j\xECn\xE9ng"],
+          ["\u89C9\u5F97", "ju\xE9de"],
+          ["\u6177\u6168", "k\u0101ngk\u01CEi"],
+          ["\u7B49\u4E8E", "d\u011Bngy\xFA"],
+          ["\u52A8\u8BCD", "d\xF2ngc\xED"],
+          ["\u53E5\u5B50", "j\xF9zi"],
+          ["\u4F5C\u7528", "zu\xF2y\xF2ng"],
+          ["\u575A\u6301", "ji\u0101nch\xED"],
+          ["\u610F\u601D", "y\xECsi"],
+          ["\u9047\u5230", "y\xF9d\xE0o"],
+          ["\u56F0\u96BE", "k\xF9nnan"],
+          ["\u4ECD\u7136", "r\xE9ngr\xE1n"],
+          ["\u52AA\u529B", "n\u01D4l\xEC"],
+          ["\u4E0A\u4E00\u4E2A", "sh\xE0ng y\u012B g\xE8"],
+          ["\u6B65\u9AA4", "b\xF9zh\xF2u"],
+          ["\u89E3\u91CA", "ji\u011Bsh\xEC"],
+          ["\u4E3E\u4F8B", "j\u01D4l\xEC"],
+          ["\u8BBE\u5907", "sh\xE8b\xE8i"],
+          ["\u672C\u5730", "b\u011Bnd\xEC"],
+          ["\u4FDD\u5B58", "b\u01CEoc\xFAn"],
+          ["\u90E8\u5206", "b\xF9fen"],
+          ["\u504F\u597D", "pi\u0101nh\xE0o"],
+          ["\u76EE\u524D", "m\xF9qi\xE1n"],
+          ["\u6D88\u606F", "xi\u0101oxi"],
+          ["\u540D\u5B57", "m\xEDngzi"],
+          ["\u63D0\u8FC7", "t\xEDgu\xF2"],
+          ["\u4E4B\u524D", "zh\u012Bqi\xE1n"],
+          ["\u63D0\u5230", "t\xEDd\xE0o"],
+          ["\u8FD9\u91CC", "zh\xE8l\u01D0"],
+          ["\u8FD9\u4E9B", "zh\xE8xi\u0113"],
+          ["\u90A3\u4E9B", "n\xE0xi\u0113"],
+          ["\u8FD9\u4E2A", "zh\xE8ge"],
+          ["\u90A3\u4E2A", "n\xE0ge"],
+          ["\u5143\u97F3", "yu\xE1ny\u012Bn"],
+          ["\u5B9A\u51A0\u8BCD", "d\xECnggu\xE0nc\xED"],
+          ["\u4E66\u5305", "sh\u016Bb\u0101o"],
+          ["\u8349\u8393", "c\u01CEom\xE9i"],
+          ["\u718A\u732B", "xi\xF3ngm\u0101o"],
+          ["\u94C5\u7B14", "qi\u0101nb\u01D0"],
+          ["\u516C\u4E3B", "g\u014Dngzh\u01D4"],
+          ["\u5973\u5B69", "n\u01DAh\xE1i"],
+          ["\u9E2D\u5B50", "y\u0101zi"],
+          ["\u51CF\u6CD5", "ji\u01CEnf\u01CE"],
+          ["\u52A0\u6CD5", "ji\u0101f\u01CE"],
+          ["\u51E0\u4F55", "j\u01D0h\xE9"],
+          ["\u82F9\u679C", "p\xEDnggu\u01D2"],
+          ["\u9999\u8549", "xi\u0101ngji\u0101o"],
+          ["\u9762\u5305", "mi\xE0nb\u0101o"],
+          ["\u7C73\u996D", "m\u01D0f\xE0n"],
+          ["\u725B\u5976", "ni\xFAn\u01CEi"],
+          ["\u592A\u9633", "t\xE0iy\xE1ng"],
+          ["\u6708\u4EAE", "yu\xE8liang"],
+          ["\u661F\u661F", "x\u012Bngx\u012Bng"],
+          ["\u8001\u5E08", "l\u01CEosh\u012B"],
+          ["\u540C\u5B66", "t\xF3ngxu\xE9"],
+          ["\u6CD5\u8BED", "F\u01CEy\u01D4"],
+          ["\u82F1\u8BED", "Y\u012Bngy\u01D4"],
+          ["\u4E2D\u6587", "Zh\u014Dngw\xE9n"],
+          ["\u6C49\u8BED", "H\xE0ny\u01D4"],
+          ["\u6570\u5B66", "sh\xF9xu\xE9"],
+          ["\u51E0\u4F55", "j\u01D0h\xE9"],
+          ["\u753B\u753B", "hu\xE0hu\xE0"],
+          ["\u6C34", "shu\u01D0"],
+          ["\u8BF7", "q\u01D0ng"],
+          ["\u8BB0\u4F4F\u4E86", "j\xECzh\xF9 le"],
+          ["\u8BB0\u4F4F", "j\xECzh\xF9"],
+          ["\u660E\u767D\u4E86", "m\xEDngbai le"],
+          ["\u660E\u767D", "m\xEDngbai"],
+          ["\u5F53\u7136", "d\u0101ngr\xE1n"],
+          ["\u53EF\u4EE5", "k\u011By\u01D0"],
+          ["\u6CA1\u95EE\u9898", "m\xE9i w\xE8nt\xED"],
+          ["\u804A\u5929", "li\xE1oti\u0101n"],
+          ["\u53D1\u751F", "f\u0101sh\u0113ng"],
+          ["\u4E00\u4EF6", "y\u012B ji\xE0n"],
+          ["\u65E5\u5E38", "r\xECch\xE1ng"],
+          ["\u5730\u70B9", "d\xECdi\u01CEn"],
+          ["\u5177\u4F53", "j\xF9t\u01D0"],
+          ["\u76F8\u5173", "xi\u0101nggu\u0101n"],
+          ["\u8BFE\u7A0B", "k\xE8ch\xE9ng"],
+          ["\u65F6\u957F", "sh\xEDch\xE1ng"],
+          ["\u5206\u949F", "f\u0113nzh\u014Dng"],
+          ["\u8BF4\u660E", "shu\u014Dm\xEDng"],
+          ["\u5982\u679C", "r\xFAgu\u01D2"],
+          ["\u4E0D\u8FC7", "b\xF9gu\xF2"],
+          ["\u8FD8\u662F", "h\xE1ishi"],
+          ["\u6216\u8005", "hu\xF2zh\u011B"],
+          ["\u56E0\u4E3A", "y\u012Bnw\xE8i"],
+          ["\u6240\u4EE5", "su\u01D2y\u01D0"],
+          ["\u867D\u7136", "su\u012Br\xE1n"],
+          ["\u4F46\u662F", "d\xE0nsh\xEC"],
+          ["\u800C\u4E14", "\xE9rqi\u011B"],
+          ["\u5DF2\u7ECF", "y\u01D0j\u012Bng"],
+          ["\u9AD8\u5174", "g\u0101ox\xECng"],
+          ["\u5FEB\u4E50", "ku\xE0il\xE8"],
+          ["\u9EC4\u8272", "hu\xE1ngs\xE8"],
+          ["\u6E29\u6696", "w\u0113nnu\u01CEn"],
+          ["\u5730\u7403", "d\xECqi\xFA"],
+          ["\u731C\u8C1C", "c\u0101im\xED"],
+          ["\u9020\u53E5", "z\xE0oj\xF9"],
+          ["\u9010\u9898", "zh\xFAt\xED"],
+          ["\u9700\u8981", "x\u016By\xE0o"],
+          ["\u60F3\u8981", "xi\u01CEngy\xE0o"],
+          ["\u51C6\u5907\u597D\u4E86", "zh\u01D4nb\xE8i h\u01CEo le"],
+          ["\u5403\u8FC7\u4E86", "ch\u012B gu\xF2 le"],
+          ["\u5403\u4E86", "ch\u012B le"],
+          ["\u997F\u4E86", "\xE8 le"]
+        ];
+        var PINYIN_CHARS = {
+          "\u4F60": "n\u01D0",
+          "\u60A8": "n\xEDn",
+          "\u6211": "w\u01D2",
+          "\u4ED6": "t\u0101",
+          "\u5979": "t\u0101",
+          "\u5B83": "t\u0101",
+          "\u4EEC": "men",
+          "\u597D": "h\u01CEo",
+          "\u5F88": "h\u011Bn",
+          "\u633A": "t\u01D0ng",
+          "\u86EE": "m\xE1n",
+          "\u592A": "t\xE0i",
+          "\u6700": "zu\xEC",
+          "\u66F4": "g\xE8ng",
+          "\u771F": "zh\u0113n",
+          "\u65E9": "z\u01CEo",
+          "\u4E0A": "sh\xE0ng",
+          "\u4E0B": "xi\xE0",
+          "\u5348": "w\u01D4",
+          "\u665A": "w\u01CEn",
+          "\u5B89": "\u0101n",
+          "\u55E8": "h\u0101i",
+          "\u54C8": "h\u0101",
+          "\u55BD": "l\xF3u",
+          "\u5403": "ch\u012B",
+          "\u4E86": "le",
+          "\u5417": "ma",
+          "\u5462": "ne",
+          "\u5427": "ba",
+          "\u554A": "a",
+          "\u7684": "de",
+          "\u5730": "de",
+          "\u5F97": "de",
+          "\u4E00": "y\u012B",
+          "\u4E8C": "\xE8r",
+          "\u4E09": "s\u0101n",
+          "\u56DB": "s\xEC",
+          "\u4E94": "w\u01D4",
+          "\u516D": "li\xF9",
+          "\u4E03": "q\u012B",
+          "\u516B": "b\u0101",
+          "\u4E5D": "ji\u01D4",
+          "\u5341": "sh\xED",
+          "\u767E": "b\u01CEi",
+          "\u5343": "qi\u0101n",
+          "\u4E07": "w\xE0n",
+          "\u96F6": "l\xEDng",
+          "\u4E24": "li\u01CEng",
+          "\u7B2C": "d\xEC",
+          "\u4E2A": "g\xE8",
+          "\u4F4D": "w\xE8i",
+          "\u4EF6": "ji\xE0n",
+          "\u987F": "d\xF9n",
+          "\u6761": "ti\xE1o",
+          "\u5F20": "zh\u0101ng",
+          "\u672C": "b\u011Bn",
+          "\u6B21": "c\xEC",
+          "\u9875": "y\xE8",
+          "\u9898": "t\xED",
+          "\u5206": "f\u0113n",
+          "\u949F": "zh\u014Dng",
+          "\u5E74": "ni\xE1n",
+          "\u6708": "yu\xE8",
+          "\u65E5": "r\xEC",
+          "\u5929": "ti\u0101n",
+          "\u4ECA": "j\u012Bn",
+          "\u660E": "m\xEDng",
+          "\u6628": "zu\xF3",
+          "\u6BCF": "m\u011Bi",
+          "\u8FC7": "gu\xF2",
+          "\u8FD1": "j\xECn",
+          "\u600E": "z\u011Bn",
+          "\u4E48": "me",
+          "\u6837": "y\xE0ng",
+          "\u662F": "sh\xEC",
+          "\u4E0D": "b\xF9",
+          "\u6CA1": "m\xE9i",
+          "\u6709": "y\u01D2u",
+          "\u5728": "z\xE0i",
+          "\u548C": "h\xE9",
+          "\u4E0E": "y\u01D4",
+          "\u8DDF": "g\u0113n",
+          "\u6216": "hu\xF2",
+          "\u5E76": "b\xECng",
+          "\u4E14": "qi\u011B",
+          "\u4F46": "d\xE0n",
+          "\u5982": "r\xFA",
+          "\u679C": "gu\u01D2",
+          "\u56E0": "y\u012Bn",
+          "\u4E3A": "w\xE8i",
+          "\u6240": "su\u01D2",
+          "\u4EE5": "y\u01D0",
+          "\u8FD9": "zh\xE8",
+          "\u90A3": "n\xE0",
+          "\u54EA": "n\u01CE",
+          "\u8C01": "sh\xE9i",
+          "\u4EC0": "sh\xE9n",
+          "\u51E0": "j\u01D0",
+          "\u591A": "du\u014D",
+          "\u5C11": "sh\u01CEo",
+          "\u5927": "d\xE0",
+          "\u5C0F": "xi\u01CEo",
+          "\u957F": "ch\xE1ng",
+          "\u77ED": "du\u01CEn",
+          "\u9AD8": "g\u0101o",
+          "\u5174": "x\xECng",
+          "\u65B0": "x\u012Bn",
+          "\u65E7": "ji\xF9",
+          "\u8001": "l\u01CEo",
+          "\u5E08": "sh\u012B",
+          "\u5B66": "xu\xE9",
+          "\u751F": "sh\u0113ng",
+          "\u6821": "xi\xE0o",
+          "\u8BFE": "k\xE8",
+          "\u7A0B": "ch\xE9ng",
+          "\u4E66": "sh\u016B",
+          "\u5305": "b\u0101o",
+          "\u7B14": "b\u01D0",
+          "\u56FE": "t\xFA",
+          "\u9986": "gu\u01CEn",
+          "\u8BB0": "j\xEC",
+          "\u8BED": "y\u01D4",
+          "\u6587": "w\xE9n",
+          "\u5B57": "z\xEC",
+          "\u8BCD": "c\xED",
+          "\u53E5": "j\xF9",
+          "\u8BDD": "hu\xE0",
+          "\u8BF4": "shu\u014D",
+          "\u8BB2": "ji\u01CEng",
+          "\u804A": "li\xE1o",
+          "\u95EE": "w\xE8n",
+          "\u7B54": "d\xE1",
+          "\u542C": "t\u012Bng",
+          "\u770B": "k\xE0n",
+          "\u8BFB": "d\xFA",
+          "\u5199": "xi\u011B",
+          "\u753B": "hu\xE0",
+          "\u505A": "zu\xF2",
+          "\u60F3": "xi\u01CEng",
+          "\u8981": "y\xE0o",
+          "\u4F1A": "hu\xEC",
+          "\u80FD": "n\xE9ng",
+          "\u53EF": "k\u011B",
+          "\u53BB": "q\xF9",
+          "\u6765": "l\xE1i",
+          "\u56DE": "hu\xED",
+          "\u5230": "d\xE0o",
+          "\u51FA": "ch\u016B",
+          "\u8FDB": "j\xECn",
+          "\u5750": "zu\xF2",
+          "\u8D70": "z\u01D2u",
+          "\u8DD1": "p\u01CEo",
+          "\u8C22": "xi\xE8",
+          "\u5BA2": "k\xE8",
+          "\u6C14": "q\xEC",
+          "\u5BF9": "du\xEC",
+          "\u8D77": "q\u01D0",
+          "\u5173": "gu\u0101n",
+          "\u7CFB": "x\xEC",
+          "\u6B22": "hu\u0101n",
+          "\u8FCE": "y\xEDng",
+          "\u4E50": "l\xE8",
+          "\u610F": "y\xEC",
+          "\u7231": "\xE0i",
+          "\u559C": "x\u01D0",
+          "\u9519": "cu\xF2",
+          "\u5207": "qi\xE8",
+          "\u90FD": "d\u014Du",
+          "\u4E5F": "y\u011B",
+          "\u8FD8": "h\xE1i",
+          "\u5C31": "ji\xF9",
+          "\u518D": "z\xE0i",
+          "\u89C1": "ji\xE0n",
+          "\u4E2D": "zh\u014Dng",
+          "\u56FD": "gu\xF3",
+          "\u6CD5": "f\u01CE",
+          "\u82F1": "y\u012Bng",
+          "\u897F": "x\u012B",
+          "\u73ED": "b\u0101n",
+          "\u7259": "y\xE1",
+          "\u9A6C": "m\u01CE",
+          "\u8FBE": "d\xE1",
+          "\u52A0": "ji\u0101",
+          "\u65AF": "s\u012B",
+          "\u6C49": "h\xE0n",
+          "\u62FC": "p\u012Bn",
+          "\u97F3": "y\u012Bn",
+          "\u996D": "f\xE0n",
+          "\u83DC": "c\xE0i",
+          "\u8089": "r\xF2u",
+          "\u9C7C": "y\xFA",
+          "\u9E21": "j\u012B",
+          "\u86CB": "d\xE0n",
+          "\u5976": "n\u01CEi",
+          "\u8336": "ch\xE1",
+          "\u6C34": "shu\u01D0",
+          "\u6C64": "t\u0101ng",
+          "\u9762": "mi\xE0n",
+          "\u7C73": "m\u01D0",
+          "\u8349": "c\u01CEo",
+          "\u8393": "m\xE9i",
+          "\u8292": "m\xE1ng",
+          "\u82F9": "p\xEDng",
+          "\u9999": "xi\u0101ng",
+          "\u8549": "ji\u0101o",
+          "\u80E1": "h\xFA",
+          "\u841D": "lu\xF3",
+          "\u535C": "bo",
+          "\u997F": "\xE8",
+          "\u6E34": "k\u011B",
+          "\u559D": "h\u0113",
+          "\u9971": "b\u01CEo",
+          "\u751C": "ti\xE1n",
+          "\u9178": "su\u0101n",
+          "\u8FA3": "l\xE0",
+          "\u54B8": "xi\xE1n",
+          "\u6DE1": "d\xE0n",
+          "\u53A8": "ch\xFA",
+          "\u623F": "f\xE1ng",
+          "\u98DF": "sh\xED",
+          "\u5473": "w\xE8i",
+          "\u9053": "d\xE0o",
+          "\u8272": "s\xE8",
+          "\u989C": "y\xE1n",
+          "\u7EA2": "h\xF3ng",
+          "\u9EC4": "hu\xE1ng",
+          "\u84DD": "l\xE1n",
+          "\u7EFF": "l\u01DC",
+          "\u767D": "b\xE1i",
+          "\u9ED1": "h\u0113i",
+          "\u98CE": "f\u0113ng",
+          "\u4E91": "y\xFAn",
+          "\u96E8": "y\u01D4",
+          "\u96EA": "xu\u011B",
+          "\u6674": "q\xEDng",
+          "\u9634": "y\u012Bn",
+          "\u51B7": "l\u011Bng",
+          "\u70ED": "r\xE8",
+          "\u6696": "nu\u01CEn",
+          "\u51C9": "li\xE1ng",
+          "\u723D": "shu\u01CEng",
+          "\u9633": "y\xE1ng",
+          "\u5149": "gu\u0101ng",
+          "\u7A7A": "k\u014Dng",
+          "\u5BB6": "ji\u0101",
+          "\u4EBA": "r\xE9n",
+          "\u7238": "b\xE0",
+          "\u5988": "m\u0101",
+          "\u54E5": "g\u0113",
+          "\u59D0": "ji\u011B",
+          "\u5F1F": "d\xEC",
+          "\u59B9": "m\xE8i",
+          "\u670B": "p\xE9ng",
+          "\u53CB": "y\u01D2u",
+          "\u60C5": "q\xEDng",
+          "\u5FC3": "x\u012Bn",
+          "\u611F": "g\u01CEn",
+          "\u53D7": "sh\xF2u",
+          "\u5F00": "k\u0101i",
+          "\u96BE": "n\xE1n",
+          "\u60B2": "b\u0113i",
+          "\u4F24": "sh\u0101ng",
+          "\u5E73": "p\xEDng",
+          "\u9759": "j\xECng",
+          "\u7D2F": "l\xE8i",
+          "\u6B4C": "g\u0113",
+          "\u5531": "ch\xE0ng",
+          "\u821E": "w\u01D4",
+          "\u8DF3": "ti\xE0o",
+          "\u73A9": "w\xE1n",
+          "\u6E38": "y\xF3u",
+          "\u620F": "x\xEC",
+          "\u52A8": "d\xF2ng",
+          "\u8FD0": "y\xF9n",
+          "\u7403": "qi\xFA",
+          "\u732B": "m\u0101o",
+          "\u72D7": "g\u01D2u",
+          "\u718A": "xi\xF3ng",
+          "\u9E2D": "y\u0101",
+          "\u9E1F": "ni\u01CEo",
+          "\u7EE7": "j\xEC",
+          "\u7EED": "x\xF9",
+          "\u63A2": "t\xE0n",
+          "\u7D22": "su\u01D2",
+          "\u51C6": "zh\u01D4n",
+          "\u5907": "b\xE8i",
+          "\u53D1": "f\u0101",
+          "\u4E8B": "sh\xEC",
+          "\u6545": "g\xF9",
+          "\u731C": "c\u0101i",
+          "\u8C1C": "m\xED",
+          "\u6D4B": "c\xE8",
+          "\u9A8C": "y\xE0n",
+          "\u9009": "xu\u01CEn",
+          "\u62E9": "z\xE9",
+          "\u7B80": "ji\u01CEn",
+          "\u5355": "d\u0101n",
+          "\u6613": "y\xEC",
+          "\u5E2E": "b\u0101ng",
+          "\u52A9": "zh\xF9",
+          "\u8BA4": "r\xE8n",
+          "\u8BC6": "shi",
+          "\u77E5": "zh\u012B",
+          "\u61C2": "d\u01D2ng",
+          "\u4F4F": "zh\xF9",
+          "\u5FD8": "w\xE0ng",
+          "\u7ED9": "g\u011Bi",
+          "\u8BA9": "r\xE0ng",
+          "\u628A": "b\u01CE",
+          "\u88AB": "b\xE8i",
+          "\u4ECE": "c\xF3ng",
+          "\u5411": "xi\xE0ng",
+          "\u5F80": "w\u01CEng",
+          "\u81EA": "z\xEC",
+          "\u5DF1": "j\u01D0",
+          "\u50CF": "xi\xE0ng",
+          "\u8C61": "xi\xE0ng",
+          "\u540D": "m\xEDng",
+          "\u53EB": "ji\xE0o",
+          "\u516C": "g\u014Dng",
+          "\u4E3B": "zh\u01D4",
+          "\u5973": "n\u01DA",
+          "\u5B69": "h\xE1i",
+          "\u7537": "n\xE1n",
+          "\u6A61": "xi\xE0ng",
+          "\u76AE": "p\xED",
+          "\u64E6": "c\u0101",
+          "\u94C5": "qi\u0101n",
+          "\u6570": "sh\xF9",
+          "\u51CF": "ji\u01CEn",
+          "\u4E58": "ch\xE9ng",
+          "\u9664": "ch\xFA",
+          "\u7B49": "d\u011Bng",
+          "\u4E8E": "y\xFA",
+          "\u4F55": "h\xE9",
+          "\u7EBF": "xi\xE0n",
+          "\u70B9": "di\u01CEn",
+          "\u5168": "qu\xE1n",
+          "\u90E8": "b\xF9",
+          "\u603B": "z\u01D2ng",
+          "\u7ED3": "ji\xE9",
+          "\u6458": "zh\u0101i",
+          "\u5E38": "ch\xE1ng",
+          "\u7528": "y\xF2ng",
+          "\u5B9E": "sh\xED",
+          "\u5177": "j\xF9",
+          "\u4F53": "t\u01D0",
+          "\u65B9": "f\u0101ng",
+          "\u65F6": "sh\xED",
+          "\u95F4": "ji\u0101n",
+          "\u5019": "hou",
+          "\u542B": "h\xE1n",
+          "\u5747": "j\u016Bn",
+          "\u8861": "h\xE9ng",
+          "\u996E": "y\u01D0n",
+          "\u8C37": "g\u01D4",
+          "\u7269": "w\xF9",
+          "\u852C": "sh\u016B",
+          "\u8D28": "zh\xEC",
+          "\u5F71": "y\u01D0ng",
+          "\u54CD": "xi\u01CEng",
+          "\u8BA1": "j\xEC",
+          "\u5212": "hu\xE0",
+          "\u5916": "w\xE0i",
+          "\u89C2": "gu\u0101n",
+          "\u5BDF": "ch\xE1",
+          "\u4EAB": "xi\u01CEng",
+          "\u5EA6": "d\xF9",
+          "\u8C08": "t\xE1n",
+          "\u8BBA": "l\xF9n",
+          "\u5EAD": "t\xEDng",
+          "\u4EB2": "q\u012Bn",
+          "\u5C5E": "sh\u01D4",
+          "\u6D3B": "hu\xF3",
+          "\u4E1A": "y\xE8",
+          "\u4F59": "y\xFA",
+          "\u5E26": "d\xE0i",
+          "\u73B0": "xi\xE0n",
+          "\u7ED8": "hu\xEC",
+          "\u4ECB": "ji\xE8",
+          "\u7ECD": "sh\xE0o",
+          "\u673A": "j\u012B",
+          "\u95F2": "xi\xE1n",
+          "\u521B": "chu\xE0ng",
+          "\u9020": "z\xE0o",
+          "\u6027": "x\xECng",
+          "\u8DA3": "q\xF9",
+          "\u544A": "g\xE0o",
+          "\u8BC9": "s\xF9",
+          "\u539F": "yu\xE1n",
+          "\u6162": "m\xE0n",
+          "\u7EEA": "x\xF9",
+          "\u5C42": "c\xE9ng",
+          "\u5947": "q\xED",
+          "\u8C6A": "h\xE1o",
+          "\u62C5": "d\u0101n",
+          "\u653E": "f\xE0ng",
+          "\u7B26": "f\xFA",
+          "\u5408": "h\xE9",
+          "\u5C55": "zh\u01CEn",
+          "\u89E3": "ji\u011B",
+          "\u4EA4": "ji\u0101o",
+          "\u6D41": "li\xFA",
+          "\u63D0": "t\xED",
+          "\u7EC6": "x\xEC",
+          "\u8282": "ji\xE9",
+          "\u786E": "qu\xE8",
+          "\u53F0": "t\xE1i",
+          "\u8BBE": "sh\xE8",
+          "\u4FDD": "b\u01CEo",
+          "\u5B58": "c\xFAn",
+          "\u504F": "pi\u0101n",
+          "\u76EE": "m\xF9",
+          "\u524D": "qi\xE1n",
+          "\u5386": "l\xEC",
+          "\u53F2": "sh\u01D0",
+          "\u5F55": "l\xF9",
+          "\u6D88": "xi\u0101o",
+          "\u606F": "x\u012B",
+          "\u53EA": "zh\u01D0",
+          "\u4E9B": "xi\u0113",
+          "\u53CD": "f\u01CEn",
+          "\u4E49": "y\xEC",
+          "\u5143": "yu\xE1n",
+          "\u5B9A": "d\xECng",
+          "\u51A0": "gu\u0101n",
+          "\u535A": "b\xF3",
+          "\u820D": "sh\u011B",
+          "\u6280": "j\xEC",
+          "\u89C9": "ju\xE9",
+          "\u6177": "k\u0101ng",
+          "\u6168": "k\u01CEi",
+          "\u9010": "zh\xFA",
+          "\u575A": "ji\u0101n",
+          "\u6301": "ch\xED",
+          "\u56F0": "k\xF9n",
+          "\u4ECD": "r\xE9ng",
+          "\u7136": "r\xE1n",
+          "\u52AA": "n\u01D4",
+          "\u529B": "l\xEC",
+          "\u6B65": "b\xF9",
+          "\u9AA4": "zh\xF2u",
+          "\u91CA": "sh\xEC",
+          "\u4E3E": "j\u01D4",
+          "\u4F8B": "l\xEC",
+          "\u6E29": "w\u0113n",
+          "\u6302": "gu\xE0",
+          "\u5448": "ch\xE9ng",
+          "\u521A": "g\u0101ng",
+          "\u624D": "c\xE1i",
+          "\u5DF2": "y\u01D0",
+          "\u7ECF": "j\u012Bng",
+          "\u4E4B": "zh\u012B",
+          "\u4E92": "h\xF9",
+          "\u76F8": "xi\u0101ng",
+          "\u5F53": "d\u0101ng",
+          "\u5F85": "d\xE0i",
+          "\u513F": "r",
+          "\u7740": "zhe",
+          "\u6B63": "zh\xE8ng",
+          "\u522B": "bi\xE9",
+          "\u8BF7": "q\u01D0ng",
+          "\u8BD5": "sh\xEC",
+          "\u79CD": "zh\u01D2ng",
+          "\u6781": "j\xED",
+          "\u591F": "g\xF2u",
+          "\u975E": "f\u0113i",
+          "\u6574": "zh\u011Bng",
+          "\u53CC": "shu\u0101ng",
+          "\u5757": "ku\xE0i",
+          "\u7247": "pi\xE0n",
+          "\u676F": "b\u0113i",
+          "\u7897": "w\u01CEn",
+          "\u76D8": "p\xE1n",
+          "\u95E8": "m\xE9n",
+          "\u91CC": "l\u01D0",
+          "\u8FB9": "bi\u0101n",
+          "\u65C1": "p\xE1ng",
+          "\u540E": "h\xF2u",
+          "\u5DE6": "zu\u01D2",
+          "\u53F3": "y\xF2u",
+          "\u4E1C": "d\u014Dng",
+          "\u5357": "n\xE1n",
+          "\u5317": "b\u011Bi",
+          "\u5C71": "sh\u0101n",
+          "\u6CB3": "h\xE9",
+          "\u6D77": "h\u01CEi",
+          "\u82B1": "hu\u0101",
+          "\u6811": "sh\xF9",
+          "\u6728": "m\xF9",
+          "\u661F": "x\u012Bng",
+          "\u4EAE": "li\xE0ng",
+          "\u706F": "d\u0113ng",
+          "\u8DEF": "l\xF9",
+          "\u8F66": "ch\u0113",
+          "\u8239": "chu\xE1n",
+          "\u98DE": "f\u0113i",
+          "\u624B": "sh\u01D2u",
+          "\u811A": "ji\u01CEo",
+          "\u5934": "t\xF3u",
+          "\u773C": "y\u01CEn",
+          "\u8033": "\u011Br",
+          "\u53E3": "k\u01D2u",
+          "\u9F3B": "b\xED",
+          "\u5634": "zu\u01D0",
+          "\u8138": "li\u01CEn",
+          "\u8EAB": "sh\u0113n",
+          "\u8863": "y\u012B",
+          "\u670D": "fu",
+          "\u978B": "xi\xE9",
+          "\u5E3D": "m\xE0o",
+          "\u684C": "zhu\u014D",
+          "\u6905": "y\u01D0",
+          "\u5E8A": "chu\xE1ng",
+          "\u7A97": "chu\u0101ng",
+          "\u7EB8": "zh\u01D0",
+          "\u58F0": "sh\u0113ng",
+          "\u7535": "di\xE0n",
+          "\u8111": "n\u01CEo",
+          "\u7F51": "w\u01CEng",
+          "\u5361": "k\u01CE",
+          "\u53F7": "h\xE0o",
+          "\u7801": "m\u01CE",
+          "\u5C81": "su\xEC",
+          "\u523B": "k\xE8",
+          "\u79D2": "mi\u01CEo",
+          "\u5468": "zh\u014Du",
+          "\u671F": "q\u012B",
+          "\u6625": "ch\u016Bn",
+          "\u590F": "xi\xE0",
+          "\u79CB": "qi\u016B",
+          "\u51AC": "d\u014Dng",
+          "\u5047": "ji\xE0",
+          "\u7B11": "xi\xE0o",
+          "\u54ED": "k\u016B",
+          "\u7761": "shu\xEC",
+          "\u9192": "x\u01D0ng",
+          "\u7AD9": "zh\xE0n",
+          "\u6CF3": "y\u01D2ng",
+          "\u62FF": "n\xE1",
+          "\u9001": "s\xF2ng",
+          "\u4E70": "m\u01CEi",
+          "\u5356": "m\xE0i",
+          "\u627E": "zh\u01CEo",
+          "\u671B": "w\xE0ng",
+          "\u95FB": "w\xE9n",
+          "\u5C1D": "ch\xE1ng",
+          "\u6478": "m\u014D",
+          "\u6D17": "x\u01D0",
+          "\u7A7F": "chu\u0101n",
+          "\u6234": "d\xE0i",
+          "\u6559": "ji\u0101o",
+          "\u4E60": "x\xED",
+          "\u7EC3": "li\xE0n",
+          "\u590D": "f\xF9",
+          "\u8003": "k\u01CEo",
+          "\u6210": "ch\xE9ng",
+          "\u529F": "g\u014Dng",
+          "\u68D2": "b\xE0ng",
+          "\u8D5E": "z\xE0n",
+          "\u5F3A": "qi\xE1ng",
+          "\u7F8E": "m\u011Bi",
+          "\u6F02": "pi\xE0o",
+          "\u4E7E": "g\u0101n",
+          "\u51C0": "j\xECng",
+          "\u5E72": "g\u0101n",
+          "\u5FEB": "ku\xE0i",
+          "\u5FD9": "m\xE1ng",
+          "\u8F7B": "q\u012Bng",
+          "\u677E": "s\u014Dng",
+          "\u5BB9": "r\xF3ng",
+          "\u91CD": "zh\xF2ng",
+          "\u4E45": "ji\u01D4",
+          "\u601D": "s\u012B",
+          "\u666E": "p\u01D4",
+          "\u901A": "t\u014Dng",
+          "\u5316": "hu\xE0",
+          "\u6C47": "hu\xEC",
+          "\u6750": "c\xE1i",
+          "\u9002": "sh\xEC",
+          "\u9605": "yu\xE8",
+          "\u53CA": "j\xED",
+          "\u5B50": "z\u01D0",
+          "\u4F5C": "zu\xF2",
+          "\u9047": "y\xF9",
+          "\u725B": "ni\xFA",
+          "\u540C": "t\xF3ng",
+          "\u8005": "zh\u011B",
+          "\u867D": "su\u012B",
+          "\u800C": "\xE9r",
+          "\u9700": "x\u016B",
+          "\u65E2": "j\xEC",
+          "\u62EC": "ku\xF2",
+          "\u53C8": "y\xF2u",
+          "\u62DC": "b\xE0i",
+          "\u5566": "la",
+          "\u968F": "su\xED",
+          "\u9879": "xi\xE0ng",
+          "\u7FFB": "f\u0101n",
+          "\u8BD1": "y\xEC",
+          "\u5185": "n\xE8i",
+          "\u8BE6": "xi\xE1ng",
+          "\u6D89": "sh\xE8",
+          "\u6839": "g\u0113n",
+          "\u636E": "j\xF9"
+        };
+        var SORTED_PINYIN_PHRASES = PINYIN_PHRASES.slice().sort((a, b) => b[0].length - a[0].length);
+        var PHRASE_MAP = new Map(PINYIN_PHRASES);
+        function containsChinese(text) {
+          return /[\u4e00-\u9fff]/.test(String(text || ""));
+        }
+        function stripPinyinForSpeech(text) {
+          return String(text || "").replace(/\n?\s*Pinyin\s*:\s*[^\n]*/gi, "").trim();
+        }
+        function segmentChineseRun(run) {
+          const result = [];
+          let i = 0;
+          while (i < run.length) {
+            let matched = false;
+            for (let len = Math.min(8, run.length - i); len >= 2; len--) {
+              const sub = run.slice(i, i + len);
+              const py = PHRASE_MAP.get(sub);
+              if (py) {
+                result.push({ text: sub, pinyin: py });
+                i += len;
+                matched = true;
+                break;
+              }
+            }
+            if (!matched) {
+              const ch = run[i];
+              result.push({ text: ch, pinyin: PINYIN_CHARS[ch] || ch });
+              i += 1;
+            }
+          }
+          return result;
+        }
+        function hanziToPinyin(input) {
+          const clean = stripPinyinForSpeech(input);
+          if (!clean) return "";
+          let out = "";
+          let i = 0;
+          const pushToken = (tok) => {
+            if (!tok) return;
+            if (out && !/[\s(\["'“‘\-/]$/.test(out)) {
+              out += " ";
+            }
+            out += tok;
+          };
+          while (i < clean.length) {
+            const ch = clean[i];
+            if (/[\u4e00-\u9fff]/.test(ch)) {
+              let phraseMatched = false;
+              for (let k = 0; k < SORTED_PINYIN_PHRASES.length; k++) {
+                const [hz, py] = SORTED_PINYIN_PHRASES[k];
+                if (clean.startsWith(hz, i)) {
+                  pushToken(py);
+                  i += hz.length;
+                  phraseMatched = true;
+                  break;
+                }
+              }
+              if (!phraseMatched) {
+                const py = PINYIN_CHARS[ch] || ch;
+                pushToken(py);
+                i += 1;
+              }
+              continue;
+            }
+            if (ch === "\uFF0C" || ch === "\u3001") {
+              out += ", ";
+              i += 1;
+            } else if (ch === "\u3002") {
+              out += ". ";
+              i += 1;
+            } else if (ch === "\uFF1F") {
+              out += "? ";
+              i += 1;
+            } else if (ch === "\uFF01") {
+              out += "! ";
+              i += 1;
+            } else if (ch === "\uFF1A") {
+              out += ": ";
+              i += 1;
+            } else if (ch === "\uFF1B") {
+              out += "; ";
+              i += 1;
+            } else if (ch === "\u201C" || ch === "\u201D") {
+              out += '"';
+              i += 1;
+            } else if (ch === "\uFF08") {
+              pushToken("(");
+              i += 1;
+            } else if (ch === "\uFF09") {
+              out += ")";
+              i += 1;
+            } else if (/[A-Za-z0-9À-ÖØ-öø-ÿ]/.test(ch)) {
+              let j = i;
+              while (j < clean.length && /[A-Za-z0-9À-ÖØ-öø-ÿ'’\-]/.test(clean[j])) j++;
+              pushToken(clean.slice(i, j));
+              i = j;
+            } else if (ch === "\n") {
+              out = out.trimEnd() + "\n";
+              i += 1;
+            } else if (/\s/.test(ch)) {
+              if (out && !/\s$/.test(out)) out += " ";
+              i += 1;
+            } else {
+              out += ch;
+              i += 1;
+            }
+          }
+          return out.replace(/\s+([,.!?;:)\]])/g, "$1").replace(/([,.!?;:])([^\s\n"')\]])/g, "$1 $2").replace(/([(\[])\s+/g, "$1").replace(/[ ]{2,}/g, " ").replace(/(^|[.!?]\s+|\n)([a-zà-öø-ÿāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])/g, (_, p, c) => p + c.toUpperCase()).trim();
+        }
+        function formatChineseReplyForDisplay(text) {
+          const spokenText = stripPinyinForSpeech(text);
+          if (!containsChinese(spokenText)) {
+            return { text: spokenText, spokenText, pinyin: "" };
+          }
+          const pinyin = hanziToPinyin(spokenText);
+          return {
+            text: pinyin ? `${spokenText}
+      Pinyin : ${pinyin}` : spokenText,
+            spokenText,
+            pinyin
+          };
+        }
+        function formatLeaSubtitle(lang, message) {
+          const labels = {
+            fr: "L\xE9a vous r\xE9pond en fran\xE7ais \xB7 Sous-titre en direct",
+            en: "L\xE9a is replying in English \xB7 Live subtitle",
+            es: "L\xE9a responde en espa\xF1ol \xB7 Subt\xEDtulo en directo",
+            zh: "L\xE9a \u6B63\u5728\u7528\u4E2D\u6587\u56DE\u7B54 \xB7 Sous-titre Pinyin",
+            mg: "Mamaly amin'ny teny malagasy i L\xE9a \xB7 Dikanteny hita eo"
+          };
+          const spokenOnly = stripPinyinForSpeech(message).replace(/\s+/g, " ").trim();
+          const hasZh = lang === "zh" || containsChinese(spokenOnly);
+          if (hasZh && containsChinese(spokenOnly)) {
+            const pinyin = hanziToPinyin(spokenOnly).replace(/\s+/g, " ").trim();
+            const zhShort = spokenOnly.slice(0, 90);
+            const pyShort = pinyin.slice(0, 170);
+            return {
+              text: `${labels.zh} \u2014 ${zhShort}${pyShort ? ` | Pinyin: ${pyShort}` : ""}`,
+              htmlLang: LANG_CFG.zh.htmlLang
+            };
+          }
+          return {
+            text: (labels[lang] || labels.fr) + (spokenOnly ? " \u2014 " + spokenOnly.slice(0, 180) : ""),
+            htmlLang: LANG_CFG[lang]?.htmlLang || "fr"
+          };
+        }
+        function normalizeStr(s) {
+          return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’`\-¿¡?？!！.,，。、:;：；()（）"“”«»]/g, " ").replace(/[^\p{L}\p{N}\s\u4e00-\u9fff]/gu, " ").replace(/\s+/g, " ").trim();
+        }
+        function estimateTokens(txt) {
+          const c = String(txt || "").trim();
+          if (!c) return 0;
+          const cjkCount = (c.match(/[\u4e00-\u9fff]/g) || []).length;
+          const wordCount = c.replace(/[\u4e00-\u9fff]/g, " ").trim().split(/\s+/).filter(Boolean).length;
+          return Math.max(1, Math.ceil(wordCount * 1.35 + cjkCount * 0.8));
+        }
+        var LEXICON = {
+          "l'": { fr: "l' (article d\xE9fini \xE9lid\xE9 devant voyelle : l'\xE9cole)", en: "the (elided before vowel)", es: "el / la (antes de vocal)", zh: "\u8FD9 / \u90A3 (\u5143\u97F3\u524D\u5B9A\u51A0\u8BCD l')", mg: "ny (alohan'ny zanapeo)" },
+          le: { fr: "le (article d\xE9fini masculin singulier)", en: "the (masculine)", es: "el", zh: "\u8FD9 / \u90A3\u4E2A", mg: "ny (lahy tokana)" },
+          la: { fr: "la (article d\xE9fini f\xE9minin singulier)", en: "the (feminine)", es: "la", zh: "\u8FD9 / \u90A3\u4E2A", mg: "ny (vavy tokana)" },
+          les: { fr: "les (article d\xE9fini pluriel)", en: "the (plural)", es: "los / las", zh: "\u8FD9\u4E9B / \u90A3\u4E9B", mg: "ny (maro)" },
+          bonjour: { fr: "Bonjour / Salut", en: "Hello / Hi", es: "Hola / Buenos d\xEDas", zh: "\u4F60\u597D (N\u01D0 h\u01CEo)", mg: "Salama / Manao ahoana" },
+          salut: { fr: "Salut / Coucou", en: "Hi / Hey", es: "Hola / Buenas", zh: "\u55E8 / \u4F60\u597D (H\u0101i / N\u01D0 h\u01CEo)", mg: "Salama / Akory" },
+          bonsoir: { fr: "Bonsoir", en: "Good evening", es: "Buenas noches", zh: "\u665A\u4E0A\u597D (W\u01CEnshang h\u01CEo)", mg: "Manao ahoana ny hariva" },
+          "good morning": { fr: "bonjour (le matin)", en: "good morning", es: "buenos d\xEDas", zh: "\u65E9\u4E0A\u597D (Z\u01CEoshang h\u01CEo)", mg: "manao ahoana (maraina)" },
+          "good afternoon": { fr: "bonjour (l'apr\xE8s-midi)", en: "good afternoon", es: "buenas tardes", zh: "\u4E0B\u5348\u597D (Xi\xE0w\u01D4 h\u01CEo)", mg: "manao ahoana (tolakandro)" },
+          "good evening": { fr: "bonsoir", en: "good evening", es: "buenas noches", zh: "\u665A\u4E0A\u597D (W\u01CEnshang h\u01CEo)", mg: "manao ahoana ny hariva" },
+          "good bye": { fr: "au revoir", en: "goodbye", es: "adi\xF3s", zh: "\u518D\u89C1 (Z\xE0iji\xE0n)", mg: "veloma" },
+          "au revoir": { fr: "au revoir", en: "goodbye", es: "adi\xF3s / hasta luego", zh: "\u518D\u89C1 (Z\xE0iji\xE0n)", mg: "veloma" },
+          "ca va bien": { fr: "\xC7a va bien / Tr\xE8s bien, merci", en: "I'm good / Very well, thank you", es: "Estoy bien / Muy bien, gracias", zh: "\u6211\u5F88\u597D / \u633A\u597D\u7684 (W\u01D2 h\u011Bn h\u01CEo)", mg: "Tsara fa misaotra / Salama tsara" },
+          "comment ca va": { fr: "Comment \xE7a va ?", en: "How are you?", es: "\xBFQu\xE9 tal? / \xBFC\xF3mo est\xE1s?", zh: "\u6700\u8FD1\u600E\u4E48\u6837\uFF1F (Zu\xECj\xECn z\u011Bnmey\xE0ng?)", mg: "Manao ahoana? / Tsara va?" },
+          "pura vida": { fr: "Tout va super bien ! (expression chaleureuse du Costa Rica)", en: "Everything is great! (Costa Rican expression)", es: "\xA1Pura vida! (todo va super bien)", zh: "\u4E00\u5207\u90FD\u597D\uFF0C\u592A\u68D2\u4E86\uFF01(Y\u012Bqi\xE8 d\u014Du h\u01CEo)", mg: "Tena tsara ny tontolo!" },
+          "chi le ma": { fr: "As-tu mang\xE9 ? (salutation chaleureuse traditionnelle en chinois)", en: "Have you eaten? (warm traditional Chinese greeting)", es: "\xBFYa comiste? (saludo tradicional c\xE1lido en chino)", zh: "\u5403\u4E86\u5417\uFF1F(Ch\u012B le ma?)", mg: "Efa nihinana ve ianao? (fiarahabana sinoa)" },
+          "\u5403\u4E86\u5417": { fr: "As-tu mang\xE9 ? (salutation chaleureuse traditionnelle)", en: "Have you eaten? (warm greeting)", es: "\xBFYa comiste? (saludo tradicional)", zh: "\u5403\u4E86\u5417\uFF1F(Ch\u012B le ma?)", mg: "Efa nisakafo ve?" },
+          "\u4F60\u597D": { fr: "Bonjour (standard)", en: "Hello", es: "Hola", zh: "\u4F60\u597D (N\u01D0 h\u01CEo)", mg: "Salama / Manao ahoana" },
+          "\u60A8\u597D": { fr: "Bonjour (formule polie)", en: "Hello (polite)", es: "Hola / Buenos d\xEDas (formal)", zh: "\u60A8\u597D (N\xEDn h\u01CEo)", mg: "Salama tompoko" },
+          "\u65E9\u4E0A\u597D": { fr: "Bonjour (le matin)", en: "Good morning", es: "Buenos d\xEDas", zh: "\u65E9\u4E0A\u597D (Z\u01CEoshang h\u01CEo)", mg: "Manao ahoana maraina" },
+          "\u6211\u5F88\u597D": { fr: "Je vais tr\xE8s bien", en: "I am very well", es: "Estoy muy bien", zh: "\u6211\u5F88\u597D (W\u01D2 h\u011Bn h\u01CEo)", mg: "Tsara dia tsara aho" },
+          "\u4E0D\u9519": { fr: "Pas mal / \xC7a va bien", en: "Pretty good / Not bad", es: "Nada mal / Todo bien", zh: "\u4E0D\u9519 (B\xF9cu\xF2)", mg: "Mety tsara / Tsara" },
+          merci: { fr: "Merci", en: "Thank you", es: "Gracias", zh: "\u8C22\u8C22 (Xi\xE8xie)", mg: "Misaotra" },
+          avoir: { fr: "verbe avoir (j'ai, tu as, il a, nous avons, vous avez, ils ont)", en: "to have", es: "tener", zh: "\u6709 (y\u01D2u)", mg: "manana" },
+          carotte: { fr: "carotte", en: "carrot", es: "zanahoria", zh: "\u80E1\u841D\u535C (h\xFAlu\xF3bo)", mg: "karaoty" },
+          cartable: { fr: "cartable", en: "school bag", es: "mochila escolar", zh: "\u4E66\u5305 (sh\u016Bb\u0101o)", mg: "kitapo fianarana" },
+          fraise: { fr: "fraise", en: "strawberry", es: "fresa", zh: "\u8349\u8393 (c\u01CEom\xE9i)", mg: "frezy" },
+          panda: { fr: "panda", en: "panda", es: "panda", zh: "\u718A\u732B (xi\xF3ngm\u0101o)", mg: "panda" },
+          crayon: { fr: "crayon", en: "pencil", es: "l\xE1piz", zh: "\u94C5\u7B14 (qi\u0101nb\u01D0)", mg: "pensily" },
+          princesse: { fr: "princesse", en: "princess", es: "princesa", zh: "\u516C\u4E3B (g\u014Dngzh\u01D4)", mg: "andriambavy" },
+          fille: { fr: "fille", en: "girl", es: "ni\xF1a", zh: "\u5973\u5B69 (n\u01DAh\xE1i)", mg: "zazavavy" },
+          gomme: { fr: "gomme kawaii (8-Gomme \xB7 Gomme.pdf & Gomme1.pdf)", en: "cute eraser", es: "goma de borrar", zh: "\u6A61\u76AE\u64E6 (xi\xE0ngp\xEDc\u0101)", mg: "gaoma famafana" },
+          poisson: { fr: "poisson", en: "fish", es: "pez", zh: "\u9C7C (y\xFA)", mg: "trondro" },
+          canard: { fr: "canard", en: "duck", es: "pato", zh: "\u9E2D\u5B50 (y\u0101zi)", mg: "ganagana" },
+          soustraction: { fr: "soustraction", en: "subtraction", es: "resta", zh: "\u51CF\u6CD5 (ji\u01CEnf\u01CE)", mg: "fanesorana" },
+          addition: { fr: "addition", en: "addition", es: "suma", zh: "\u52A0\u6CD5 (ji\u0101f\u01CE)", mg: "fanampiana" },
+          geometrie: { fr: "g\xE9om\xE9trie", en: "geometry", es: "geometr\xEDa", zh: "\u51E0\u4F55 (j\u01D0h\xE9)", mg: "jeometria" },
+          boscher: { fr: "M\xE9thode Boscher", en: "Boscher Method", es: "M\xE9todo Boscher", zh: "\u535A\u820D\u62FC\u8BFB\u6CD5 (B\xF3sh\u011B p\u012Bnd\xFAf\u01CE)", mg: "Fomba Boscher" }
+        };
+        var DAILY_DISHES = [
+          "du romazava bien chaud avec du riz blanc et des br\xE8des mafana",
+          "du riz cantonnais maison aux l\xE9gumes croquants et d\xE9s de poulet dor\xE9",
+          "du ravitoto au porc tendre accompagn\xE9 de riz fumant et de lasary",
+          "du poulet r\xF4ti aux herbes avec une pur\xE9e douce et des carottes saut\xE9es",
+          "des p\xE2tes savoureuses \xE0 la sauce tomate fra\xEEche et basilic parfum\xE9",
+          "du poisson grill\xE9 au citron avec du riz parfum\xE9 et une salade croquante",
+          "une bonne soupe de l\xE9gumes du jardin accompagn\xE9e de pain chaud"
+        ];
+        var GREETING_PATTERNS = {
+          morning: [
+            "bonjour le matin",
+            "bon matin",
+            "good morning",
+            "buenos dias",
+            "\u65E9\u4E0A\u597D",
+            "\u65E9\u5B89",
+            "zaoshang hao",
+            "zao an"
+          ],
+          afternoon: [
+            "bon apres midi",
+            "good afternoon",
+            "buenas tardes",
+            "\u4E0B\u5348\u597D",
+            "xiawu hao"
+          ],
+          evening: [
+            "bonsoir",
+            "good evening",
+            "buenas noches",
+            "\u665A\u4E0A\u597D",
+            "wanshang hao"
+          ],
+          formal: [
+            "\u60A8\u597D",
+            "nin hao",
+            "como esta usted",
+            "salama tompoko",
+            "manao ahoana tompoko"
+          ],
+          plural: [
+            "\u4F60\u4EEC\u597D",
+            "nimen hao",
+            "akory aby",
+            "manahoana daholo",
+            "bonjour a tous",
+            "bonjour tout le monde"
+          ],
+          firstMeet: [
+            "mucho gusto",
+            "encantado",
+            "encantada",
+            "nice to meet you",
+            "enchante",
+            "enchantee",
+            "\u5F88\u9AD8\u5174\u8BA4\u8BC6\u4F60",
+            "hen gaoxing renshi ni"
+          ],
+          eatCheck: [
+            "\u5403\u4E86\u5417",
+            "chi le ma",
+            "tu as mange",
+            "have you eaten"
+          ],
+          casualOrGeneral: [
+            "bonjour",
+            "salut",
+            "coucou",
+            "hello",
+            "hi",
+            "hey",
+            "howdy",
+            "yo",
+            "hola",
+            "buenas",
+            "\u4F60\u597D",
+            "\u55E8",
+            "\u54C8\u55BD",
+            "ni hao",
+            "hai",
+            "halou",
+            "\u65E9",
+            "zao",
+            "salama",
+            "manao ahoana",
+            "akory",
+            "arahabaina"
+          ]
+        };
+        var ASK_HOW_PATTERNS = [
+          "comment ca va",
+          "comment vas tu",
+          "comment allez vous",
+          "ca va",
+          "quoi de neuf",
+          "how are you",
+          "how are you doing",
+          "whats up",
+          "what s up",
+          "sup",
+          "que tal",
+          "como estas",
+          "como esta usted",
+          "que pasa",
+          "que onda",
+          "\u6700\u8FD1\u600E\u4E48\u6837",
+          "zuijin zenmeyang",
+          "\u4F60\u597D\u5417",
+          "ni hao ma",
+          "\u4F60\u4ECA\u5929\u8FC7\u5F97\u600E\u4E48\u6837",
+          "\u600E\u4E48\u6837",
+          "zenmeyang",
+          "inona no vaovao",
+          "tsara va",
+          "manao ahoana"
+        ];
+        var SAY_WELL_PATTERNS = [
+          "ca va bien",
+          "tres bien merci",
+          "je vais tres bien",
+          "je vais bien",
+          "tout va bien",
+          "ca roule",
+          "ca baigne",
+          "impeccable",
+          "nickel",
+          "comme sur des roulettes",
+          "la grande forme",
+          "\u6211\u5F88\u597D",
+          "\u633A\u597D\u7684",
+          "\u5F88\u597D \u8C22\u8C22",
+          "\u5F88\u597D\u8C22\u8C22",
+          "\u4E00\u5207\u90FD\u597D",
+          "\u4E0D\u9519",
+          "\u86EE\u597D\u7684",
+          "wo hen hao",
+          "ting hao de",
+          "hen hao xiexie",
+          "yiqie dou hao",
+          "bu cuo",
+          "bucuo",
+          "man hao de",
+          "estoy bien",
+          "muy bien gracias",
+          "estoy muy bien",
+          "todo bien",
+          "de maravilla",
+          "genial",
+          "todo en orden",
+          "pura vida",
+          "i m good",
+          "im good",
+          "i am good",
+          "i m doing well",
+          "im doing well",
+          "i am doing well",
+          "very well thank you",
+          "everything is great",
+          "all good",
+          "pretty good",
+          "couldn t be better",
+          "couldnt be better",
+          "doing great",
+          "tsara fa misaotra",
+          "salama tsara",
+          "tena tsara",
+          "milamina ny tontolo",
+          "tsy misy olana",
+          "mety tsara"
+        ];
+        function containsPhrase(norm, phrase) {
+          const np = normalizeStr(phrase);
+          if (!np) return false;
+          if (containsChinese(np)) return norm.includes(np);
+          return ` ${norm} `.includes(` ${np} `);
+        }
+        function detectGreetingAndWellbeing(raw) {
+          const norm = normalizeStr(raw);
+          const res = {
+            hasGreeting: false,
+            timeOfDay: null,
+            formality: null,
+            asksHowAreYou: false,
+            saysDoingWell: false
+          };
+          if (!norm) return res;
+          if (GREETING_PATTERNS.morning.some((p) => containsPhrase(norm, p))) {
+            res.hasGreeting = true;
+            res.timeOfDay = "morning";
+          } else if (GREETING_PATTERNS.afternoon.some((p) => containsPhrase(norm, p))) {
+            res.hasGreeting = true;
+            res.timeOfDay = "afternoon";
+          } else if (GREETING_PATTERNS.evening.some((p) => containsPhrase(norm, p))) {
+            res.hasGreeting = true;
+            res.timeOfDay = "evening";
+          }
+          if (GREETING_PATTERNS.eatCheck.some((p) => containsPhrase(norm, p))) {
+            res.hasGreeting = true;
+            res.formality = "eat_check";
+          } else if (GREETING_PATTERNS.firstMeet.some((p) => containsPhrase(norm, p))) {
+            res.hasGreeting = true;
+            res.formality = "first_meet";
+          } else if (GREETING_PATTERNS.formal.some((p) => containsPhrase(norm, p))) {
+            res.hasGreeting = true;
+            res.formality = "formal";
+          } else if (GREETING_PATTERNS.plural.some((p) => containsPhrase(norm, p))) {
+            res.hasGreeting = true;
+            res.formality = "plural";
+          } else if (GREETING_PATTERNS.casualOrGeneral.some((p) => containsPhrase(norm, p))) {
+            res.hasGreeting = true;
+            if (containsPhrase(norm, "\u65E9") || containsPhrase(norm, "zao")) res.timeOfDay = res.timeOfDay || "morning";
+          }
+          if (ASK_HOW_PATTERNS.some((p) => containsPhrase(norm, p))) {
+            if (norm.includes("manao ahoana") && !/[?？]/.test(raw) && !res.hasGreeting) {
+              res.hasGreeting = true;
+            } else if (norm.includes("manao ahoana") && /[?？]/.test(raw)) {
+              res.asksHowAreYou = true;
+            } else if (!norm.includes("manao ahoana")) {
+              res.asksHowAreYou = true;
+            }
+          }
+          if (SAY_WELL_PATTERNS.some((p) => containsPhrase(norm, p))) {
+            res.saysDoingWell = true;
+          }
+          if (/(pas bien|va pas|mal|no estoy bien|no va bien|不太好|不好|tsy tsara)/.test(norm)) {
+            res.saysDoingWell = false;
+          }
+          return res;
+        }
+        var WELLBEING_ANSWERS = {
+          fr: [
+            "Tr\xE8s bien, merci ! Tout va bien, la grande forme ! Et toi, comment \xE7a va aujourd\u2019hui ?",
+            "Je vais tr\xE8s bien, merci ! \xC7a roule comme sur des roulettes. Et de ton c\xF4t\xE9, quoi de neuf ?",
+            "Impeccable, nickel ! \xC7a baigne ici. Tu passes une belle journ\xE9e ?"
+          ],
+          en: [
+            "Very well, thank you! Everything is great and I'm doing well. How are you doing today?",
+            "I'm good, thanks! Couldn't be better. What's up with you today?",
+            "Doing great, all good here! Pretty good day so far\u2014how about you?"
+          ],
+          es: [
+            "\xA1Muy bien, gracias! Todo en orden, \xA1pura vida! \xBFY t\xFA, qu\xE9 tal est\xE1s hoy?",
+            "\xA1Estoy bien, de maravilla! Todo bien por aqu\xED. \xBFQu\xE9 pasa de nuevo en tu d\xEDa?",
+            "\xA1Genial, muy bien gracias! \xBFC\xF3mo est\xE1s t\xFA hoy? \xBFTodo bien?"
+          ],
+          zh: [
+            "\u6211\u5F88\u597D\uFF0C\u8C22\u8C22\uFF01\u4E00\u5207\u90FD\u597D\u3002\u4F60\u6700\u8FD1\u600E\u4E48\u6837\uFF1F",
+            "\u633A\u597D\u7684\uFF0C\u86EE\u597D\u7684\uFF01\u6211\u4ECA\u5929\u4E0D\u9519\u3002\u4F60\u4ECA\u5929\u8FC7\u5F97\u600E\u4E48\u6837\uFF1F",
+            "\u4E00\u5207\u90FD\u597D\uFF0C\u8C22\u8C22\u4F60\u5173\u5FC3\uFF01\u4F60\u4ECA\u5929\u5F00\u4E0D\u5F00\u5FC3\uFF1F"
+          ],
+          mg: [
+            "Tsara fa misaotra! Salama tsara sy milamina ny tontolo. Ary ianao, tsara va?",
+            "Tena tsara, tsy misy olana! Mety tsara ny eto. Inona no vaovao any aminao?",
+            "Salama tsara aho, misaotra! Manao ahoana ny andronao androany?"
+          ]
+        };
+        var USER_IS_WELL_REPLIES = {
+          fr: [
+            "Super, quelle bonne nouvelle ! \xC7a fait plaisir d\u2019entendre que tu es en grande forme. De quoi aimerais-tu discuter maintenant ?",
+            "Impeccable ! Quand tout roule comme sur des roulettes, c\u2019est le moment parfait pour apprendre ou discuter. Quel sujet choisis-tu ?",
+            "Tr\xE8s bien, \xE7a baigne alors ! Raconte-moi ce que tu fais de beau aujourd\u2019hui."
+          ],
+          en: [
+            "Wonderful! I'm so glad everything is great with you. What would you like to chat about or learn today?",
+            "That's awesome\u2014doing great is the best feeling! What topic shall we explore next?",
+            "All good and pretty good\u2014I love hearing that! Tell me something fun about your day."
+          ],
+          es: [
+            "\xA1Qu\xE9 alegr\xEDa! \xA1Pura vida! Me encanta saber que est\xE1s de maravilla. \xBFDe qu\xE9 quieres hablar hoy?",
+            "\xA1Genial, todo en orden entonces! Qu\xE9 bueno que est\xE9s bien. \xBFSeguimos practicando o charlamos de algo que te guste?",
+            "\xA1Excelente, todo bien! Cu\xE9ntame qu\xE9 haces hoy o preg\xFAntame lo que quieras."
+          ],
+          zh: [
+            "\u592A\u597D\u4E86\uFF01\u5F88\u9AD8\u5174\u542C\u5230\u4F60\u4E00\u5207\u90FD\u597D\u3002\u6211\u4EEC\u4ECA\u5929\u804A\u70B9\u4EC0\u4E48\u5462\uFF1F",
+            "\u771F\u4E0D\u9519\uFF01\u770B\u5230\u4F60\u86EE\u597D\u7684\u6211\u4E5F\u5F00\u5FC3\u3002\u4F60\u60F3\u804A\u804A\u7F8E\u98DF\u3001\u5929\u6C14\u8FD8\u662F\u5B66\u6821\u8BFE\u7A0B\uFF1F",
+            "\u592A\u68D2\u4E86\uFF01\u65E2\u7136\u4E00\u5207\u90FD\u597D\uFF0C\u6211\u4EEC\u6765\u7EE7\u7EED\u804A\u5929\u6216\u8005\u5B66\u4E2A\u65B0\u8BCD\u5427\uFF01"
+          ],
+          mg: [
+            "Mahafaly izany! Tena tsara fa milamina ny tontolo. Inona no lohahevitra tianao horesahina androany?",
+            "Tsara be! Rehefa tsy misy olana dia mahafinaritra ny miresaka sy mianatra. Inona no vaovao tianao hotantaraina?",
+            "Mety tsara izany! Lazao amiko izay mahaliana anao androany."
+          ]
+        };
+        function buildGreetingWellbeingReply(lang, match, seed, userName) {
+          if (!match.hasGreeting && !match.asksHowAreYou && !match.saysDoingWell) return null;
+          const prefix = userName ? `${userName}, ` : "";
+          if (match.formality === "eat_check") {
+            const eatReplies = {
+              fr: `${prefix}oui, tout va bien, merci ! Et toi, tu as bien mang\xE9 aujourd'hui ? Quel est ton plat pr\xE9f\xE9r\xE9 ?`,
+              en: `${prefix}yes, I'm doing well, thank you! Have you eaten yet today? What food do you enjoy?`,
+              es: `${prefix}\xA1s\xED, todo bien, gracias! \xBFY t\xFA, ya comiste hoy? \xBFQu\xE9 plato te gusta m\xE1s?`,
+              zh: `${prefix}\u5403\u4E86\uFF0C\u8C22\u8C22\uFF01\u6211\u633A\u597D\u7684\u3002\u4F60\u5403\u4E86\u5417\uFF1F\u4F60\u4ECA\u5929\u60F3\u5403\u4EC0\u4E48\uFF1F`,
+              mg: `${prefix}eny, salama tsara fa misaotra! Ary ianao, efa nisakafo ve? Inona no sakafo tianao?`
+            };
+            return eatReplies[lang];
+          }
+          if (match.formality === "first_meet") {
+            const meetReplies = {
+              fr: `${prefix}enchant\xE9e ! Je suis ravie de discuter avec toi. Comment \xE7a va aujourd'hui ?`,
+              en: `${prefix}nice to meet you too! I'm happy to chat with you. How are you doing?`,
+              es: `${prefix}\xA1mucho gusto! Qu\xE9 alegr\xEDa conversar contigo. \xBFC\xF3mo est\xE1s hoy?`,
+              zh: `${prefix}\u5F88\u9AD8\u5174\u8BA4\u8BC6\u4F60\uFF01\u6211\u4E5F\u5F88\u5F00\u5FC3\u548C\u4F60\u804A\u5929\u3002\u4F60\u4ECA\u5929\u8FC7\u5F97\u600E\u4E48\u6837\uFF1F`,
+              mg: `${prefix}faly mahafantatra anao! Mahafinaritra ny miresaka aminao. Manao ahoana ianao androany?`
+            };
+            return meetReplies[lang];
+          }
+          let opener = "";
+          if (match.hasGreeting) {
+            if (match.timeOfDay === "morning") {
+              opener = {
+                fr: `${prefix}bonjour ! Je te souhaite une belle matin\xE9e.`,
+                en: `${prefix}good morning! Wishing you a great start to your day.`,
+                es: `${prefix}\xA1buenos d\xEDas! Qu\xE9 gusto saludarte esta ma\xF1ana.`,
+                zh: `${prefix}\u65E9\u4E0A\u597D\uFF01\u65E9\u5B89\uFF0C\u5F88\u9AD8\u5174\u548C\u4F60\u804A\u5929\u3002`,
+                mg: `${prefix}salama maraina! Manao ahoana ny marainanao?`
+              }[lang];
+            } else if (match.timeOfDay === "afternoon") {
+              opener = {
+                fr: `${prefix}bon apr\xE8s-midi !`,
+                en: `${prefix}good afternoon!`,
+                es: `${prefix}\xA1buenas tardes! Qu\xE9 alegr\xEDa hablar contigo.`,
+                zh: `${prefix}\u4E0B\u5348\u597D\uFF01\u5F88\u9AD8\u5174\u89C1\u5230\u4F60\u3002`,
+                mg: `${prefix}manao ahoana tolakandro!`
+              }[lang];
+            } else if (match.timeOfDay === "evening") {
+              opener = {
+                fr: `${prefix}bonsoir !`,
+                en: `${prefix}good evening!`,
+                es: `${prefix}\xA1buenas noches!`,
+                zh: `${prefix}\u665A\u4E0A\u597D\uFF01`,
+                mg: `${prefix}manao ahoana hariva!`
+              }[lang];
+            } else if (match.formality === "formal") {
+              opener = {
+                fr: `${prefix}bonjour ! C'est un plaisir de vous r\xE9pondre.`,
+                en: `${prefix}hello! It is a pleasure to speak with you.`,
+                es: `${prefix}\xA1hola, mucho gusto! Es un placer saludarle.`,
+                zh: `${prefix}\u60A8\u597D\uFF01\u5F88\u9AD8\u5174\u4E3A\u60A8\u89E3\u7B54\u5E76\u804A\u5929\u3002`,
+                mg: `${prefix}salama tompoko! Faly mandray anao aho.`
+              }[lang];
+            } else if (match.formality === "plural") {
+              opener = {
+                fr: `${prefix}bonjour \xE0 tous ! Je suis pr\xEAte \xE0 discuter avec vous.`,
+                en: `${prefix}hello everyone! I am ready to chat with you all.`,
+                es: `${prefix}\xA1hola a todos! Qu\xE9 alegr\xEDa conversar con ustedes.`,
+                zh: `${prefix}\u4F60\u4EEC\u597D\uFF01\u5F88\u9AD8\u5174\u548C\u5927\u5BB6\u4E00\u8D77\u804A\u5929\u3002`,
+                mg: `${prefix}manahoana daholo! Akory aby, faly miresaka aminareo aho.`
+              }[lang];
+            } else {
+              opener = {
+                fr: `${prefix}bonjour ! Coucou !`,
+                en: `${prefix}hello! Hey there!`,
+                es: `${prefix}\xA1hola! \xA1Buenas!`,
+                zh: `${prefix}\u4F60\u597D\uFF01\u55E8\uFF0C\u5F88\u9AD8\u5174\u7EE7\u7EED\u548C\u4F60\u804A\u5929\u3002`,
+                mg: `${prefix}salama! Manao ahoana!`
+              }[lang];
+            }
+          }
+          const capStart = (s) => {
+            if (!s || prefix) return s;
+            if (s.startsWith("\xA1") || s.startsWith("\xBF")) {
+              return s.charAt(0) + s.charAt(1).toUpperCase() + s.slice(2);
+            }
+            return s.charAt(0).toUpperCase() + s.slice(1);
+          };
+          if (match.asksHowAreYou) {
+            const ans = leaPick(WELLBEING_ANSWERS[lang], seed);
+            return opener ? capStart(`${opener} ${ans}`) : capStart(`${prefix}${ans}`);
+          }
+          if (match.saysDoingWell) {
+            const react = leaPick(USER_IS_WELL_REPLIES[lang], seed);
+            return opener ? capStart(`${opener} ${react}`) : capStart(`${prefix}${react}`);
+          }
+          const followUp = leaPick(WELLBEING_ANSWERS[lang], seed + 1);
+          return opener ? capStart(`${opener} ${followUp}`) : capStart(`${prefix}${leaPick(LEA_DAILY_BANK[lang].hello, seed)}`);
+        }
+        var LEA_DAILY_BANK = {
+          fr: {
+            hello: [
+              "Bonjour ! Quel plaisir de reprendre notre conversation. Comment se passe ta journ\xE9e ?",
+              "Coucou ! Je suis pr\xEAte \xE0 discuter et \xE0 apprendre avec toi. Quel sujet t\u2019int\xE9resse aujourd\u2019hui ?",
+              "Bonsoir ! Raconte-moi une chose int\xE9ressante de ta journ\xE9e."
+            ],
+            food: [
+              "Parlons cuisine ! Un repas peut r\xE9unir des couleurs, des go\xFBts et des traditions. Quel plat appr\xE9cies-tu le plus ?",
+              "La cuisine est un beau sujet de vocabulaire : les ingr\xE9dients, les ustensiles et les saveurs. Qu'aimes-tu pr\xE9parer ou d\xE9guster ?",
+              "Pour un repas \xE9quilibr\xE9, on peut associer des c\xE9r\xE9ales, des l\xE9gumes et une source de prot\xE9ines. Quel aliment choisirais-tu ?"
+            ],
+            weather: [
+              "La m\xE9t\xE9o change notre programme : le soleil invite \xE0 sortir et la pluie donne parfois envie de lire ou de dessiner. Quel temps observes-tu ?",
+              "Observer le ciel est un bon exercice : nuages, vent, pluie ou \xE9claircies. Que remarques-tu aujourd'hui ?",
+              "Quand il fait chaud, pense \xE0 boire de l'eau et \xE0 chercher un endroit frais. Quel temps fait-il chez toi ?"
+            ],
+            family: [
+              "La famille et les proches peuvent partager des moments d\u2019entraide, de discussion et de jeu. Avec qui as-tu pass\xE9 du temps r\xE9cemment ?",
+              "Parler de la famille permet d\u2019apprendre les mots qui d\xE9crivent les liens et les activit\xE9s. Que fais-tu volontiers avec tes proches ?"
+            ],
+            hobby: [
+              "Les loisirs permettent de d\xE9couvrir de nouvelles id\xE9es : lecture, dessin, musique, sport ou jeux. Quelle activit\xE9 aimerais-tu raconter ?",
+              "Un loisir peut aussi devenir une occasion d'apprendre des mots nouveaux. Qu'aimes-tu faire pendant ton temps libre ?",
+              "J\u2019aime les sujets cr\xE9atifs ! D\xE9cris-moi ton activit\xE9 pr\xE9f\xE9r\xE9e et ce qui te pla\xEEt dedans."
+            ],
+            mood: [
+              "Merci de me dire comment tu te sens. Tu peux prendre ton temps et expliquer ce qui a rendu ta journ\xE9e agr\xE9able ou difficile.",
+              "Les \xE9motions ont des nuances : calme, curieux, fier, inquiet ou soulag\xE9. Quel mot d\xE9crit le mieux ton humeur ?"
+            ],
+            thanks: [
+              "Avec plaisir ! Tu as fait avancer notre conversation. Quel nouveau sujet aimerais-tu d\xE9couvrir ?",
+              "Je t\u2019en prie ! Chaque \xE9change est une occasion d\u2019apprendre un mot ou une id\xE9e. On continue avec un th\xE8me que tu choisis ?"
+            ],
+            open: [
+              "Je t\u2019\xE9coute. Tu peux me raconter un \xE9v\xE9nement, poser une question ou choisir un sujet du quotidien. Qu\u2019aimerais-tu explorer ?",
+              "Bonne question ! Pour te r\xE9pondre pr\xE9cis\xE9ment, peux-tu me dire un petit d\xE9tail de plus sur ce que tu veux savoir ?"
+            ]
+          },
+          en: {
+            hello: [
+              "Hello! It is lovely to continue our conversation. How is your day going?",
+              "Hi! I am ready to explore a new topic with you. What would you like to talk about?",
+              "Good evening! Tell me one interesting thing about your day."
+            ],
+            food: [
+              "Let's talk about food! A meal brings together colours, flavours and traditions. Which dish do you enjoy most?",
+              "Cooking gives us useful vocabulary: ingredients, kitchen tools and tastes. What do you like to prepare or eat?",
+              "A balanced meal can include grains, vegetables and a source of protein. What would you choose?"
+            ],
+            weather: [
+              "Weather can change our plans: sunshine invites us outside, while rain can be a good time to read or draw. What is the weather like?",
+              "Looking at the sky is a useful observation exercise: clouds, wind, rain or sunshine. What do you notice today?",
+              "When it is hot, remember to drink water and find a cool place. What is the weather like where you are?"
+            ],
+            family: [
+              "Family and friends can share helpful, happy and playful moments. Who have you spent time with recently?",
+              "Talking about family helps us learn words for relationships and activities. What do you enjoy doing with your relatives?"
+            ],
+            hobby: [
+              "Free-time activities help us discover new ideas: reading, drawing, music, sports or games. Which activity would you like to describe?",
+              "A hobby is also a chance to learn new words. What do you enjoy doing in your free time?",
+              "Creative activities are fascinating. Tell me about your favourite one and what you like about it."
+            ],
+            mood: [
+              "Thank you for telling me how you feel. Take your time and explain what made your day pleasant or difficult.",
+              "Feelings have different shades: calm, curious, proud, worried or relieved. Which word describes your mood best?"
+            ],
+            thanks: [
+              "You're welcome! You helped our conversation grow. What new topic would you like to discover?",
+              "My pleasure! Every conversation is a chance to learn a word or an idea. Shall we explore another topic?"
+            ],
+            open: [
+              "I'm listening. You can tell me about an event, ask a question or choose an everyday topic. What would you like to explore?",
+              "Good question! Could you share one more detail so I can answer more precisely?"
+            ]
+          },
+          es: {
+            hello: [
+              "\xA1Hola! Me alegra continuar nuestra conversaci\xF3n. \xBFC\xF3mo va tu d\xEDa?",
+              "\xA1Buenas! Estoy lista para descubrir un tema contigo. \xBFDe qu\xE9 te gustar\xEDa hablar?",
+              "\xA1Buenas noches! Cu\xE9ntame algo interesante de tu d\xEDa."
+            ],
+            food: [
+              "\xA1Hablemos de comida! Una comida re\xFAne colores, sabores y tradiciones. \xBFQu\xE9 plato te gusta m\xE1s?",
+              "La cocina ofrece vocabulario \xFAtil: ingredientes, utensilios y sabores. \xBFQu\xE9 te gusta preparar o comer?",
+              "Una comida equilibrada puede incluir cereales, verduras y prote\xEDnas. \xBFQu\xE9 elegir\xEDas?"
+            ],
+            weather: [
+              "El tiempo cambia nuestros planes: el sol invita a salir y la lluvia puede ser un buen momento para leer o dibujar. \xBFQu\xE9 tiempo hace?",
+              "Observar el cielo es un buen ejercicio: nubes, viento, lluvia o claros. \xBFQu\xE9 notas hoy?",
+              "Cuando hace calor, recuerda beber agua y buscar un lugar fresco. \xBFQu\xE9 tiempo hace all\xED?"
+            ],
+            family: [
+              "La familia y los amigos comparten momentos de ayuda, alegr\xEDa y juegos. \xBFCon qui\xE9n has pasado tiempo \xFAltimamente?",
+              "Hablar de la familia permite aprender palabras sobre relaciones y actividades. \xBFQu\xE9 te gusta hacer con tus familiares?"
+            ],
+            hobby: [
+              "El tiempo libre permite descubrir ideas: lectura, dibujo, m\xFAsica, deporte o juegos. \xBFQu\xE9 actividad quieres describir?",
+              "Una afici\xF3n tambi\xE9n ayuda a aprender palabras nuevas. \xBFQu\xE9 te gusta hacer en tu tiempo libre?",
+              "Las actividades creativas son interesantes. Cu\xE9ntame cu\xE1l es tu favorita y por qu\xE9."
+            ],
+            mood: [
+              "Gracias por contarme c\xF3mo te sientes. T\xF3mate tu tiempo y explica qu\xE9 hizo tu d\xEDa agradable o dif\xEDcil.",
+              "Las emociones tienen matices: tranquilo, curioso, orgulloso, preocupado o aliviado. \xBFQu\xE9 palabra describe tu \xE1nimo?"
+            ],
+            thanks: [
+              "\xA1De nada! Nuestra conversaci\xF3n sigue creciendo. \xBFQu\xE9 tema nuevo te gustar\xEDa descubrir?",
+              "\xA1Con mucho gusto! Cada charla permite aprender una palabra o una idea. \xBFSeguimos?"
+            ],
+            open: [
+              "Te escucho. Puedes contarme algo, hacer una pregunta o elegir un tema cotidiano. \xBFQu\xE9 quieres explorar?",
+              "\xA1Buena pregunta! \xBFPuedes darme un detalle m\xE1s para responderte con precisi\xF3n?"
+            ]
+          },
+          zh: {
+            hello: [
+              "\u4F60\u597D\uFF01\u5F88\u9AD8\u5174\u7EE7\u7EED\u548C\u4F60\u804A\u5929\u3002\u4F60\u4ECA\u5929\u8FC7\u5F97\u600E\u4E48\u6837\uFF1F",
+              "\u4F60\u597D\uFF01\u6211\u51C6\u5907\u548C\u4F60\u4E00\u8D77\u63A2\u7D22\u65B0\u8BDD\u9898\u3002\u4F60\u60F3\u804A\u4EC0\u4E48\uFF1F",
+              "\u665A\u4E0A\u597D\uFF01\u544A\u8BC9\u6211\u4ECA\u5929\u53D1\u751F\u7684\u4E00\u4EF6\u6709\u8DA3\u7684\u4E8B\u5427\u3002"
+            ],
+            food: [
+              "\u6211\u4EEC\u6765\u804A\u7F8E\u98DF\u5427\uFF01\u4E00\u987F\u996D\u5305\u542B\u989C\u8272\u3001\u5473\u9053\u548C\u6587\u5316\u3002\u4F60\u6700\u559C\u6B22\u4EC0\u4E48\u83DC\uFF1F",
+              "\u53A8\u623F\u91CC\u6709\u5F88\u591A\u5B9E\u7528\u8BCD\u6C47\uFF1A\u98DF\u6750\u3001\u53A8\u5177\u548C\u5473\u9053\u3002\u4F60\u559C\u6B22\u505A\u4EC0\u4E48\u6216\u5403\u4EC0\u4E48\uFF1F",
+              "\u5747\u8861\u996E\u98DF\u53EF\u4EE5\u5305\u62EC\u8C37\u7269\u3001\u852C\u83DC\u548C\u86CB\u767D\u8D28\u3002\u4F60\u4F1A\u9009\u62E9\u4EC0\u4E48\uFF1F"
+            ],
+            weather: [
+              "\u5929\u6C14\u4F1A\u5F71\u54CD\u6211\u4EEC\u7684\u8BA1\u5212\uFF1A\u6674\u5929\u9002\u5408\u5916\u51FA\uFF0C\u4E0B\u96E8\u65F6\u53EF\u4EE5\u9605\u8BFB\u6216\u753B\u753B\u3002\u4F60\u90A3\u91CC\u5929\u6C14\u600E\u4E48\u6837\uFF1F",
+              "\u89C2\u5BDF\u5929\u7A7A\u4E5F\u662F\u5B66\u4E60\uFF1A\u4E91\u3001\u98CE\u3001\u96E8\u6216\u9633\u5149\u3002\u4F60\u4ECA\u5929\u770B\u5230\u4E86\u4EC0\u4E48\uFF1F",
+              "\u5929\u6C14\u70ED\u65F6\u8BB0\u5F97\u559D\u6C34\uFF0C\u5E76\u5F85\u5728\u51C9\u723D\u7684\u5730\u65B9\u3002\u4F60\u90A3\u91CC\u5929\u6C14\u5982\u4F55\uFF1F"
+            ],
+            family: [
+              "\u5BB6\u4EBA\u548C\u670B\u53CB\u53EF\u4EE5\u4E00\u8D77\u5206\u4EAB\u5E2E\u52A9\u3001\u5FEB\u4E50\u548C\u6E38\u620F\u3002\u4F60\u6700\u8FD1\u548C\u8C01\u4E00\u8D77\u5EA6\u8FC7\u4E86\u65F6\u95F4\uFF1F",
+              "\u8C08\u8BBA\u5BB6\u5EAD\u53EF\u4EE5\u5B66\u4E60\u4EB2\u5C5E\u5173\u7CFB\u548C\u6D3B\u52A8\u7684\u8BCD\u8BED\u3002\u4F60\u559C\u6B22\u548C\u5BB6\u4EBA\u505A\u4EC0\u4E48\uFF1F"
+            ],
+            hobby: [
+              "\u4E1A\u4F59\u6D3B\u52A8\u80FD\u5E26\u6765\u65B0\u53D1\u73B0\uFF1A\u9605\u8BFB\u3001\u7ED8\u753B\u3001\u97F3\u4E50\u3001\u8FD0\u52A8\u6216\u6E38\u620F\u3002\u4F60\u60F3\u4ECB\u7ECD\u54EA\u79CD\u6D3B\u52A8\uFF1F",
+              "\u7231\u597D\u4E5F\u662F\u5B66\u4E60\u65B0\u8BCD\u7684\u673A\u4F1A\u3002\u4F60\u7A7A\u95F2\u65F6\u559C\u6B22\u505A\u4EC0\u4E48\uFF1F",
+              "\u521B\u9020\u6027\u7684\u6D3B\u52A8\u5F88\u6709\u8DA3\u3002\u544A\u8BC9\u6211\u4F60\u6700\u559C\u6B22\u7684\u6D3B\u52A8\u4EE5\u53CA\u539F\u56E0\u3002"
+            ],
+            mood: [
+              "\u8C22\u8C22\u4F60\u544A\u8BC9\u6211\u4F60\u7684\u611F\u53D7\u3002\u6162\u6162\u8BF4\u8BF4\u4ECA\u5929\u4EC0\u4E48\u4E8B\u60C5\u8BA9\u4F60\u5F00\u5FC3\u6216\u4E3A\u96BE\u3002",
+              "\u60C5\u7EEA\u6709\u5F88\u591A\u5C42\u6B21\uFF1A\u5E73\u9759\u3001\u597D\u5947\u3001\u81EA\u8C6A\u3001\u62C5\u5FC3\u6216\u653E\u5FC3\u3002\u54EA\u4E2A\u8BCD\u6700\u7B26\u5408\u4F60\u73B0\u5728\u7684\u5FC3\u60C5\uFF1F"
+            ],
+            thanks: [
+              "\u4E0D\u5BA2\u6C14\uFF01\u6211\u4EEC\u7684\u5BF9\u8BDD\u53C8\u6709\u4E86\u65B0\u7684\u8FDB\u5C55\u3002\u4F60\u60F3\u4E86\u89E3\u4EC0\u4E48\u65B0\u8BDD\u9898\uFF1F",
+              "\u5F88\u4E50\u610F\uFF01\u6BCF\u6B21\u4EA4\u6D41\u90FD\u80FD\u5B66\u5230\u4E00\u4E2A\u8BCD\u6216\u4E00\u4E2A\u77E5\u8BC6\u3002\u6211\u4EEC\u7EE7\u7EED\u5427\uFF1F"
+            ],
+            open: [
+              "\u6211\u5728\u8BA4\u771F\u542C\u3002\u4F60\u53EF\u4EE5\u8BB2\u4E00\u4EF6\u4E8B\u3001\u63D0\u51FA\u95EE\u9898\uFF0C\u6216\u9009\u62E9\u65E5\u5E38\u8BDD\u9898\u3002\u4F60\u60F3\u63A2\u7D22\u4EC0\u4E48\uFF1F",
+              "\u597D\u95EE\u9898\uFF01\u8BF7\u518D\u544A\u8BC9\u6211\u4E00\u70B9\u7EC6\u8282\uFF0C\u6211\u5C31\u80FD\u56DE\u7B54\u5F97\u66F4\u51C6\u786E\u3002"
+            ]
+          },
+          mg: {
+            hello: [
+              "Manao ahoana! Faly manohy ny resaka aminao aho. Manao ahoana ny andronao?",
+              "Salama! Vonona hiara-hikaroka lohahevitra vaovao aminao aho. Inona no tianao horesahina?",
+              "Manao ahoana ny hariva! Tantarao zavatra mahaliana iray nitranga androany."
+            ],
+            food: [
+              "Andao hiresaka sakafo! Mampifangaro loko, tsiro ary fomba amam-panao ny sakafo. Inona no sakafo tena tianao?",
+              "Misy voambolana maro ao an-dakozia: akora, fitaovana ary tsiro. Inona no tianao andrahoina na hohanina?",
+              "Ny sakafo voalanjalanja dia mety ahitana voamaina, legioma ary proteinina. Inona no hofidinao?"
+            ],
+            weather: [
+              "Mety hanova ny fandaharam-potoana ny toetrandro: mety hivoaka rehefa masoandro, na hamaky boky rehefa avy ny orana. Manao ahoana ny andro any aminao?",
+              "Fomba fianarana tsara ny mijery ny lanitra: rahona, rivotra, orana na masoandro. Inona no hitanao androany?",
+              "Rehefa mafana ny andro dia misotroa rano ary mitadiava toerana mangatsiatsiaka. Manao ahoana ny andro any?"
+            ],
+            family: [
+              "Afaka mizara fifaliana, fifanampiana ary lalao ny fianakaviana sy ny namana. Iza no niarahanao vao haingana?",
+              "Manampy hianatra ny anaran'ny fifandraisana sy ny asa atao ny resaka momba ny fianakaviana. Inona no tianao atao miaraka amin'izy ireo?"
+            ],
+            hobby: [
+              "Manampy hahita zava-baovao ny fialam-boly: famakiana boky, sary, mozika, fanatanjahantena na lalao. Inona no tianao hotantaraina?",
+              "Fotoana hianarana voambolana vaovao koa ny fialam-boly. Inona no tianao atao rehefa malalaka?",
+              "Mahaliana ny asa famoronana. Lazao amiko ny fialam-boly tianao indrindra sy ny antony."
+            ],
+            mood: [
+              "Misaotra nizara ny fihetseham-ponao. Afaka mitantara tsikelikely izay nahafaly na nanahirana anao androany ianao.",
+              "Misy karazany ny fihetseham-po: tony, liana, mirehareha, manahy na maivamaivana. Iza no teny mifanaraka amin\u2019ny fihetseham-ponao?"
+            ],
+            thanks: [
+              "Tsy misy fisaorana! Mandroso tsara ny resatsika. Inona indray no lohahevitra tianao ho fantatra?",
+              "Faly aho manampy! Afaka mianatra teny na hevitra vaovao isaky ny miresaka isika. Hanohy ve isika?"
+            ],
+            open: [
+              "Mihaino anao aho. Afaka mitantara zavatra iray ianao, mametraka fanontaniana, na misafidy lohahevitra andavanandro. Inona no tianao hojerentsika?",
+              "Fanontaniana tsara izany! Afaka manampy antsipiriany kely ve ianao mba hamaliako mazava kokoa?"
+            ]
+          }
+        };
+        var LEA_SEMANTIC = {
+          food: {
+            w: 5,
+            terms: [
+              "faim",
+              "manger",
+              "dejeuner",
+              "diner",
+              "repas",
+              "gouter",
+              "cuisine",
+              "cuisiner",
+              "plat",
+              "assiette",
+              "recette",
+              "boire",
+              "soif",
+              "fruit",
+              "legume",
+              "riz",
+              "poulet",
+              "mangue",
+              "manga",
+              "sakafo",
+              "mihinana",
+              "food",
+              "hungry",
+              "eat",
+              "meal",
+              "cook",
+              "breakfast",
+              "lunch",
+              "dinner",
+              "cocinar",
+              "comida",
+              "hambre",
+              "comer",
+              "plato",
+              "almuerzo",
+              "cena",
+              "desayuno",
+              "beber",
+              "fruta",
+              "arroz",
+              "\u98DF\u7269",
+              "\u5403\u996D",
+              "\u83DC",
+              "\u997F",
+              "\u559D\u6C34",
+              "\u7F8E\u98DF",
+              "\u6C34\u679C",
+              "\u7C73\u996D",
+              "\u852C\u83DC",
+              "\u505A\u996D"
+            ]
+          },
+          weather: {
+            w: 5,
+            terms: [
+              "meteo",
+              "temps",
+              "pluie",
+              "pleut",
+              "soleil",
+              "nuage",
+              "chaud",
+              "froid",
+              "vent",
+              "weather",
+              "rain",
+              "sunny",
+              "cloud",
+              "hot",
+              "cold",
+              "wind",
+              "lluvia",
+              "llueve",
+              "tiempo",
+              "clima",
+              "sol",
+              "nube",
+              "calor",
+              "frio",
+              "viento",
+              "\u5929\u6C14",
+              "\u4E0B\u96E8",
+              "\u6674\u5929",
+              "\u592A\u9633",
+              "\u70ED",
+              "\u51B7",
+              "\u98CE",
+              "\u4E91",
+              "toetrandro",
+              "orana",
+              "masoandro",
+              "rivotra",
+              "mafana",
+              "mangatsiaka"
+            ]
+          },
+          family: {
+            w: 4,
+            terms: [
+              "famille",
+              "maman",
+              "papa",
+              "mere",
+              "pere",
+              "frere",
+              "soeur",
+              "ami",
+              "amie",
+              "maison",
+              "ecole",
+              "family",
+              "mother",
+              "father",
+              "sister",
+              "brother",
+              "friend",
+              "school",
+              "home",
+              "amigo",
+              "amiga",
+              "familia",
+              "mama",
+              "papa",
+              "madre",
+              "padre",
+              "hermano",
+              "hermana",
+              "escuela",
+              "casa",
+              "\u5BB6\u4EBA",
+              "\u5BB6\u5EAD",
+              "\u670B\u53CB",
+              "\u5988\u5988",
+              "\u7238\u7238",
+              "\u5B66\u6821",
+              "\u5BB6",
+              "fianakaviana",
+              "reny",
+              "ray",
+              "namana",
+              "sekoly"
+            ]
+          },
+          hobby: {
+            w: 4,
+            terms: [
+              "jouer",
+              "jeu",
+              "dessin",
+              "dessiner",
+              "musique",
+              "chanter",
+              "danser",
+              "film",
+              "histoire",
+              "sport",
+              "loisir",
+              "lire",
+              "livre",
+              "hobby",
+              "game",
+              "music",
+              "draw",
+              "read",
+              "sport",
+              "sing",
+              "dance",
+              "book",
+              "deporte",
+              "juego",
+              "jugar",
+              "dibujar",
+              "musica",
+              "cantar",
+              "bailar",
+              "leer",
+              "libro",
+              "aficion",
+              "\u97F3\u4E50",
+              "\u8FD0\u52A8",
+              "\u753B\u753B",
+              "\u9605\u8BFB",
+              "\u7231\u597D",
+              "\u6E38\u620F",
+              "\u5531\u6B4C",
+              "\u4E66",
+              "lalao",
+              "sary",
+              "mozika",
+              "mamaky",
+              "boky",
+              "fialam boly"
+            ]
+          },
+          mood: {
+            w: 4,
+            terms: [
+              "fatigue",
+              "content",
+              "heureux",
+              "triste",
+              "joie",
+              "inquiet",
+              "fier",
+              "curieux",
+              "peur",
+              "colere",
+              "humeur",
+              "mood",
+              "happy",
+              "sad",
+              "tired",
+              "excited",
+              "worried",
+              "proud",
+              "feliz",
+              "triste",
+              "tristeza",
+              "cansado",
+              "cansada",
+              "alegre",
+              "animo",
+              "contento",
+              "contenta",
+              "\u5F00\u5FC3",
+              "\u96BE\u8FC7",
+              "\u9AD8\u5174",
+              "\u5FC3\u60C5",
+              "\u7D2F",
+              "\u81EA\u8C6A",
+              "\u62C5\u5FC3",
+              "\u5E73\u9759",
+              "faly",
+              "reraka",
+              "malahelo",
+              "fihetseham po"
+            ]
+          },
+          thanks: {
+            w: 6,
+            terms: [
+              "merci",
+              "remercie",
+              "bravo",
+              "super",
+              "au revoir",
+              "bonne nuit",
+              "a bientot",
+              "bye",
+              "thanks",
+              "thank you",
+              "goodbye",
+              "see you",
+              "gracias",
+              "muchas gracias",
+              "adios",
+              "hasta luego",
+              "nos vemos",
+              "de nada",
+              "\u8C22\u8C22",
+              "\u975E\u5E38\u611F\u8C22",
+              "\u518D\u89C1",
+              "\u62DC\u62DC",
+              "xiexie",
+              "zaijian",
+              "xie xie",
+              "zai jian",
+              "veloma",
+              "misaotra",
+              "misaotra betsaka"
+            ]
+          }
+        };
+        var LEA_CORRECTIONS = {
+          bonjpur: "bonjour",
+          meteoo: "meteo",
+          manjer: "manger",
+          salutt: "salut",
+          famile: "famille",
+          manguee: "mangue",
+          holla: "hola",
+          grcias: "gracias",
+          bunos: "buenos",
+          buenas: "buenas",
+          estoyy: "estoy"
+        };
+        function leaEditDistance(a, b) {
+          a = String(a || "");
+          b = String(b || "");
+          if (Math.abs(a.length - b.length) > 2) return 99;
+          let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+          for (let i = 1; i <= a.length; i++) {
+            const cur = [i];
+            for (let j = 1; j <= b.length; j++) {
+              cur[j] = Math.min(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            }
+            prev = cur;
+          }
+          return prev[b.length];
+        }
+        function correctLeaWords(norm) {
+          return norm.split(/\s+/).map((word) => {
+            if (containsChinese(word)) return word;
+            if (LEA_CORRECTIONS[word]) return LEA_CORRECTIONS[word];
+            if (word.length < 5) return word;
+            const vocab = Object.keys(LEA_CORRECTIONS).concat([
+              "bonjour",
+              "manger",
+              "meteo",
+              "famille",
+              "mangue",
+              "cuisine",
+              "dessiner",
+              "musique",
+              "fatigue",
+              "soleil",
+              "pluie",
+              "gracias",
+              "buenos",
+              "buenas",
+              "estoy"
+            ]);
+            let best = word;
+            let dist = 2;
+            vocab.forEach((v) => {
+              const nv = normalizeStr(v);
+              const d = leaEditDistance(word, nv);
+              if (d < dist) {
+                dist = d;
+                best = nv;
+              }
+            });
+            return best;
+          }).join(" ");
+        }
+        function detectLeaIntents(raw) {
+          const norm = correctLeaWords(normalizeStr(raw));
+          const chunks = norm.split(/\b(?:et puis|ensuite|mais aussi|et|puis|and|then|y|luego|pero|ary|sy)\b|(?:以及|或者|还有|而且|和)|[,;，；。]/).map((c) => c.trim()).filter(Boolean);
+          const found = [];
+          chunks.forEach((chunk) => {
+            let best = null;
+            let score = 0;
+            Object.keys(LEA_SEMANTIC).forEach((key) => {
+              const cfg = LEA_SEMANTIC[key];
+              let s = 0;
+              cfg.terms.forEach((term) => {
+                const nt = normalizeStr(term);
+                if (!nt) return;
+                const matched = containsChinese(nt) ? chunk.includes(nt) : ` ${chunk} `.includes(` ${nt} `);
+                if (matched) s += cfg.w + (nt.length > 5 || containsChinese(nt) ? 2 : 0);
+              });
+              if (s > score) {
+                score = s;
+                best = key;
+              }
+            });
+            if (best && !found.includes(best)) found.push(best);
+          });
+          if (!found.length) {
+            Object.keys(LEA_SEMANTIC).forEach((key) => {
+              const cfg = LEA_SEMANTIC[key];
+              let s = 0;
+              cfg.terms.forEach((term) => {
+                const nt = normalizeStr(term);
+                if (!nt) return;
+                if (containsChinese(nt) ? norm.includes(nt) : ` ${norm} `.includes(` ${nt} `) || norm.includes(nt)) {
+                  s += cfg.w;
+                }
+              });
+              if (s >= cfg.w && !found.includes(key)) found.push(key);
+            });
+          }
+          return { norm, intents: found.slice(0, 4) };
+        }
+        function leaPick(arr, seed) {
+          return arr[Math.abs(seed) % arr.length];
+        }
+        function createInitialMemoryFacts() {
+          return {
+            userName: "",
+            currentDish: "",
+            favoriteFoods: [],
+            dislikedFoods: [],
+            recentTopics: [],
+            interests: [],
+            learningGoals: [],
+            preferredStyle: "",
+            lastOpenQuestion: "",
+            taughtRules: [],
+            taughtFacts: []
+          };
+        }
+        function parseTeachingCommand(rawQ) {
+          const q = String(rawQ || "").trim();
+          if (!q) return { kind: null };
+          const rulePatterns = [
+            /^(?:retiens|apprends|enseigne|note|memorise|mémorise)\s*[:\-]?\s*(?:que\s+)?(?:quand|lorsque|si)\s+(?:je\s+(?:te\s+)?dis|on\s+(?:te\s+)?dit)\s+[«"']?(.+?)[»"']?\s*(?:,|=>|->|:)\s*(?:tu\s+)?(?:r[eé]ponds?|dis)\s+[«"']?(.+?)[»"']?$/i,
+            /^(?:quand|lorsque|si)\s+(?:je\s+(?:te\s+)?dis|on\s+(?:te\s+)?dit)\s+[«"']?(.+?)[»"']?\s*(?:,|=>|->|:)\s*(?:tu\s+)?(?:r[eé]ponds?|dis)\s+[«"']?(.+?)[»"']?$/i,
+            /^(?:enseigne|apprends|retiens)\s*[:\-]\s*[«"']?(.+?)[»"']?\s*(?:=>|->|=)\s*[«"']?(.+?)[»"']?$/i,
+            /^(?:cuando\s+(?:te\s+)?digo|si\s+(?:te\s+)?digo)\s+[«"']?(.+?)[»"']?\s*(?:,|=>|->|:)\s*(?:t[uú]\s+)?(?:responde|di|contesta)\s+[«"']?(.+?)[»"']?$/i,
+            /^(?:remember|learn)\s*[:\-]?\s*(?:when|if)\s+I\s+say\s+[«"']?(.+?)[»"']?\s*(?:,|=>|->|:)\s*(?:say|reply|answer)\s+[«"']?(.+?)[»"']?$/i,
+            /^(?:记住|学习)[：:\s]*(?:当)?我说[«"“]?(.+?)[»"”]?(?:时)?(?:，|,|=>|->)(?:你就?)?(?:回答|回复|说)[«"“]?(.+?)[»"”]?$/i
+          ];
+          for (const re of rulePatterns) {
+            const m = q.match(re);
+            if (m && m[1] && m[2]) {
+              const triggerRaw = m[1].trim();
+              const reply = m[2].trim();
+              if (triggerRaw && reply) {
+                return { kind: "rule", triggerRaw, reply };
+              }
+            }
+          }
+          const factPatterns = [
+            /^(?:retiens|apprends|sache|note|m[eé]morise|je t['’]enseigne)\s+(?:que\s+|qu['’]|:\s*)(.+)$/i,
+            /^(?:recuerda|aprende)\s+(?:que\s+|:\s*)(.+)$/i,
+            /^(?:remember|learn)\s+(?:that\s+|:\s*)(.+)$/i,
+            /^(?:记住|请你记住)[：:\s]*(.+)$/i
+          ];
+          for (const re of factPatterns) {
+            const m = q.match(re);
+            if (m && m[1] && m[1].trim().length >= 3) {
+              return { kind: "fact", fact: m[1].trim() };
+            }
+          }
+          return { kind: null };
+        }
+        function updateMemoryFacts(rawQ, memoryFacts) {
+          const low = String(rawQ || "").trim();
+          const norm = normalizeStr(low);
+          const taught = parseTeachingCommand(low);
+          if (taught.kind === "rule" && taught.triggerRaw && taught.reply) {
+            const trigNorm = normalizeStr(taught.triggerRaw);
+            memoryFacts.taughtRules = memoryFacts.taughtRules || [];
+            const idx = memoryFacts.taughtRules.findIndex((r) => r.triggerNorm === trigNorm);
+            const entry = {
+              triggerRaw: taught.triggerRaw,
+              triggerNorm: trigNorm,
+              reply: taught.reply,
+              at: Date.now()
+            };
+            if (idx >= 0) memoryFacts.taughtRules[idx] = entry;
+            else memoryFacts.taughtRules.push(entry);
+            memoryFacts.taughtRules = memoryFacts.taughtRules.slice(-60);
+            return taught;
+          }
+          if (taught.kind === "fact" && taught.fact) {
+            memoryFacts.taughtFacts = memoryFacts.taughtFacts || [];
+            const fn = normalizeStr(taught.fact);
+            if (!memoryFacts.taughtFacts.some((x) => normalizeStr(x) === fn)) {
+              memoryFacts.taughtFacts.push(taught.fact);
+              memoryFacts.taughtFacts = memoryFacts.taughtFacts.slice(-60);
+            }
+            return taught;
+          }
+          const mName = low.match(/(?:je m['’]appelle|mon nom est|appelle[- ]moi|me llamo|my name is|我叫)\s+([A-Za-zÀ-ÖØ-öø-ÿ\u4e00-\u9fff]{2,20})/i);
+          if (mName) memoryFacts.userName = mName[1];
+          const mDish = low.match(/(?:notre plat(?: du jour)?(?: est| c['’]est)?|on mange|j['’]ai mangé|mon plat pr[eé]f[eé]r[eé] est|j['’]aime manger|mi plato favorito es|me gusta comer|我喜欢吃)\s+([A-Za-zÀ-ÖØ-öø-ÿ0-9\u4e00-\u9fff ,'-]{2,45})/i);
+          if (mDish) {
+            const d = mDish[1].replace(/[.!?。！？]+$/, "").trim();
+            memoryFacts.currentDish = d;
+            if (!memoryFacts.favoriteFoods.includes(d)) memoryFacts.favoriteFoods.push(d);
+          }
+          const foods = [
+            "romazava",
+            "ravitoto",
+            "riz",
+            "poulet",
+            "poisson",
+            "pizza",
+            "pates",
+            "soupe",
+            "salade",
+            "salade de fruits",
+            "mangue",
+            "fraise",
+            "carotte",
+            "gateau",
+            "pain",
+            "chocolat",
+            "crepes",
+            "arroz",
+            "pollo",
+            "pescado",
+            "sopa",
+            "ensalada",
+            "fruta",
+            "fresa",
+            "zanahoria",
+            "\u7C73\u996D",
+            "\u852C\u83DC",
+            "\u8349\u8393"
+          ];
+          const disliked = /\b(ne|n|pas|plus|jamais|aucun|aucune|no)\b.{0,24}\b(aime|adore|veux|mange|faim|gusta|como)\b/.test(norm) || /(不喜欢|不想吃)/.test(norm);
+          memoryFacts.dislikedFoods = memoryFacts.dislikedFoods || [];
+          foods.forEach((f) => {
+            const nf = normalizeStr(f);
+            if (containsChinese(nf) ? norm.includes(nf) : ` ${norm} `.includes(` ${nf} `)) {
+              if (disliked) {
+                if (!memoryFacts.dislikedFoods.includes(f)) memoryFacts.dislikedFoods.push(f);
+                memoryFacts.favoriteFoods = memoryFacts.favoriteFoods.filter((x) => x !== f);
+              } else {
+                if (!memoryFacts.favoriteFoods.includes(f)) memoryFacts.favoriteFoods.push(f);
+                if (!memoryFacts.currentDish) memoryFacts.currentDish = f;
+              }
+            }
+          });
+          const interestMatch = low.match(/(?:j'aime|j’adore|je prefere|je préfère|mon passe temps est|mon loisir est|me gusta|i like|i love|我喜欢)\s+([^.!?。！？]{2,55})/i);
+          if (interestMatch) {
+            const interest = interestMatch[1].trim();
+            memoryFacts.interests = memoryFacts.interests || [];
+            if (!memoryFacts.interests.some((x) => normalizeStr(x) === normalizeStr(interest))) {
+              memoryFacts.interests.push(interest);
+            }
+            memoryFacts.interests = memoryFacts.interests.slice(-20);
+          }
+          const goalMatch = low.match(/(?:je veux apprendre|mon objectif est|je voudrais apprendre|je souhaite apprendre|quiero aprender|我想学)\s+([^.!?。！？]{2,65})/i);
+          if (goalMatch) {
+            const goal = goalMatch[1].trim();
+            memoryFacts.learningGoals = memoryFacts.learningGoals || [];
+            if (!memoryFacts.learningGoals.some((x) => normalizeStr(x) === normalizeStr(goal))) {
+              memoryFacts.learningGoals.push(goal);
+            }
+            memoryFacts.learningGoals = memoryFacts.learningGoals.slice(-15);
+          }
+          if (norm.length >= 2) {
+            memoryFacts.recentTopics.push(low.slice(0, 100));
+            if (memoryFacts.recentTopics.length > 6) memoryFacts.recentTopics.shift();
+          }
+          return { kind: null };
+        }
+        function leaDescribeMemory(memoryFacts, leaLongHistory) {
+          const taughtItems = [
+            ...(memoryFacts.taughtRules || []).map((r) => `\xAB ${r.triggerRaw} \xBB \u2192 \xAB ${r.reply} \xBB`),
+            ...memoryFacts.taughtFacts || []
+          ];
+          const lines = [
+            "Pr\xE9nom : " + (memoryFacts.userName || "non communiqu\xE9"),
+            "Plat ou aliment \xE9voqu\xE9 : " + (memoryFacts.currentDish || "aucun"),
+            "Aliments appr\xE9ci\xE9s : " + ((memoryFacts.favoriteFoods || []).join(", ") || "non pr\xE9cis\xE9s"),
+            "Aliments non appr\xE9ci\xE9s : " + ((memoryFacts.dislikedFoods || []).join(", ") || "non pr\xE9cis\xE9s"),
+            "Centres d'int\xE9r\xEAt : " + ((memoryFacts.interests || []).join(", ") || "non pr\xE9cis\xE9s"),
+            "Objectifs d'apprentissage : " + ((memoryFacts.learningGoals || []).join(", ") || "non pr\xE9cis\xE9s"),
+            "Connaissances enseign\xE9es en discussion : " + (taughtItems.length ? `${taughtItems.length} \xE9l\xE9ment(s) : ${taughtItems.slice(-6).join(" ; ")}` : "aucune pour le moment"),
+            "Historique conserv\xE9 sur cet appareil : " + leaLongHistory.length + " messages (maximum 500)"
+          ];
+          return lines.join("\n");
+        }
+        function leaBuildHistorySummary(selectedLang, memoryFacts, leaLongHistory) {
+          const recent = leaLongHistory.slice(-30);
+          if (!recent.length) {
+            return {
+              fr: "Nous n'avons pas encore d'ancienne conversation sauvegard\xE9e.",
+              en: "We do not have any saved conversation history yet.",
+              es: "Todav\xEDa no tenemos conversaciones anteriores guardadas.",
+              zh: "\u6211\u4EEC\u8FD8\u6CA1\u6709\u4FDD\u5B58\u7684\u5386\u53F2\u5BF9\u8BDD\u3002",
+              mg: "Mbola tsy manana tantara voatahiry isika."
+            }[selectedLang];
+          }
+          const userTurns = recent.filter((x) => x.role === "user");
+          const topics = (memoryFacts.recentTopics || []).slice(-8);
+          const langName = LANG_CFG[selectedLang] && LANG_CFG[selectedLang].label || "Fran\xE7ais";
+          const head = {
+            fr: "R\xE9sum\xE9 de nos \xE9changes",
+            en: "Summary of our conversations",
+            es: "Resumen de nuestras conversaciones",
+            zh: "\u5BF9\u8BDD\u6458\u8981",
+            mg: "Famintinana ny resatsika"
+          }[selectedLang];
+          return head + "\n\u2022 Messages archiv\xE9s : " + leaLongHistory.length + "\n\u2022 Messages r\xE9cents de l'utilisateur : " + userTurns.length + "\n\u2022 Langue actuelle : " + langName + "\n\u2022 Sujets r\xE9cemment abord\xE9s : " + (topics.length ? topics.join(" ; ") : "pas encore identifi\xE9s") + "\n\u2022 Centres d'int\xE9r\xEAt retenus : " + ((memoryFacts.interests || []).join(", ") || "non pr\xE9cis\xE9s") + "\n\u2022 Objectifs d'apprentissage : " + ((memoryFacts.learningGoals || []).join(", ") || "non pr\xE9cis\xE9s");
+        }
+        function leaSearchHistory(term, leaLongHistory) {
+          const q = normalizeStr(term);
+          if (!q) return "\xC9cris un mot ou une expression \xE0 rechercher.";
+          const matches = leaLongHistory.filter((x) => normalizeStr(x.text).includes(q)).slice(-12).reverse();
+          if (!matches.length) {
+            return "Je n'ai pas trouv\xE9 cette expression dans l'historique sauvegard\xE9 sur cet appareil.";
+          }
+          return matches.map((x) => {
+            const date = x.at ? new Date(x.at).toLocaleString() : "Date inconnue";
+            return `[${date}] ${x.role === "user" ? "Toi" : "L\xE9a"} : ${x.text.slice(0, 420)}`;
+          }).join("\n\n");
+        }
+        function finalizeReply(lang, rawText, links = []) {
+          if (lang === "zh" || containsChinese(rawText)) {
+            const formatted = formatChineseReplyForDisplay(rawText);
+            return {
+              text: formatted.text,
+              spokenText: formatted.spokenText,
+              pinyin: formatted.pinyin,
+              links
+            };
+          }
+          return {
+            text: rawText,
+            spokenText: rawText,
+            pinyin: "",
+            links
+          };
+        }
+        function buildDailyOrCurriculumReply(params) {
+          const {
+            rawQuery,
+            selectedLang,
+            selectedDur,
+            conversationHistory,
+            leaLongHistory,
+            memoryFacts,
+            programIndex = [],
+            currentPageText = "",
+            lexicon = LEXICON,
+            taughtNow
+          } = params;
+          const q = String(rawQuery || "").trim() || "Bonjour !";
+          const norm = normalizeStr(q);
+          const analysis = detectLeaIntents(q);
+          const intents = analysis.intents;
+          const seed = conversationHistory.length + q.length + selectedDur;
+          const negFood = /\b(ne|n|pas|plus|jamais|aucun|aucune|no)\b.{0,24}\b(faim|manger|repas|plat|aime|adore|hambre|comer)\b/.test(norm) || /(不饿|不想吃)/.test(norm);
+          if (taughtNow && taughtNow.kind === "rule") {
+            const ack = {
+              fr: `C'est not\xE9 et retenu ! D\xE8s que tu diras \xAB ${taughtNow.triggerRaw} \xBB, je saurai te r\xE9pondre naturellement.`,
+              en: `Got it and remembered! Next time you say "${taughtNow.triggerRaw}", I will answer naturally.`,
+              es: `\xA1Entendido y guardado! Cuando digas \xAB${taughtNow.triggerRaw}\xBB, te responder\xE9 con gusto.`,
+              zh: `\u6211\u8BB0\u4F4F\u5566\uFF01\u4E0B\u6B21\u4F60\u8BF4\u201C${taughtNow.triggerRaw}\u201D\u65F6\uFF0C\u6211\u4F1A\u81EA\u7136\u5730\u8FD9\u6837\u56DE\u7B54\u4F60\u3002`,
+              mg: `Voaray sy voatadidy! Rehefa miteny hoe \xAB ${taughtNow.triggerRaw} \xBB ianao dia hamaly avy hatrany aho.`
+            };
+            return finalizeReply(selectedLang, ack[selectedLang]);
+          }
+          if (taughtNow && taughtNow.kind === "fact") {
+            const ack = {
+              fr: "C'est bien retenu dans ma m\xE9moire ! Tu peux me le redemander plus tard.",
+              en: "Got it! I have saved that in my memory for our conversations.",
+              es: "\xA1Perfecto, lo tengo guardado en mi memoria! Puedes pregunt\xE1rmelo m\xE1s adelante.",
+              zh: "\u6211\u5DF2\u7ECF\u8BB0\u5728\u5FC3\u91CC\u4E86\uFF01\u4EE5\u540E\u6211\u4EEC\u53EF\u4EE5\u968F\u65F6\u7EE7\u7EED\u804A\u8FD9\u4E2A\u3002",
+              mg: "Voatadidiko tsara izany! Afaka manontany ahy momba izany ianao any aoriana."
+            };
+            return finalizeReply(selectedLang, ack[selectedLang]);
+          }
+          const rules = memoryFacts.taughtRules || [];
+          for (let i = rules.length - 1; i >= 0; i--) {
+            const r = rules[i];
+            if (!r.triggerNorm) continue;
+            if (norm === r.triggerNorm || ` ${norm} `.includes(` ${r.triggerNorm} `) || containsChinese(r.triggerNorm) && norm.includes(r.triggerNorm)) {
+              return finalizeReply(selectedLang, r.reply);
+            }
+          }
+          if (/(tu te souviens|tu te rappelles|qu est ce que tu sais sur moi|que sais tu de moi|what do you remember|do you remember|que recuerdas|que sabes de mi|你还记得|你记得什么|mahatsiaro)/.test(norm)) {
+            return finalizeReply(selectedLang, leaDescribeMemory(memoryFacts, leaLongHistory));
+          }
+          if (/(resume notre|resume nos|summary of our|summarize our|resume la discussion|resumen de|总结一下|对话摘要)/.test(norm)) {
+            return finalizeReply(selectedLang, leaBuildHistorySummary(selectedLang, memoryFacts, leaLongHistory));
+          }
+          if (/(raconte une histoire|tell me a story|cuentame una historia|讲个故事|故事|tantara)/.test(norm)) {
+            const stories = {
+              fr: "Imagine une \xE9l\xE8ve qui d\xE9couvre un vieux carnet dans la biblioth\xE8que de son \xE9cole. Chaque page lui propose une \xE9nigme et une nouvelle comp\xE9tence. Elle d\xE9cide de r\xE9soudre la premi\xE8re \xE9nigme avec patience. \xC0 ton avis, que trouve-t-elle dans le carnet ?",
+              en: "Imagine a student who finds an old notebook in the school library. Each page offers a riddle and a new skill. She decides to solve the first riddle patiently. What do you think she finds inside?",
+              es: "Imagina a una estudiante que encuentra un cuaderno antiguo en la biblioteca de su escuela. Cada p\xE1gina contiene un acertijo y una nueva habilidad. \xBFQu\xE9 crees que encuentra?",
+              zh: "\u60F3\u8C61\u4E00\u4F4D\u5B66\u751F\u5728\u5B66\u6821\u56FE\u4E66\u9986\u53D1\u73B0\u4E00\u672C\u65E7\u7B14\u8BB0\u672C\u3002\u6BCF\u4E00\u9875\u90FD\u6709\u4E00\u9053\u8C1C\u9898\u548C\u4E00\u9879\u65B0\u6280\u80FD\u3002\u4F60\u89C9\u5F97\u5979\u4F1A\u53D1\u73B0\u4EC0\u4E48\uFF1F",
+              mg: "Alaivo sary an-tsaina ny mpianatra iray nahita kahie tranainy tao amin\u2019ny tranombokin\u2019ny sekoly. Misy ankamantatra sy fahaiza-manao vaovao isaky ny pejy. Inona araka ny hevitrao no ho hitany?"
+            };
+            return finalizeReply(selectedLang, stories[selectedLang]);
+          }
+          if (/(quiz|pose moi des questions|interroge moi|test me|hazme preguntas|cuestionario|小测验|测验|考考我|fanontaniana)/.test(norm)) {
+            const quizzes = {
+              fr: "Petit quiz : 1) Quel est le contraire de \xAB g\xE9n\xE9reux \xBB ? 2) Combien font 7 \xD7 8 ? 3) Dans une phrase, quel est le r\xF4le d'un verbe ? R\xE9ponds une question \xE0 la fois et je corrigerai avec une explication.",
+              en: "Quick quiz: 1) What is the opposite of generous? 2) What is 7 \xD7 8? 3) What does a verb do in a sentence? Answer one at a time and I will explain.",
+              es: "Peque\xF1o cuestionario: 1) \xBFCu\xE1l es el contrario de generoso? 2) \xBFCu\xE1nto es 7 \xD7 8? 3) \xBFQu\xE9 funci\xF3n tiene un verbo? Responde una por una.",
+              zh: "\u5C0F\u6D4B\u9A8C\uFF1A1\uFF09\u201C\u6177\u6168\u201D\u7684\u53CD\u4E49\u8BCD\u662F\u4EC0\u4E48\uFF1F2\uFF097\xD78\u7B49\u4E8E\u591A\u5C11\uFF1F3\uFF09\u52A8\u8BCD\u5728\u53E5\u5B50\u4E2D\u6709\u4EC0\u4E48\u4F5C\u7528\uFF1F\u8BF7\u9010\u9898\u56DE\u7B54\u3002",
+              mg: "Fanadinana kely: 1) Inona no mifanohitra amin\u2019ny hoe malala-tanana? 2) Firy ny 7 \xD7 8? 3) Inona no asan\u2019ny matoanteny ao anaty fehezanteny? Valio tsirairay."
+            };
+            return finalizeReply(selectedLang, quizzes[selectedLang]);
+          }
+          if (/(mot du jour|word of the day|palabra del dia|今日词语|teny androany)/.test(norm)) {
+            const words = {
+              fr: "Mot du jour : \xAB pers\xE9v\xE9rance \xBB. Cela signifie continuer ses efforts malgr\xE9 les difficult\xE9s. Exemple : la pers\xE9v\xE9rance aide \xE0 progresser chaque jour.",
+              en: "Word of the day: 'perseverance'. It means continuing your efforts despite difficulties. Example: perseverance helps you improve every day.",
+              es: "Palabra del d\xEDa: \xABperseverancia\xBB. Significa continuar esforz\xE1ndose a pesar de las dificultades.",
+              zh: "\u4ECA\u65E5\u8BCD\u8BED\uFF1A\u575A\u6301\u3002\u610F\u601D\u662F\u9047\u5230\u56F0\u96BE\u65F6\u4ECD\u7136\u7EE7\u7EED\u52AA\u529B\u3002",
+              mg: "Teny androany: \xABfaharetana\xBB. Midika hoe manohy miezaka na dia misy fahasarotana aza."
+            };
+            return finalizeReply(selectedLang, words[selectedLang]);
+          }
+          const gwMatch = detectGreetingAndWellbeing(q);
+          const wordCount = norm.split(/\s+/).filter(Boolean).length;
+          const hasPageOrQuestionAsk = /(cette page|cette lecon|ce cours|explique|esta pagina|explica|这页|解释|programme|verjoonlyelevenprogram|pourquoi|comment\s+(?:faire|calculer|ecrire|dessiner)|quel\s+est|quelle\s+est|combien|qu['’]est[- ]ce)/.test(norm) && !gwMatch.asksHowAreYou;
+          const isPureGreetingOrWellbeing = (gwMatch.hasGreeting || gwMatch.asksHowAreYou || gwMatch.saysDoingWell) && wordCount <= 12 && !hasPageOrQuestionAsk && !intents.some((i) => i !== "thanks" && i !== "mood");
+          if (isPureGreetingOrWellbeing) {
+            const gwReply = buildGreetingWellbeingReply(selectedLang, gwMatch, seed, memoryFacts.userName);
+            if (gwReply) return finalizeReply(selectedLang, gwReply);
+          }
+          if (/(comment dit on|como se dice|how do you say|tradu|translate|que veut dire|meaning of|que significa|significa|什么意思|怎么说|翻译|adika)/.test(norm)) {
+            const matchTarget = norm.includes("anglais") || norm.includes("english") || norm.includes("ingles") || norm.includes("\u82F1\u8BED") ? "en" : norm.includes("espagnol") || norm.includes("spanish") || norm.includes("espanol") || norm.includes("\u897F\u73ED\u7259\u8BED") ? "es" : norm.includes("chinois") || norm.includes("chinese") || norm.includes("chino") || norm.includes("\u4E2D\u6587") || norm.includes("\u6C49\u8BED") || norm.includes("mandarin") ? "zh" : norm.includes("malagasy") || norm.includes("malgache") ? "mg" : norm.includes("francais") || norm.includes("french") || norm.includes("frances") || norm.includes("\u6CD5\u8BED") ? "fr" : selectedLang;
+            const matchWord = (q.match(/(?:dit[- ]on|como se dice|how do you say|traduire|traduis|translate|que significa|significa|veut dire)\s+[«"']?(.+?)[»"']?(?:\s+(?:en|to|a|in)\s+(?:fran[cç]ais|anglais|espagnol|espa[ñn]ol|chinois|chino|malagasy|french|english|spanish|chinese))?[?!.]*$/i) || [])[1] || (q.match(/^(.+?)(?:是什么意思|怎么说)[？?]*$/) || [])[1];
+            if (matchWord) {
+              const key = normalizeStr(matchWord);
+              const entry = lexicon[key] || lexicon[key.replace(/s$/, "")];
+              if (entry) {
+                return finalizeReply(selectedLang, entry[matchTarget] || entry.fr);
+              }
+            }
+            const matchedLexKey = Object.keys(lexicon).find((k) => {
+              const nk = normalizeStr(k);
+              return nk.length >= 2 && (containsChinese(nk) ? norm.includes(nk) : ` ${norm} `.includes(` ${nk} `));
+            });
+            if (matchedLexKey) {
+              const entry = lexicon[matchedLexKey];
+              return finalizeReply(selectedLang, entry[matchTarget] || entry.fr);
+            }
+          }
+          if (/(memoire|fenetre de contexte|retiens|retient|tokens|historique|plus haut|enregistre|memoria|记住|历史)/.test(norm)) {
+            const taughtMatch = (memoryFacts.taughtFacts || []).slice().reverse().find((f) => {
+              const words = normalizeStr(f).split(/\s+/).filter((w) => w.length >= 3);
+              return words.some((w) => norm.includes(w));
+            });
+            if (taughtMatch) {
+              return finalizeReply(selectedLang, taughtMatch);
+            }
+            const n = conversationHistory.length;
+            const messages = {
+              fr: `Je conserve localement les derniers \xE9changes et ce que tu m'enseignes sur cet appareil. Notre historique contient actuellement ${n} messages.`,
+              en: `I keep recent messages and what you teach me locally on this device. Our history currently contains ${n} messages.`,
+              es: `Guardo localmente los mensajes recientes y lo que me ense\xF1as en este dispositivo. El historial contiene ${n} mensajes.`,
+              zh: `\u6211\u4F1A\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u672C\u5730\u4FDD\u5B58\u6700\u8FD1\u7684\u5BF9\u8BDD\u548C\u4F60\u6559\u6211\u7684\u5185\u5BB9\u3002\u76EE\u524D\u5386\u53F2\u8BB0\u5F55\u6709 ${n} \u6761\u6D88\u606F\u3002`,
+              mg: `Tehiriziko eto amin'ity fitaovana ity ny resaka farany sy izay ampianarinao ahy. Misy hafatra ${n} ao amin'ny tantarantsika.`
+            };
+            return finalizeReply(selectedLang, messages[selectedLang]);
+          }
+          if (/(quel est|rappelle|qu ai je dit|notre plat|mon prenom|mon nom|cual es|mi nombre|我叫什么|我们吃的菜)/.test(norm)) {
+            if ((norm.includes("plat") || norm.includes("plato") || norm.includes("\u83DC")) && memoryFacts.currentDish) {
+              const msg = {
+                fr: `Je me souviens de notre plat : ${memoryFacts.currentDish}. Tu veux encore parler de cuisine ?`,
+                en: `I remember our dish: ${memoryFacts.currentDish}. Would you like to talk about food again?`,
+                es: `Recuerdo nuestro plato: ${memoryFacts.currentDish}. \xBFQuieres hablar de comida otra vez?`,
+                zh: `\u6211\u8BB0\u5F97\u6211\u4EEC\u63D0\u5230\u7684\u83DC\u662F\uFF1A${memoryFacts.currentDish}\u3002\u4F60\u8FD8\u60F3\u804A\u7F8E\u98DF\u5417\uFF1F`,
+                mg: `Tsaroako ilay sakafo noresahintsika: ${memoryFacts.currentDish}. Te hiresaka sakafo indray ve ianao?`
+              };
+              return finalizeReply(selectedLang, msg[selectedLang]);
+            }
+            if (/(prenom|nom|nombre|name|名字)/.test(norm) && memoryFacts.userName) {
+              const msg = {
+                fr: `Tu m'as dit que tu t'appelais ${memoryFacts.userName}.`,
+                en: `You told me your name is ${memoryFacts.userName}.`,
+                es: `Me dijiste que te llamas ${memoryFacts.userName}.`,
+                zh: `\u4F60\u544A\u8BC9\u8FC7\u6211\uFF0C\u4F60\u7684\u540D\u5B57\u662F ${memoryFacts.userName}\u3002`,
+                mg: `Nilaza tamiko ianao fa ${memoryFacts.userName} no anaranao.`
+              };
+              return finalizeReply(selectedLang, msg[selectedLang]);
+            }
+          }
+          const matchingFact = (memoryFacts.taughtFacts || []).slice().reverse().find((f) => {
+            const fWords = normalizeStr(f).split(/\s+/).filter((w) => w.length >= 4 || containsChinese(w));
+            return fWords.filter((w) => norm.includes(w)).length >= 1;
+          });
+          if (matchingFact && !/(cette page|ce cours|explique cette page)/.test(norm)) {
+            return finalizeReply(selectedLang, matchingFact);
+          }
+          if (/(explique plus|developpe|more details|mas detalles|详细说说|hazavao bebe kokoa)/.test(norm) && conversationHistory.length) {
+            const previous = conversationHistory.slice().reverse().find((x) => x.role === "user");
+            if (previous) {
+              const more = {
+                fr: `Je reprends ton sujet pr\xE9c\xE9dent : \xAB ${previous.text.slice(0, 150)} \xBB. Pour aller plus loin, je peux le d\xE9composer en \xE9tapes, donner un exemple concret, puis v\xE9rifier ce que tu as compris.`,
+                en: `Let's continue your previous topic: '${previous.text.slice(0, 150)}'. I can break it into steps, give an example, and check your understanding.`,
+                es: `Continuemos con tu tema anterior: \xAB${previous.text.slice(0, 150)}\xBB. Puedo explicarlo paso a paso y dar un ejemplo.`,
+                zh: `\u6211\u4EEC\u7EE7\u7EED\u4E0A\u4E00\u4E2A\u8BDD\u9898\uFF1A\u201C${previous.text.slice(0, 80)}\u201D\u3002\u6211\u53EF\u4EE5\u5206\u6B65\u9AA4\u89E3\u91CA\u5E76\u4E3E\u4F8B\u3002`,
+                mg: `Tohizantsika ilay lohahevitra teo aloha: \xAB${previous.text.slice(0, 150)}\xBB. Hazavaiko tsikelikely ary hanome ohatra aho.`
+              };
+              return finalizeReply(selectedLang, more[selectedLang]);
+            }
+          }
+          if (/synonyme|autrement|un autre mot|sinonimo|近义词/.test(norm)) {
+            const word = norm.split(" ").slice(-1)[0];
+            const syn = {
+              grand: ["immense", "vaste", "g\xE9ant", "large"],
+              content: ["joyeux", "ravi", "heureux", "enthousiaste"],
+              rapide: ["vite", "prompt", "v\xE9loce"],
+              beau: ["joli", "magnifique", "splendide"],
+              petit: ["minuscule", "court", "r\xE9duit"]
+            };
+            const key = Object.keys(syn).find((k) => k === word || norm.includes(k));
+            const list = key ? syn[key] : null;
+            if (list) {
+              const lead = {
+                fr: "Voici quelques synonymes : ",
+                en: "Here are some synonyms: ",
+                es: "Aqu\xED tienes sin\xF3nimos: ",
+                zh: "\u8FD9\u4E9B\u662F\u8FD1\u4E49\u8BCD\uFF1A",
+                mg: "Ireto misy teny mitovitovy hevitra: "
+              };
+              return finalizeReply(selectedLang, lead[selectedLang] + list.join(", ") + ".");
+            }
+          }
+          if (/contraire|oppose|antonyme|contrario|opposite|反义词/.test(norm)) {
+            const opposites = { chaud: "froid", grand: "petit", rapide: "lent", clair: "sombre", heureux: "triste", ouvert: "ferm\xE9" };
+            const key = Object.keys(opposites).find((k) => norm.includes(k));
+            if (key) {
+              const t = {
+                fr: `Le contraire de ${key} est ${opposites[key]}.`,
+                en: `The opposite of ${key} is ${opposites[key]}.`,
+                es: `Lo contrario de ${key} es ${opposites[key]}.`,
+                zh: `${key} \u7684\u53CD\u4E49\u8BCD\u662F ${opposites[key]}\u3002`,
+                mg: `Ny mifanohitra amin'ny ${key} dia ${opposites[key]}.`
+              };
+              return finalizeReply(selectedLang, t[selectedLang]);
+            }
+          }
+          if (/devinette|enigme|qui suis je|riddle|adivinanza|猜谜/.test(norm)) {
+            const riddles = {
+              fr: "Devinette : je suis jaune, je brille dans le ciel et je r\xE9chauffe la Terre. Qui suis-je ?",
+              en: "Riddle: I am yellow, I shine in the sky and warm the Earth. What am I?",
+              es: "Adivinanza: soy amarillo, brillo en el cielo y caliento la Tierra. \xBFQu\xE9 soy?",
+              zh: "\u731C\u8C1C\uFF1A\u6211\u5448\u9EC4\u8272\uFF0C\u6302\u5728\u5929\u7A7A\u4E2D\uFF0C\u7ED9\u5730\u7403\u5E26\u6765\u6E29\u6696\u3002\u6211\u662F\u4EC0\u4E48\uFF1F",
+              mg: "Ankamantatra: mavo aho, mamirapiratra eny an-danitra ary manafana ny Tany. Inona aho?"
+            };
+            return finalizeReply(selectedLang, riddles[selectedLang]);
+          }
+          if (/(merci|remercie|bravo|super|au revoir|bonne nuit|a bientot|bye|thank you|thanks|gracias|adios|hasta luego|谢谢|再见|misaotra|veloma)/.test(norm) && intents.length <= 1) {
+            return finalizeReply(selectedLang, leaPick(LEA_DAILY_BANK[selectedLang].thanks, seed));
+          }
+          const responses = [];
+          if (gwMatch.hasGreeting || gwMatch.asksHowAreYou || gwMatch.saysDoingWell) {
+            const gwIntro = buildGreetingWellbeingReply(selectedLang, gwMatch, seed, memoryFacts.userName);
+            if (gwIntro) responses.push(gwIntro);
+          }
+          intents.forEach((intent) => {
+            if (intent === "food" && negFood) {
+              const m = {
+                fr: "D'accord, tu n'as pas faim pour le moment. On peut parler d'un autre sujet.",
+                en: "All right, you are not hungry right now. We can talk about another topic.",
+                es: "De acuerdo, ahora no tienes hambre. Podemos hablar de otro tema.",
+                zh: "\u597D\u7684\uFF0C\u4F60\u73B0\u5728\u4E0D\u997F\u3002\u6211\u4EEC\u53EF\u4EE5\u804A\u522B\u7684\u8BDD\u9898\u3002",
+                mg: "Ekena, tsy noana ianao amin'izao. Afaka miresaka lohahevitra hafa isika."
+              };
+              responses.push(m[selectedLang]);
+              return;
+            }
+            const bank = LEA_DAILY_BANK[selectedLang];
+            if (intent in bank) {
+              responses.push(leaPick(bank[intent], seed + responses.length * 7));
+            }
+          });
+          if (/(pourquoi|por que|why|为什么|nahoana)/.test(norm)) {
+            const m = {
+              fr: "Pour r\xE9pondre \xE0 \xAB pourquoi \xBB, je vais chercher la cause ou la raison.",
+              en: "For a 'why' question, I will explain the cause or reason.",
+              es: "Para responder a \xABpor qu\xE9\xBB, explicar\xE9 la causa o la raz\xF3n.",
+              zh: "\u56DE\u7B54\u201C\u4E3A\u4EC0\u4E48\u201D\u65F6\uFF0C\u6211\u4F1A\u8BF4\u660E\u539F\u56E0\u3002",
+              mg: "Raha manontany hoe \xAB nahoana \xBB, dia hazavaiko ny antony."
+            };
+            responses.push(m[selectedLang]);
+          } else if (/(comment|como|how|怎么|怎样|ahoana)/.test(norm) && !gwMatch.asksHowAreYou) {
+            const m = {
+              fr: "Pour \xAB comment \xBB, je peux pr\xE9senter une m\xE9thode en quelques \xE9tapes.",
+              en: "For 'how', I can explain a method in a few steps.",
+              es: "Para \xABc\xF3mo\xBB, puedo explicar un m\xE9todo en unos pasos.",
+              zh: "\u5BF9\u4E8E\u201C\u600E\u6837\u201D\uFF0C\u6211\u53EF\u4EE5\u5206\u6B65\u9AA4\u8BF4\u660E\u65B9\u6CD5\u3002",
+              mg: "Raha \xAB ahoana \xBB, dia afaka manazava dingana vitsivitsy aho."
+            };
+            responses.push(m[selectedLang]);
+          } else if (/(quand|cuando|when|where|donde|什么时候|哪里|\bou\b)/.test(norm)) {
+            const m = {
+              fr: "Ta question porte sur un moment ou un lieu ; pr\xE9cise lequel si tu le peux.",
+              en: "Your question is about a time or a place; please specify which one if you can.",
+              es: "Tu pregunta trata de un momento o un lugar; precisa cu\xE1l si puedes.",
+              zh: "\u4F60\u7684\u95EE\u9898\u6D89\u53CA\u65F6\u95F4\u6216\u5730\u70B9\uFF1B\u5982\u679C\u53EF\u4EE5\uFF0C\u8BF7\u8BF4\u660E\u5177\u4F53\u662F\u54EA\u4E00\u4E2A\u3002",
+              mg: "Momba ny fotoana na toerana ny fanontanianao; lazao mazava kokoa raha azonao atao."
+            };
+            responses.push(m[selectedLang]);
+          }
+          const matchedPages = [];
+          programIndex.forEach((p) => {
+            if (p.route === "/") return;
+            const nt = normalizeStr(p.title + " " + p.text);
+            const words = norm.split(" ").filter((w) => w.length >= 3);
+            let sc = 0;
+            words.forEach((w) => {
+              if (nt.includes(w)) sc += 5;
+            });
+            if (sc >= 10) matchedPages.push({ p, sc });
+          });
+          matchedPages.sort((a, b) => b.sc - a.sc);
+          const topPages = matchedPages.slice(0, 3);
+          const isCurrentPageAsk = /(cette page|cette lecon|ce cours|explique|esta pagina|explica|这页|解释)/.test(norm);
+          const links = [];
+          if (topPages.length || isCurrentPageAsk) {
+            topPages.forEach((item) => links.push({ title: item.p.title, route: item.p.route }));
+            const labels = {
+              fr: "Le\xE7on correspondante",
+              en: "Related lesson",
+              es: "Lecci\xF3n relacionada",
+              zh: "\u76F8\u5173\u8BFE\u7A0B",
+              mg: "Lesona mifandraika"
+            };
+            const lead = {
+              fr: `Voici une explication adapt\xE9e \xE0 la dur\xE9e choisie (${selectedDur} min).`,
+              en: `Here is an explanation adapted to your selected duration (${selectedDur} min).`,
+              es: `Aqu\xED tienes una explicaci\xF3n adaptada a la duraci\xF3n elegida (${selectedDur} min).`,
+              zh: `\u8FD9\u662F\u6839\u636E\u4F60\u9009\u62E9\u7684\u65F6\u957F\uFF08${selectedDur}\u5206\u949F\uFF09\u51C6\u5907\u7684\u8BF4\u660E\u3002`,
+              mg: `Ity misy fanazavana mifanaraka amin'ny fotoana nofidinao (${selectedDur} minitra).`
+            };
+            if (!responses.length) {
+              responses.unshift(lead[selectedLang]);
+            } else {
+              responses[0] = `${responses[0]} ${lead[selectedLang]}`;
+            }
+            if (topPages.length) responses.push(`${labels[selectedLang]}: ${topPages[0].p.title}.`);
+            if (currentPageText && isCurrentPageAsk) {
+              if (selectedLang === "fr") {
+                responses.push(currentPageText.slice(0, Math.min(260, selectedDur * 26)));
+              } else {
+                const pageNotice = {
+                  fr: "",
+                  en: "This page is part of the Grade 1 (11\xE8me) learning program: choose a subject button below to explore lessons, exercises, and drawings.",
+                  es: "Esta p\xE1gina forma parte del programa de 11.\xBA grado: elige una materia abajo para ver lecciones, ejercicios y dibujos.",
+                  zh: "\u8FD9\u4E00\u9875\u5C5E\u4E8E\u5341\u4E00\u5E74\u7EA7\u8BFE\u7A0B\u5185\u5BB9\uFF1A\u70B9\u51FB\u4E0B\u65B9\u7684\u79D1\u76EE\u6309\u94AE\u5373\u53EF\u67E5\u770B\u8BFE\u6587\u3001\u7EC3\u4E60\u548C\u7ED8\u753B\u6559\u7A0B\u3002",
+                  mg: "Ity pejy ity dia tafiditra ao amin\u2019ny fandaharam-pianarana kilasy faha-11: safidio ny bokotra etsy ambany hijerena lesona sy fanazaran-tena."
+                };
+                if (pageNotice[selectedLang]) responses.push(pageNotice[selectedLang]);
+              }
+            }
+          }
+          if (!responses.length) {
+            responses.push(leaPick(LEA_DAILY_BANK[selectedLang].open, seed));
+          }
+          const detailLimit = isCurrentPageAsk ? Math.max(2, selectedDur <= 5 ? 2 : selectedDur <= 10 ? 3 : 4) : selectedDur <= 5 ? 1 : selectedDur <= 10 ? 2 : selectedDur <= 15 ? 3 : 4;
+          let finalText = responses.slice(0, detailLimit).join("\n\n");
+          if (memoryFacts.currentDish && intents.includes("food") && !negFood) {
+            const tail = {
+              fr: `Je me souviens aussi de notre plat \xE9voqu\xE9 pr\xE9c\xE9demment : ${memoryFacts.currentDish}.`,
+              en: `I also remember the dish we mentioned earlier: ${memoryFacts.currentDish}.`,
+              es: `Tambi\xE9n recuerdo el plato que mencionamos antes: ${memoryFacts.currentDish}.`,
+              zh: `\u6211\u4E5F\u8BB0\u5F97\u6211\u4EEC\u4E4B\u524D\u63D0\u5230\u7684\u83DC\uFF1A${memoryFacts.currentDish}\u3002`,
+              mg: `Tsaroako koa ilay sakafo noresahintsika teo aloha: ${memoryFacts.currentDish}.`
+            };
+            finalText += "\n\n" + tail[selectedLang];
+          }
+          return finalizeReply(selectedLang, finalText, links);
+        }
+        function wordToPhoneticSteps(rawWord, rate = 0.88) {
+          const f = 0.88 / (rate || 0.88);
+          let target = String(rawWord || "");
+          if (containsChinese(target)) {
+            target = hanziToPinyin(target);
+          }
+          const low = target.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "");
+          const steps = [];
+          const pushS = (v, ms) => {
+            const prev = steps[steps.length - 1];
+            const d = Math.round(ms * f);
+            if (prev && prev.v === v) prev.ms = Math.min(240, prev.ms + Math.round(d * 0.5));
+            else steps.push({ v, ms: d });
+          };
+          let i = 0;
+          while (i < low.length) {
+            const ch = low[i];
+            const n2 = low.slice(i, i + 2);
+            const n3 = low.slice(i, i + 3);
+            if (!/[a-z]/.test(ch)) {
+              i += 1;
+              continue;
+            }
+            if (n3 === "eau" || n3 === "oeu") {
+              pushS("round", 130);
+              i += 3;
+              continue;
+            }
+            if (n2 === "ph") {
+              pushS("fv", 85);
+              i += 2;
+              continue;
+            }
+            if (n2 === "ou" || n2 === "oo" || n2 === "au" || n2 === "on" || n2 === "om" || n2 === "eu") {
+              pushS("round", 125);
+              i += 2;
+              continue;
+            }
+            if (n2 === "oi" || n2 === "oy") {
+              pushS("round", 85);
+              pushS("wide", 105);
+              i += 2;
+              continue;
+            }
+            if (n2 === "an" || n2 === "am" || n2 === "en" || n2 === "em") {
+              pushS("wide", 125);
+              i += 2;
+              continue;
+            }
+            if (n2 === "ai" || n2 === "ei" || n2 === "ee" || n2 === "ea" || n2 === "in" || n2 === "im") {
+              pushS("spread", 120);
+              i += 2;
+              continue;
+            }
+            if (n2 === "ch" || n2 === "sh" || n2 === "th" || n2 === "qu" || n2 === "gn" || n2 === "zh") {
+              pushS("medium", 90);
+              i += 2;
+              continue;
+            }
+            if (ch === "m" || ch === "b" || ch === "p") pushS("mbp", 80);
+            else if (ch === "f" || ch === "v") pushS("fv", 85);
+            else if (ch === "a") pushS("wide", 130);
+            else if (ch === "o" || ch === "u" || ch === "w") pushS("round", 125);
+            else if (ch === "i" || ch === "y") pushS("spread", 115);
+            else if (ch === "e") pushS(i === low.length - 1 && low.length > 2 ? "small" : "spread", 95);
+            else pushS("medium", 80);
+            i += 1;
+          }
+          return steps.length ? steps : [{ v: "small", ms: 90 }];
+        }
+        function buildWordTimeline(displayOrSpokenText, rate = 0.88) {
+          const spoken = stripPinyinForSpeech(displayOrSpokenText);
+          const re = /([A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ0-9]+)*['’]?|[\u4e00-\u9fff]+)(?:[ \t]*([.,!?;:，。！？；：\n…]+))?/g;
+          const list = [];
+          let m;
+          let t = 0;
+          let idx = 0;
+          while ((m = re.exec(spoken)) !== null) {
+            const token = m[1];
+            const punct = m[2] || "";
+            if (containsChinese(token)) {
+              const segs = segmentChineseRun(token);
+              let charOffset = m.index;
+              segs.forEach((seg, segIdx) => {
+                const isLast = segIdx === segs.length - 1;
+                const steps = wordToPhoneticSteps(seg.pinyin || seg.text, rate);
+                const dur = steps.reduce((a, b) => a + b.ms, 0);
+                const pMs = isLast ? /[.!?。！？\n…]/.test(punct) ? 260 : /[,;:，、；：]/.test(punct) ? 140 : 35 : 25;
+                list.push({
+                  index: idx++,
+                  word: seg.text,
+                  pinyin: seg.pinyin,
+                  startChar: charOffset,
+                  endChar: charOffset + seg.text.length,
+                  startMs: t,
+                  endMs: t + dur,
+                  pauseMs: pMs,
+                  steps
+                });
+                charOffset += seg.text.length;
+                t += dur + pMs;
+              });
+            } else {
+              const steps = wordToPhoneticSteps(token, rate);
+              const dur = steps.reduce((a, b) => a + b.ms, 0);
+              const pMs = /[.!?。！？\n…]/.test(punct) ? 260 : /[,;:，、；：]/.test(punct) ? 140 : 35;
+              list.push({
+                index: idx++,
+                word: token,
+                startChar: m.index,
+                endChar: m.index + token.length,
+                startMs: t,
+                endMs: t + dur,
+                pauseMs: pMs,
+                steps
+              });
+              t += dur + pMs;
+            }
+          }
+          return list;
+        }
+        function selectOfflineVoice(voices, lang) {
+          if (!voices || !voices.length) return null;
+          const targetLang = lang === "mg" ? "fr" : lang;
+          const femaleHints = /female|femme|hortense|denise|julie|amelie|alice|marie|claire|helena|laura|monica|paulina|sabina|paloma|lucia|huihui|yaoyao|ting[- ]?ting|sin[- ]?ji|mei[- ]?jia|xiaoxiao|samantha|victoria|serena|kate|libby|sonia|zira/i;
+          const langVoices = voices.filter((v) => {
+            const vl = String(v.lang || "").toLowerCase();
+            if (targetLang === "zh") return /^zh\b|^cmn\b/.test(vl);
+            return vl.startsWith(targetLang);
+          });
+          if (langVoices.length) {
+            return langVoices.find((v) => femaleHints.test(v.name || "")) || langVoices.find((v) => v.localService) || langVoices[0];
+          }
+          return null;
+        }
+        return __toCommonJS(leaBrain_exports);
+      })();
+      const MAX_CONTEXT_TOKENS = LeaBrainEngine.MAX_CONTEXT_TOKENS;
+      const LANG_CFG = LeaBrainEngine.LANG_CFG;
+      const LEXICON = Object.assign({}, LeaBrainEngine.LEXICON);
       fetch("./lea-knowledge.json").then(function(r){if(!r.ok) throw new Error("lexique indisponible"); return r.json();})
         .then(function(data){
-          if(data && data.entries) Object.keys(data.entries).forEach(function(k){ LEXICON[normalizeStr(k)] = data.entries[k]; });
-        }).catch(function(){ /* Le moteur embarqué reste utilisable sans le fichier JSON. */ });
-
-      const DAILY_DISHES = [
-        "du romazava bien chaud avec du riz blanc et des brèdes mafana",
-        "du riz cantonnais maison aux légumes croquants et dés de poulet doré",
-        "du ravitoto au porc tendre accompagné de riz fumant et de lasary",
-        "du poulet rôti aux herbes avec une purée douce et des carottes sautées",
-        "des pâtes savoureuses à la sauce tomate fraîche et basilic parfumé",
-        "du poisson grillé au citron avec du riz parfumé et une salade croquante",
-        "une bonne soupe de légumes du jardin accompagnée de pain chaud"
-      ];
+          if(data && data.entries) Object.keys(data.entries).forEach(function(k){ LEXICON[LeaBrainEngine.normalizeStr(k)] = data.entries[k]; });
+        }).catch(function(){ /* Le moteur embarque reste utilisable hors-ligne. */ });
 
       let PROGRAM_INDEX = [];
       try {
         const rawJson = document.getElementById("verjo-program-index-data");
         if (rawJson && rawJson.textContent) PROGRAM_INDEX = JSON.parse(rawJson.textContent);
       } catch (e) {}
-
-      function normalizeStr(s) {
-        return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’`\-]/g, " ").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-      }
-
-      function estimateTokens(txt) {
-        const c = String(txt || "").trim();
-        if (!c) return 0;
-        return Math.max(1, Math.ceil(c.split(/\s+/).length * 1.35));
+      if (!PROGRAM_INDEX.length && typeof PAGES === "object" && PAGES) {
+        const stripHtml = function(html) {
+          return String(html || "")
+            .replace(/<script[\s\S]*?<\/script>/gi, " ")
+            .replace(/<style[\s\S]*?<\/style>/gi, " ")
+            .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/&nbsp;/gi, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+        };
+        PROGRAM_INDEX = Object.keys(PAGES).map(function(route) {
+          const html = PAGES[route];
+          const m = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || html.match(/<span class="badge-date"[^>]*>([\s\S]*?)<\/span>/i);
+          return { route: route, title: (m ? stripHtml(m[1]) : route).slice(0, 90) || "Programme en 11 eme", text: stripHtml(html).slice(0, 1200) };
+        });
       }
 
       let conversationHistory = [];
       let totalContextTokens = 0;
-      let trimmedTurnCount = 0;
-      let memoryFacts = { userName: "", currentDish: "", favoriteFoods: [], dislikedFoods: [], recentTopics: [], interests: [], learningGoals: [], preferredStyle: "", lastOpenQuestion: "" };
+      let memoryFacts = LeaBrainEngine.createInitialMemoryFacts();
       let leaLongHistory = [];
 
       function pushContextTurn(role, text) {
-        const t = { role: role, text: text, tokens: estimateTokens(text) };
-        conversationHistory.push(t);
-        leaLongHistory.push({ role: role, text: String(text || ""), tokens: t.tokens, at: Date.now() });
+        const tokens = LeaBrainEngine.estimateTokens(text);
+        conversationHistory.push({ role: role, text: text, tokens: tokens });
+        leaLongHistory.push({ role: role, text: String(text || ""), tokens: tokens, at: Date.now() });
         if (leaLongHistory.length > 500) leaLongHistory = leaLongHistory.slice(-500);
-        totalContextTokens += t.tokens;
+        totalContextTokens += tokens;
         while (totalContextTokens > MAX_CONTEXT_TOKENS && conversationHistory.length > 2) {
           const removed = conversationHistory.shift();
-          if (removed) {
-            totalContextTokens -= removed.tokens;
-            trimmedTurnCount += 1;
-          }
-        }
-      }
-
-      function updateMemoryFacts(rawQ) {
-        const low = String(rawQ || "").trim();
-        const norm = normalizeStr(low);
-        const mName = low.match(/(?:je m['’]appelle|mon nom est|appelle[- ]moi)\s+([A-Za-zÀ-ÖØ-öø-ÿ]{2,20})/i);
-        if (mName) memoryFacts.userName = mName[1];
-        const mDish = low.match(/(?:notre plat(?: du jour)?(?: est| c['’]est)?|on mange|j['’]ai mangé|mon plat pr[eé]f[eé]r[eé] est|j['’]aime manger)\s+([A-Za-zÀ-ÖØ-öø-ÿ0-9 ,'-]{3,45})/i);
-        if (mDish) {
-          const d = mDish[1].replace(/[.!?]+$/, "").trim();
-          memoryFacts.currentDish = d;
-          if (memoryFacts.favoriteFoods.indexOf(d) === -1) memoryFacts.favoriteFoods.push(d);
-        }
-        const foods = ["romazava", "ravitoto", "riz", "poulet", "poisson", "pizza", "pates", "soupe", "salade", "salade de fruits", "mangue", "fraise", "carotte", "gateau", "pain", "chocolat", "crepes"];
-        const disliked = /\\b(ne|n|pas|plus|jamais)\\b.{0,24}\\b(aime|adore|veux|mange|faim)\\b/.test(norm);
-        memoryFacts.dislikedFoods = memoryFacts.dislikedFoods || [];
-        foods.forEach(function(f) {
-          if (norm.indexOf(f) !== -1) {
-            if (disliked) {
-              if (memoryFacts.dislikedFoods.indexOf(f) === -1) memoryFacts.dislikedFoods.push(f);
-              memoryFacts.favoriteFoods = memoryFacts.favoriteFoods.filter(function(x){return x!==f;});
-            } else {
-              if (memoryFacts.favoriteFoods.indexOf(f) === -1) memoryFacts.favoriteFoods.push(f);
-              if (!memoryFacts.currentDish) memoryFacts.currentDish = f;
-            }
-          }
-        });
-        const interestMatch = low.match(/(?:j'aime|j’adore|je prefere|je préfère|mon passe temps est|mon loisir est)\s+([^.!?]{3,55})/i);
-        if (interestMatch) {
-          const interest = interestMatch[1].trim();
-          memoryFacts.interests = memoryFacts.interests || [];
-          if (!memoryFacts.interests.some(function(x){ return normalizeStr(x) === normalizeStr(interest); })) memoryFacts.interests.push(interest);
-          memoryFacts.interests = memoryFacts.interests.slice(-20);
-        }
-        const goalMatch = low.match(/(?:je veux apprendre|mon objectif est|je voudrais apprendre|je souhaite apprendre)\s+([^.!?]{3,65})/i);
-        if (goalMatch) {
-          const goal = goalMatch[1].trim();
-          memoryFacts.learningGoals = memoryFacts.learningGoals || [];
-          if (!memoryFacts.learningGoals.some(function(x){ return normalizeStr(x) === normalizeStr(goal); })) memoryFacts.learningGoals.push(goal);
-          memoryFacts.learningGoals = memoryFacts.learningGoals.slice(-15);
-        }
-        if (norm.length >= 3) {
-          memoryFacts.recentTopics.push(low.slice(0, 100));
-          if (memoryFacts.recentTopics.length > 6) memoryFacts.recentTopics.shift();
+          if (removed) totalContextTokens -= removed.tokens;
         }
       }
 
@@ -2909,54 +5628,6 @@
         } else {
           mouthGroup.innerHTML = '<path d="M97 139.5 Q110 145.5 123 139.5" fill="none" stroke="#D9466E" stroke-width="2.6" stroke-linecap="round"/>';
         }
-      }
-
-      function wordToPhoneticSteps(rawWord, rate) {
-        const f = 0.88 / (rate || 0.88);
-        const low = String(rawWord || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "");
-        const steps = [];
-        const pushS = function(v, ms) {
-          const prev = steps[steps.length - 1];
-          const d = Math.round(ms * f);
-          if (prev && prev.v === v) prev.ms = Math.min(240, prev.ms + Math.round(d * 0.5));
-          else steps.push({ v: v, ms: d });
-        };
-        let i = 0;
-        while (i < low.length) {
-          const ch = low[i], n2 = low.slice(i, i + 2), n3 = low.slice(i, i + 3);
-          if (/[\u4e00-\u9fff]/.test(ch)) { pushS("medium", 90); pushS("wide", 120); i += 1; continue; }
-          if (!/[a-z]/.test(ch)) { i += 1; continue; }
-          if (n3 === "eau" || n3 === "oeu") { pushS("round", 130); i += 3; continue; }
-          if (n2 === "ph") { pushS("fv", 85); i += 2; continue; }
-          if (n2 === "ou" || n2 === "oo" || n2 === "au" || n2 === "on" || n2 === "om" || n2 === "eu") { pushS("round", 125); i += 2; continue; }
-          if (n2 === "oi" || n2 === "oy") { pushS("round", 85); pushS("wide", 105); i += 2; continue; }
-          if (n2 === "an" || n2 === "am" || n2 === "en" || n2 === "em") { pushS("wide", 125); i += 2; continue; }
-          if (n2 === "ai" || n2 === "ei" || n2 === "ee" || n2 === "ea" || n2 === "in" || n2 === "im") { pushS("spread", 120); i += 2; continue; }
-          if (n2 === "ch" || n2 === "sh" || n2 === "th" || n2 === "qu" || n2 === "gn") { pushS("medium", 90); i += 2; continue; }
-          if (ch === "m" || ch === "b" || ch === "p") pushS("mbp", 80);
-          else if (ch === "f" || ch === "v") pushS("fv", 85);
-          else if (ch === "a") pushS("wide", 130);
-          else if (ch === "o" || ch === "u" || ch === "w") pushS("round", 125);
-          else if (ch === "i" || ch === "y") pushS("spread", 115);
-          else if (ch === "e") pushS(i === low.length - 1 && low.length > 2 ? "small" : "spread", 95);
-          else pushS("medium", 80);
-          i += 1;
-        }
-        return steps.length ? steps : [{ v: "small", ms: 90 }];
-      }
-
-      function buildWordTimeline(text, rate) {
-        const re = /([A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ0-9]+)*['’]?|[\u4e00-\u9fff]+)(?:[ \t]*([.,!?;:\n…]+))?/g;
-        const list = [];
-        let m, t = 0, idx = 0;
-        while ((m = re.exec(text)) !== null) {
-          const steps = wordToPhoneticSteps(m[1], rate);
-          const dur = steps.reduce(function(a, b) { return a + b.ms; }, 0);
-          const pMs = /[.!?\n…]/.test(m[2] || "") ? 260 : /[,;:]/.test(m[2] || "") ? 140 : 35;
-          list.push({ index: idx++, word: m[1], startChar: m.index, endChar: m.index + m[1].length, startMs: t, endMs: t + dur, pauseMs: pMs, steps: steps });
-          t += dur + pMs;
-        }
-        return list;
       }
 
       let selectedLang = "fr";
@@ -2997,22 +5668,6 @@
         fallbackTimers.forEach(clearTimeout); fallbackTimers = [];
       }
 
-      function stopLeaSpeech() {
-        speakToken += 1;
-        hasBoundary = false;
-        clearLeaTimers();
-        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-        if (faceWrap) {
-          faceWrap.classList.remove("is-speaking");
-          faceWrap.setAttribute("data-spoken-word", "");
-        }
-        setMouthViseme("rest");
-        renderTextWithHighlight(null);
-        if (pauseBtn) pauseBtn.style.display = "none";
-        if (stopBtn) stopBtn.style.display = "none";
-        if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg · " + totalContextTokens + "/" + MAX_CONTEXT_TOKENS + " tokens)";
-      }
-
       function renderTextWithHighlight(activeIdx) {
         if (!outputBox) return;
         outputBox.classList.remove("out-of-scope");
@@ -3032,11 +5687,30 @@
         outputBox.appendChild(document.createTextNode(currentReplyText.slice(w.endChar)));
       }
 
+      function stopLeaSpeech() {
+        speakToken += 1;
+        hasBoundary = false;
+        clearLeaTimers();
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        if (faceWrap) {
+          faceWrap.classList.remove("is-speaking");
+          faceWrap.setAttribute("data-spoken-word", "");
+        }
+        setMouthViseme("rest");
+        renderTextWithHighlight(null);
+        if (pauseBtn) pauseBtn.style.display = "none";
+        if (stopBtn) stopBtn.style.display = "none";
+        if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg · " + totalContextTokens + "/" + MAX_CONTEXT_TOKENS + " tokens)";
+      }
+
       function articulateWord(wEntry, token) {
         if (token !== speakToken) return;
         stepTimers.forEach(clearTimeout); stepTimers = [];
         if (faceWrap) faceWrap.setAttribute("data-spoken-word", wEntry.word);
-        if (spokenStatus) spokenStatus.textContent = "🗣️ Mot prononcé : « " + wEntry.word + " » · " + LANG_CFG[selectedLang].label;
+        if (spokenStatus) {
+          const pyPart = wEntry.pinyin ? " (" + wEntry.pinyin + ")" : "";
+          spokenStatus.textContent = "🗣️ Mot prononcé : « " + wEntry.word + " »" + pyPart + " · " + LANG_CFG[selectedLang].label;
+        }
         renderTextWithHighlight(wEntry.index);
         let offset = 0;
         wEntry.steps.forEach(function(st) {
@@ -3054,10 +5728,13 @@
         if (!currentReplyText) return;
         speakToken += 1;
         const token = speakToken;
-        wordTimeline = buildWordTimeline(currentReplyText, 0.88);
+        wordTimeline = LeaBrainEngine.buildWordTimeline(currentReplyText, 0.88);
         if (faceWrap) faceWrap.classList.add("is-speaking");
         if (pauseBtn) pauseBtn.style.display = "inline-block";
         if (stopBtn) stopBtn.style.display = "inline-block";
+
+        const lastEntry = wordTimeline[wordTimeline.length - 1];
+        const totalDurationMs = lastEntry ? (lastEntry.endMs + lastEntry.pauseMs + 450) : 900;
 
         const scheduleFallback = function() {
           fallbackTimers.forEach(clearTimeout); fallbackTimers = [];
@@ -3067,16 +5744,20 @@
               articulateWord(w, token);
             }, w.startMs));
           });
+          fallbackTimers.push(setTimeout(function() {
+            if (token === speakToken && !hasBoundary) stopLeaSpeech();
+          }, totalDurationMs));
         };
 
+        const spokenText = LeaBrainEngine.stripPinyinForSpeech(currentReplyText) || currentReplyText;
         if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
-          const utt = new SpeechSynthesisUtterance(currentReplyText);
+          const utt = new SpeechSynthesisUtterance(spokenText);
           utt.lang = selectedLang === "mg" ? "fr-FR" : LANG_CFG[selectedLang].tts;
           utt.rate = 0.88;
           utt.pitch = 1.08;
           const voices = window.speechSynthesis.getVoices() || [];
-          const female = voices.find(function(v) { return /female|femme|hortense|denise|julie|amelie|alice|marie|claire|samantha|victoria/i.test(v.name || ""); });
-          if (female) utt.voice = female;
+          const voice = LeaBrainEngine.selectOfflineVoice(voices, selectedLang);
+          if (voice) utt.voice = voice;
           utt.onboundary = function(ev) {
             if (token !== speakToken || typeof ev.charIndex !== "number") return;
             if (!hasBoundary) { hasBoundary = true; fallbackTimers.forEach(clearTimeout); fallbackTimers = []; }
@@ -3087,7 +5768,7 @@
           utt.onstart = scheduleFallback;
           utt.onend = function() { if (token === speakToken) stopLeaSpeech(); };
           utt.onerror = function() { scheduleFallback(); };
-          window.speechSynthesis.speak(utt);
+          try { window.speechSynthesis.speak(utt); } catch (e) { scheduleFallback(); }
           fallbackTimers.push(setTimeout(function() {
             if (token === speakToken && !hasBoundary) scheduleFallback();
           }, 120));
@@ -3096,114 +5777,6 @@
         }
       }
 
-
-      const LEA_DAILY_BANK = {
-        fr: {
-          hello:["Bonjour ! Quel plaisir de reprendre notre conversation. Comment se passe ta journée ?","Coucou ! Je suis prête à discuter et à apprendre avec toi. Quel sujet t'intéresse aujourd'hui ?","Bonsoir ! Raconte-moi une chose intéressante de ta journée."],
-          food:["Parlons cuisine ! Un repas peut réunir des couleurs, des goûts et des traditions. Quel plat apprécies-tu le plus ?","La cuisine est un beau sujet de vocabulaire : les ingrédients, les ustensiles et les saveurs. Qu'aimes-tu préparer ou déguster ?","Pour un repas équilibré, on peut associer des céréales, des légumes et une source de protéines. Quel aliment choisirais-tu ?"],
-          weather:["La météo change notre programme : le soleil invite à sortir et la pluie donne parfois envie de lire ou de dessiner. Quel temps observes-tu ?","Observer le ciel est un bon exercice : nuages, vent, pluie ou éclaircies. Que remarques-tu aujourd'hui ?","Quand il fait chaud, pense à boire de l'eau et à chercher un endroit frais. Quel temps fait-il chez toi ?"],
-          family:["La famille et les proches peuvent partager des moments d'entraide, de discussion et de jeu. Avec qui as-tu passé du temps récemment ?","Parler de la famille permet d'apprendre les mots qui décrivent les liens et les activités. Que fais-tu volontiers avec tes proches ?"],
-          hobby:["Les loisirs permettent de découvrir de nouvelles idées : lecture, dessin, musique, sport ou jeux. Quelle activité aimerais-tu raconter ?","Un loisir peut aussi devenir une occasion d'apprendre des mots nouveaux. Qu'aimes-tu faire pendant ton temps libre ?","J'aime les sujets créatifs ! Décris-moi ton activité préférée et ce qui te plaît dedans."],
-          mood:["Merci de me dire comment tu te sens. Tu peux prendre ton temps et expliquer ce qui a rendu ta journée agréable ou difficile.","Les émotions ont des nuances : calme, curieux, fier, inquiet ou soulagé. Quel mot décrit le mieux ton humeur ?"],
-          thanks:["Avec plaisir ! Tu as fait avancer notre conversation. Quel nouveau sujet aimerais-tu découvrir ?","Je t'en prie ! Chaque échange est une occasion d'apprendre un mot ou une idée. On continue avec un thème que tu choisis ?"],
-          open:["Je t'écoute. Tu peux me raconter un événement, poser une question ou choisir un sujet du quotidien. Qu'aimerais-tu explorer ?","Bonne question ! Pour te répondre précisément, peux-tu me dire un petit détail de plus sur ce que tu veux savoir ?"]
-        },
-        en: {
-          hello:["Hello! It is lovely to continue our conversation. How is your day going?","Hi! I am ready to explore a new topic with you. What would you like to talk about?","Good evening! Tell me one interesting thing about your day."],
-          food:["Let's talk about food! A meal brings together colours, flavours and traditions. Which dish do you enjoy most?","Cooking gives us useful vocabulary: ingredients, kitchen tools and tastes. What do you like to prepare or eat?","A balanced meal can include grains, vegetables and a source of protein. What would you choose?"],
-          weather:["Weather can change our plans: sunshine invites us outside, while rain can be a good time to read or draw. What is the weather like?","Looking at the sky is a useful observation exercise: clouds, wind, rain or sunshine. What do you notice today?","When it is hot, remember to drink water and find a cool place. What is the weather like where you are?"],
-          family:["Family and friends can share helpful, happy and playful moments. Who have you spent time with recently?","Talking about family helps us learn words for relationships and activities. What do you enjoy doing with your relatives?"],
-          hobby:["Free-time activities help us discover new ideas: reading, drawing, music, sports or games. Which activity would you like to describe?","A hobby is also a chance to learn new words. What do you enjoy doing in your free time?","Creative activities are fascinating. Tell me about your favourite one and what you like about it."],
-          mood:["Thank you for telling me how you feel. Take your time and explain what made your day pleasant or difficult.","Feelings have different shades: calm, curious, proud, worried or relieved. Which word describes your mood best?"],
-          thanks:["You're welcome! You helped our conversation grow. What new topic would you like to discover?","My pleasure! Every conversation is a chance to learn a word or an idea. Shall we explore another topic?"],
-          open:["I'm listening. You can tell me about an event, ask a question or choose an everyday topic. What would you like to explore?","Good question! Could you share one more detail so I can answer more precisely?"]
-        },
-        es: {
-          hello:["¡Hola! Me alegra continuar nuestra conversación. ¿Cómo va tu día?","¡Buenas! Estoy lista para descubrir un tema contigo. ¿De qué te gustaría hablar?","¡Buenas noches! Cuéntame algo interesante de tu día."],
-          food:["¡Hablemos de comida! Una comida reúne colores, sabores y tradiciones. ¿Qué plato te gusta más?","La cocina ofrece vocabulario útil: ingredientes, utensilios y sabores. ¿Qué te gusta preparar o comer?","Una comida equilibrada puede incluir cereales, verduras y proteínas. ¿Qué elegirías?"],
-          weather:["El tiempo cambia nuestros planes: el sol invita a salir y la lluvia puede ser un buen momento para leer o dibujar. ¿Qué tiempo hace?","Observar el cielo es un buen ejercicio: nubes, viento, lluvia o claros. ¿Qué notas hoy?","Cuando hace calor, recuerda beber agua y buscar un lugar fresco. ¿Qué tiempo hace allí?"],
-          family:["La familia y los amigos comparten momentos de ayuda, alegría y juegos. ¿Con quién has pasado tiempo últimamente?","Hablar de la familia permite aprender palabras sobre relaciones y actividades. ¿Qué te gusta hacer con tus familiares?"],
-          hobby:["El tiempo libre permite descubrir ideas: lectura, dibujo, música, deporte o juegos. ¿Qué actividad quieres describir?","Una afición también ayuda a aprender palabras nuevas. ¿Qué te gusta hacer en tu tiempo libre?","Las actividades creativas son interesantes. Cuéntame cuál es tu favorita y por qué."],
-          mood:["Gracias por contarme cómo te sientes. Tómate tu tiempo y explica qué hizo tu día agradable o difícil.","Las emociones tienen matices: tranquilo, curioso, orgulloso, preocupado o aliviado. ¿Qué palabra describe tu ánimo?"],
-          thanks:["¡De nada! Nuestra conversación sigue creciendo. ¿Qué tema nuevo te gustaría descubrir?","¡Con mucho gusto! Cada charla permite aprender una palabra o una idea. ¿Seguimos?"],
-          open:["Te escucho. Puedes contarme algo, hacer una pregunta o elegir un tema cotidiano. ¿Qué quieres explorar?","¡Buena pregunta! ¿Puedes darme un detalle más para responderte con precisión?"]
-        },
-        zh: {
-          hello:["你好！很高兴继续和你聊天。你今天过得怎么样？","你好！我准备和你一起探索新话题。你想聊什么？","晚上好！告诉我今天发生的一件有趣的事吧。"],
-          food:["我们来聊美食吧！一顿饭包含颜色、味道和文化。你最喜欢什么菜？","厨房里有很多实用词汇：食材、厨具和味道。你喜欢做什么或吃什么？","均衡饮食可以包括谷物、蔬菜和蛋白质。你会选择什么？"],
-          weather:["天气会影响我们的计划：晴天适合外出，下雨时可以阅读或画画。你那里天气怎么样？","观察天空也是学习：云、风、雨或阳光。你今天看到了什么？","天气热时记得喝水，并待在凉爽的地方。你那里天气如何？"],
-          family:["家人和朋友可以一起分享帮助、快乐和游戏。你最近和谁一起度过了时间？","谈论家庭可以学习亲属关系和活动的词语。你喜欢和家人做什么？"],
-          hobby:["业余活动能带来新发现：阅读、绘画、音乐、运动或游戏。你想介绍哪种活动？","爱好也是学习新词的机会。你空闲时喜欢做什么？","创造性的活动很有趣。告诉我你最喜欢的活动以及原因。"],
-          mood:["谢谢你告诉我你的感受。慢慢说说今天什么事情让你开心或为难。","情绪有很多层次：平静、好奇、自豪、担心或放心。哪个词最符合你现在的心情？"],
-          thanks:["不客气！我们的对话又有了新的进展。你想了解什么新话题？","很乐意！每次交流都能学到一个词或一个知识。我们继续吧？"],
-          open:["我在认真听。你可以讲一件事、提出问题，或选择日常话题。你想探索什么？","好问题！请再告诉我一点细节，我就能回答得更准确。"]
-        },
-        mg: {
-          hello:["Manao ahoana! Faly manohy ny resaka aminao aho. Manao ahoana ny andronao?","Salama! Vonona hiara-hikaroka lohahevitra vaovao aminao aho. Inona no tianao horesahina?","Manao ahoana ny hariva! Tantarao zavatra mahaliana iray nitranga androany."],
-          food:["Andao hiresaka sakafo! Mampifangaro loko, tsiro ary fomba amam-panao ny sakafo. Inona no sakafo tena tianao?","Misy voambolana maro ao an-dakozia: akora, fitaovana ary tsiro. Inona no tianao andrahoina na hohanina?","Ny sakafo voalanjalanja dia mety ahitana voamaina, legioma ary proteinina. Inona no hofidinao?"],
-          weather:["Mety hanova ny fandaharam-potoana ny toetrandro: mety hivoaka rehefa masoandro, na hamaky boky rehefa avy ny orana. Manao ahoana ny andro any aminao?","Fomba fianarana tsara ny mijery ny lanitra: rahona, rivotra, orana na masoandro. Inona no hitanao androany?","Rehefa mafana ny andro dia misotroa rano ary mitadiava toerana mangatsiatsiaka. Manao ahoana ny andro any?"],
-          family:["Afaka mizara fifaliana, fifanampiana ary lalao ny fianakaviana sy ny namana. Iza no niarahanao vao haingana?","Manampy hianatra ny anaran'ny fifandraisana sy ny asa atao ny resaka momba ny fianakaviana. Inona no tianao atao miaraka amin'izy ireo?"],
-          hobby:["Manampy hahita zava-baovao ny fialam-boly: famakiana boky, sary, mozika, fanatanjahantena na lalao. Inona no tianao hotantaraina?","Fotoana hianarana voambolana vaovao koa ny fialam-boly. Inona no tianao atao rehefa malalaka?","Mahaliana ny asa famoronana. Lazao amiko ny fialam-boly tianao indrindra sy ny antony."],
-          mood:["Misaotra nizara ny fihetseham-ponao. Afaka mitantara tsikelikely izay nahafaly na nanahirana anao androany ianao.","Misy karazany ny fihetseham-po: tony, liana, mirehareha, manahy na maivamaivana. Iza no teny mifanaraka amin'ny fihetseham-ponao?"],
-          thanks:["Tsy misy fisaorana! Mandroso tsara ny resatsika. Inona indray no lohahevitra tianao ho fantatra?","Faly aho manampy! Afaka mianatra teny na hevitra vaovao isaky ny miresaka isika. Hanohy ve isika?"],
-          open:["Mihaino anao aho. Afaka mitantara zavatra iray ianao, mametraka fanontaniana, na misafidy lohahevitra andavanandro. Inona no tianao hojerentsika?","Fanontaniana tsara izany! Afaka manampy antsipiriany kely ve ianao mba hamaliako mazava kokoa?"]
-        }
-      };
-
-      const LEA_SEMANTIC = {
-        food:{w:5, terms:["faim","manger","dejeuner","diner","repas","gouter","cuisine","cuisiner","plat","assiette","recette","boire","soif","fruit","legume","riz","poulet","mangue","manga","sakafo","mihinana","food","hungry","eat","meal","cocinar","comida","hambre","食物","吃饭"]},
-        weather:{w:5, terms:["meteo","temps","pluie","pleut","soleil","nuage","chaud","froid","vent","weather","rain","sunny","cloud","lluvia","tiempo","天气","下雨","toetrandro","orana","masoandro"]},
-        family:{w:4, terms:["famille","maman","papa","mere","pere","frere","soeur","ami","amie","maison","ecole","family","mother","father","sister","brother","amigo","familia","家人","家庭","fianakaviana","reny","ray"]},
-        hobby:{w:4, terms:["jouer","jeu","dessin","dessiner","musique","chanter","danser","film","histoire","sport","loisir","lire","livre","hobby","game","music","draw","read","deporte","juego","音乐","运动","lalao","sary","mozika"]},
-        mood:{w:4, terms:["fatigue","content","heureux","triste","joie","inquiet","fier","curieux","peur","colere","ca va","mood","happy","sad","tired","feliz","tristeza","开心","难过","faly","reraka","malahelo"]},
-        thanks:{w:6, terms:["merci","remercie","bravo","super","genial","cool","au revoir","bonne nuit","a bientot","bye","thanks","thank you","gracias","adios","谢谢","veloma","misaotra"]}
-      };
-
-      function leaEditDistance(a,b) {
-        a=String(a||""); b=String(b||"");
-        if (Math.abs(a.length-b.length)>2) return 99;
-        let prev=Array.from({length:b.length+1},(_,i)=>i);
-        for(let i=1;i<=a.length;i++){
-          const cur=[i];
-          for(let j=1;j<=b.length;j++) cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
-          prev=cur;
-        }
-        return prev[b.length];
-      }
-      const LEA_CORRECTIONS = {"bonjpur":"bonjour","météoo":"météo","meteo":"météo","manjer":"manger","mérci":"merci","salutt":"salut","famile":"famille","manguee":"mangue"};
-      function correctLeaWords(norm) {
-        return norm.split(/\s+/).map(function(word){
-          if(LEA_CORRECTIONS[word]) return LEA_CORRECTIONS[word];
-          if(word.length<5) return word;
-          const vocab=Object.keys(LEA_CORRECTIONS).concat(["bonjour","manger","météo","famille","mangue","cuisine","dessiner","musique","fatigue","soleil","pluie"]);
-          let best=word, dist=2;
-          vocab.forEach(function(v){const d=leaEditDistance(word,normalizeStr(v)); if(d<dist){dist=d;best=normalizeStr(v);}});
-          return best;
-        }).join(" ");
-      }
-      function detectLeaIntents(raw) {
-        const norm=correctLeaWords(normalizeStr(raw));
-        const chunks=norm.split(/\b(?:et puis|ensuite|mais aussi|et|puis|,|;)\b/).filter(Boolean);
-        const found=[];
-        chunks.forEach(function(chunk){
-          let best=null, score=0;
-          Object.keys(LEA_SEMANTIC).forEach(function(key){
-            const cfg=LEA_SEMANTIC[key]; let s=0;
-            cfg.terms.forEach(function(term){if((" "+chunk+" ").includes(" "+normalizeStr(term)+" ")) s+=cfg.w+(term.length>5?2:0);});
-            if(s>score){score=s;best=key;}
-          });
-          if(best && !found.includes(best)) found.push(best);
-        });
-        if(!found.length){
-          Object.keys(LEA_SEMANTIC).forEach(function(key){
-            const cfg=LEA_SEMANTIC[key]; let s=0;
-            cfg.terms.forEach(function(term){if(norm.includes(normalizeStr(term))) s+=cfg.w;});
-            if(s>=cfg.w*1.5 && !found.includes(key)) found.push(key);
-          });
-        }
-        return {norm:norm,intents:found.slice(0,4)};
-      }
-      function leaPick(arr, seed) { return arr[Math.abs(seed)%arr.length]; }
       function leaPersistentSave() {
         try {
           const archive = (leaLongHistory.length ? leaLongHistory : conversationHistory).slice(-500);
@@ -3214,249 +5787,74 @@
             serialized = JSON.stringify(payload);
           }
           localStorage.setItem("verjo_lea_memory_v4", serialized);
-          // Keep the previous key as a one-time compatibility backup for older app versions.
-          localStorage.setItem("verjo_lea_memory_v3", JSON.stringify({memoryFacts:memoryFacts, history:conversationHistory.slice(-40), selectedLang:selectedLang, savedAt:Date.now()}));
-        } catch(e) { /* Storage may be disabled or full; the current session still works. */ }
+          localStorage.setItem("verjo_lea_memory_v3", JSON.stringify({ memoryFacts: memoryFacts, history: conversationHistory.slice(-40), selectedLang: selectedLang, savedAt: Date.now() }));
+        } catch(e) {}
       }
+
       function leaPersistentLoad() {
         try {
           const saved = JSON.parse(localStorage.getItem("verjo_lea_memory_v4") || localStorage.getItem("verjo_lea_memory_v3") || "null");
           if (saved && typeof saved === "object") {
-            if (saved.memoryFacts) memoryFacts = Object.assign(memoryFacts, saved.memoryFacts);
+            if (saved.memoryFacts) memoryFacts = Object.assign(LeaBrainEngine.createInitialMemoryFacts(), saved.memoryFacts);
             if (Array.isArray(saved.history)) leaLongHistory = saved.history.filter(function(x){return x && typeof x.text === "string" && ["user","assistant"].includes(x.role);}).slice(-500);
             const restored = Array.isArray(saved.context) ? saved.context : (Array.isArray(saved.history) ? saved.history : []);
             if (restored.length) {
               conversationHistory = restored.filter(function(x){return x && typeof x.text === "string" && ["user","assistant"].includes(x.role);}).slice(-80);
-              totalContextTokens = conversationHistory.reduce(function(n,x){return n+(x.tokens||estimateTokens(x.text));},0);
+              totalContextTokens = conversationHistory.reduce(function(n,x){return n+(x.tokens||LeaBrainEngine.estimateTokens(x.text));},0);
             }
             if (saved.selectedLang && LANG_CFG[saved.selectedLang]) selectedLang = saved.selectedLang;
             if (saved.selectedDur) selectedDur = Math.max(5, Math.min(20, parseInt(saved.selectedDur,10) || 10));
           }
         } catch(e) { leaLongHistory = []; }
       }
+
       function leaShowMemoryResult(text) {
         const el = document.getElementById("lea-memory-result");
         if (!el) return;
         el.textContent = String(text || "");
         el.style.display = "block";
       }
-      function leaSearchHistory(term) {
-        const q = normalizeStr(term);
-        if (!q) return "Écris un mot ou une expression à rechercher.";
-        const matches = leaLongHistory.filter(function(x){ return normalizeStr(x.text).includes(q); }).slice(-12).reverse();
-        if (!matches.length) return "Je n'ai pas trouvé cette expression dans l'historique sauvegardé sur cet appareil.";
-        return matches.map(function(x){
-          const date = x.at ? new Date(x.at).toLocaleString() : "Date inconnue";
-          return "[" + date + "] " + (x.role === "user" ? "Toi" : "Léa") + " : " + x.text.slice(0,420);
-        }).join("\n\n");
-      }
-      function leaBuildHistorySummary() {
-        const recent = leaLongHistory.slice(-30);
-        if (!recent.length) return "Nous n'avons pas encore d'ancienne conversation sauvegardée.";
-        const userTurns = recent.filter(function(x){return x.role === "user";});
-        const topics = (memoryFacts.recentTopics || []).slice(-8);
-        const langName = (LANG_CFG[selectedLang] && LANG_CFG[selectedLang].label) || "Français";
-        const head = {fr:"Résumé de nos échanges",en:"Summary of our conversations",es:"Resumen de nuestras conversaciones",zh:"对话摘要",mg:"Famintinana ny resatsika"}[selectedLang];
-        return head + "\n• Messages archivés : " + leaLongHistory.length + "\n• Messages récents de l'utilisateur : " + userTurns.length + "\n• Langue actuelle : " + langName + "\n• Sujets récemment abordés : " + (topics.length ? topics.join(" ; ") : "pas encore identifiés") + "\n• Centres d'intérêt retenus : " + ((memoryFacts.interests||[]).join(", ") || "non précisés") + "\n• Objectifs d'apprentissage : " + ((memoryFacts.learningGoals||[]).join(", ") || "non précisés");
-      }
-      function leaDescribeMemory() {
-        const lines = ["Prénom : " + (memoryFacts.userName || "non communiqué"), "Plat ou aliment évoqué : " + (memoryFacts.currentDish || "aucun"), "Aliments appréciés : " + ((memoryFacts.favoriteFoods||[]).join(", ") || "non précisés"), "Aliments non appréciés : " + ((memoryFacts.dislikedFoods||[]).join(", ") || "non précisés"), "Centres d'intérêt : " + ((memoryFacts.interests||[]).join(", ") || "non précisés"), "Objectifs d'apprentissage : " + ((memoryFacts.learningGoals||[]).join(", ") || "non précisés"), "Historique conservé sur cet appareil : " + leaLongHistory.length + " messages (maximum 500)" ];
-        return lines.join("\n");
-      }
+
       function setLeaSubtitle(message) {
-        const el=document.getElementById("lea-live-subtitle");
-        if(!el) return;
-        const labels={
-          fr:"Léa vous répond en français · Sous-titre en direct",
-          en:"Léa is replying in English · Live subtitle",
-          es:"Léa responde en español · Subtítulo en directo",
-          zh:"Léa 正在用中文回答 · 实时字幕",
-          mg:"Mamaly amin'ny teny malagasy i Léa · Dikanteny hita eo"
-        };
-        const clean=String(message||"").replace(/\s+/g," ").trim();
-        el.textContent=(labels[selectedLang]||labels.fr)+(clean?" — "+clean.slice(0,180):"");
-        el.setAttribute("lang",({fr:"fr",en:"en",es:"es",zh:"zh-CN",mg:"mg"})[selectedLang]||"fr");
-      }
-
-      function buildDailyOrCurriculumReply(rawQuery) {
-        const q=String(rawQuery||"").trim()||"Bonjour !";
-        const norm=normalizeStr(q);
-        const prefix=memoryFacts.userName ? memoryFacts.userName+", " : "";
-        let linksHtml=[];
-        const analysis=detectLeaIntents(q);
-        const intents=analysis.intents;
-        const seed=conversationHistory.length+q.length+selectedDur;
-        const negFood=/\b(ne|n|pas|plus|jamais|aucun|aucune)\b.{0,24}\b(faim|manger|repas|plat|aime|adore)\b/.test(norm);
-        const negation=/\b(ne|n|pas|plus|jamais|aucun|aucune)\b/.test(norm);
-
-        if (/(tu te souviens|tu te rappelles|qu'est ce que tu sais sur moi|que sais tu de moi|what do you remember|do you remember|recuerdas|mahatsiaro)/.test(norm)) {
-          return {text: leaDescribeMemory(), linksHtml: []};
-        }
-        if (/(resume notre|résume notre|resume nos|résume nos|summary of our|summarize our|resume la discussion)/.test(norm)) {
-          return {text: leaBuildHistorySummary(), linksHtml: []};
-        }
-        if (/(raconte une histoire|story|cuentame una historia|tantara)/.test(norm)) {
-          const stories = {
-            fr:"Imagine une élève qui découvre un vieux carnet dans la bibliothèque de son école. Chaque page lui propose une énigme et une nouvelle compétence. Elle décide de résoudre la première énigme avec patience. À ton avis, que trouve-t-elle dans le carnet ?",
-            en:"Imagine a student who finds an old notebook in the school library. Each page offers a riddle and a new skill. She decides to solve the first riddle patiently. What do you think she finds inside?",
-            es:"Imagina a una estudiante que encuentra un cuaderno antiguo en la biblioteca de su escuela. Cada página contiene un acertijo y una nueva habilidad. ¿Qué crees que encuentra?",
-            zh:"想象一位学生在学校图书馆发现一本旧笔记本。每一页都有一道谜题和一项新技能。你觉得她会发现什么？",
-            mg:"Alaivo sary an-tsaina ny mpianatra iray nahita kahie tranainy tao amin'ny tranombokin'ny sekoly. Misy ankamantatra sy fahaiza-manao vaovao isaky ny pejy. Inona araka ny hevitrao no ho hitany?"
-          };
-          return {text: stories[selectedLang], linksHtml: []};
-        }
-        if (/(quiz|pose moi des questions|interroge moi|test me|hazme preguntas|fanontaniana)/.test(norm)) {
-          const quizzes = {
-            fr:"Petit quiz : 1) Quel est le contraire de « généreux » ? 2) Combien font 7 × 8 ? 3) Dans une phrase, quel est le rôle d'un verbe ? Réponds une question à la fois et je corrigerai avec une explication.",
-            en:"Quick quiz: 1) What is the opposite of generous? 2) What is 7 × 8? 3) What does a verb do in a sentence? Answer one at a time and I will explain.",
-            es:"Pequeño cuestionario: 1) ¿Cuál es el contrario de generoso? 2) ¿Cuánto es 7 × 8? 3) ¿Qué función tiene un verbo? Responde una por una.",
-            zh:"小测验：1）“慷慨”的反义词是什么？2）7×8等于多少？3）动词在句子中有什么作用？请逐题回答。",
-            mg:"Fanadinana kely: 1) Inona no mifanohitra amin'ny hoe malala-tanana? 2) Firy ny 7 × 8? 3) Inona no asan'ny matoanteny ao anaty fehezanteny? Valio tsirairay."
-          };
-          return {text: quizzes[selectedLang], linksHtml: []};
-        }
-        if (/(mot du jour|word of the day|palabra del dia|teny androany)/.test(norm)) {
-          const words = {fr:"Mot du jour : « persévérance ». Cela signifie continuer ses efforts malgré les difficultés. Exemple : la persévérance aide à progresser chaque jour.",en:"Word of the day: 'perseverance'. It means continuing your efforts despite difficulties. Example: perseverance helps you improve every day.",es:"Palabra del día: «perseverancia». Significa continuar esforzándose a pesar de las dificultades.",zh:"今日词语：坚持。意思是遇到困难时仍然继续努力。",mg:"Teny androany: «faharetana». Midika hoe manohy miezaka na dia misy fahasarotana aza."};
-          return {text: words[selectedLang], linksHtml: []};
-        }
-        if (/(explique plus|developpe|développe|more details|mas detalles|hazavao bebe kokoa)/.test(norm) && conversationHistory.length) {
-          const previous = conversationHistory.slice().reverse().find(function(x){return x.role === "user";});
-          if (previous) {
-            const more = {fr:"Je reprends ton sujet précédent : « "+previous.text.slice(0,150)+" ». Pour aller plus loin, je peux le décomposer en étapes, donner un exemple concret, puis vérifier ce que tu as compris.",en:"Let's continue your previous topic: '"+previous.text.slice(0,150)+"'. I can break it into steps, give an example, and check your understanding.",es:"Continuemos con tu tema anterior: «"+previous.text.slice(0,150)+"». Puedo explicarlo paso a paso y dar un ejemplo.",zh:"我们继续上一个话题：“"+previous.text.slice(0,100)+"”。我可以分步骤解释并举例。",mg:"Tohizantsika ilay lohahevitra teo aloha: «"+previous.text.slice(0,150)+"». Hazavaiko tsikelikely ary hanome ohatra aho."};
-            return {text: more[selectedLang], linksHtml: []};
-          }
-        }
-        if(/^(bonjour|salut|coucou|bonsoir|hello|hi|good morning|good afternoon|manao ahoana|hola)\b/.test(norm) && norm.split(" ").length<=8){
-          return {text:leaPick(LEA_DAILY_BANK[selectedLang].hello,seed),linksHtml:[]};
-        }
-        if(/memoire|fenetre de contexte|retiens|retient|souviens|tokens|historique|plus haut/.test(norm)){
-          const n=conversationHistory.length;
-          const messages={
-            fr:"Je conserve localement les derniers échanges et quelques préférences sur cet appareil. Notre historique contient actuellement "+n+" messages.",
-            en:"I keep recent messages and a few preferences locally on this device. Our history currently contains "+n+" messages.",
-            es:"Guardo localmente los mensajes recientes y algunas preferencias en este dispositivo. El historial contiene "+n+" mensajes.",
-            zh:"我会在这台设备上本地保存最近的对话和部分偏好。目前历史记录有 "+n+" 条消息。",
-            mg:"Tehiriziko eto amin'ity fitaovana ity ny resaka farany sy ny safidy sasany. Misy hafatra "+n+" ao amin'ny tantarantsika."
-          };
-          return {text:messages[selectedLang],linksHtml:[]};
-        }
-        if(/quel est|rappelle|qu ai je dit|tu te souviens|notre plat|mon prenom|mon nom/.test(norm)){
-          if(norm.includes("plat")&&memoryFacts.currentDish){
-            const msg={fr:"Je me souviens de notre plat : "+memoryFacts.currentDish+". Tu veux encore parler de cuisine ?",en:"I remember our dish: "+memoryFacts.currentDish+". Would you like to talk about food again?",es:"Recuerdo nuestro plato: "+memoryFacts.currentDish+". ¿Quieres hablar de comida otra vez?",zh:"我记得我们提到的菜是："+memoryFacts.currentDish+"。你还想聊美食吗？",mg:"Tsaroako ilay sakafo noresahintsika: "+memoryFacts.currentDish+". Te hiresaka sakafo indray ve ianao?"};
-            return {text:msg[selectedLang],linksHtml:[]};
-          }
-          if(/prenom|nom/.test(norm)&&memoryFacts.userName){
-            const msg={fr:"Tu m'as dit que tu t'appelais "+memoryFacts.userName+".",en:"You told me your name is "+memoryFacts.userName+".",es:"Me dijiste que te llamas "+memoryFacts.userName+".",zh:"你告诉过我，你的名字是 "+memoryFacts.userName+"。",mg:"Nilaza tamiko ianao fa "+memoryFacts.userName+" no anaranao."};
-            return {text:msg[selectedLang],linksHtml:[]};
-          }
-        }
-        if(/comment dit on|tradu|translate|que veut dire|meaning of|significa|翻译|adika/.test(norm)){
-          const word=(q.match(/(?:dit[- ]on|traduire|traduis|translate|significa|veut dire)\s+(.+?)(?:\s+en\s+|\s+to\s+)(fran[cç]ais|anglais|espagnol|chinois|malagasy|french|english|spanish|chinese)/i)||[])[1];
-          if(word){
-            const key=normalizeStr(word).replace(/[?!.]/g,"").trim();
-            const entry=LEXICON[key]||LEXICON[key.replace(/s$/,"")];
-            if(entry){
-              const target=(norm.includes("anglais")||norm.includes("english"))?"en":(norm.includes("espagnol")||norm.includes("spanish"))?"es":(norm.includes("chinois")||norm.includes("chinese"))?"zh":(norm.includes("malagasy"))?"mg":"fr";
-              return {text:entry[target]||entry.fr,linksHtml:[]};
-            }
-          }
-        }
-        if(/synonyme|autrement|un autre mot/.test(norm)){
-          const word=norm.split(" ").slice(-1)[0];
-          const syn={grand:["immense","vaste","géant","large"],content:["joyeux","ravi","heureux","enthousiaste"],rapide:["vite","prompt","véloce"],beau:["joli","magnifique","splendide"],petit:["minuscule","court","réduit"]};
-          const list=syn[word]||syn[Object.keys(syn).find(k=>norm.includes(k))];
-          if(list) return {text:({fr:"Voici quelques synonymes : ",en:"Here are some synonyms: ",es:"Aquí tienes sinónimos: ",zh:"这些是近义词：",mg:"Ireto misy teny mitovitovy hevitra: "})[selectedLang]+list.join(", ")+".",linksHtml:[]};
-        }
-        if(/contraire|oppos[eé]|antonyme/.test(norm)){
-          const opposites={chaud:"froid",grand:"petit",rapide:"lent",clair:"sombre",heureux:"triste",ouvert:"fermé"};
-          const key=Object.keys(opposites).find(k=>norm.includes(k));
-          if(key){const t={fr:"Le contraire de "+key+" est "+opposites[key]+".",en:"The opposite of "+key+" is "+opposites[key]+".",es:"Lo contrario de "+key+" es "+opposites[key]+".",zh:key+" 的反义词是 "+opposites[key]+"。",mg:"Ny mifanohitra amin'ny "+key+" dia "+opposites[key]+"."};return {text:t[selectedLang],linksHtml:[]};}
-        }
-        if(/devinette|enigme|qui suis je|riddle/.test(norm)){
-          const riddles={fr:"Devinette : je suis jaune, je brille dans le ciel et je réchauffe la Terre. Qui suis-je ?",en:"Riddle: I am yellow, I shine in the sky and warm the Earth. What am I?",es:"Adivinanza: soy amarillo, brillo en el cielo y caliento la Tierra. ¿Qué soy?",zh:"猜谜：我呈黄色，挂在天空中，给地球带来温暖。我是什么？",mg:"Ankamantatra: mavo aho, mamirapiratra eny an-danitra ary manafana ny Tany. Inona aho?"};
-          return {text:riddles[selectedLang],linksHtml:[]};
-        }
-        if(/mot du jour|word of the day/.test(norm)){
-          const words=[["curieux","qui aime découvrir","curious","curioso","好奇","te hahalala"],["entraide","aide entre personnes","helpfulness","ayuda mutua","互相帮助","fifanampiana"],["observer","regarder avec attention","to observe","observar","观察","mandinika"]];
-          const w=words[seed%words.length];
-          const msg={fr:"Mot du jour : "+w[0]+" — "+w[1]+". Peux-tu faire une phrase avec ce mot ?",en:"Word of the day: "+w[2]+". Can you make a sentence with it?",es:"Palabra del día: "+w[3]+". ¿Puedes formar una frase?",zh:"今日词语："+w[4]+"。你能用它造句吗？",mg:"Teny androany: "+w[5]+". Afaka manao fehezanteny amin'io ve ianao?"};
-          return {text:msg[selectedLang],linksHtml:[]};
-        }
-        if(/merci|remercie|bravo|super|genial|cool|au revoir|bonne nuit|a bientot|bye|thank you|gracias|谢谢|misaotra|veloma/.test(norm)){
-          return {text:leaPick(LEA_DAILY_BANK[selectedLang].thanks,seed),linksHtml:[]};
-        }
-
-        const responses=[];
-        intents.forEach(function(intent){
-          if(intent==="food"&&negFood){
-            const m={fr:"D'accord, tu n'as pas faim pour le moment. On peut parler d'un autre sujet.",en:"All right, you are not hungry right now. We can talk about another topic.",es:"De acuerdo, ahora no tienes hambre. Podemos hablar de otro tema.",zh:"好的，你现在不饿。我们可以聊别的话题。",mg:"Ekena, tsy noana ianao amin'izao. Afaka miresaka lohahevitra hafa isika."};
-            responses.push(m[selectedLang]); return;
-          }
-          responses.push(leaPick(LEA_DAILY_BANK[selectedLang][intent],seed+responses.length*7));
-        });
-        if(/pourquoi/.test(norm)){
-          const m={fr:"Pour répondre à « pourquoi », je vais chercher la cause ou la raison.",en:"For a 'why' question, I will explain the cause or reason.",es:"Para responder a «por qué», explicaré la causa o la razón.",zh:"回答“为什么”时，我会说明原因。",mg:"Raha manontany hoe « nahoana », dia hazavaiko ny antony."};
-          responses.push(m[selectedLang]);
-        } else if(/comment/.test(norm)){
-          const m={fr:"Pour « comment », je peux présenter une méthode en quelques étapes.",en:"For 'how', I can explain a method in a few steps.",es:"Para «cómo», puedo explicar un método en unos pasos.",zh:"对于“怎样”，我可以分步骤说明方法。",mg:"Raha « ahoana », dia afaka manazava dingana vitsivitsy aho."};
-          responses.push(m[selectedLang]);
-        } else if(/quand|where|ou\b/.test(norm)){
-          const m={fr:"Ta question porte sur un moment ou un lieu ; précise lequel si tu le peux.",en:"Your question is about a time or a place; please specify which one if you can.",es:"Tu pregunta trata de un momento o un lugar; precisa cuál si puedes.",zh:"你的问题涉及时间或地点；如果可以，请说明具体是哪一个。",mg:"Momba ny fotoana na toerana ny fanontanianao; lazao mazava kokoa raha azonao atao."};
-          responses.push(m[selectedLang]);
-        }
-
-        // Recherche des leçons du programme après les thèmes du quotidien.
-        const matchedPages=[];
-        PROGRAM_INDEX.forEach(function(p){
-          if(p.route==="/") return;
-          const nt=normalizeStr(p.title+" "+p.text);
-          const words=norm.split(" ").filter(w=>w.length>=3);
-          let sc=0;
-          words.forEach(function(w){if(nt.includes(w)) sc+=5;});
-          if(sc>=10) matchedPages.push({p:p,sc:sc});
-        });
-        matchedPages.sort((a,b)=>b.sc-a.sc);
-        const topPages=matchedPages.slice(0,3);
-        const isCurrentPageAsk=/cette page|cette lecon|ce cours|explique/.test(norm);
-        if(topPages.length||isCurrentPageAsk){
-          const mainZoneEl=document.getElementById("verjo-curriculum-main")||document.getElementById("app");
-          const pageTxt=mainZoneEl?(mainZoneEl.innerText||"").replace(/← Revenir[\s\S]*/,"").replace(/\s+/g," ").trim():"";
-          topPages.forEach(function(item){const hrefVal=window.location.hash?("#"+item.p.route):item.p.route;linksHtml.push('<a class="lea-kw-link" href="'+hrefVal+'">📖 '+item.p.title+' →</a>');});
-          const labels={fr:"Leçon correspondante",en:"Related lesson",es:"Lección relacionada",zh:"相关课程",mg:"Lesona mifandraika"};
-          const lead={fr:"Voici une explication adaptée à la durée choisie ("+selectedDur+" min).",en:"Here is an explanation adapted to your selected duration ("+selectedDur+" min).",es:"Aquí tienes una explicación adaptada a la duración elegida ("+selectedDur+" min).",zh:"这是根据你选择的时长（"+selectedDur+"分钟）准备的说明。",mg:"Ity misy fanazavana mifanaraka amin'ny fotoana nofidinao ("+selectedDur+" minitra)."};
-          responses.unshift(lead[selectedLang]);
-          if(topPages.length) responses.push(labels[selectedLang]+": "+topPages[0].p.title+".");
-          if(pageTxt&&isCurrentPageAsk) responses.push(pageTxt.slice(0,Math.min(260,selectedDur*26)));
-        }
-        if(!responses.length){
-          const open=leaPick(LEA_DAILY_BANK[selectedLang].open,seed);
-          responses.push(open);
-        }
-        const detailLimit=selectedDur<=5?1:selectedDur<=10?2:selectedDur<=15?3:4;
-        let finalText=responses.slice(0,detailLimit).join("\n\n");
-        if(memoryFacts.currentDish&&intents.includes("food")&&!negFood){
-          const tail={fr:"Je me souviens aussi de notre plat évoqué précédemment : "+memoryFacts.currentDish+".",en:"I also remember the dish we mentioned earlier: "+memoryFacts.currentDish+".",es:"También recuerdo el plato que mencionamos antes: "+memoryFacts.currentDish+".",zh:"我也记得我们之前提到的菜："+memoryFacts.currentDish+"。",mg:"Tsaroako koa ilay sakafo noresahintsika teo aloha: "+memoryFacts.currentDish+"."};
-          finalText+="\n\n"+tail[selectedLang];
-        }
-        return {text:finalText,linksHtml:linksHtml};
+        const el = document.getElementById("lea-live-subtitle");
+        if (!el) return;
+        const formatted = LeaBrainEngine.formatLeaSubtitle(selectedLang, message);
+        el.textContent = formatted.text;
+        el.setAttribute("lang", formatted.htmlLang);
       }
 
       function answerQuery(rawQuery, shouldSpeak) {
         const q = String(rawQuery || "").trim() || "Bonjour ! Explique cette page VerjoOnlyElevenProgram";
-        updateMemoryFacts(q);
+        const taughtNow = LeaBrainEngine.updateMemoryFacts(q, memoryFacts);
         pushContextTurn("user", q);
-        const shortFollowUp = /^(pourquoi|comment|et alors|ensuite|continue|explique|plus|et ca|et cela|what about it|why|how|continue please|y despues|por que|y eso|ahoana|dia ahoana)\??$/i.test(normalizeStr(q));
+        const shortFollowUp = /^(pourquoi|comment|et alors|ensuite|continue|explique|plus|et ca|et cela|what about it|why|how|continue please|y despues|por que|y eso|ahoana|dia ahoana)\??$/i.test(LeaBrainEngine.normalizeStr(q));
         let engineQuery = q;
         if (shortFollowUp) {
           const previousUser = conversationHistory.slice(0,-1).reverse().find(function(x){return x.role === "user";});
           if (previousUser) engineQuery = q + " (contexte de la question précédente : " + previousUser.text.slice(0,180) + ")";
         }
-        const res = buildDailyOrCurriculumReply(engineQuery);
+        const mainZoneEl = document.getElementById("verjo-curriculum-main") || document.getElementById("app");
+        const pageTxt = mainZoneEl ? (mainZoneEl.innerText || "").replace(/← Revenir[\s\S]*/,"").replace(/\s+/g," ").trim() : "";
+        const res = LeaBrainEngine.buildDailyOrCurriculumReply({
+          rawQuery: engineQuery,
+          selectedLang: selectedLang,
+          selectedDur: selectedDur,
+          conversationHistory: conversationHistory,
+          leaLongHistory: leaLongHistory,
+          memoryFacts: memoryFacts,
+          programIndex: PROGRAM_INDEX,
+          currentPageText: pageTxt,
+          lexicon: LEXICON,
+          taughtNow: taughtNow
+        });
         pushContextTurn("assistant", res.text);
 
         if (kwLinksBox) {
-          if (res.linksHtml && res.linksHtml.length) {
-            kwLinksBox.innerHTML = res.linksHtml.join("");
+          if (res.links && res.links.length) {
+            kwLinksBox.innerHTML = res.links.map(function(item) {
+              const hrefVal = (window.location.hash ? ('#' + item.route) : ('#' + item.route));
+              return '<a class="lea-kw-link" href="' + hrefVal + '">📖 ' + item.title + ' →</a>';
+            }).join("");
             kwLinksBox.style.display = "flex";
           } else {
             kwLinksBox.style.display = "none";
@@ -3488,6 +5886,7 @@
           document.querySelectorAll("#lea-lang-grid .lea-chip-btn").forEach(function(x) { x.classList.remove("active-lang"); });
           b.classList.add("active-lang");
           setLeaSubtitle(currentReplyText || "");
+          if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg · " + totalContextTokens + "/" + MAX_CONTEXT_TOKENS + " tokens)";
           leaPersistentSave();
         });
       });
@@ -3515,17 +5914,17 @@
       }
       const historySearchBtn = document.getElementById("lea-history-search-btn");
       const historySearchInput = document.getElementById("lea-history-search");
-      if (historySearchBtn && historySearchInput) historySearchBtn.addEventListener("click", function(){ leaShowMemoryResult(leaSearchHistory(historySearchInput.value)); });
-      if (historySearchInput) historySearchInput.addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); leaShowMemoryResult(leaSearchHistory(historySearchInput.value)); } });
+      if (historySearchBtn && historySearchInput) historySearchBtn.addEventListener("click", function(){ leaShowMemoryResult(LeaBrainEngine.leaSearchHistory(historySearchInput.value, leaLongHistory)); });
+      if (historySearchInput) historySearchInput.addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); leaShowMemoryResult(LeaBrainEngine.leaSearchHistory(historySearchInput.value, leaLongHistory)); } });
       const summaryBtn = document.getElementById("lea-history-summary-btn");
-      if (summaryBtn) summaryBtn.addEventListener("click", function(){ leaShowMemoryResult(leaBuildHistorySummary()); });
+      if (summaryBtn) summaryBtn.addEventListener("click", function(){ leaShowMemoryResult(LeaBrainEngine.leaBuildHistorySummary(selectedLang, memoryFacts, leaLongHistory)); });
       const showMemoryBtn = document.getElementById("lea-memory-show-btn");
-      if (showMemoryBtn) showMemoryBtn.addEventListener("click", function(){ leaShowMemoryResult(leaDescribeMemory()); });
+      if (showMemoryBtn) showMemoryBtn.addEventListener("click", function(){ leaShowMemoryResult(LeaBrainEngine.leaDescribeMemory(memoryFacts, leaLongHistory)); });
       const clearMemoryBtn = document.getElementById("lea-memory-clear-btn");
       if (clearMemoryBtn) clearMemoryBtn.addEventListener("click", function(){
         const msg = {fr:"Effacer la mémoire locale et l'historique sauvegardé sur cet appareil ?",en:"Clear local memory and saved history on this device?",es:"¿Borrar la memoria local y el historial guardado en este dispositivo?",zh:"要清除此设备上的本地记忆和历史记录吗？",mg:"Fafao ve ny fahatsiarovana sy ny tantara voatahiry amin'ity fitaovana ity?"}[selectedLang];
         if (window.confirm(msg)) {
-          memoryFacts = {userName:"",currentDish:"",favoriteFoods:[],dislikedFoods:[],recentTopics:[],interests:[],learningGoals:[],preferredStyle:"",lastOpenQuestion:""};
+          memoryFacts = LeaBrainEngine.createInitialMemoryFacts();
           conversationHistory = []; leaLongHistory = []; totalContextTokens = 0; currentReplyText = "";
           try { localStorage.removeItem("verjo_lea_memory_v4"); localStorage.removeItem("verjo_lea_memory_v3"); } catch(e) {}
           renderThread(); renderTextWithHighlight(null); setLeaSubtitle(""); leaShowMemoryResult("Mémoire locale effacée.");
