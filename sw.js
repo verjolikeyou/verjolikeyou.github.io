@@ -4,7 +4,7 @@
 // + Alertes PA sans voix toutes les 15 minutes dÃƒÂ¨s 19h00 Madagascar (2026-12-05) pour l'examen du Lundi 07 dÃƒÂ©cembre 2026
 // SynchronisÃƒÂ© avec Professeure LÃƒÂ©a (IA Hors-Ligne multi-langues) et la Narratrice gÃƒÂ©nÃƒÂ©rale
 
-const CACHE_NAME = 'prog-11eme-offline-v13-addition-lock-1';
+const CACHE_NAME = 'prog-11eme-offline-v16-alphabet-26-letters';
 const NOTIF_DB_NAME = 'verjo-eleven-notif-db';
 const NOTIF_STORE_NAME = 'state';
 const REVISION_COUNTDOWN_KEY = 'revisionCountdownV2';
