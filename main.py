@@ -1060,7 +1060,7 @@ BASE_TEMPLATE = r"""
             color: #0F172A;
             background: #FFFFFF;
         }
-        .lea-mic-btn, .lea-send-btn {
+        .lea-mic-btn, .lea-send-btn, .lea-add-btn {
             min-width: 44px;
             min-height: 44px;
             border-radius: 12px;
@@ -1069,7 +1069,34 @@ BASE_TEMPLATE = r"""
             cursor: pointer;
             border: 2px solid;
         }
-        .lea-mic-btn {
+        .lea-add-btn {
+            background: #FFF3BF;
+            border-color: #F59F00;
+            color: #7C4A03;
+            padding: 0 10px;
+            white-space: nowrap;
+        }
+        .lea-add-btn:hover {
+            background: #FFE066;
+            border-color: #D97706;
+        }
+
+/* Le bouton Addition reste visible mais est verrouillé dans l'interface de Léa. */
+.lea-add-btn:disabled, .lea-add-btn[aria-disabled="true"] {
+  background: #E5E7EB !important; border-color: #9CA3AF !important; color: #4B5563 !important;
+  cursor: not-allowed !important; opacity: 1 !important; box-shadow: none !important;
+}
+.lea-add-btn:disabled:hover, .lea-add-btn[aria-disabled="true"]:hover {
+  background: #E5E7EB !important; border-color: #9CA3AF !important; transform: none !important;
+}
+.lea-add-lock { display:inline-block; margin-right:5px; }
+        .lea-arithmetic-menu-wrap { position: relative; display: inline-flex; flex: 0 0 auto; }
+        .lea-arithmetic-menu { position: absolute; z-index: 10050; right: 0; top: calc(100% + 6px); min-width: 170px; padding: 6px; border: 1px solid #F59F00; border-radius: 12px; background: #FFFFFF; box-shadow: 0 8px 22px rgba(15,23,42,.18); }
+        .lea-arithmetic-menu[hidden] { display: none !important; }
+        .lea-arithmetic-option { display: block; width: 100%; min-height: 40px; border: 0; border-radius: 8px; padding: 8px 10px; text-align: left; font-weight: 800; color: #7C4A03; background: #FFF8DB; cursor: pointer; }
+        .lea-arithmetic-option + .lea-arithmetic-option { margin-top: 4px; }
+        .lea-arithmetic-option:hover { background: #FFE8A3; }
+.lea-mic-btn {
             background: #ECFDF5;
             border-color: #6EE7B7;
             color: #065F46;
@@ -1283,7 +1310,12 @@ BASE_TEMPLATE = r"""
             color: #64748B;
             margin-bottom: 2px;
         }
-    </style>
+    
+/* Addition verrouillée : visible avec cadenas, non ouvrable */
+.btn-addition-verrouillee { opacity:.68 !important; cursor:not-allowed !important; filter:grayscale(.35); position:relative; }
+.btn-addition-verrouillee:hover,.btn-addition-verrouillee:active { transform:none !important; background-color:#F0F2F5 !important; }
+.btn-addition-verrouillee .addition-lock-icon { display:inline-block; margin-left:8px; font-size:1.05em; }
+</style>
 </head>
 <body>
     <div class="container">
@@ -1372,27 +1404,27 @@ BASE_TEMPLATE = r"""
                         <button type="button" id="lea-btn-pause" class="lea-btn-pause">⏸️ Pause</button>
                         <button type="button" id="lea-btn-stop" class="lea-btn-stop">⏹️ Stop</button>
                     </div>
-                    <div class="lea-spoken-status" id="lea-spoken-status">🇫🇷 Français · Explication de 10 min prête (100% hors-ligne)</div>
+                    <div class="lea-spoken-status" id="lea-spoken-status">🇫🇷 Français · Conversation prête (100% hors-ligne)</div>
 
                     <form class="lea-msg-form" id="lea-msg-form">
                         <input type="text" id="lea-msg-input" class="lea-msg-input" placeholder="Parle de tout (ex : bonjour, quel est notre plat, météo, gomme…)">
+                        <div class="lea-arithmetic-menu-wrap">
+                            <button type="button" id="lea-add-btn" class="lea-add-btn" title="Addition verrouillée : pose tes questions à Léa dans le champ de discussion." aria-label="Addition verrouillée" aria-disabled="true" disabled><span class="lea-add-lock" aria-hidden="true">🔒</span><span id="lea-add-btn-label">Addition</span></button>
+                            <div id="lea-arithmetic-menu" class="lea-arithmetic-menu" hidden>
+                                <button type="button" class="lea-arithmetic-option" data-arithmetic="addition">＋ Addition</button>
+                                <button type="button" class="lea-arithmetic-option" data-arithmetic="subtraction">− Soustraction</button>
+                                <button type="button" class="lea-arithmetic-option" data-arithmetic="alphabet">🔤 Tout nombres d'alphabet français</button>
+                                <button type="button" class="lea-arithmetic-option" data-arithmetic="vowel_count">🔤 Voyelles dans l'alphabet français</button>
+                                <button type="button" class="lea-arithmetic-option" data-arithmetic="consonant_count">🔤 Consonnes dans l'alphabet français</button>
+                                <button type="button" class="lea-arithmetic-option" data-arithmetic="vowel_list">🔤 Liste des voyelles françaises</button>
+                                <button type="button" class="lea-arithmetic-option" data-arithmetic="consonant_list">🔤 Liste des consonnes françaises</button>
+                                <button type="button" class="lea-arithmetic-option" data-arithmetic="alphabet_distribution">🔤 Répartition alphabet français</button>
+                            </div>
+                        </div>
                         <button type="button" id="lea-mic-btn" class="lea-mic-btn" title="Parler au micro">🎤</button>
                         <button type="submit" id="lea-send-btn" class="lea-send-btn">Envoyer</button>
                     </form>
-                    <div class="lea-memory-tools" aria-label="Outils de mémoire de Léa">
-                        <div class="lea-memory-tools-title">🧠 Mémoire et anciennes conversations</div>
-                        <div class="lea-memory-search-row">
-                            <input id="lea-history-search" type="search" placeholder="Rechercher dans les anciennes discussions…" aria-label="Rechercher dans l’historique">
-                            <button type="button" id="lea-history-search-btn">Rechercher</button>
-                        </div>
-                        <div class="lea-memory-actions">
-                            <button type="button" id="lea-history-summary-btn">Résumé de nos échanges</button>
-                            <button type="button" id="lea-memory-show-btn">Ce que Léa retient</button>
-                            <button type="button" id="lea-memory-clear-btn">Effacer la mémoire</button>
-                        </div>
-                        <div id="lea-memory-result" role="status" aria-live="polite"></div>
-                    </div>
-                    <div id="lea-mic-note" style="display:none; font-size:11.5px; font-weight:700; color:#92400E; margin-bottom:6px;"></div>
+<div id="lea-mic-note" style="display:none; font-size:11.5px; font-weight:700; color:#92400E; margin-bottom:6px;"></div>
                 </div>
             </div>
 
@@ -1405,13 +1437,6 @@ BASE_TEMPLATE = r"""
                 <button type="button" class="lea-chip-btn" data-lang="mg">🇲🇬 Malagasy</button>
             </div>
 
-            <div class="lea-selector-label">⏱️ Choisir la durée de l'explication :</div>
-            <div class="lea-dur-grid" id="lea-dur-grid">
-                <button type="button" class="lea-chip-btn" data-dur="5">5 minutes</button>
-                <button type="button" class="lea-chip-btn active-dur" data-dur="10">10 minutes</button>
-                <button type="button" class="lea-chip-btn" data-dur="15">15 minutes</button>
-                <button type="button" class="lea-chip-btn" data-dur="20">20 minutes</button>
-            </div>
 
             <div class="lea-kw-links" id="lea-kw-links" style="display:none;"></div>
             <div class="lea-chat-thread" id="lea-chat-thread" aria-live="polite"></div>
@@ -7126,7 +7151,7 @@ BASE_TEMPLATE = r"""
         renderTextWithHighlight(null);
         if (pauseBtn) pauseBtn.style.display = "none";
         if (stopBtn) stopBtn.style.display = "none";
-        if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg · " + totalContextTokens + "/" + MAX_CONTEXT_TOKENS + " tokens)";
+        if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg)";
       }
 
       function articulateWord(wEntry, token) {
@@ -7249,10 +7274,213 @@ BASE_TEMPLATE = r"""
         el.setAttribute("lang", formatted.htmlLang);
       }
 
+      const ARITHMETIC_PROMPTS = {
+        fr: {
+          addition: {button: "＋ Addition", title: "Addition", prompt: "Pose et effectue : nombre1 + nombre2 ="},
+          subtraction: {button: "− Soustraction", title: "Soustraction", prompt: "Pose et effectue : nombre1 - nombre2 ="},
+          alphabet: {button: "🔤 Tout nombres d'alphabet français", title: "Alphabet français", prompt: "Il y a combien de l'alphabet français ?"},
+          vowel_count: {button: "🔤 Voyelles dans l'alphabet français", title: "Nombre de voyelles", prompt: "Il y a combien de voyelles dans l'alphabet français ?"},
+          consonant_count: {button: "🔤 Consonnes dans l'alphabet français", title: "Nombre de consonnes", prompt: "Il y a combien de consonnes dans l'alphabet français ?"},
+          vowel_list: {button: "🔤 Liste des voyelles françaises", title: "Liste des voyelles", prompt: "Quelles sont les voyelles de l'alphabet français ?"},
+          consonant_list: {button: "🔤 Liste des consonnes françaises", title: "Liste des consonnes", prompt: "Quelles sont les consonnes de l'alphabet français ?"},
+          alphabet_distribution: {button: "🔤 Répartition alphabet français", title: "Répartition de l'alphabet", prompt: "Comment se répartissent les lettres de l'alphabet français ?"}
+        },
+        en: {
+          addition: {button: "＋ Addition", title: "Addition", prompt: "Set up and calculate: number1 + number2 ="},
+          subtraction: {button: "− Subtraction", title: "Subtraction", prompt: "Set up and calculate: number1 - number2 ="},
+          alphabet: {button: "🔤 French alphabet letters", title: "French alphabet", prompt: "How many letters are in the French alphabet?"},
+          vowel_count: {button: "🔤 French alphabet vowels", title: "Vowel count", prompt: "How many vowels are in the French alphabet?"},
+          consonant_count: {button: "🔤 French alphabet consonants", title: "Consonant count", prompt: "How many consonants are in the French alphabet?"},
+          vowel_list: {button: "🔤 List French vowels", title: "French vowels", prompt: "What are the vowels in the French alphabet?"},
+          consonant_list: {button: "🔤 List French consonants", title: "French consonants", prompt: "What are the consonants in the French alphabet?"},
+          alphabet_distribution: {button: "🔤 French alphabet distribution", title: "Alphabet distribution", prompt: "How are the letters of the French alphabet divided?"}
+        },
+        es: {
+          addition: {button: "＋ Suma", title: "Suma", prompt: "Plantea y calcula: número1 + número2 ="},
+          subtraction: {button: "− Resta", title: "Resta", prompt: "Plantea y calcula: número1 - número2 ="},
+          alphabet: {button: "🔤 Letras del alfabeto francés", title: "Alfabeto francés", prompt: "¿Cuántas letras tiene el alfabeto francés?"},
+          vowel_count: {button: "🔤 Vocales del alfabeto francés", title: "Número de vocales", prompt: "¿Cuántas vocales tiene el alfabeto francés?"},
+          consonant_count: {button: "🔤 Consonantes del alfabeto francés", title: "Número de consonantes", prompt: "¿Cuántas consonantes tiene el alfabeto francés?"},
+          vowel_list: {button: "🔤 Lista de vocales francesas", title: "Vocales francesas", prompt: "¿Cuáles son las vocales del alfabeto francés?"},
+          consonant_list: {button: "🔤 Lista de consonantes francesas", title: "Consonantes francesas", prompt: "¿Cuáles son las consonantes del alfabeto francés?"},
+          alphabet_distribution: {button: "🔤 Distribución del alfabeto francés", title: "Distribución del alfabeto", prompt: "¿Cómo se distribuyen las letras del alfabeto francés?"}
+        },
+        zh: {
+          addition: {button: "＋ 加法", title: "加法", prompt: "列式并计算：数字1 + 数字2 ="},
+          subtraction: {button: "− 减法", title: "减法", prompt: "列式并计算：数字1 - 数字2 ="},
+          alphabet: {button: "🔤 法语字母数量", title: "法语字母表", prompt: "法语字母表有多少个字母？"},
+          vowel_count: {button: "🔤 法语元音数量", title: "元音数量", prompt: "法语字母表有多少个元音字母？"},
+          consonant_count: {button: "🔤 法语辅音数量", title: "辅音数量", prompt: "法语字母表有多少个辅音字母？"},
+          vowel_list: {button: "🔤 法语元音列表", title: "法语元音", prompt: "法语字母表中的元音有哪些？"},
+          consonant_list: {button: "🔤 法语辅音列表", title: "法语辅音", prompt: "法语字母表中的辅音有哪些？"},
+          alphabet_distribution: {button: "🔤 法语字母分类", title: "字母分类", prompt: "法语字母表中的字母如何分类？"}
+        },
+        mg: {
+          addition: {button: "＋ Fanampiana", title: "Fanampiana", prompt: "Soraty ary kajio: isa1 + isa2 ="},
+          subtraction: {button: "− Fanalana", title: "Fanalana", prompt: "Soraty ary kajio: isa1 - isa2 ="},
+          alphabet: {button: "🔤 Isan'ny litera amin'ny abidy frantsay", title: "Abidy frantsay", prompt: "Firy ny litera ao amin'ny abidy frantsay?"},
+          vowel_count: {button: "🔤 Zanatsoratra frantsay", title: "Isan'ny zanatsoratra", prompt: "Firy ny zanatsoratra ao amin'ny abidy frantsay?"},
+          consonant_count: {button: "🔤 Renisoratra frantsay", title: "Isan'ny renisoratra", prompt: "Firy ny renisoratra ao amin'ny abidy frantsay?"},
+          vowel_list: {button: "🔤 Lisitry ny zanatsoratra", title: "Zanatsoratra", prompt: "Inona avy ny zanatsoratra ao amin'ny abidy frantsay?"},
+          consonant_list: {button: "🔤 Lisitry ny renisoratra", title: "Renisoratra", prompt: "Inona avy ny renisoratra ao amin'ny abidy frantsay?"},
+          alphabet_distribution: {button: "🔤 Fizaran'ny abidy frantsay", title: "Fizaran'ny abidy", prompt: "Ahoana ny fizaran'ny litera ao amin'ny abidy frantsay?"}
+        }
+      };
+
+      function updateAdditionButtonLanguage() {
+        const btn = document.getElementById("lea-add-btn");
+        const cfg = (ARITHMETIC_PROMPTS[selectedLang] || ARITHMETIC_PROMPTS.fr).addition;
+        if (btn) {
+          const label = document.getElementById("lea-add-btn-label");
+          const cleanLabel = String(cfg.button || "Addition").replace(/^[＋+\s]+/, "");
+          if (label) label.textContent = cleanLabel;
+          btn.disabled = true;
+          btn.setAttribute("aria-disabled", "true");
+          btn.setAttribute("aria-haspopup", "false");
+          btn.setAttribute("aria-expanded", "false");
+          btn.title = "🔒 Addition verrouillée : tu peux toujours poser tes questions à Léa.";
+          btn.setAttribute("aria-label", "Addition verrouillée");
+        }
+        const lockedMenu = document.getElementById("lea-arithmetic-menu");
+        if (lockedMenu) lockedMenu.hidden = true;
+        const options = document.querySelectorAll(".lea-arithmetic-option");
+        options.forEach(function(option) {
+          const type = option.getAttribute("data-arithmetic");
+          const item = (ARITHMETIC_PROMPTS[selectedLang] || ARITHMETIC_PROMPTS.fr)[type];
+          if (item) option.textContent = item.button;
+        });
+      }
+
+
+      // Réponses distinctes selon l'intention : nombre de lettres, voyelles, consonnes,
+      // listes ou répartition. La normalisation permet de reconnaître des formulations proches.
+      function buildAlphabetCountReply(rawText, lang) {
+        const normalized = LeaBrainEngine.normalizeStr(String(rawText || ""));
+        if (!normalized) return null;
+
+        const hasAlphabet = /\b(alphabet|abidy|alfabeto|字母表|字母)\b/.test(normalized);
+        const hasFrenchContext = hasAlphabet || /\b(francais\w*|frances\w*|french|francesa\w*|法语|frantsay)\b/.test(normalized);
+        if (!hasFrenchContext) return null;
+
+        const asksVowels = /\b(voyelle|voyelles|vocal|vocales|vowels|zanatsoratra|元音)\b/.test(normalized);
+        const asksConsonants = /\b(consonne|consonnes|consonant|consonants|renisoratra|辅音)\b/.test(normalized);
+        const asksList = /\b(quelles|quels|liste|lister|donne|donner|citer|énumère|enumerer|what are|which are|list|cuales|lista|inona avy|quais|列出|哪些)\b/.test(normalized);
+        const asksDistribution = /\b(repart|repartissent|repartition|distribution|divise|divisés|divisee|classer|classification|réparties|répartis|fizar|แบ่ง|分类)\b/.test(normalized);
+
+        const answers = {
+          fr: {
+            total: "L'alphabet français compte 26 lettres.",
+            vowelCount: "L'alphabet français compte 6 voyelles.",
+            consonantCount: "L'alphabet français compte 20 consonnes.",
+            vowelList: "Les 6 voyelles de l'alphabet français sont : a - e - i - o - u - y.",
+            consonantList: "Les 20 consonnes de l'alphabet français sont : b - c - d - f - g - h - j - k - l - m - n - p - q - r - s - t - v - w - x - z.",
+            distribution: "L'alphabet français compte 26 lettres : 6 voyelles et 20 consonnes."
+          },
+          en: {
+            total: "The French alphabet has 26 letters.",
+            vowelCount: "The French alphabet has 6 vowels.",
+            consonantCount: "The French alphabet has 20 consonants.",
+            vowelList: "The 6 vowels in the French alphabet are: a - e - i - o - u - y.",
+            consonantList: "The 20 consonants in the French alphabet are: b - c - d - f - g - h - j - k - l - m - n - p - q - r - s - t - v - w - x - z.",
+            distribution: "The French alphabet has 26 letters: 6 vowels and 20 consonants."
+          },
+          es: {
+            total: "El alfabeto francés tiene 26 letras.",
+            vowelCount: "El alfabeto francés tiene 6 vocales.",
+            consonantCount: "El alfabeto francés tiene 20 consonantes.",
+            vowelList: "Las 6 vocales del alfabeto francés son: a - e - i - o - u - y.",
+            consonantList: "Las 20 consonantes del alfabeto francés son: b - c - d - f - g - h - j - k - l - m - n - p - q - r - s - t - v - w - x - z.",
+            distribution: "El alfabeto francés tiene 26 letras: 6 vocales y 20 consonantes."
+          },
+          zh: {
+            total: "法语字母表有 26 个字母。",
+            vowelCount: "法语字母表有 6 个元音字母。",
+            consonantCount: "法语字母表有 20 个辅音字母。",
+            vowelList: "法语字母表的 6 个元音是：a - e - i - o - u - y。",
+            consonantList: "法语字母表的 20 个辅音是：b - c - d - f - g - h - j - k - l - m - n - p - q - r - s - t - v - w - x - z。",
+            distribution: "法语字母表有 26 个字母：6 个元音和 20 个辅音。"
+          },
+          mg: {
+            total: "Ny abidy frantsay dia misy litera 26.",
+            vowelCount: "Ny abidy frantsay dia misy zanatsoratra 6.",
+            consonantCount: "Ny abidy frantsay dia misy renisoratra 20.",
+            vowelList: "Ireto ny zanatsoratra 6 amin'ny abidy frantsay: a - e - i - o - u - y.",
+            consonantList: "Ireto ny renisoratra 20 amin'ny abidy frantsay: b - c - d - f - g - h - j - k - l - m - n - p - q - r - s - t - v - w - x - z.",
+            distribution: "Ny abidy frantsay dia misy litera 26: zanatsoratra 6 sy renisoratra 20."
+          }
+        };
+
+        let key = "total";
+        if (asksVowels && asksList) key = "vowelList";
+        else if (asksConsonants && asksList) key = "consonantList";
+        else if (asksVowels) key = "vowelCount";
+        else if (asksConsonants) key = "consonantCount";
+        else if (asksDistribution) key = "distribution";
+        else {
+          const asksCount = /\b(combien|nombre|firy|how many|cuantas|cuantos|多少|几个|isan)\b/.test(normalized);
+          if (!asksCount) return null;
+        }
+        const languageAnswers = answers[lang] || answers.fr;
+        return languageAnswers[key];
+      }
+
+      // Calculs entiers sans limite artificielle sur la taille des nombres ni sur le nombre d'opérations.
+      function buildAdditionReply(rawText, lang) {
+        const matches = Array.from(String(rawText || "").matchAll(/(\d+)\s*(?:\+|plus|más|加|miampy|sy|add)\s*(\d+)\s*=?/gi));
+        if (!matches.length) return null;
+        const rows = [];
+        for (const match of matches) {
+          try {
+            const a = BigInt(match[1]);
+            const b = BigInt(match[2]);
+            rows.push(match[1] + " + " + match[2] + " = " + String(a + b));
+          } catch (e) { return null; }
+        }
+        const intros = {fr: "Voici le résultat :", en: "Here are the results:", es: "Estos son los resultados:", zh: "计算结果：", mg: "Ireto ny valiny:"};
+        return (intros[lang] || intros.fr) + "\n" + rows.join("\n");
+      }
+
+      function buildSubtractionReply(rawText, lang) {
+        const matches = Array.from(String(rawText || "").matchAll(/(\d+)\s*(?:-|−|minus|menos|减|esory|analana)\s*(\d+)\s*=?/gi));
+        if (!matches.length) return null;
+        const rows = [];
+        let finalResult = null;
+        for (const match of matches) {
+          try {
+            const result = BigInt(match[1]) - BigInt(match[2]);
+            finalResult = result;
+            rows.push(match[1] + " - " + match[2] + " = " + String(result));
+          } catch (e) { return null; }
+        }
+        const count = matches.length;
+        const summaries = {
+          fr: "Le résultat final est " + String(finalResult) + " après " + count + (count > 1 ? " opérations effectuées." : " opération effectuée."),
+          en: "The final result is " + String(finalResult) + " after " + count + (count > 1 ? " operations completed." : " operation completed."),
+          es: "El resultado final es " + String(finalResult) + " después de " + count + (count > 1 ? " operaciones realizadas." : " operación realizada."),
+          zh: "完成 " + count + " 次运算后，最终结果是 " + String(finalResult) + "。",
+          mg: "Ny valiny farany dia " + String(finalResult) + " rehefa vita ny kajy " + count + "."
+        };
+        return rows.join("\n") + "\n" + (summaries[lang] || summaries.fr);
+      }
+
       function answerQuery(rawQuery, shouldSpeak) {
         const q = String(rawQuery || "").trim() || "Bonjour ! Explique cette page VerjoOnlyElevenProgram";
         const taughtNow = LeaBrainEngine.updateMemoryFacts(q, memoryFacts);
         pushContextTurn("user", q);
+        const alphabetReply = buildAlphabetCountReply(q, selectedLang);
+        const arithmeticReply = buildSubtractionReply(q, selectedLang) || buildAdditionReply(q, selectedLang);
+        const immediateReply = alphabetReply || arithmeticReply;
+        if (immediateReply) {
+          pushContextTurn("assistant", immediateReply);
+          currentReplyText = immediateReply;
+          renderThread();
+          renderTextWithHighlight(null);
+          setLeaSubtitle(immediateReply);
+          leaPersistentSave();
+          if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg)";
+          if (shouldSpeak) speakCurrentReply();
+          return;
+        }
         const shortFollowUp = /^(pourquoi|comment|et alors|ensuite|continue|explique|plus|et ca|et cela|what about it|why|how|continue please|y despues|por que|y eso|ahoana|dia ahoana)\??$/i.test(LeaBrainEngine.normalizeStr(q));
         let engineQuery = q;
         if (shortFollowUp) {
@@ -7293,7 +7521,7 @@ BASE_TEMPLATE = r"""
         setLeaSubtitle(res.text);
         leaPersistentSave();
         if (spokenStatus) {
-          spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg · " + totalContextTokens + "/" + MAX_CONTEXT_TOKENS + " tokens)";
+          spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg)";
         }
         if (shouldSpeak) speakCurrentReply();
       }
@@ -7309,20 +7537,12 @@ BASE_TEMPLATE = r"""
       document.querySelectorAll("#lea-lang-grid .lea-chip-btn").forEach(function(b) {
         b.addEventListener("click", function() {
           selectedLang = b.getAttribute("data-lang") || "fr";
+          updateAdditionButtonLanguage();
           document.querySelectorAll("#lea-lang-grid .lea-chip-btn").forEach(function(x) { x.classList.remove("active-lang"); });
           b.classList.add("active-lang");
           setLeaSubtitle(currentReplyText || "");
-          if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg · " + totalContextTokens + "/" + MAX_CONTEXT_TOKENS + " tokens)";
+          if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg)";
           leaPersistentSave();
-        });
-      });
-
-      document.querySelectorAll("#lea-dur-grid .lea-chip-btn").forEach(function(b) {
-        b.addEventListener("click", function() {
-          selectedDur = parseInt(b.getAttribute("data-dur") || "10", 10);
-          leaPersistentSave();
-          document.querySelectorAll("#lea-dur-grid .lea-chip-btn").forEach(function(x) { x.classList.remove("active-dur"); });
-          b.classList.add("active-dur");
         });
       });
 
@@ -7338,6 +7558,23 @@ BASE_TEMPLATE = r"""
           }
         });
       }
+      // Le bouton Addition est volontairement verrouillé : aucun sous-menu ne s'ouvre.
+      // Les fonctions buildAdditionReply() et answerQuery() restent actives : Léa
+      // continue donc à répondre aux questions d'addition saisies dans le champ de chat.
+      const additionBtn = document.getElementById("lea-add-btn");
+      const arithmeticMenu = document.getElementById("lea-arithmetic-menu");
+      if (additionBtn) {
+        additionBtn.disabled = true;
+        additionBtn.setAttribute("aria-disabled", "true");
+        additionBtn.setAttribute("aria-expanded", "false");
+        additionBtn.setAttribute("aria-haspopup", "false");
+      }
+      if (arithmeticMenu) arithmeticMenu.hidden = true;
+      document.querySelectorAll(".lea-arithmetic-option").forEach(function(option) {
+        option.disabled = true;
+        option.setAttribute("aria-disabled", "true");
+      });
+
       const historySearchBtn = document.getElementById("lea-history-search-btn");
       const historySearchInput = document.getElementById("lea-history-search");
       if (historySearchBtn && historySearchInput) historySearchBtn.addEventListener("click", function(){ leaShowMemoryResult(LeaBrainEngine.leaSearchHistory(historySearchInput.value, leaLongHistory)); });
@@ -7395,16 +7632,12 @@ BASE_TEMPLATE = r"""
       }
 
       leaPersistentLoad();
+      updateAdditionButtonLanguage();
       document.querySelectorAll("#lea-lang-grid .lea-chip-btn").forEach(function(b){
         const active=b.getAttribute("data-lang")===selectedLang;
         b.classList.toggle("active-lang",active);
       });
       renderThread();
-      const durationChip = document.querySelector('#lea-dur-grid .lea-chip-btn[data-dur="' + selectedDur + '"]');
-      if (durationChip) {
-        document.querySelectorAll("#lea-dur-grid .lea-chip-btn").forEach(function(x){x.classList.remove("active-dur");});
-        durationChip.classList.add("active-dur");
-      }
       if (conversationHistory.length) {
         const lastAssistant = conversationHistory.slice().reverse().find(function(x){return x.role === "assistant";});
         currentReplyText = lastAssistant ? lastAssistant.text : "";
@@ -7500,6 +7733,25 @@ def afficher(corps_html):
                 tag = tag[:-1] + " data-trimestre-label=\"" + libelle + "\">"
             return tag
         corps_html = re.sub(r'<button\b[^>]*>', marquer_bouton, corps_html, flags=re.IGNORECASE)
+    # Verrou Addition : les deux sous-leçons restent visibles mais non cliquables.
+    # Cela ne touche pas au moteur de réponses de Léa ni à ses connaissances.
+    def verrouiller_bouton_addition(match):
+        tag = match.group(0)
+        url = re.search(r'data-url=(\"|\')([^\"\']*)\1', tag, re.IGNORECASE)
+        if not url or url.group(2).lstrip('#') not in (
+            '/mathematiques/lecons/arithmetique/addition-sans',
+            '/mathematiques/lecons/arithmetique/addition-avec'
+        ):
+            return tag
+        classe = re.search(r'class=(\"|\')([^\"\']*)\1', tag, re.IGNORECASE)
+        if classe and 'btn-addition-verrouillee' not in classe.group(2).split():
+            tag = tag[:classe.start(2)] + classe.group(2) + ' btn-addition-verrouillee' + tag[classe.end(2):]
+        if ' disabled' not in tag.lower():
+            tag = tag[:-1] + ' disabled aria-disabled=\"true\" title=\"Addition verrouillée\">'
+        if '🔒' not in tag:
+            tag = tag.replace('>', '>🔒', 1)
+        return tag
+    corps_html = re.sub(r'<button\b[^>]*>', verrouiller_bouton_addition, corps_html, flags=re.IGNORECASE)
     return render_template_string(BASE_TEMPLATE, contenu=corps_html, verjo_index_json=_get_verjo_program_index_json())
 
 # =============================================================================
@@ -12116,6 +12368,8 @@ def page_lecon_comptage_119():
 
 @app.route("/mathematiques/lecons/arithmetique/addition-sans")
 def page_lecon_addition_sans():
+    return redirect("/mathematiques/lecons/arithmetique")
+
     html = """
         <div style="text-align:center;">
             <span class="badge-date">📅 Lundi 05 Octobre 2026</span>
@@ -12135,6 +12389,8 @@ def page_lecon_addition_sans():
 
 @app.route("/mathematiques/lecons/arithmetique/addition-avec")
 def page_lecon_addition_avec():
+    return redirect("/mathematiques/lecons/arithmetique")
+
     html = """
         <div style="text-align:center;">
             <span class="badge-date">📅 Mercredi 21 Octobre 2026</span>
