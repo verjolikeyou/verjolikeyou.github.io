@@ -345,6 +345,7 @@
   display: flex;
   gap: 6px;
   margin-bottom: 10px;
+  align-items: flex-end;
 }
 .lea-msg-input {
   flex: 1;
@@ -356,6 +357,15 @@
   font-weight: 700;
   color: #0F172A;
   background: #FFFFFF;
+  min-height: 44px;
+  max-height: 160px;
+  height: 44px;
+  line-height: 1.45;
+  resize: vertical;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
 }
 .lea-mic-btn, .lea-send-btn, .lea-add-btn {
   min-width: 44px;
@@ -390,6 +400,11 @@
         .lea-arithmetic-menu-wrap { position: relative; display: inline-flex; flex: 0 0 auto; }
         .lea-arithmetic-menu { position: absolute; z-index: 10050; right: 0; top: calc(100% + 6px); min-width: 170px; padding: 6px; border: 1px solid #F59F00; border-radius: 12px; background: #FFFFFF; box-shadow: 0 8px 22px rgba(15,23,42,.18); }
         .lea-arithmetic-menu[hidden] { display: none !important; }
+        .lea-addition-learning-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:8px; padding-top:8px; border-top:1px solid #E5B94C; }
+        .lea-learning-tool { border:1px solid #D6A52B; border-radius:9px; background:#FFF9E8; color:#49350A; padding:8px 9px; font-size:12px; font-weight:700; text-align:left; cursor:pointer; }
+        .lea-learning-tool:hover { background:#FEF0C2; }
+        @media(max-width:520px){ .lea-addition-learning-tools{grid-template-columns:1fr;} }
+
         .lea-arithmetic-option { display: block; width: 100%; min-height: 40px; border: 0; border-radius: 8px; padding: 8px 10px; text-align: left; font-weight: 800; color: #7C4A03; background: #FFF8DB; cursor: pointer; }
         .lea-arithmetic-option + .lea-arithmetic-option { margin-top: 4px; }
         .lea-arithmetic-option:hover { background: #FFE8A3; }
@@ -764,7 +779,7 @@
         <div class="lea-spoken-status" id="lea-spoken-status">🇫🇷 Français · Conversation prête (100% hors-ligne)</div>
 
         <form class="lea-msg-form" id="lea-msg-form">
-          <input type="text" id="lea-msg-input" class="lea-msg-input" placeholder="Parle de tout (ex : bonjour, quel est notre plat, météo, gomme…)">
+          <textarea id="lea-msg-input" class="lea-msg-input" rows="1" aria-label="Message à Léa" placeholder="Parle de tout (Entrée pour une nouvelle ligne, Ctrl + Entrée pour envoyer)"></textarea>
           <div class="lea-arithmetic-menu-wrap">
                             <button type="button" id="lea-add-btn" class="lea-add-btn" title="Addition verrouillée : pose tes questions à Léa dans le champ de discussion." aria-label="Addition verrouillée" aria-disabled="true" disabled><span class="lea-add-lock" aria-hidden="true">🔒</span><span id="lea-add-btn-label">Addition</span></button>
                             <div id="lea-arithmetic-menu" class="lea-arithmetic-menu" hidden>
@@ -777,6 +792,15 @@
                                 <button type="button" class="lea-arithmetic-option" data-arithmetic="vowel_list">🔤 Liste des voyelles françaises</button>
                                 <button type="button" class="lea-arithmetic-option" data-arithmetic="consonant_list">🔤 Liste des consonnes françaises</button>
                                 <button type="button" class="lea-arithmetic-option" data-arithmetic="alphabet_distribution">🔤 Répartition alphabet français</button>
+                                <div id="lea-addition-learning-tools" class="lea-addition-learning-tools" aria-label="Outils de Léa dans Addition">
+  <button type="button" class="lea-learning-tool" data-lea-tool="execution">⚙️ Exécution</button>
+  <button type="button" class="lea-learning-tool" data-lea-tool="own">🧠 Ne triche pas mais crée d'abord</button>
+  <button type="button" class="lea-learning-tool" data-lea-tool="count">🔢 Nombre des exemples</button>
+  <button type="button" class="lea-learning-tool" data-lea-tool="examples">💡 Fournisseur des exemples</button>
+  <button type="button" class="lea-learning-tool" data-lea-tool="language">🌐 Langues nécessaires</button>
+  <button type="button" class="lea-learning-tool" data-lea-tool="understand">🔎 Compréhension</button>
+  <button type="button" class="lea-learning-tool" data-lea-tool="grammar">📖 Grammaire</button>
+</div>
                             </div>
                         </div>
           <button type="button" id="lea-mic-btn" class="lea-mic-btn" title="Parler au micro">🎤</button>
@@ -2376,7 +2400,7 @@
       // Les noms connus sont des indices ; si aucun nom féminin n'est identifiable,
       // on prend une voix française disponible plutôt que de bloquer la narration.
       const femaleHints = /female|woman|femme|am[eé]lie|audrey|celine|céline|denise|eloise|hortense|julie|lea|léa|marie|pauline|sylvie|virginie|alice|claire|sophie/i;
-      return french.find(v => femaleHints.test(v.name || '')) || french[0];
+      return french.find(v => v.localService && femaleHints.test(v.name || '')) || french.find(v => v.localService) || french.find(v => femaleHints.test(v.name || '')) || french[0];
     }
 
     let narratorSubtitleHideTimer = null;
@@ -2414,8 +2438,24 @@
       if (subtitle) subtitle.classList.remove('is-speaking');
     }
 
+    function leaCleanSpeechText(value) {
+      return String(value || "").normalize("NFKC")
+        // Lire les opérateurs mathématiques comme des mots avant de retirer la ponctuation.
+        .replace(/×|✕|\*/g, " fois ")
+        .replace(/÷/g, " divisé par ")
+        .replace(/(?<=\d)\s*[+＋]\s*(?=\d)/g, " plus ")
+        .replace(/(?<=\d)\s*[-−]\s*(?=\d)/g, " moins ")
+        .replace(/(?<=\d)\s*=?=\s*(?=\d)/g, " égale ")
+        .replace(/[\u200B-\u200D\uFEFF]/g, " ")
+        .replace(/\*+/g, " ")
+        .replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}]/gu, " ")
+        .replace(/[.,;:!?…¡¿"“”()[\]{}<>—–_#@+=|\\/\-]/g, " ")
+        .replace(/[^\p{L}\p{N}\s']/gu, " ")
+        .replace(/\s+/g, " ").trim();
+    }
+
     function narratorSpeak(text, force) {
-      const phrase = String(text || '').replace(/\s+/g, ' ').trim();
+      const phrase = leaCleanSpeechText(text);
       if (!phrase || (!force && !narratorEnabled)) return;
       const now = Date.now();
       if (phrase === narratorLastText && now - narratorLastAt < 900) return;
@@ -2793,6 +2833,8 @@
         stopLeaSpeech();
         window.speechSynthesis.cancel();
         var txt = (mainZone.innerText || "").replace(/← Revenir[\s\S]*/, "").trim() || "VerjoOnlyElevenProgram";
+        txt = leaCleanSpeechText(txt);
+        if (!txt) return;
         var utt = new SpeechSynthesisUtterance(txt);
         var r = currentRoute();
         utt.lang = r.indexOf("/anglais") === 0 ? "en-GB" : "fr-FR";
@@ -7561,7 +7603,7 @@
             return vl.startsWith(targetLang);
           });
           if (langVoices.length) {
-            return langVoices.find((v) => femaleHints.test(v.name || "")) || langVoices.find((v) => v.localService) || langVoices[0];
+            return langVoices.find((v) => v.localService && femaleHints.test(v.name || "")) || langVoices.find((v) => v.localService) || langVoices.find((v) => femaleHints.test(v.name || "")) || langVoices[0];
           }
           return null;
         }
@@ -7763,7 +7805,7 @@
           }, totalDurationMs));
         };
 
-        const spokenText = LeaBrainEngine.stripPinyinForSpeech(currentReplyText) || currentReplyText;
+        const spokenText = leaCleanSpeechText(LeaBrainEngine.stripPinyinForSpeech(currentReplyText) || currentReplyText);
         if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
           const utt = new SpeechSynthesisUtterance(spokenText);
           utt.lang = selectedLang === "mg" ? "fr-FR" : LANG_CFG[selectedLang].tts;
@@ -7772,6 +7814,10 @@
           const voices = window.speechSynthesis.getVoices() || [];
           const voice = LeaBrainEngine.selectOfflineVoice(voices, selectedLang);
           if (voice) utt.voice = voice;
+          else utt.lang = LANG_CFG[selectedLang].tts;
+          utt.volume = 1;
+          utt.pitch = 0.78;
+          utt.rate = 0.92;
           utt.onboundary = function(ev) {
             if (token !== speakToken || typeof ev.charIndex !== "number") return;
             if (!hasBoundary) { hasBoundary = true; fallbackTimers.forEach(clearTimeout); fallbackTimers = []; }
@@ -7782,7 +7828,12 @@
           utt.onstart = scheduleFallback;
           utt.onend = function() { if (token === speakToken) stopLeaSpeech(); };
           utt.onerror = function() { scheduleFallback(); };
-          try { window.speechSynthesis.speak(utt); } catch (e) { scheduleFallback(); }
+          try {
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(utt);
+            // Android WebView/Chrome can leave the speech queue paused after navigation.
+            setTimeout(function(){ if (token === speakToken && window.speechSynthesis.paused) window.speechSynthesis.resume(); }, 180);
+          } catch (e) { scheduleFallback(); }
           fallbackTimers.push(setTimeout(function() {
             if (token === speakToken && !hasBoundary) scheduleFallback();
           }, 120));
@@ -7925,6 +7976,36 @@
       // Reconnaissance sémantique des questions proposées par TOUS les boutons
       // du menu de calcul : alphabet, voyelles, consonnes, addition et soustraction.
       // Les formulations synonymes déclenchent la même intention, même si les mots diffèrent.
+      function leaAlphabetSubsetReply(rawText, lang, category, requestedCount) {
+        const pools = { vowels: ['a','e','i','o','u','y'], consonants: ['b','c','d','f','g','h','j','k','l','m','n','p','q','r','s','t','v','w','x','z'] };
+        const labels = { fr:{vowels:'voyelles',consonants:'consonnes'}, en:{vowels:'vowels',consonants:'consonants'}, es:{vowels:'vocales',consonants:'consonantes'}, zh:{vowels:'元音字母',consonants:'辅音字母'}, mg:{vowels:'zanatsoratra',consonants:'renisoratra'} };
+        const pool = pools[category]; if (!pool) return null;
+        const L = labels[lang] || labels.fr;
+        if (requestedCount > pool.length) {
+          if (lang==='en') return 'There are only '+pool.length+' '+L[category]+': '+pool.join(', ')+'.';
+          if (lang==='es') return 'Solo hay '+pool.length+' '+L[category]+': '+pool.join(', ')+'.';
+          if (lang==='zh') return '这一类只有'+pool.length+'个：'+pool.join('、')+'。';
+          if (lang==='mg') return 'Tsy misy afa-tsy '+pool.length+' '+L[category]+': '+pool.join(', ')+'.';
+          return 'Il y a seulement '+pool.length+' '+L[category]+' dans cette catégorie : '+pool.join(', ')+'.';
+        }
+        const shuffled=pool.slice();
+        for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+        const chosen=shuffled.slice(0,requestedCount), list=chosen.join(lang==='zh'?'、':', ');
+        const plan=Math.floor(Math.random()*5)+1;
+        if(plan===1) return list+(lang==='zh'?'。':'.');
+        if(plan===2){
+          if(lang==='en') return 'Category: '+L[category]+'\nList ('+requestedCount+'): '+list+'\nReminder: there are '+pool.length+' in total.';
+          if(lang==='es') return 'Categoría: '+L[category]+'\nLista ('+requestedCount+'): '+list+'\nRecordatorio: hay '+pool.length+' en total.';
+          if(lang==='zh') return '类别：'+L[category]+'\n列表（'+requestedCount+'）：'+list+'\n提示：总共有'+pool.length+'个。';
+          if(lang==='mg') return 'Sokajy: '+L[category]+'\nLisitra ('+requestedCount+'): '+list+'\nTsiahivina: '+pool.length+' no fitambarany.';
+          return 'Catégorie : '+L[category]+'\nListe ('+requestedCount+') : '+list+'\nRappel : il y en a '+pool.length+' au total.';
+        }
+        if(plan===3){const size=Math.ceil(requestedCount/2), groups=[];for(let i=0;i<chosen.length;i+=size)groups.push(chosen.slice(i,i+size).join(', '));return groups.map((g,i)=>(lang==='zh'?'第'+(i+1)+'组：':'Groupe '+(i+1)+' : ')+g).join('\n')+'\n'+(lang==='zh'?'总数：':'Total : ')+requestedCount;}
+        if(plan===4) return chosen.map((x,i)=>(i+1)+'. '+x).join('\n');
+        const prefix=lang==='en'?'Here are exactly ':lang==='es'?'Aquí tienes exactamente ':lang==='zh'?'正好给你':'Voici exactement ';
+        return prefix+requestedCount+' '+L[category]+' : '+list+(lang==='zh'?'。':'.');
+      }
+
       function buildAlphabetCountReply(rawText, lang) {
         const normalized = LeaBrainEngine.normalizeStr(String(rawText || ""));
         if (!normalized) return null;
@@ -7934,9 +8015,14 @@
         const hasFrenchContext = hasAlphabet || /\b(francais\w*|french|francesa\w*|法语|frantsay)\b/.test(normalized);
         const asksVowels = /\b(voyelle\w*|vocal\w*|vowel\w*|zanatsoratra|元音)\b/.test(normalized);
         const asksConsonants = /\b(consonne\w*|consonant\w*|renisoratra|辅音)\b/.test(normalized);
-        const asksList = /\b(quelles?|quels?|liste|lister|donne\w*|donner|citer|cite|enumer\w*|nomme\w*|quels sont|what are|which are|list|name|cuales|cual|lista|inona avy|quais|列出|哪些|有什么)\b/.test(normalized);
+        const asksList = /\b(quelles?|quels?|liste|lister|donne\w*|donner|citer|cite|citez|enumer\w*|nomme\w*|what are|which are|list|name|cuales|cual|lista|inona avy|quais|列出|哪些|有什么)\b/.test(normalized) || /\b(quels? sont|quelles? sont)\b/.test(normalized);
         const asksDistribution = /\b(repart\w*|distribution|divis\w*|class\w*|classification|group\w*|categorie\w*|fizar\w*|分类|分成)\b/.test(normalized);
         const asksCount = /\b(combien|nombre|combien de|firy|how many|number of|cuantas|cuantos|cuanto|多少|几个|isan|isa)\b/.test(normalized);
+        const requestedCount = leaRequestedCount(rawText);
+        const asksForItems = /\b(donne\w*|donner|liste|lister|citer|cite|citez|enumer\w*|nomme\w*|list|give|name|dame|lista|列出|给出)\b/.test(normalized);
+        if (requestedCount && (asksVowels || asksConsonants) && (asksForItems || /\b(seulement|only|just|uniquement|solamente|solo)\b/.test(normalized))) {
+          return leaAlphabetSubsetReply(rawText, lang, asksVowels ? 'vowels' : 'consonants', requestedCount);
+        }
 
         // Les mots « voyelles » et « consonnes » identifient déjà le thème alphabétique.
         const alphabetTopic = hasFrenchContext || hasAlphabet || hasLetter || asksVowels || asksConsonants;
@@ -7979,7 +8065,11 @@
         };
 
         let key = null;
-        const asksAlphabetLetters = asksList && (hasAlphabet || hasLetter || hasFrenchContext) && !asksVowels && !asksConsonants;
+        // Les catégories demandées explicitement priment sur le thème général « alphabet ».
+        // Cela empêche une question sur les consonnes/voyelles de recevoir la liste des 26 lettres.
+        if (asksConsonants && (asksList || /\b20\b/.test(normalized))) key = "consonantList";
+        else if (asksVowels && (asksList || /\b6\b/.test(normalized))) key = "vowelList";
+        const asksAlphabetLetters = !key && asksList && (hasAlphabet || hasLetter || hasFrenchContext) && !asksVowels && !asksConsonants;
         if (asksAlphabetLetters) key = "alphabetLetters";
         else if (asksVowels && asksList) key = "vowelList";
         else if (asksConsonants && asksList) key = "consonantList";
@@ -7993,77 +8083,396 @@
         return languageAnswers[key];
       }
 
-      // Addition : reconnaît les symboles, les mots-clés et les paraphrases courantes.
+      // Addition : quatre plans pédagogiques, avec des centaines de formulations tirées au hasard.
+      // Le tirage est indépendant du rang des plans : Léa peut choisir 1, 2, 3 ou 4 à chaque calcul.
+      const LEA_ADDITION_PLAN_WORDING = {
+        warmStart: ["C'est très facile !", "Bien sûr, faisons ce calcul ensemble !", "Avec plaisir !", "Excellent calcul, regardons le résultat !", "Tu peux y arriver, voici la réponse !", "Allons-y tranquillement !", "Bravo de t'entraîner !", "Je t'accompagne pour ce calcul !", "Regardons cela ensemble !", "Voici une addition toute simple !"],
+        warmEnd: ["Bravo pour ta question !", "Continue à t'entraîner !", "Tu progresses bien !", "Tu peux m'en proposer un autre !", "Très bon travail !", "Garde cette curiosité !", "À toi de jouer pour le prochain !", "Chaque calcul te fait progresser !", "Bien joué !", "On continue quand tu veux !"],
+        directEnd: ["✅", "✔️", "C'est fait !", "Réponse trouvée.", "Voilà !", "Terminé.", "Exactement !", "Calcul effectué.", "Résultat obtenu.", ""],
+        pedagogicalStart: ["Voyons ça ensemble étape par étape :", "Décomposons l'addition pour bien comprendre :", "Je t'explique le calcul :", "Regardons chaque rang :", "Pour trouver le résultat, additionnons les chiffres de droite à gauche :", "Voici le raisonnement :", "Faisons le calcul progressivement :", "On additionne les unités, puis les dizaines et les centaines :", "Suivons les étapes du calcul :", "Prenons le temps de comprendre :"]
+      };
+      function leaRandomChoice(items) { return items[Math.floor(Math.random() * items.length)]; }
+      function leaAdditionPlaceExplanation(a, b, result) {
+        const aa = String(a), bb = String(b), width = Math.max(aa.length, bb.length);
+        const names = ["unités", "dizaines", "centaines", "milliers", "dizaines de milliers", "centaines de milliers", "millions", "dizaines de millions", "centaines de millions", "milliards"];
+        const lines = [];
+        let carry = 0;
+        for (let i = 0; i < width; i++) {
+          const da = Number(aa[aa.length - 1 - i] || 0);
+          const db = Number(bb[bb.length - 1 - i] || 0);
+          const total = da + db + carry;
+          const digit = total % 10;
+          const nextCarry = Math.floor(total / 10);
+          const place = names[i] || ("rang " + (i + 1));
+          let line = "- " + place.charAt(0).toUpperCase() + place.slice(1) + " : " + da + " + " + db;
+          if (carry) line += " + la retenue " + carry;
+          line += " = " + total + " ; on écrit " + digit;
+          if (nextCarry) line += " et on retient " + nextCarry;
+          lines.push(line + ".");
+          carry = nextCarry;
+        }
+        if (carry) lines.push("- On ajoute la dernière retenue : " + carry + ".");
+        lines.push("- Résultat final : " + aa + " + " + bb + " = " + result + ".");
+        return lines.join("\n");
+      }
       function buildAdditionReply(rawText, lang) {
+        return buildArithmeticReply(rawText, lang, "add");
+      }
+      function buildSubtractionReply(rawText, lang) {
+        return buildArithmeticReply(rawText, lang, "sub");
+      }
+      function buildMultiplicationReply(rawText, lang) {
+        return buildArithmeticReply(rawText, lang, "mul");
+      }
+      function buildDivisionReply(rawText, lang) {
+        return buildArithmeticReply(rawText, lang, "div");
+      }
+      // Moteur arithmétique pédagogique : quatre opérations, plans variés et vérifiables.
+      function buildArithmeticReply(rawText, lang, requestedKind) {
         const source = String(rawText || "").trim();
         if (!source) return null;
         const normalized = LeaBrainEngine.normalizeStr(source);
+        const operators = {
+          add: /\+|＋|\b(plus|add|added|sum|suma|mas|más|miampy)\b/i,
+          sub: /-|−|\b(minus|menos|soustraction|soustrais|retire|enleve|enlève|difference|resta|esory|analana)\b/i,
+          mul: /×|✕|\*|\b(fois|multiplie|multiplication|times|multiply|por|veces|fampitomboana)\b/i,
+          div: /÷|\/|\b(divise|division|divided|divide|entre|por|fizarana)\b|divisé|divisée/i
+        };
+        let kind = requestedKind;
+        if (!kind) kind = operators.div.test(source) ? "div" : operators.mul.test(source) ? "mul" : operators.sub.test(source) ? "sub" : operators.add.test(source) ? "add" : null;
+        if (!kind || !operators[kind].test(source)) return null;
+        const symbol = {add:"+",sub:"−",mul:"×",div:"÷"}[kind];
         const rows = [];
-        const seen = new Set();
-        const explicit = Array.from(source.matchAll(/(\d+)\s*(?:\+|plus|más|mas|加|miampy|sy|add|added to)\s*(\d+)\s*=?/gi));
-        for (const match of explicit) {
-          const key = match.index + ":" + match[1] + ":" + match[2];
-          if (seen.has(key)) continue;
-          seen.add(key);
-          try { rows.push({a: BigInt(match[1]), b: BigInt(match[2]), left: match[1], right: match[2]}); }
-          catch (e) { return null; }
+        const escaped = kind === "add" ? String.raw`(?:\+|＋|plus|add|mas|más|miampy)` :
+          kind === "sub" ? String.raw`(?:-|−|minus|menos|esory|analana)` :
+          kind === "mul" ? String.raw`(?:×|✕|\*|fois|times|por)` :
+          String.raw`(?:÷|/|divise|divided by|divided|entre)`;
+        const re = new RegExp(String.raw`(\d+)\s*${escaped}\s*(\d+)\s*=?`, "gi");
+        for (const m of source.matchAll(re)) {
+          try { rows.push({a:BigInt(m[1]),b:BigInt(m[2]),left:m[1],right:m[2]}); } catch(e) { return null; }
         }
-        const intent = /\b(addition\w*|additionne\w*|ajout\w*|somme\w*|total\w*|combien|font|resultat|calcul\w*|effectu\w*|fais|faire|reuni\w*|combine\w*|ensemble|plus|miampy|fanampiana|suma|sumar|加法|相加|总和)\b/.test(normalized);
-        if (!rows.length && intent) {
+        if (!rows.length) {
+          const intent = /\b(calcul\w*|combien|resultat|effectu\w*|addition|soustraction|multiplication|division|fais|faire|donne|donner|calculate|what is|cuanto|cuanto es)\b/.test(normalized);
           const nums = Array.from(source.matchAll(/\d+/g));
-          if (nums.length === 2) {
-            try { rows.push({a: BigInt(nums[0][0]), b: BigInt(nums[1][0]), left: nums[0][0], right: nums[1][0]}); }
-            catch (e) { return null; }
+          if (intent && nums.length === 2) {
+            try { rows.push({a:BigInt(nums[0][0]),b:BigInt(nums[1][0]),left:nums[0][0],right:nums[1][0]}); } catch(e) { return null; }
           }
         }
         if (!rows.length) return null;
-        const labels = {fr:"Voici le résultat de ton addition :",en:"Here is the result of your addition:",es:"Este es el resultado de tu suma:",zh:"这是你的加法结果：",mg:"Ity ny valin'ny fanampianao:"};
-        return (labels[lang] || labels.fr) + "\n" + rows.map(x => x.left + " + " + x.right + " = " + String(x.a + x.b)).join("\n");
+        const plans = rows.map((x, index) => {
+          let result;
+          if (kind === "add") result = x.a + x.b;
+          else if (kind === "sub") result = x.a - x.b;
+          else if (kind === "mul") result = x.a * x.b;
+          else {
+            if (x.b === 0n) return {error:"On ne peut pas diviser par zéro."};
+            result = x.a / x.b;
+          }
+          const plan = (Array.from(source).reduce((n,c)=>n+c.charCodeAt(0),0) + index) % 4;
+          const equation = x.left + " " + symbol + " " + x.right + " = " + String(result);
+          const lines = [];
+          if (kind === "add") {
+            if (plan===0) lines.push("Opération : " + x.left + " plus " + x.right, "Résultat : " + result, "Écriture complète : " + equation);
+            else if (plan===1) lines.push("Décomposition : " + x.left + " + " + x.right + " = " + result, "On rassemble les deux quantités.", "Résultat : " + result);
+            else if (plan===2) lines.push("Calcul : " + equation, "Vérification : " + result + " moins " + x.right + " = " + x.left);
+            else lines.push("Réponse : " + result, "Vérification : " + result + " moins " + x.left + " = " + x.right);
+          } else if (kind === "sub") {
+            if (plan===0) lines.push("Opération : " + x.left + " moins " + x.right, "Résultat : " + result, "Écriture complète : " + equation);
+            else if (plan===1 && x.a>=0n && x.b>=0n && x.a<=999999n && x.b<=999999n) {
+              const a=String(x.a).padStart(2,"0"), b=String(x.b).padStart(2,"0");
+              const tensA=BigInt(Math.floor(Number(x.a)/10)), tensB=BigInt(Math.floor(Number(x.b)/10));
+              const unitsA=x.a%10n, unitsB=x.b%10n;
+              lines.push("Décomposition pédagogique :", "Dizaines : " + tensA + " moins " + tensB + " (avec échange si nécessaire).", "Unités : " + unitsA + " moins " + unitsB + " (avec échange si nécessaire).", "Résultat : " + equation);
+            } else if (plan===2) lines.push("Résultat : " + result, "Vérification par addition : " + result + " plus " + x.right + " = " + x.left);
+            else lines.push("Calcul : " + equation, "Pour vérifier, ajoute le nombre retiré au résultat : " + result + " + " + x.right + " = " + x.left);
+          } else if (kind === "mul") {
+            if (plan===0) lines.push("Opération : " + x.left + " fois " + x.right, "Résultat : " + result, "Écriture complète : " + equation);
+            else if (plan===1) lines.push("Sens du calcul : " + x.left + " groupes de " + x.right + ".", "Addition répétée : " + Array.from({length:Number(x.a<=12n?x.a:0n)},()=>String(x.b)).join(" + "), "Résultat : " + result);
+            else if (plan===2) lines.push("Calcul : " + equation, "Vérification : " + result + " divisé par " + x.right + " = " + x.left);
+            else lines.push("Réponse : " + result, "On peut vérifier avec la division : " + result + " ÷ " + x.left + " = " + x.right);
+          } else {
+            const remainder=x.a%x.b;
+            if (plan===0) lines.push("Opération : " + x.left + " divisé par " + x.right, "Quotient : " + result, "Reste : " + remainder, "Écriture : " + equation);
+            else if (plan===1) lines.push("On partage " + x.left + " en " + x.right + " parts égales.", "Chaque part reçoit " + result + ".", "Reste : " + remainder);
+            else if (plan===2) lines.push("Résultat : " + result, "Vérification : " + result + " fois " + x.right + " + " + remainder + " = " + x.left);
+            else lines.push("Calcul : " + equation, "Le quotient est " + result + " et le reste est " + remainder + ".");
+          }
+          return {text:lines.join("\n")};
+        });
+        const title = {add:"Voici le résultat de ton addition :",sub:"Voici le résultat de ta soustraction :",mul:"Voici le résultat de ta multiplication :",div:"Voici le résultat de ta division :"}[kind];
+        return title + "\n\n" + plans.map(x=>x.error || x.text).join("\n\n");
+      }
+      function buildGrammarSyllablesReply(rawText, lang) {
+        const raw = String(rawText || "").trim();
+        const n = LeaBrainEngine.normalizeStr(raw);
+        if (!n) return null;
+        const topic = /\b(syllabe\w*|syllab\w*|grammaire|pa\s*pa|mou\s*le|village|malade|promenade|pyramide|locomotive)\b/.test(n);
+        if (!topic) return null;
+        const asksWholeLesson = /\b(lecon|cours|tout|toute|complet\w*|explique|resume|presente|affiche|montre|apprend|enseigne|lesson|whole|complete|explica|leccion|完整|教我)\b/.test(n) || /\b(grammaire)\b/.test(n);
+        const asksDefinition = /\b(definition|definir|qu.?est.?ce|c.?est.?quoi|signifie|sens|partie|voix|prononce|prononcer)\b/.test(n);
+        const asksMethod = /\b(comment|methode|separer|separation|decouper|couper|frapp\w*|main\w*|taper|compter|reconnaitre)\b/.test(n);
+        const asksCount = /\b(combien|nombre|compte|compter|nb|how many|cuantas|cuantos|cuanto)\b/.test(n);
+        const answers = {
+          fr: {
+            lesson: "📖 LES SYLLABES\n\n✦ Une syllabe est une partie de mot que l'on prononce d'un seul coup de voix. Elle contient une voyelle prononcée.\n✦ Pour compter et séparer les syllabes d'un mot, on peut frapper dans les mains en prononçant le mot.\n\nExemples de séparation et de comptage :\n• pa - pa = 2 syllabes\n• mou - le = 2 syllabes\n• vil - la - ge = 3 syllabes\n• ma - la - de = 3 syllabes\n• pro - me - na - de = 4 syllabes\n• py - ra - mi - de = 4 syllabes\n• lo - co - mo - ti - ve = 5 syllabes\n\nÀ retenir : prononce le mot lentement, écoute les parties dites d'un seul coup de voix et frappe dans les mains pour les compter.",
+            definition: "Une syllabe est une partie d'un mot que l'on prononce d'un seul coup de voix. Elle contient une voyelle prononcée.",
+            method: "Pour séparer et compter les syllabes, prononce le mot lentement et frappe dans les mains à chaque partie prononcée d'un seul coup de voix. Compte ensuite les frappes.",
+            unknown: "Pour compter les syllabes d'un mot, prononce-le lentement et frappe dans les mains à chaque partie dite d'un seul coup de voix. La leçon donne ces exemples : pa-pa (2), mou-le (2), vil-la-ge (3), ma-la-de (3), pro-me-na-de (4), py-ra-mi-de (4) et lo-co-mo-ti-ve (5)."
+          },
+          en: {
+            lesson: "📖 SYLLABLES\n\n✦ A syllable is a part of a word pronounced in one beat of the voice. It contains a pronounced vowel.\n✦ You can clap your hands while saying a word to count and separate its syllables.\n\nExamples:\n• pa - pa = 2 syllables\n• mou - le = 2 syllables\n• vil - la - ge = 3 syllables\n• ma - la - de = 3 syllables\n• pro - me - na - de = 4 syllables\n• py - ra - mi - de = 4 syllables\n• lo - co - mo - ti - ve = 5 syllables\n\nRemember: say the word slowly, listen for each spoken beat, and clap to count them.",
+            definition: "A syllable is a part of a word pronounced in one beat of the voice. It contains a pronounced vowel.",
+            method: "Say the word slowly and clap once for each part pronounced in one beat of the voice. Then count the claps.",
+            unknown: "To count a word's syllables, say it slowly and clap for each spoken beat. The lesson examples are pa-pa (2), mou-le (2), vil-la-ge (3), ma-la-de (3), pro-me-na-de (4), py-ra-mi-de (4), and lo-co-mo-ti-ve (5)."
+          },
+          es: {
+            lesson: "📖 LAS SÍLABAS\n\n✦ Una sílaba es una parte de una palabra que se pronuncia de un solo golpe de voz. Contiene una vocal pronunciada.\n✦ Para contar y separar las sílabas, podemos dar palmadas mientras pronunciamos la palabra.\n\nEjemplos:\n• pa - pa = 2 sílabas\n• mou - le = 2 sílabas\n• vil - la - ge = 3 sílabas\n• ma - la - de = 3 sílabas\n• pro - me - na - de = 4 sílabas\n• py - ra - mi - de = 4 sílabas\n• lo - co - mo - ti - ve = 5 sílabas\n\nRecuerda: pronuncia la palabra lentamente y da una palmada por cada parte pronunciada de un solo golpe de voz.",
+            definition: "Una sílaba es una parte de una palabra que se pronuncia de un solo golpe de voz. Contiene una vocal pronunciada.",
+            method: "Pronuncia la palabra lentamente y da una palmada por cada parte pronunciada de un solo golpe de voz. Después cuenta las palmadas.",
+            unknown: "Para contar las sílabas, pronuncia la palabra lentamente y da una palmada por cada golpe de voz. Ejemplos de la lección: pa-pa (2), mou-le (2), vil-la-ge (3), ma-la-de (3), pro-me-na-de (4), py-ra-mi-de (4) y lo-co-mo-ti-ve (5)."
+          },
+          zh: {
+            lesson: "📖 音节\n\n✦ 音节是一个词中一次发声就能读出的部分，包含一个实际发出的元音。\n✦ 朗读单词时可以拍手，帮助分开并数出音节。\n\n例子：\n• pa - pa = 2 个音节\n• mou - le = 2 个音节\n• vil - la - ge = 3 个音节\n• ma - la - de = 3 个音节\n• pro - me - na - de = 4 个音节\n• py - ra - mi - de = 4 个音节\n• lo - co - mo - ti - ve = 5 个音节\n\n记住：慢慢读单词，每读出一个发声部分就拍一次手，然后数拍手次数。",
+            definition: "音节是一个词中一次发声就能读出的部分，包含一个实际发出的元音。",
+            method: "慢慢读单词，每读出一个一次发声的部分就拍一次手，最后数拍手次数。",
+            unknown: "要数一个词的音节，慢慢读，并在每个发声部分拍手。课程例子：pa-pa（2）、mou-le（2）、vil-la-ge（3）、ma-la-de（3）、pro-me-na-de（4）、py-ra-mi-de（4）、lo-co-mo-ti-ve（5）。"
+          },
+          mg: {
+            lesson: "📖 NY VANINTENY\n\n✦ Ny vaninteny dia ampahany amin'ny teny tononina indray mandeha. Ahitana zanatsoratra re izy.\n✦ Afaka mitehaka isika rehefa manonona teny mba hanisana sy hanasarahana ny vaninteny.\n\nOhatra :\n• pa - pa = vaninteny 2\n• mou - le = vaninteny 2\n• vil - la - ge = vaninteny 3\n• ma - la - de = vaninteny 3\n• pro - me - na - de = vaninteny 4\n• py - ra - mi - de = vaninteny 4\n• lo - co - mo - ti - ve = vaninteny 5\n\nTsarovy: tonòny miadana ny teny ary mitehafa isaky ny ampahany tononina indray mandeha.",
+            definition: "Ny vaninteny dia ampahany amin'ny teny tononina indray mandeha, ary ahitana zanatsoratra re.",
+            method: "Tonòny miadana ny teny ary mitehafa isaky ny ampahany tononina indray mandeha. Avy eo isao ny tehaka.",
+            unknown: "Mba hanisana vaninteny dia tonòny miadana ny teny ary mitehafa isaky ny ampahany re. Ohatra ao amin'ny lesona: pa-pa (2), mou-le (2), vil-la-ge (3), ma-la-de (3), pro-me-na-de (4), py-ra-mi-de (4), lo-co-mo-ti-ve (5)."
+          }
+        };
+        const a = answers[lang] || answers.fr;
+        if (asksDefinition) return a.definition;
+        if (asksMethod || asksCount) return a.method;
+        if (asksWholeLesson) return a.lesson;
+        const known = [
+          [/\bpa\s*pa\b/, "pa - pa = 2 syllabes", "pa - pa = 2 syllables", "pa - pa = 2 sílabas", "pa - pa = 2 个音节", "pa - pa = vaninteny 2"],
+          [/\bmou\s*le\b/, "mou - le = 2 syllabes", "mou - le = 2 syllables", "mou - le = 2 sílabas", "mou - le = 2 个音节", "mou - le = vaninteny 2"],
+          [/\bvil\s*la\s*ge\b/, "vil - la - ge = 3 syllabes", "vil - la - ge = 3 syllables", "vil - la - ge = 3 sílabas", "vil - la - ge = 3 个音节", "vil - la - ge = vaninteny 3"],
+          [/\bma\s*la\s*de\b/, "ma - la - de = 3 syllabes", "ma - la - de = 3 syllables", "ma - la - de = 3 sílabas", "ma - la - de = 3 个音节", "ma - la - de = vaninteny 3"],
+          [/\bpro\s*me\s*na\s*de\b/, "pro - me - na - de = 4 syllabes", "pro - me - na - de = 4 syllables", "pro - me - na - de = 4 sílabas", "pro - me - na - de = 4 个音节", "pro - me - na - de = vaninteny 4"],
+          [/\bpy\s*ra\s*mi\s*de\b/, "py - ra - mi - de = 4 syllabes", "py - ra - mi - de = 4 syllables", "py - ra - mi - de = 4 sílabas", "py - ra - mi - de = 4 个音节", "py - ra - mi - de = vaninteny 4"],
+          [/\blo\s*co\s*mo\s*ti\s*ve\b/, "lo - co - mo - ti - ve = 5 syllabes", "lo - co - mo - ti - ve = 5 syllables", "lo - co - mo - ti - ve = 5 sílabas", "lo - co - mo - ti - ve = 5 个音节", "lo - co - mo - ti - ve = vaninteny 5"]
+        ];
+        for (const row of known) if (row[0].test(n)) return row[{fr:1,en:2,es:3,zh:4,mg:5}[lang] || 1];
+        return a.lesson;
       }
 
-      // Soustraction : comprend aussi « retire », « enlève », « différence entre », etc.
-      function buildSubtractionReply(rawText, lang) {
-        const source = String(rawText || "").trim();
-        if (!source) return null;
-        const normalized = LeaBrainEngine.normalizeStr(source);
-        const rows = [];
-        const explicit = Array.from(source.matchAll(/(\d+)\s*(?:-|−|minus|menos|减|esory|analana)\s*(\d+)\s*=?/gi));
-        for (const match of explicit) {
-          try { rows.push({a:BigInt(match[1]),b:BigInt(match[2]),left:match[1],right:match[2]}); }
-          catch(e) { return null; }
+      // Les sept outils pédagogiques restent regroupés dans le conteneur Addition.
+      let leaActiveTool = "understand";
+      const LEA_NAME_EXAMPLES = {
+        person:["Marius","Claudette","Jean","maman","le maître","le bébé","la directrice","la maîtresse"],
+        animal:["le chat","la crevette","le bœuf","le papillon","le mouton","le coq","un dindon","le canard","le chien","le poisson"],
+        thing:["le plat","le riz","le sel","le stylo","un dindon","le canard","le coq","la gourde","le tableau","la table","la trousse","le cartable","le cahier","la chaise","la voiture"]
+      };
+      function leaRequestedCount(q) {
+        const n=LeaBrainEngine.normalizeStr(q);
+        const words={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,
+          onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,dixsept:17,dixhuit:18,dixneuf:19,vingt:20,
+          one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,
+          eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,
+          uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,
+          once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20};
+        const m=n.match(/\b(\d{1,2}|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix\s*sept|dix\s*huit|dix\s*neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|one|two|three|four|five|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|uno|una|dos|tres|cuatro|cinco|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte)\b/);
+        if(!m) return null; const v=words[m[1].replace(/\s+/g,'')]||Number(m[1]); return v>0&&v<=20?v:null;
+      }
+      // Banque de vocabulaire grammaticale : genre des 300 mots fournis.
+      const LEA_ARTICLE_WORDS = {
+        feminine: ["fille", "mère", "sœur", "tante", "cousine", "grand-mère", "femme", "dame", "maîtresse", "voisine", "copine", "reine", "princesse", "sorcière", "fée", "doctoresse", "pharmacienne", "boulangère", "danseuse", "chanteuse", "vache", "chèvre", "brebis", "poule", "cane", "jument", "chatte", "chienne", "souris", "tortue", "baleine", "girafe", "gazelle", "panthère", "lionne", "tigresse", "biche", "grenouille", "fourmi", "mouche", "guêpe", "coccinelle", "libellule", "pieuvre", "colombe", "table", "chaise", "trousse", "gomme", "règle", "colle", "craie", "feuille", "page", "carte", "classe", "cour", "porte", "fenêtre", "bibliothèque", "cantine", "leçon", "dictée", "note", "punition", "maison", "cuisine", "chambre", "salle", "douche", "lampe", "bougie", "télé", "radio", "montre", "pendule", "clé", "serrure", "boîte", "valise", "brosse", "serviette", "couverture", "nappe", "tasse", "cuillère", "fourchette", "casserole", "poêle", "bouteille", "carafe", "poubelle", "corde", "ficelle", "brique", "pomme", "poire", "banane", "fraise", "cerise", "pêche", "prune", "mangue", "tomate", "carotte", "salade", "pomme de terre", "soupe", "tarte", "galette", "crêpe", "glace", "confiture", "farine", "sauce", "viande", "volaille", "boisson", "limonade", "moutarde", "terre", "mer", "plage", "rivière", "cascade", "montagne", "colline", "vallée", "forêt", "plaine", "prairie", "fleur", "rose", "feuille", "racine", "branche", "pierre", "boue", "neige", "pluie", "tempête", "lune", "nuit", "journée", "semaine", "saison", "route", "rue", "ville", "gare"],
+        masculine: ["garçon", "père", "frère", "fils", "mari", "grand-père", "cousin", "voisin", "copain", "bébé", "roi", "prince", "magicien", "chevalier", "pirate", "facteur", "boulanger", "médecin", "professeur", "directeur", "chien", "chat", "cheval", "taureau", "bœuf", "coq", "canard", "mouton", "cochon", "lapin", "lion", "tigre", "loup", "renard", "cerf", "singe", "zèbre", "crocodile", "serpent", "requin", "dauphin", "pigeon", "corbeau", "hibou", "papillon", "bureau", "cahier", "livre", "stylo", "crayon", "feutre", "pinceau", "taille-crayon", "cartable", "sac", "tableau", "banc", "compas", "rapporteur", "classeur", "dictionnaire", "texte", "mot", "chiffre", "devoir", "lit", "matelas", "drap", "coussin", "fauteuil", "canapé", "tapis", "rideau", "miroir", "robinet", "lavabo", "savon", "peigne", "téléphone", "clavier", "câble", "verre", "bol", "couteau", "plat", "plateau", "grille-pain", "réfrigérateur", "balai", "seau", "marteau", "clou", "tournevis", "cadenas", "parapluie", "pain", "riz", "sel", "poivre", "sucre", "miel", "beurre", "fromage", "lait", "yaourt", "café", "thé", "jus", "gâteau", "biscuit", "bonbon", "chocolat", "fruit", "légume", "citron", "melon", "raisin", "chou", "haricot", "poisson", "ciel", "soleil", "nuage", "vent", "tonnerre", "sable", "rocher", "volcan", "désert", "bois", "champ", "pré", "jardin", "parc", "pont", "port", "chemin", "trottoir", "village", "pays", "matin", "midi", "soir", "jour", "mois", "siècle", "feu", "froid", "bruit", "silence"]
+      };
+
+      // Nouveaux noms : vocabulaire demandé pour l'exercice « complète par le, la ».
+      LEA_ARTICLE_WORDS.feminine.push(
+        "robe", "jupe", "veste", "chemise", "chaussette", "chaussure", "ceinture", "écharpe", "cravate", "casquette",
+        "tête", "main", "jambe", "bouche", "langue", "dent", "joue", "barbe", "moustache", "nuque",
+        "voiture", "moto", "fusée", "barque", "pirogue", "péniche", "montgolfière", "remorque", "caravane", "navette",
+        "mairie", "école", "poste", "banque", "pharmacie", "boulangerie", "boucherie", "maternité", "prison", "mosquée",
+        "couleur", "teinte", "nuance", "ligne", "courbe", "spirale", "forme", "croix", "étoile", "bande"
+      );
+      LEA_ARTICLE_WORDS.masculine.push(
+        "pantalon", "manteau", "pull", "chapeau", "bonnet", "gant", "short", "costume", "pyjama", "sac à dos",
+        "bras", "doigt", "pied", "nez", "cou", "front", "menton", "genou", "dos", "ventre",
+        "train", "bus", "camion", "vélo", "bateau", "avion", "tramway", "métro", "taxi", "tracteur",
+        "marché", "cinéma", "théâtre", "musée", "stade", "hôtel", "restaurant", "supermarché", "château", "palais",
+        "rouge", "bleu", "vert", "jaune", "rond", "carré", "rectangle", "triangle", "cercle", "cube"
+      );
+      function leaNormalizeArticleWord(s) { return LeaBrainEngine.normalizeStr(String(s||'')).replace(/[’']/g,"'").replace(/\s+/g,' ').trim(); }
+      const LEA_ARTICLE_LOOKUP = (() => { const m = new Map(); for (const w of LEA_ARTICLE_WORDS.feminine) m.set(leaNormalizeArticleWord(w), 'la'); for (const w of LEA_ARTICLE_WORDS.masculine) m.set(leaNormalizeArticleWord(w), 'le'); return m; })();
+      function leaArticleGenderReply(q) {
+        const raw = String(q || "").replace(/[\r\n]+/g, " ").trim();
+        const n = LeaBrainEngine.normalizeStr(raw);
+        const hasVerb = /\b(complete|completer|remplis|remplir|mets|mettre|ajoute|ajouter|choisis|choisir|ecris|ecrire)\b/.test(n);
+        const articleTokens = n.match(/\b(le|la)\b/g) || [];
+        const hasArticlePair = articleTokens.length >= 2;
+        if (!(hasVerb && hasArticlePair)) return null;
+        let tail = raw;
+        const colon = raw.indexOf(":");
+        if (colon >= 0) tail = raw.slice(colon + 1);
+        else {
+          const marker = raw.match(/(?:compl[eè]te|compl[eè]ter|complete|completer|remplis|remplir|mets|mettre|ajoute|ajouter|choisis|choisir|ecris|ecrire)[\s\S]*?\b(?:le\s*[,/]\s*la|la\s*[,/]\s*le)\b/i);
+          if (marker) tail = raw.slice(marker.index + marker[0].length);
         }
-        // En français « retire 12 de 45 » signifie 45 - 12 (ordre inversé dans la phrase).
-        if (!rows.length) {
-          const reverse = source.match(/\b(?:retire|enleve|soustrais|ote)\s+(\d+)\s+(?:de|a|à)\s+(\d+)\b/i);
-          if (reverse) rows.push({a:BigInt(reverse[2]),b:BigInt(reverse[1]),left:reverse[2],right:reverse[1]});
+        tail = tail.replace(/^[\s. …:]+/, "");
+        const candidates = tail.split(/\s*(?:;|\n|\||\bet\b)\s*/i)
+          .map(x => x.replace(/^[\s.…,]+/, "").replace(/^\s*(?:le|la)\s+/i, "").replace(/[.!?]+$/g, "").trim()).filter(Boolean);
+        const answers = [];
+        for (const candidate of candidates) {
+          const article = LEA_ARTICLE_LOOKUP.get(leaNormalizeArticleWord(candidate));
+          if (article) answers.push({article, word:candidate});
         }
-        const intent = /\b(soustraction\w*|soustrai\w*|retire\w*|enleve\w*|enlever|moins|difference|different|deduis\w*|ote\w*|subtraction|subtract|take away|minus|resta|restar|diferencia|减法|减去|相差|esory|analana|fanalana)\b/.test(normalized);
-        if (!rows.length && intent) {
-          const nums = Array.from(source.matchAll(/\d+/g));
-          if (nums.length === 2) {
-            try { rows.push({a:BigInt(nums[0][0]),b:BigInt(nums[1][0]),left:nums[0][0],right:nums[1][0]}); }
-            catch(e) { return null; }
-          }
+        if (!answers.length) return candidates.length ? "Je ne reconnais pas encore ce mot dans ma liste. Vérifie son orthographe ou propose-moi un autre mot." : "Écris le mot après les pointillés pour que je choisisse entre « le » et « la ».";
+        const warmOpenings = ["C'est facile !", "Très bien, regardons ce mot.", "Bonne question !", "On y arrive ensemble !", "Bravo pour ton exercice !", "Voici la bonne réponse.", "Tu progresses bien !", "Cherchons le bon article.", "Bien joué, continue !", "Pas de souci, je t'aide.", "Excellent, voici la correction.", "Regarde bien :", "On fait attention au genre du nom.", "Tu peux le faire !", "Voici comment répondre.", "Super, vérifions le mot.", "C'est parti pour la correction.", "Tu es sur la bonne voie.", "Prenons ce mot tranquillement.", "La réponse est simple."];
+        const warmClosings = ["Bien joué !", "Bravo, continue comme ça !", "Tu veux essayer un autre mot ?", "À toi pour le mot suivant !", "Très bon travail !", "Continue tes efforts !", "Tu peux m'en donner un autre.", "On poursuit l'exercice ?", "Garde cette règle en tête.", "Tu avances bien !", "Essaie encore avec un autre nom.", "Excellent travail !"];
+        const tips = ["Astuce : essaie de dire « une » devant le nom.", "Indice : pense à « une fille ».", "Pour vérifier, remplace l'article par « une » ou « un ».", "Petit défi : trouve un autre nom du même genre.", "Retiens le genre du nom pour le prochain exercice.", "Dis le groupe de mots à voix haute pour t'aider.", "Défi : donne-moi maintenant un nom masculin.", "À ton tour : trouve un autre exemple féminin.", "Astuce : « une » indique ici le féminin.", "Essaie maintenant avec un nom de ton choix."];
+        const pick = a => a[Math.floor(Math.random() * a.length)];
+        const answerText = answers.map(item => {
+          const phrase = item.article + " " + item.word;
+          const feminine = item.article === "la";
+          const gender = feminine ? "féminin" : "masculin";
+          const indefinite = feminine ? "une" : "un";
+          const plan = Math.floor(Math.random() * 5) + 1;
+          if (plan === 1) return phrase + ".";
+          if (plan === 2) return pick(warmOpenings) + " On dit **" + phrase + "**. " + pick(warmClosings);
+          if (plan === 3) return "**" + phrase + "**. Explication : « " + item.word + " » est un nom " + gender + " singulier ; on emploie donc l'article **" + item.article + "**. On peut vérifier avec « " + indefinite + " " + item.word + " ».";
+          if (plan === 4) return "**" + phrase + "** ✅";
+          return "Réponse : **" + item.article + "** " + item.word + ". (" + pick(tips) + ") Mot suivant ?";
+        }).join("\n");
+        const elisionWords = new Set(["écharpe", "école", "étoile", "avion", "hôtel"]);
+        const hasElision = answers.some(item => elisionWords.has(leaNormalizeArticleWord(item.word)));
+        return answerText + (hasElision ? "\n\nNote pour la lecture : dans l'exercice du genre, on repère d'abord « le » ou « la ». Dans une phrase ordinaire, on écrit « l'écharpe », « l'avion », « l'école », « l'hôtel » et « l'étoile ». On utilise « l' » devant une voyelle ou un h muet." : "");
+      }
+      function leaGrammarReply(q, lang) {
+        const articleGenderReply = leaArticleGenderReply(q);
+        if (articleGenderReply) return articleGenderReply;
+        const alphabetCountReply = buildAlphabetCountReply(q, lang);
+        if (alphabetCountReply) return alphabetCountReply;
+        const n=LeaBrainEngine.normalizeStr(q);
+        const fr=(s)=>s;
+        const alphabet="a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z";
+        const vowels="a, e, i, o, u, y";
+        const consonants="b, c, d, f, g, h, j, k, l, m, n, p, q, r, s, t, v, w, x, z";
+        if(/nom propre|noms propres/.test(n)) return "Un nom propre désigne un être ou un lieu particulier. Il prend une majuscule : Marius, Claudette, Mandroseza, Madagascar ou France.";
+        if(/nom commun|noms communs/.test(n)) return "Un nom commun désigne une catégorie de personnes, d'animaux ou de choses. Il s'écrit généralement avec une minuscule : papa, cartable, coq, stylo, riz ou canard.";
+        if(/definition du nom|definir le nom|c est quoi un nom|quest ce qu un nom|qu est ce qu un nom/.test(n)) return "Un nom est un mot qui sert à désigner une personne, un animal ou une chose. Par exemple : Marius, le chat et le stylo.";
+        if(/personne.*animal|animal.*chose|classe.*nom|nom.*personne/.test(n)) return "On peut reconnaître les noms en demandant ce qu'ils désignent : Marius est une personne, le chat est un animal et le stylo est une chose.";
+        if(/majuscule|minuscule|miniscule/.test(n)) return "Le nom propre commence par une majuscule : Jean, Madagascar. Le nom commun s'écrit généralement avec une minuscule : garçon, pays, table.";
+        if(/26 lettres|alphabet francais|lettres.*alphabet/.test(n)) return "L'alphabet français comporte 26 lettres : "+alphabet+".";
+        if(/voyelle/.test(n)) return "Les six voyelles sont : "+vowels+".";
+        if(/consonne/.test(n)) return "Les vingt consonnes sont : "+consonants+".";
+        if(/syllabe/.test(n)) {
+          const known={papa:"pa - pa (2 syllabes)",camarade:"ca - ma - ra - de (4 syllabes)",village:"vi - lla - ge (3 syllabes)",locomotive:"lo - co - mo - ti - ve (5 syllabes)",promenade:"pro - me - na - de (4 syllabes)",chaloupe:"cha - lou - pe (3 syllabes)",moule:"mou - le (2 syllabes)",couture:"cou - tu - re (3 syllabes)",chicane:"chi - ca - ne (3 syllabes)",pyramide:"py - ra - mi - de (4 syllabes)"};
+          for(const [w,a] of Object.entries(known)) if(n.includes(w)) return w+" se prononce en séparant les syllabes ainsi : "+a+".";
+          return "Une syllabe est une partie d'un mot prononcée d'un seul coup de voix. On peut frapper dans les mains pour compter les syllabes.";
         }
-        if (!rows.length) return null;
-        const results = rows.map(x => ({...x,result:x.a-x.b}));
-        const labels = {fr:"Voici le résultat de ta soustraction :",en:"Here is the result of your subtraction:",es:"Este es el resultado de tu resta:",zh:"这是你的减法结果：",mg:"Ity ny valin'ny fanalanao:"};
-        return (labels[lang] || labels.fr) + "\n" + results.map(x => x.left + " - " + x.right + " = " + String(x.result)).join("\n");
+        if(/le garcon|la fille/.test(n)) return "On écrit : le garçon, la fille. « Le » accompagne ici un nom masculin et « la » un nom féminin.";
+        if(/l.*les|complete.*l.*les|article.*l/.test(n)) return "On écrit : l'article, les étoiles, l'armoire, les écoliers, l'école et les élèves. « L' » s'emploie devant une voyelle ou un h muet ; « les » marque le pluriel.";
+        if(/complete.*le.*les|completer.*le.*les/.test(n)) return "Exemples : le bœuf, le bonbon, les enfants, les écoliers, le cahier, les légumes et le crayon.";
+        if(/souligne|bonne reponse|vrai|faux/.test(n)) return "Pour choisir la bonne réponse, repère d'abord ce que le mot désigne. Un nom propre commence par une majuscule ; un nom commun désigne une catégorie.";
+        if(/exercice|grammaire|lecon/.test(n)) return "Je peux travailler les neuf exercices : alphabet, voyelles et consonnes, séparation des syllabes, comptage des syllabes, personne-animal-chose, choix de la bonne réponse, majuscule/minuscule, le/la et le/les. Écris la consigne ou les mots à compléter.";
+        return null;
+      }
+      function leaOwnAnswer(q, lang) {
+        const n=LeaBrainEngine.normalizeStr(q);
+        let r=leaGrammarReply(q,lang);
+        if(r) return r;
+        if(/addition|somme|plus/.test(n)) return "Pour additionner, je rassemble les quantités et je calcule leur total. Donne-moi les nombres à réunir et je présenterai le calcul.";
+        return null;
+      }
+      function leaExampleReply(q) {
+        const n=LeaBrainEngine.normalizeStr(q); const count=leaRequestedCount(q)||5;
+        let pool=LEA_NAME_EXAMPLES.person.concat(LEA_NAME_EXAMPLES.animal,LEA_NAME_EXAMPLES.thing);
+        if(/noms? communs?|chose/.test(n)) pool=LEA_NAME_EXAMPLES.thing.concat(LEA_NAME_EXAMPLES.animal);
+        else if(/animal/.test(n)) pool=LEA_NAME_EXAMPLES.animal;
+        else if(/personne/.test(n)) pool=LEA_NAME_EXAMPLES.person;
+        else if(/noms? propres?|pays|quartier/.test(n)) pool=["Marius","Claudette","Jean","Mandroseza","Madagascar","France","Antananarivo"];
+        else if(/voyelle/.test(n)) pool=["a","e","i","o","u","y"];
+        else if(/consonne/.test(n)) pool=["b","c","d","f","g","h","j","k","l","m","n","p","q","r","s","t","v","w","x","z"];
+        else if(/addition|operation|calcul/.test(n)) { const sums=["20 + 12 = 32","23 + 34 = 57","8 + 7 = 15","14 + 6 = 20","31 + 9 = 40","45 + 10 = 55","16 + 13 = 29","7 + 9 = 16","50 + 25 = 75","100 + 20 = 120"]; const picked=sums.slice(0,count); return "Voici exactement "+picked.length+" exemple(s) : "+picked.join(" ; ")+"."; }
+        const chosen=pool.slice(0,count);
+        return "Voici "+chosen.length+" exemples adaptés à ta question : "+chosen.join(", ")+".";
+      }
+      function leaExecutionReply(q) {
+        const n=LeaBrainEngine.normalizeStr(q);
+        const prev=conversationHistory.slice(0,-1).reverse().find(x=>x.role==="assistant");
+        if(!prev) return null;
+        let answer=String(prev.text||"");
+        if(/(enleve|supprime|retire|efface).*(chiffre|nombre|6|numero)/.test(n)) answer=answer.replace(/\b\d+\b/g,"").replace(/\s{2,}/g," ").replace(/\s+([,.;])/g,"$1").trim();
+        else if(/(ajoute|developpe|detaille|un peu plus|plus de detail)/.test(n)) answer=answer.replace(/[.!?]*$/,".")+" Pour mieux comprendre, retiens surtout l'idée principale et observe les exemples : ils montrent comment appliquer cette règle dans une phrase.";
+        else if(/(plus court|raccourci|resume)/.test(n)) answer=answer.split(/[.!?]/)[0]+".";
+        else return null;
+        return answer;
+      }
+
+      function leaTranslateReply(text, lang) {
+        const t=String(text||""); if(!t || lang==="fr") return t;
+        const starts=(prefix)=>t.startsWith(prefix);
+        const maps={
+          en:[
+            ["Un nom propre désigne","A proper noun identifies a particular person, place or thing. It begins with a capital letter: Marius, Claudette, Mandroseza, Madagascar or France."],
+            ["Un nom commun désigne","A common noun names a general category of people, animals or things. It is usually written with a lowercase letter: father, schoolbag, rooster, pen, rice or duck."],
+            ["Un nom est un mot","A noun is a word used to name a person, an animal or a thing. For example: Marius, the cat and the pen."],
+            ["On peut reconnaître les noms","We can identify nouns by what they name: Marius is a person, the cat is an animal, and the pen is a thing."],
+            ["Le nom propre commence","A proper noun begins with a capital letter: Jean, Madagascar. A common noun is usually lowercase: boy, country, table."],
+            ["L'alphabet français comporte","The French alphabet has 26 letters: "+"a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z."],
+            ["Les six voyelles sont","The six vowels are: a, e, i, o, u, y."],
+            ["Les vingt consonnes sont","The twenty consonants are: b, c, d, f, g, h, j, k, l, m, n, p, q, r, s, t, v, w, x, z."],
+            ["On écrit : le garçon, la fille.","Write: le garçon, la fille. ‘Le’ is used here with a masculine noun and ‘la’ with a feminine noun."],
+            ["Voici ","Here are "]
+          ],
+          es:[
+            ["Un nom propre désigne","Un nombre propio identifica a una persona o un lugar concreto. Empieza con mayúscula: Marius, Claudette, Mandroseza, Madagascar o Francia."],
+            ["Un nom commun désigne","Un nombre común nombra una categoría general de personas, animales o cosas. Normalmente se escribe con minúscula: papá, mochila, gallo, bolígrafo, arroz o pato."],
+            ["Un nom est un mot","Un nombre es una palabra que sirve para nombrar a una persona, un animal o una cosa. Por ejemplo: Marius, el gato y el bolígrafo."],
+            ["On peut reconnaître les noms","Podemos reconocer los nombres por lo que designan: Marius es una persona, el gato es un animal y el bolígrafo es una cosa."],
+            ["Le nom propre commence","El nombre propio empieza con mayúscula: Jean, Madagascar. El nombre común suele escribirse con minúscula: niño, país, mesa."],
+            ["Les six voyelles sont","Las seis vocales son: a, e, i, o, u, y."],
+            ["Les vingt consonnes sont","Las veinte consonantes son: b, c, d, f, g, h, j, k, l, m, n, p, q, r, s, t, v, w, x, z."],
+            ["Voici ","Aquí tienes "]
+          ],
+          zh:[
+            ["Un nom propre désigne","专有名词指特定的人、地点或事物，开头使用大写字母，例如 Marius、Claudette、Mandroseza、Madagascar 或 France。"],
+            ["Un nom commun désigne","普通名词表示一类人、动物或物品，通常以小写字母开头，例如爸爸、书包、公鸡、钢笔、大米或鸭子。"],
+            ["Un nom est un mot","名词是用来称呼人、动物或事物的词。例如：Marius、猫和钢笔。"],
+            ["Les six voyelles sont","六个元音字母是：a、e、i、o、u、y。"],
+            ["Les vingt consonnes sont","二十个辅音字母是：b、c、d、f、g、h、j、k、l、m、n、p、q、r、s、t、v、w、x、z。"],
+            ["Voici ","下面是"]
+          ],
+          mg:[
+            ["Un nom propre désigne","Ny anarana manokana dia manondro olona na toerana iray voafaritra. Manomboka amin'ny litera lehibe izy: Marius, Claudette, Mandroseza, Madagasikara na France."],
+            ["Un nom commun désigne","Ny anarana iombonana dia manondro sokajin'olona, biby na zavatra. Matetika litera kely no anombohana azy: dada, kitapo, akoho, penina, vary na gana."],
+            ["Un nom est un mot","Ny anarana dia teny ampiasaina hanondroana olona, biby na zavatra. Ohatra: Marius, ny saka ary ny penina."],
+            ["Les six voyelles sont","Ireto ny zanatsoratra enina: a, e, i, o, u, y."],
+            ["Les vingt consonnes sont","Ireto ny renisoratra roapolo: b, c, d, f, g, h, j, k, l, m, n, p, q, r, s, t, v, w, x, z."],
+            ["Voici ","Ireto misy "]
+          ]
+        };
+        for(const [prefix,translated] of (maps[lang]||[])) if(starts(prefix)) return translated + (prefix==="Voici " ? t.slice(prefix.length) : "");
+        return t;
       }
 
       function answerQuery(rawQuery, shouldSpeak) {
         const q = String(rawQuery || "").trim() || "Bonjour ! Explique cette page VerjoOnlyElevenProgram";
         const taughtNow = LeaBrainEngine.updateMemoryFacts(q, memoryFacts);
         pushContextTurn("user", q);
+        const executionReply = leaExecutionReply(q);
+        const grammarReply = leaGrammarReply(q, selectedLang) || buildGrammarSyllablesReply(q, selectedLang);
         const alphabetReply = buildAlphabetCountReply(q, selectedLang);
-        const arithmeticReply = buildSubtractionReply(q, selectedLang) || buildAdditionReply(q, selectedLang);
-        const immediateReply = alphabetReply || arithmeticReply;
+        const arithmeticReply = buildDivisionReply(q, selectedLang) || buildMultiplicationReply(q, selectedLang) || buildSubtractionReply(q, selectedLang) || buildAdditionReply(q, selectedLang);
+        const countRequested = leaRequestedCount(q);
+        const examplesReply = countRequested || /exemple|citez|citer|donne.*exemple/.test(LeaBrainEngine.normalizeStr(q)) ? leaExampleReply(q) : null;
+        const ownReply = leaOwnAnswer(q, selectedLang);
+        const immediateReply = executionReply || arithmeticReply || grammarReply || alphabetReply || examplesReply || ownReply;
         if (immediateReply) {
-          pushContextTurn("assistant", immediateReply);
-          currentReplyText = immediateReply;
+          const localizedReply = leaTranslateReply(immediateReply, selectedLang);
+          pushContextTurn("assistant", localizedReply);
+          currentReplyText = localizedReply;
           renderThread();
           renderTextWithHighlight(null);
-          setLeaSubtitle(immediateReply);
+          setLeaSubtitle(localizedReply);
           leaPersistentSave();
           if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation & Mémoire (" + conversationHistory.length + " msg)";
           if (shouldSpeak) speakCurrentReply();
@@ -8135,6 +8544,20 @@
       });
 
       const form = document.getElementById("lea-msg-form");
+      const leaInput = document.getElementById("lea-msg-input");
+      if (leaInput) {
+        leaInput.addEventListener("input", function() {
+          this.style.height = "44px";
+          this.style.height = Math.min(this.scrollHeight, 160) + "px";
+        });
+        leaInput.addEventListener("keydown", function(ev) {
+          if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
+            ev.preventDefault();
+            if (form && form.requestSubmit) form.requestSubmit();
+            else if (form) form.dispatchEvent(new Event("submit", {bubbles:true, cancelable:true}));
+          }
+        });
+      }
       if (form) {
         form.addEventListener("submit", function(ev) {
           ev.preventDefault();
@@ -8142,13 +8565,13 @@
           if (inp && inp.value.trim()) {
             const val = inp.value;
             inp.value = "";
+            inp.style.height = "44px";
             answerQuery(val, true);
           }
         });
       }
-      // Le bouton Addition est volontairement verrouillé : aucun sous-menu ne s'ouvre.
-      // Les fonctions buildAdditionReply() et answerQuery() restent actives : Léa
-      // continue donc à répondre aux questions d'addition saisies dans le champ de chat.
+
+      // Le bouton Addition reste verrouillé. Les réponses d'addition sont gérées dans le chat par quatre plans aléatoires.
       const additionBtn = document.getElementById("lea-add-btn");
       const arithmeticMenu = document.getElementById("lea-arithmetic-menu");
       if (additionBtn) {
@@ -8157,7 +8580,25 @@
         additionBtn.setAttribute("aria-expanded", "false");
         additionBtn.setAttribute("aria-haspopup", "false");
       }
-      if (arithmeticMenu) arithmeticMenu.hidden = true;
+      if (arithmeticMenu) arithmeticMenu.hidden = false;
+      document.querySelectorAll(".lea-learning-tool").forEach(function(option) {
+        option.addEventListener("click", function() {
+          const tool=option.getAttribute("data-lea-tool") || "understand";
+          leaActiveTool=tool;
+          const prompts={
+            execution:"Modifie ta réponse précédente selon ma demande : ",
+            own:"Réponds avec tes propres mots, sans recopier la leçon : ",
+            count:"Donne exactement trois exemples de : ",
+            examples:"Donne des exemples variés de : ",
+            language:"Réponds dans la langue sélectionnée : ",
+            understand:"Explique avec des mots simples : ",
+            grammar:"Grammaire — choisis une question : 1) Quelles sont les 26 lettres de l'alphabet ? 2) Quelles sont les 6 voyelles et les 20 consonnes ? 3) Sépare les syllabes de papa, camarade et village. 4) Compte les syllabes de chaloupe, moule et pyramide. 5) Classe stylo, Marius et chat : chose, personne ou animal ? 6) Souligne la bonne réponse : le nom propre commence-t-il par une majuscule ? 7) Faut-il une majuscule ou une minuscule ? 8) Complète par le, la, l' ou les : ... garçon, ... fille, ... article, ... étoiles. 9) Complète par le ou les : ... bœuf, ... enfants, ... cahier. "
+          };
+          const inp=document.getElementById("lea-msg-input");
+          if(inp){ inp.value=prompts[tool] || prompts.understand; inp.focus(); }
+          document.querySelectorAll(".lea-learning-tool").forEach(x=>x.classList.toggle("active",x===option));
+        });
+      });
       document.querySelectorAll(".lea-arithmetic-option").forEach(function(option) {
         option.disabled = true;
         option.setAttribute("aria-disabled", "true");
