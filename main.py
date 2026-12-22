@@ -9320,6 +9320,657 @@ body.dark-mode .lea-composer-box .lea-msg-input,
         leaStreamTimer = setTimeout(step, 320);
       }
 
+
+      // ============================================================
+      // v64 : MOTEUR COMPLET PPS, AVOIR & VERBES ENTRE PARENTHÈSES
+      // Couvre I à VIII (+ mixtes illimités IX), Plans 1 à 11
+      // 100+ formes de réponses aléatoires (non rangées)
+      // ============================================================
+      const PPS_INTROS_10 = [
+        "Voici la réponse :",
+        "Réponse :",
+        "C'est très simple :",
+        "On obtient :",
+        "La bonne réponse est :",
+        "Voici la correction :",
+        "Bravo ! Voici la solution :",
+        "En appliquant la règle :",
+        "Tu peux écrire :",
+        "Résultat final :"
+      ];
+
+      function ppsPick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      // 100+ formes aléatoires (non rangées) pour chaque réponse
+      function ppsFormatLine(orig, res, kind, forcedIdx) {
+        const idx = (typeof forcedIdx === "number") ? ((forcedIdx % 100 + 100) % 100) : Math.floor(Math.random() * 100);
+        const intro = PPS_INTROS_10[Math.floor(idx / 10)];
+        const style = idx % 10;
+        const cleanOrig = String(orig || "").trim();
+        const cleanRes = String(res || "").trim();
+        if (!cleanOrig) return intro + " " + cleanRes;
+        switch (style) {
+          case 0: return cleanOrig + " / " + intro + " " + cleanRes;
+          case 1: return intro + " " + cleanOrig + " → " + cleanRes;
+          case 2: return intro + " " + cleanRes;
+          case 3: return intro + " • " + cleanOrig + " ➔ " + cleanRes;
+          case 4: return intro + " ✦ " + cleanRes;
+          case 5: return intro + "\n" + cleanOrig + " → " + cleanRes;
+          case 6: return intro + " " + (kind === "conj" ? "forme conjuguée → " : "phrase corrigée → ") + cleanRes;
+          case 7: return intro + " " + cleanRes + " (d'après « " + cleanOrig + " »)";
+          case 8: return intro + " on écrit " + cleanRes;
+          default: return intro + " « " + cleanRes + " »";
+        }
+      }
+
+      function ppsNorm(str) {
+        return String(str || "")
+          .toLowerCase()
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/[0]/g, "o").replace(/[1]/g, "i").replace(/[3]/g, "e").replace(/[4]/g, "a").replace(/[5]/g, "s")
+          .replace(/<[^>]*>/g, " ")
+          .replace(/[^a-z0-9'\s,;:\-\/().?!=➔→_]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function ppsNormWord(w) {
+        return String(w || "")
+          .toLowerCase()
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/[0]/g, "o").replace(/[1]/g, "i").replace(/[3]/g, "e").replace(/[4]/g, "a").replace(/[5]/g, "s")
+          .replace(/[^a-z']/g, "");
+      }
+
+      const PPS_FEMALE_NAMES = new Set([
+        "anna","marie","julie","fatou","amina","lucie","clara","elise","aline","fanny","sofia","sophie",
+        "laura","claire","emma","lea","chloe","sarah","camille","nina","eva","adele","simone","sidonie",
+        "janine","julia","micheline","eliane","leontine","toinon","flora","clotilde","martine","liliane",
+        "maman","tante","soeur","fille","dame","femme","grand-mere","grandmere","maitresse","directrice",
+        "ecoliere","ecolieres","filles","dames","femmes","soeurs","tantes","poule","vache",
+        "chevre","tortue","grenouille","mouche","abeille","fourmi","souris","baleine","girafe","table",
+        "chaise","robe","voiture","classe","salle","ecole","maison","fleur","pomme","banane","gomme",
+        "trousse","regle","carte","mare","armoire"
+      ]);
+
+      const PPS_MALE_NAMES = new Set([
+        "marius","marc","paul","jean","luc","rene","mathis","max","maxime","victor","andre","jonathan",
+        "luca","yvon","babi","milou","papa","frere","oncle","garcon","maitre","pere","grand-pere","grandpere",
+        "jardinier","menuisier","macon","tailleur","ecolier","eleve","etudiant","garcons","ecoliers","etudiants",
+        "enfants","hommes","freres","oncles","mathieu","jules","remy","remi","emile","dede","leon",
+        "simon","antoine","antonin","jerome","frederic","medor","coq","chat","chien","cheval","lion","tigre",
+        "canard","lapin","poisson","dauphin","requin","serpent","lezard","boeuf","mouton","dromadaire",
+        "zebre","elephant","cerf","kangourou","stylo","cahier","livre","crayon","cartable","tableau","jardin",
+        "ballon","sport","passeport"
+      ]);
+
+      function ppsStripMarks(s) {
+        return String(s || "").replace(/<\/?u>/gi, "").replace(/[*_]+/g, "").trim();
+      }
+
+      function ppsCapitalize(s) {
+        const t = String(s || "").trim();
+        return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+      }
+
+      function ppsDetectPronounFromSubject(subjRaw) {
+        const clean = ppsStripMarks(subjRaw).replace(/[.?!:;]+$/g, "").trim();
+        const norm = ppsNorm(clean);
+        if (!norm) return null;
+
+        if (/^(j'|je)$/.test(norm)) return "je";
+        if (/^tu$/.test(norm)) return "tu";
+        if (/^il$/.test(norm)) return "il";
+        if (/^elle$/.test(norm)) return "elle";
+        if (/^nous$/.test(norm)) return "nous";
+        if (/^vous$/.test(norm)) return "vous";
+        if (/^ils$/.test(norm)) return "ils";
+        if (/^elles$/.test(norm)) return "elles";
+
+        if (/\bet\b/.test(norm)) {
+          const parts = norm.split(/\s+et\s+/).map(function(p){ return p.trim(); }).filter(Boolean);
+          if (parts.some(function(p){ return /\bmoi\b|\bje\b|\bnous\b/.test(p); })) return "nous";
+          if (parts.some(function(p){ return /\btoi\b|\btu\b|\bvous\b/.test(p); })) return "vous";
+          const allFem = parts.length >= 2 && parts.every(function(p){
+            const ws = p.split(/\s+/);
+            const last = ppsNormWord(ws[ws.length - 1]);
+            if (PPS_MALE_NAMES.has(last)) return false;
+            return /^la|une|ma|ta|sa$/.test(ws[0]) || ws.some(function(w){ return PPS_FEMALE_NAMES.has(ppsNormWord(w)); });
+          });
+          return allFem ? "elles" : "ils";
+        }
+
+        if (/^(moi|moi-meme)$/.test(norm)) return "je";
+        if (/^(toi|toi-meme)$/.test(norm)) return "tu";
+
+        if (/^(les|des|mes|tes|ses|nos|vos|leurs|ces)\s+/.test(norm)) {
+          const ws = norm.split(/\s+/);
+          const head = ppsNormWord(ws[ws.length - 1]);
+          if (/^(filles|ecolieres|dames|femmes|soeurs|tantes|maitresses|directrices|poules|vaches|chevres|fleurs|pommes|bananes|tables|chaises|robes|voitures)$/.test(head) || PPS_FEMALE_NAMES.has(head)) {
+            return "elles";
+          }
+          return "ils";
+        }
+
+        if (/^(la|une|ma|ta|sa)\s+/.test(norm)) return "elle";
+        if (/^(le|un|mon|ton|son)\s+/.test(norm)) return "il";
+
+        const tokens = norm.split(/\s+/).map(ppsNormWord).filter(Boolean);
+        for (let i = 0; i < tokens.length; i++) {
+          if (PPS_FEMALE_NAMES.has(tokens[i])) return "elle";
+          if (PPS_MALE_NAMES.has(tokens[i])) return "il";
+        }
+        const first = tokens[0] || "";
+        if (first && /(ette|ine|elle|ie|ia|na|la|ra|sa|ma)$/.test(first) && !/^(luca|papa|garcon)$/.test(first)) {
+          return "elle";
+        }
+        return first ? "il" : null;
+      }
+
+      function ppsConjugatePresent(infRaw, pronoun) {
+        const inf = ppsNorm(infRaw).replace(/^se\s+|^s'/, "");
+        const p = ppsNorm(pronoun);
+        const isJe = (p === "je" || p === "j'");
+        const isTu = (p === "tu");
+        const isIl = (p === "il" || p === "elle" || p === "on");
+        const isNous = (p === "nous");
+        const isVous = (p === "vous");
+        const isIls = (p === "ils" || p === "elles");
+
+        const irr = {
+          "avoir": ["ai","as","a","avons","avez","ont"],
+          "ai": ["ai","as","a","avons","avez","ont"],
+          "as": ["ai","as","a","avons","avez","ont"],
+          "a": ["ai","as","a","avons","avez","ont"],
+          "avons": ["ai","as","a","avons","avez","ont"],
+          "avez": ["ai","as","a","avons","avez","ont"],
+          "ont": ["ai","as","a","avons","avez","ont"],
+          "etre": ["suis","es","est","sommes","etes","sont"],
+          "suis": ["suis","es","est","sommes","etes","sont"],
+          "es": ["suis","es","est","sommes","etes","sont"],
+          "est": ["suis","es","est","sommes","etes","sont"],
+          "sommes": ["suis","es","est","sommes","etes","sont"],
+          "etes": ["suis","es","est","sommes","etes","sont"],
+          "sont": ["suis","es","est","sommes","etes","sont"],
+          "aller": ["vais","vas","va","allons","allez","vont"],
+          "vais": ["vais","vas","va","allons","allez","vont"],
+          "vas": ["vais","vas","va","allons","allez","vont"],
+          "va": ["vais","vas","va","allons","allez","vont"],
+          "allons": ["vais","vas","va","allons","allez","vont"],
+          "allez": ["vais","vas","va","allons","allez","vont"],
+          "vont": ["vais","vas","va","allons","allez","vont"],
+          "faire": ["fais","fais","fait","faisons","faites","font"],
+          "dire": ["dis","dis","dit","disons","dites","disent"],
+          "venir": ["viens","viens","vient","venons","venez","viennent"],
+          "prendre": ["prends","prends","prend","prenons","prenez","prennent"],
+          "lire": ["lis","lis","lit","lisons","lisez","lisent"],
+          "ecrire": ["ecris","ecris","ecrit","ecrivons","ecrivez","ecrivent"],
+          "boire": ["bois","bois","boit","buvons","buvez","boivent"],
+          "dormir": ["dors","dors","dort","dormons","dormez","dorment"],
+          "courir": ["cours","cours","court","courons","courez","courent"],
+          "partir": ["pars","pars","part","partons","partez","partent"],
+          "sortir": ["sors","sors","sort","sortons","sortez","sortent"],
+          "voir": ["vois","vois","voit","voyons","voyez","voient"],
+          "savoir": ["sais","sais","sait","savons","savez","savent"],
+          "pouvoir": ["peux","peux","peut","pouvons","pouvez","peuvent"],
+          "vouloir": ["veux","veux","veut","voulons","voulez","veulent"]
+        };
+        const idx = isJe ? 0 : isTu ? 1 : isIl ? 2 : isNous ? 3 : isVous ? 4 : isIls ? 5 : -1;
+        if (idx === -1) return null;
+        if (irr[inf]) {
+          const f = irr[inf][idx];
+          if (f === "etes") return "êtes";
+          if (f === "ecris") return "écris";
+          if (f === "ecrit") return "écrit";
+          if (f === "ecrivons") return "écrivons";
+          if (f === "ecrivez") return "écrivez";
+          if (f === "ecrivent") return "écrivent";
+          return f;
+        }
+        if (/er$/.test(inf) && inf.length > 3) {
+          const stem = inf.slice(0, -2);
+          if (isJe || isIl) return stem + "e";
+          if (isTu) return stem + "es";
+          if (isNous) {
+            if (/g$/.test(stem)) return stem + "eons";
+            if (/c$/.test(stem)) return stem.slice(0, -1) + "çons";
+            return stem + "ons";
+          }
+          if (isVous) return stem + "ez";
+          if (isIls) return stem + "ent";
+        }
+        const mapCommon = [
+          ["mange", "manger"], ["manges", "manger"], ["mangeons", "manger"], ["mangez", "manger"], ["mangent", "manger"],
+          ["joue", "jouer"], ["joues", "jouer"], ["jouons", "jouer"], ["jouez", "jouer"], ["jouent", "jouer"],
+          ["dessine", "dessiner"], ["dessines", "dessiner"], ["dessinons", "dessiner"], ["dessinez", "dessiner"], ["dessinent", "dessiner"],
+          ["marche", "marcher"], ["marches", "marcher"], ["marchons", "marcher"], ["marchez", "marcher"], ["marchent", "marcher"],
+          ["regarde", "regarder"], ["regardes", "regarder"], ["regardons", "regarder"], ["regardez", "regarder"], ["regardent", "regarder"],
+          ["porte", "porter"], ["portes", "porter"], ["portons", "porter"], ["portez", "porter"], ["portent", "porter"],
+          ["chante", "chanter"], ["chantes", "chanter"], ["chantons", "chanter"], ["chantez", "chanter"], ["chantent", "chanter"],
+          ["parle", "parler"], ["parles", "parler"], ["parlons", "parler"], ["parlez", "parler"], ["parlent", "parler"],
+          ["bavarde", "bavarder"], ["bavardes", "bavarder"], ["bavardez", "bavarder"], ["bavardons", "bavarder"], ["bavardent", "bavarder"],
+          ["donne", "donner"], ["donnes", "donner"], ["donnons", "donner"], ["donnez", "donner"], ["donnent", "donner"],
+          ["prepare", "preparer"], ["prepares", "preparer"], ["preparons", "preparer"], ["preparez", "preparer"], ["preparent", "preparer"],
+          ["continue", "continuer"], ["continues", "continuer"], ["continuons", "continuer"], ["continuez", "continuer"], ["continuent", "continuer"],
+          ["adore", "adorer"], ["adores", "adorer"], ["adorons", "adorer"], ["adorez", "adorer"], ["adorent", "adorer"],
+          ["achete", "acheter"], ["achetes", "acheter"], ["achetons", "acheter"], ["achetez", "acheter"], ["achetent", "acheter"],
+          ["entre", "entrer"], ["entres", "entrer"], ["entrons", "entrer"], ["entrez", "entrer"], ["entrent", "entrer"],
+          ["etudie", "etudier"], ["etudies", "etudier"], ["etudions", "etudier"], ["etudiez", "etudier"], ["etudient", "etudier"],
+          ["utilise", "utiliser"], ["utilises", "utiliser"], ["utilisons", "utiliser"], ["utilisez", "utiliser"], ["utilisent", "utiliser"],
+          ["montre", "montrer"], ["montres", "montrer"], ["montrons", "montrer"], ["montrez", "montrer"], ["montrent", "montrer"],
+          ["travaille", "travailler"], ["travailles", "travailler"], ["travaillons", "travailler"], ["travaillez", "travailler"], ["travaillent", "travailler"],
+          ["aime", "aimer"], ["aimes", "aimer"], ["aimons", "aimer"], ["aimez", "aimer"], ["aiment", "aimer"],
+          ["reste", "rester"], ["restes", "rester"], ["restons", "rester"], ["restez", "rester"], ["restent", "rester"],
+          ["dort", "dormir"], ["dors", "dormir"], ["lit", "lire"], ["lis", "lire"], ["court", "courir"], ["cours", "courir"]
+        ];
+        for (let i = 0; i < mapCommon.length; i++) {
+          if (inf === mapCommon[i][0]) return ppsConjugatePresent(mapCommon[i][1], pronoun);
+        }
+        return null;
+      }
+
+      function ppsJoinPronounVerb(pronoun, verb) {
+        const p = ppsNorm(pronoun);
+        const v = String(verb || "").trim();
+        const vNorm = ppsNorm(v);
+        if (p === "je" && /^[aeiouyh]/.test(vNorm)) return "J'" + v;
+        return ppsCapitalize(p) + " " + v;
+      }
+
+      function ppsReplaceSentence(sentenceRaw, allowedList) {
+        const s = ppsStripMarks(sentenceRaw).replace(/^[-•✦*0-9.)\s]+/, "").trim();
+        if (!s || s.split(/\s+/).length < 2) return null;
+        const verbHints = /^(ai|as|a|avons|avez|ont|suis|es|est|sommes|etes|sont|vais|vas|va|allons|allez|vont|mange|manges|mangeons|mangez|mangent|joue|joues|jouons|jouez|jouent|dessine|dessines|dessinons|dessinez|dessinent|marche|marches|marchons|marchez|marchent|regarde|regardes|regardons|regardez|regardent|porte|portes|portons|portez|portent|chante|chantes|chantons|chantez|chantent|parle|parles|parlons|parlez|parlent|bavarde|bavardes|bavardons|bavardez|bavardent|donne|donnes|donnons|donnez|donnent|prepare|prepares|continue|continues|adore|adores|adorons|adorez|achete|achetes|achetons|entre|entres|entrent|etudie|etudies|etudient|utilise|utilises|utilisent|montre|montres|montrent|travaille|travailles|aime|aimes|reste|restes|dors|dort|lis|lit|ecris|ecrit|cours|court|fais|fait|bois|boit|prends|prend|viens|vient|pars|part|sors|sort|vois|voit|aboie|assoyons)$/i;
+        const words = s.split(/\s+/);
+        let vIdx = -1;
+        for (let i = 1; i < Math.min(words.length, 6); i++) {
+          if (verbHints.test(ppsNormWord(words[i]))) { vIdx = i; break; }
+        }
+        if (vIdx === -1) {
+          vIdx = (words.length >= 5 && ppsNorm(words[1]) === "et" && /^(mon|ma|ton|ta|son|sa|le|la|un|une)$/.test(ppsNorm(words[2]))) ? 4 :
+                 (words.length >= 4 && ppsNorm(words[1]) === "et") ? 3 :
+                 (words.length >= 3 && /^(le|la|un|une|mon|ma|ton|ta|son|sa|les|des|mes|tes|ses)$/.test(ppsNorm(words[0]))) ? 2 : 1;
+        }
+        if (vIdx <= 0 || vIdx >= words.length) return null;
+        const subj = words.slice(0, vIdx).join(" ");
+        const verb = words[vIdx];
+        const rest = words.slice(vIdx + 1).join(" ");
+        const detected = ppsDetectPronounFromSubject(subj);
+        if (!detected) return null;
+
+        let note = "";
+        if (allowedList && allowedList.length && allowedList.indexOf(detected) === -1) {
+          note = " (rappel : ce sujet correspond normalement à « " + ppsCapitalize(detected) + " »)";
+        }
+        const conjVerb = ppsConjugatePresent(verb, detected) || verb;
+        const joined = ppsJoinPronounVerb(detected, conjVerb);
+        const resultSentence = joined + (rest ? " " + rest : "");
+        return {
+          orig: s,
+          subject: subj,
+          pronoun: detected,
+          result: resultSentence.replace(/\s+\./g, ".").replace(/([^.?!])$/, "$1.") + note
+        };
+      }
+
+      function ppsExtractCount(norm) {
+        const digitM = norm.match(/\b([1-9]\d?)\b/);
+        if (digitM) return parseInt(digitM[1], 10);
+        const wordMap = { "un":1,"une":1,"deux":2,"trois":3,"quatre":4,"cinq":5,"six":6,"sept":7,"huit":8 };
+        const tokens = norm.split(/\s+/);
+        for (let i = 0; i < tokens.length; i++) {
+          if (wordMap[tokens[i]]) return wordMap[tokens[i]];
+        }
+        return null;
+      }
+
+      function ppsBuildAvoirFullReply() {
+        const forms = [
+          "✦ J' ai\n✦ Tu as\n✦ Il, Elle a\n✦ Nous avons\n✦ Vous avez\n✦ Ils ont, Elles ont",
+          "J'ai, Tu as, Il et Elle a, Nous avons, Vous avez, Ils et Elles ont.",
+          "• J'ai\n• Tu as\n• Il a / Elle a\n• Nous avons\n• Vous avez\n• Ils ont / Elles ont",
+          "1) J'ai\n2) Tu as\n3) Il, Elle a\n4) Nous avons\n5) Vous avez\n6) Ils, Elles ont",
+          "J'ai — Tu as — Il / Elle a — Nous avons — Vous avez — Ils / Elles ont",
+          "Singulier : J'ai · Tu as · Il/Elle a\nPluriel : Nous avons · Vous avez · Ils/Elles ont",
+          "J' ai\nTu as\nIl a\nElle a\nNous avons\nVous avez\nIls ont\nElles ont",
+          "✦ J'ai\n✦ Tu as\n✦ Il/Elle a\n✦ Nous avons\n✦ Vous avez\n✦ Ils/Elles ont",
+          "J'ai ; Tu as ; Il, Elle a ; Nous avons ; Vous avez ; Ils, Elles ont.",
+          "Verbe avoir (présent) : j'ai · tu as · il/elle a · nous avons · vous avez · ils/elles ont."
+        ];
+        const intro = ppsPick(PPS_INTROS_10);
+        const body = ppsPick(forms);
+        const tip = Math.random() < 0.35 ? "\n💡 Règle : On emploie le verbe « avoir » quand on possède quelque chose." : "";
+        return intro + "\n" + body + tip;
+      }
+
+      function ppsBuildCiteAllReply() {
+        const forms = [
+          "je, tu, il, elle, nous, vous, ils, elles",
+          "Je\nTu\nIl, elle\nNous\nVous\nIls, elles",
+          "✦ je\n✦ tu\n✦ il\n✦ elle\n✦ nous\n✦ vous\n✦ ils\n✦ elles",
+          "• Singulier : je, tu, il, elle\n• Pluriel : nous, vous, ils, elles",
+          "1) Je  2) Tu  3) Il  4) Elle  5) Nous  6) Vous  7) Ils  8) Elles",
+          "Je — Tu — Il — Elle — Nous — Vous — Ils — Elles",
+          "Les 8 PPS sont : je, tu, il, elle, nous, vous, ils, elles.",
+          "• Je\n• Tu\n• Il, Elle\n• Nous\n• Vous\n• Ils, Elles",
+          "je · tu · il · elle · nous · vous · ils · elles",
+          "Au singulier : je, tu, il, elle.\nAu pluriel : nous, vous, ils, elles."
+        ];
+        return ppsPick(PPS_INTROS_10) + "\n" + ppsPick(forms);
+      }
+
+      function ppsResolveMatching(rawText) {
+        const avoirTargets = { "ai":"je", "as":"tu", "a":"il/elle", "avons":"nous", "avez":"vous", "ont":"ils/elles" };
+        const etreTargets = { "suis":"je", "es":"tu", "est":"il/elle", "sommes":"nous", "etes":"vous", "sont":"ils/elles" };
+        const allerTargets = { "vais":"je", "vas":"tu", "va":"il/elle", "allons":"nous", "allez":"vous", "vont":"ils/elles" };
+        const faireTargets = { "fais":"je/tu", "fait":"il/elle", "faisons":"nous", "faites":"vous", "font":"ils/elles" };
+        const ppsSet = new Set(["j'","je","tu","il","elle","il/elle","il, elle","il et elle","nous","vous","ils","elles","ils/elles","ils, elles","ils et elles"]);
+
+        function normTargetKey(lbl) {
+          const n = ppsNorm(lbl).replace(/[.]+$/g, "").trim();
+          if (n === "j'" || n === "je") return "je";
+          if (n === "tu") return "tu";
+          if (n === "il" || n === "elle" || /^il\s*[,/et]+\s*elle$/.test(n)) return "il/elle";
+          if (n === "nous") return "nous";
+          if (n === "vous") return "vous";
+          if (n === "ils" || n === "elles" || /^ils\s*[,/et]+\s*elles$/.test(n)) return "ils/elles";
+          const detected = ppsDetectPronounFromSubject(lbl);
+          if (detected === "il" || detected === "elle") return "il/elle";
+          if (detected === "ils" || detected === "elles") return "ils/elles";
+          return detected || n;
+        }
+
+        function matchVerbToKey(rightItem, key) {
+          const rn = ppsNorm(rightItem).replace(/^[.\s•·\-:]+|[.\s•·\-:]+$/g, "");
+          if (!rn) return false;
+          if (avoirTargets[rn] && avoirTargets[rn] === key) return true;
+          if (etreTargets[rn] && etreTargets[rn] === key) return true;
+          if (allerTargets[rn] && allerTargets[rn] === key) return true;
+          if (faireTargets[rn]) {
+            if (faireTargets[rn] === key) return true;
+            if (faireTargets[rn] === "je/tu" && (key === "je" || key === "tu")) return true;
+          }
+          // Verbes courants / 1er groupe
+          const testPron = key === "il/elle" ? "il" : key === "ils/elles" ? "ils" : key;
+          const conj = ppsConjugatePresent(rn, testPron);
+          if (conj && ppsNorm(conj) === rn) return true;
+          return false;
+        }
+
+        function cleanToken(t) {
+          return String(t || "")
+            .replace(/^\s*[-•✦*·0-9.)]+\s*/, "")
+            .replace(/^[.\s•·_]+/, "")
+            .replace(/[\s•·_]+$/, "")
+            .replace(/(?!^j'$)([.])+\s*$/i, "")
+            .trim();
+        }
+
+        // Retirer la consigne au début (ex: "relie par des fleches: Nous. . ai") SANS supprimer la 1re paire !
+        const rawLines = String(rawText || "").split(/\r?\n/);
+        const cleanedLines = [];
+        for (let i = 0; i < rawLines.length; i++) {
+          let line = rawLines[i].trim();
+          if (!line) continue;
+          const lNorm = ppsNorm(line);
+          if (i === 0 && /(relie|relier|reli|flech|associe|asocie|correspond)/.test(lNorm)) {
+            const cIdx = line.indexOf(":");
+            if (cIdx !== -1) {
+              line = line.slice(cIdx + 1).trim();
+            } else {
+              // Pas de ':' : si la ligne contient juste la consigne, on la saute
+              continue;
+            }
+          } else if (/^(relie|relier|reli|flech|associe|asocie|correspond)\b/.test(lNorm) && line.indexOf(":") !== -1) {
+            line = line.slice(line.indexOf(":") + 1).trim();
+          } else if (/^(relie|relier|reli|flech|associe|asocie|correspond)\b/.test(lNorm) && !/(\.\s*\.|…|•\s*•|\s{2,}|\/|;|\|)/.test(line)) {
+            continue;
+          }
+          if (line) cleanedLines.push(line);
+        }
+
+        const items = [];
+        cleanedLines.forEach(function(line) {
+          // Découpe sur points de liaison (". .", "...", "…"), puces ("• •"), slash, point-virgule, pipe ou virgule
+          const parts = line
+            .split(/(?:\s*\.\s*\.+\s*|\s*…+\s*|\s*•\s*•+\s*|\s*·\s*·+\s*|\s*[\/;|]\s*|\s*-\s*-\s*|\t+|\s{2,}|,(?!\s*(?:elle|elles)\b))/)
+            .map(cleanToken)
+            .filter(Boolean);
+          parts.forEach(function(p) {
+            // Cas rare : deux mots collés comme "Nous ai" sans séparateur
+            if (parts.length === 1 && /^[a-zÀ-ÿ']+\s+[a-zÀ-ÿ']+$/i.test(p)) {
+              const ws = p.split(/\s+/);
+              const w0 = ppsNorm(ws[0]);
+              const w1 = ppsNorm(ws[1]);
+              if (ppsSet.has(w0) && (avoirTargets[w1] || etreTargets[w1] || allerTargets[w1] || faireTargets[w1] || ppsSet.has(w1))) {
+                items.push(cleanToken(ws[0]));
+                items.push(cleanToken(ws[1]));
+                return;
+              }
+            }
+            items.push(p);
+          });
+        });
+
+        const lefts = [];
+        const rights = [];
+        items.forEach(function(it) {
+          const n = ppsNorm(it).replace(/[.]+$/g, "").trim();
+          if (!n) return;
+          if (avoirTargets[n] || etreTargets[n] || allerTargets[n] || faireTargets[n]) {
+            rights.push(it);
+          } else if (ppsSet.has(n)) {
+            lefts.push(it);
+          } else {
+            // Peut être un sujet nominal (ex: "Jean", "Toi et moi") ou un verbe conjugué
+            const asVerb = ppsConjugatePresent(n, "il") || ppsConjugatePresent(n, "nous") || ppsConjugatePresent(n, "vous");
+            if (asVerb && /(ons|ez|ent|ais|ait|ai|as|es|est|ont|sont)$/.test(n) && !/^(les|des|mes|tes|ses|nos|vos|leurs)$/.test(n)) {
+              rights.push(it);
+            } else {
+              lefts.push(it);
+            }
+          }
+        });
+
+        const arrow = ppsPick(["➔", "→", "———>", "=>"]);
+        const pairs = [];
+        const usedRight = new Set();
+
+        if (lefts.length && rights.length) {
+          // D'abord correspondances exactes avec priorisation avoir/être/aller/faire
+          lefts.forEach(function(l) {
+            const key = normTargetKey(l);
+            let matchIdx = -1;
+            for (let ri = 0; ri < rights.length; ri++) {
+              if (usedRight.has(ri)) continue;
+              if (matchVerbToKey(rights[ri], key)) {
+                matchIdx = ri;
+                break;
+              }
+            }
+            if (matchIdx === -1) {
+              // Autorise réutilisation si deux PPS partagent la même forme (ex: Il et Elle -> a)
+              for (let ri = 0; ri < rights.length; ri++) {
+                if (matchVerbToKey(rights[ri], key)) {
+                  matchIdx = ri;
+                  break;
+                }
+              }
+            }
+            if (matchIdx !== -1) {
+              usedRight.add(matchIdx);
+              pairs.push(l + " " + arrow + " " + rights[matchIdx]);
+            }
+          });
+        } else if (lefts.length) {
+          // Cas nom/groupe -> PPS (ex: Marc -> Il, Marie et Anna -> Elles, Toi et moi -> Nous)
+          lefts.forEach(function(l) {
+            const p = ppsDetectPronounFromSubject(l);
+            if (p && !ppsSet.has(ppsNorm(l))) pairs.push(l + " " + arrow + " " + ppsCapitalize(p));
+          });
+        }
+
+        if (!pairs.length) {
+          return ppsPick(PPS_INTROS_10) + "\nVoici un exemple pour relier par des flèches :\n" +
+            "• J' " + arrow + " ai\n• Tu " + arrow + " as\n• Il / Elle " + arrow + " a\n• Nous " + arrow + " avons\n• Vous " + arrow + " avez\n• Ils / Elles " + arrow + " ont\n" +
+            "Envoie tes mots ou pronoms à relier et je trace les flèches pour toi !";
+        }
+        return ppsPick(PPS_INTROS_10) + "\n" + pairs.map(function(p, i) {
+          return (Math.random() < 0.5 ? "✦ " : (i + 1) + ") ") + p;
+        }).join("\n");
+      }
+
+      function buildPpsAvoirReply(rawQuery) {
+        const q = String(rawQuery || "").trim();
+        if (!q) return null;
+        const norm = ppsNorm(q);
+
+        // VII — Conjuguer le verbe entre parenthèses
+        if (/\([a-z\s'àâéèêîôùûç]+\)/i.test(q)) {
+          const lines = q.split(/\r?\n|;/).map(function(x){ return x.trim(); }).filter(function(x){
+            return /\([^)]+\)/.test(x);
+          });
+          if (lines.length) {
+            const out = [];
+            lines.forEach(function(line){
+              const m = line.match(/^(.*?)\(([^)]+)\)(.*)$/);
+              if (!m) return;
+              const before = m[1].replace(/^(?:.*?\b(?:conjugue[zr]?|conjugu\w*|conjugh\w*|mets|accorde|complete|écris|ecris)\b[^:]*:\s*)/i, "").trim();
+              const verbInf = m[2].trim();
+              const after = m[3].trim();
+              const pron = ppsDetectPronounFromSubject(before);
+              if (!pron) return;
+              const conj = ppsConjugatePresent(verbInf, pron);
+              if (!conj) return;
+              let subjOut = before;
+              if (/^(j'|je)$/i.test(ppsNorm(before)) && /^[aeiouyh]/.test(ppsNorm(conj))) subjOut = "J'";
+              else if (/^j'$/i.test(ppsNorm(before)) && !/^[aeiouyh]/.test(ppsNorm(conj))) subjOut = "Je";
+              const sep = /'$/.test(subjOut) ? "" : " ";
+              const fixed = ppsCapitalize(subjOut) + sep + conj + (after ? " " + after : "");
+              out.push(ppsFormatLine(line.trim(), fixed.replace(/\s+\./g, "."), "conj"));
+            });
+            if (out.length) {
+              return out.length === 1 ? out[0] : (ppsPick(PPS_INTROS_10) + "\n" + out.map(function(r, i){ return (i + 1) + ". " + r; }).join("\n"));
+            }
+          }
+        }
+
+        // VIII — Relier par des flèches les PPS
+        if (/\b(relie|relier|reli|flech\w*|associe\w*|asocie\w*|correspond\w*)\b/.test(norm) &&
+            (/\b(pps|ppss|pronom|pronoms|sujet|sujets|je|j'|tu|il|elle|nous|vous|ils|elles|moi|toi|ai|as|avons|avez|ont|suis|es|est|sommes|etes|sont|vais|vas|va|allons|allez|vont)\b/.test(norm) || q.indexOf(":") !== -1 || q.indexOf("\n") !== -1)) {
+          return ppsResolveMatching(q);
+        }
+
+        // VI-2 Plan 6 SPÉCIAL — N personnes sujets / N PPS du singulier / N PPS du pluriel
+        const asksPpsList = /\b(pps|ppss|pronom|pronoms|personne|personnes)\b/.test(norm) && /\b(sujet|sujets|pps|ppss)\b/.test(norm);
+        const asksGive = /\b(donne|donnes|donner|cite|cites|citez|citer|cit|ecris|liste|nomme|quels|quelles)\b/.test(norm);
+        if (asksPpsList && asksGive) {
+          const allPps = ["je","tu","il","elle","nous","vous","ils","elles"];
+          const singPps = ["je","tu","il","elle"];
+          const plurPps = ["nous","vous","ils","elles"];
+          const n = ppsExtractCount(q.toLowerCase());
+          const isSing = /\bsingul/.test(norm);
+          const isPlur = /\bplur/.test(norm);
+          if (isSing) {
+            if (n && n > 0) {
+              const take = Math.min(n, singPps.length);
+              const extra = n > singPps.length ? "\nℹ️ Il existe seulement 4 PPS au singulier : je, tu, il, elle." : "";
+              return ppsPick(PPS_INTROS_10) + " " + singPps.slice(0, take).join(", ") + "." + extra;
+            }
+            return ppsPick(PPS_INTROS_10) + " les PPS au singulier sont : " + singPps.join(", ") + ".";
+          }
+          if (isPlur) {
+            if (n && n > 0) {
+              const take = Math.min(n, plurPps.length);
+              const extra = n > plurPps.length ? "\nℹ️ Il existe seulement 4 PPS au pluriel : nous, vous, ils, elles." : "";
+              return ppsPick(PPS_INTROS_10) + " " + plurPps.slice(0, take).join(", ") + "." + extra;
+            }
+            return ppsPick(PPS_INTROS_10) + " les PPS au pluriel sont : " + plurPps.join(", ") + ".";
+          }
+          if (n && n > 0) {
+            const take = Math.min(n, allPps.length);
+            const extra = n > allPps.length ? "\nℹ️ Il existe seulement 8 PPS au total : je, tu, il, elle, nous, vous, ils, elles." : "";
+            return ppsPick(PPS_INTROS_10) + " " + allPps.slice(0, take).join(", ") + "." + extra;
+          }
+          return ppsBuildCiteAllReply();
+        }
+
+        // VI-2 — Conjuguer le verbe avoir au temps présent
+        if (/\b(avoir|avr)\b/.test(norm) && /\b(present|presen|prsent|temp|temps|conjug|conjugh|conjugu)\b/.test(norm)) {
+          return ppsBuildAvoirFullReply();
+        }
+
+        // VII — Consigne seule sans parenthèses
+        if (/\b(conjug|conjugh|conjugu)\b/.test(norm) && /\b(verbe|verb|phrase|phase|parenthes|paranthes)\b/.test(norm)) {
+          return ppsPick(PPS_INTROS_10) + "\nEnvoie ta phrase avec le verbe entre parenthèses, par exemple :\n• Tu (avoir) le paludisme. → Tu as le paludisme.\n• Vous (avoir) une voiture. → Vous avez une voiture.";
+        }
+
+        // I, II, III, IV, VI-1 & IX (mixtes illimités) — Remplacer par des PPS
+        const isReplaceIntent = /\b(remplac\w*|remplc\w*|remplase\w*|renplac\w*|mets|met|chang\w*|transform\w*|complet\w*|choisi\w*|corrig\w*)\b/.test(norm);
+        const mentionsPpsTarget = /\b(pps|ppss|pronom|pronoms|je|tu|il|elle|nous|vous|ils|elles|singul|plur)\b/.test(norm) || /\b(j|t|nou|vou|ell)\b/.test(norm);
+        if (isReplaceIntent && mentionsPpsTarget) {
+          let headerPart = q;
+          let bodyPart = "";
+          const colonIdx = q.indexOf(":");
+          if (colonIdx !== -1) {
+            headerPart = q.slice(0, colonIdx);
+            bodyPart = q.slice(colonIdx + 1).trim();
+          } else {
+            const ls = q.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+            if (ls.length > 1) {
+              headerPart = ls[0];
+              bodyPart = ls.slice(1).join("\n");
+            }
+          }
+
+          const hNorm = ppsNorm(headerPart);
+          const allowed = [];
+          const ppsTokens = [
+            ["elles", /\belles\b/],
+            ["ils", /\bils\b/],
+            ["elle", /\belle\b|\bel\b/],
+            ["il", /\bil\b/],
+            ["nous", /\bnous\b|\bnou\b/],
+            ["vous", /\bvous\b|\bvou\b/],
+            ["tu", /\btu\b|\bt\b/],
+            ["je", /\bje\b|\bj'\b|\bj\b/]
+          ];
+          ppsTokens.forEach(function(pair){
+            if (pair[1].test(hNorm) && allowed.indexOf(pair[0]) === -1) allowed.push(pair[0]);
+          });
+          if (/\bsingul/.test(hNorm) && !allowed.length) allowed.push("je","tu","il","elle");
+          if (/\bplur/.test(hNorm) && !allowed.length) allowed.push("nous","vous","ils","elles");
+
+          if (!bodyPart) {
+            const listLabel = allowed.length ? allowed.join(", ") : "je, tu, il, elle, nous, vous, ils, elles";
+            return ppsPick(PPS_INTROS_10) + "\nEnvoie une ou plusieurs phrases à remplacer par : " + listLabel + ".\nExemple : Toi manges du pain. → Tu manges du pain.";
+          }
+
+          const sentenceLines = bodyPart.split(/\r?\n|;/).map(function(x){ return x.trim(); }).filter(Boolean);
+          const results = [];
+          sentenceLines.forEach(function(line){
+            const r = ppsReplaceSentence(line, allowed.length ? allowed : null);
+            if (r) results.push(ppsFormatLine(r.orig, r.result, "pps"));
+          });
+
+          if (results.length === 1) return results[0];
+          if (results.length > 1) {
+            const hdr = allowed.length ? " (choix : " + allowed.join(", ") + ")" : "";
+            return ppsPick(PPS_INTROS_10) + hdr + "\n" + results.map(function(r, i){ return (i + 1) + ". " + r; }).join("\n");
+          }
+        }
+
+        // V — Citer les PPS (même court / faute de frappe)
+        if (/^(cit|cite|citez|citer|donne|liste|quels?\s+sont)\b/.test(norm) && /\b(pps|ppss)\b/.test(norm)) {
+          return ppsBuildCiteAllReply();
+        }
+
+        return null;
+      }
+      // ===== FIN MODULE v64 PPS / AVOIR =====
+
       function answerQuery(rawQuery, shouldSpeak) {
         const q = String(rawQuery || "").trim() || "Bonjour ! Explique cette page VerjoOnlyElevenProgram";
         const isItIeYTask = isItIeYCompletionExercise(q);
@@ -9337,6 +9988,7 @@ body.dark-mode .lea-composer-box .lea-msg-input,
         const taughtNow = LeaBrainEngine.updateMemoryFacts(q, memoryFacts);
         pushContextTurn("user", q);
         const normQForIntent = LeaBrainEngine.normalizeStr(q);
+        const ppsAvoirReply = isItIeYTask ? null : buildPpsAvoirReply(q);
         const executionReply = isItIeYTask ? null : leaExecutionReply(q);
         const grammarReply = isItIeYTask ? null : leaGrammarReply(q, selectedLang);
         const alphabetReply = isItIeYTask ? null : buildAlphabetCountReply(q, selectedLang);
@@ -9345,7 +9997,7 @@ body.dark-mode .lea-composer-box .lea-msg-input,
         const asksExamplesIntent = /exemple|citez|citer|donne|liste|propose|montre/.test(normQForIntent);
         const examplesReply = (!isItIeYTask && ((countRequested && asksExamplesIntent) || /exemple|citez|citer|donne.*exemple/.test(normQForIntent))) ? leaExampleReply(q) : null;
         const ownReply = isItIeYTask ? null : leaOwnAnswer(q, selectedLang);
-        const immediateReply = isItIeYTask ? null : (executionReply || arithmeticReply || grammarReply || alphabetReply || examplesReply || ownReply);
+        const immediateReply = isItIeYTask ? null : (ppsAvoirReply || executionReply || arithmeticReply || grammarReply || alphabetReply || examplesReply || ownReply);
         if (immediateReply) {
           const localizedReply = leaTranslateReply(immediateReply, selectedLang);
           pushContextTurn("assistant", localizedReply);
