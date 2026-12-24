@@ -1173,6 +1173,55 @@ body.dark-mode .lea-composer-box .lea-msg-input,
 }
 </style>
 
+
+<style id="verjo-v77-msg-actions">
+.lea-chat-msg { position: relative; }
+.lea-msg-text { white-space: pre-wrap; word-break: break-word; }
+.lea-msg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+.lea-msg-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(100, 116, 139, 0.28);
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.lea-msg-action-btn:hover { background: #e2e8f0; color: #0f172a; }
+.lea-msg-action-btn.is-copied { border-color: #16a34a; color: #15803d; background: #dcfce7; }
+.lea-msg-action-btn.is-delete:hover { border-color: #dc2626; color: #b91c1c; background: #fee2e2; }
+.lea-msg-action-btn svg { width: 13px; height: 13px; display: block; flex-shrink: 0; }
+@media (prefers-color-scheme: dark) {
+  .lea-msg-action-btn {
+    background: rgba(30, 41, 59, 0.92);
+    border-color: rgba(148, 163, 184, 0.35);
+    color: #e2e8f0;
+  }
+  .lea-msg-action-btn:hover { background: #334155; color: #ffffff; }
+  .lea-msg-action-btn.is-copied { background: rgba(22, 163, 74, 0.22); color: #86efac; border-color: #22c55e; }
+  .lea-msg-action-btn.is-delete:hover { background: rgba(220, 38, 38, 0.22); color: #fca5a5; border-color: #ef4444; }
+}
+html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-theme="dark"] .lea-msg-action-btn {
+  background: rgba(30, 41, 59, 0.92);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #e2e8f0;
+}
+</style>
+
 </head>
 <body>
   <main class="app-container"><div id="revision-countdown-slot" class="revision-countdown-reserved"></div>
@@ -2918,6 +2967,7 @@ body.dark-mode .lea-composer-box .lea-msg-input,
         .replace(/×|✕|\*/g, " fois ")
         .replace(/÷/g, " divisé par ")
         .replace(/(?<=\d)\s*[+＋]\s*(?=\d)/g, " plus ")
+        .replace(/\b\d+(?:\s*[-−–]\s*\d+){2,}\b/g, function(seq){ return seq.replace(/\s*[-−–]\s*/g, ", "); })
         .replace(/(?<=\d)\s*[-−]\s*(?=\d)/g, " moins ")
         .replace(/(?<=\d)\s*=?=\s*(?=\d)/g, " égale ")
         .replace(/[\u200B-\u200D\uFEFF]/g, " ")
@@ -8783,17 +8833,103 @@ body.dark-mode .lea-composer-box .lea-msg-input,
       const pauseBtn = document.getElementById("lea-btn-pause");
       const stopBtn = document.getElementById("lea-btn-stop");
 
+      function leaCopyMessageText(text, btnEl) {
+        const val = String(text || "");
+        const markCopied = function() {
+          if (!btnEl) return;
+          const oldHtml = btnEl.dataset.oldHtml || btnEl.innerHTML;
+          btnEl.dataset.oldHtml = oldHtml;
+          btnEl.classList.add("is-copied");
+          btnEl.innerHTML = "✓ Copié";
+          setTimeout(function() {
+            btnEl.classList.remove("is-copied");
+            btnEl.innerHTML = oldHtml;
+          }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(markCopied).catch(function() {
+            try {
+              const ta = document.createElement("textarea");
+              ta.value = val;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.focus();
+              ta.select();
+              document.execCommand("copy");
+              document.body.removeChild(ta);
+              markCopied();
+            } catch (e) {}
+          });
+        } else {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = val;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            markCopied();
+          } catch (e) {}
+        }
+      }
+
       function renderThread() {
         if (!threadBox) return;
         threadBox.innerHTML = "";
-        conversationHistory.forEach(function(item) {
+        conversationHistory.forEach(function(item, idx) {
           const div = document.createElement("div");
           div.className = "lea-chat-msg " + (item.role === "user" ? "is-user" : "is-lea");
           const roleSpan = document.createElement("span");
           roleSpan.className = "lea-chat-role";
           roleSpan.textContent = item.role === "user" ? "Toi" : "Professeure Léa";
           div.appendChild(roleSpan);
-          div.appendChild(document.createTextNode(item.text));
+
+          const bodyDiv = document.createElement("div");
+          bodyDiv.className = "lea-msg-text";
+          bodyDiv.textContent = item.text;
+          div.appendChild(bodyDiv);
+
+          const actions = document.createElement("div");
+          actions.className = "lea-msg-actions";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "lea-msg-action-btn is-copy";
+          copyBtn.title = "Copier ce message";
+          copyBtn.setAttribute("aria-label", "Copier ce message");
+          copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copier</span>';
+          copyBtn.addEventListener("click", function() {
+            leaCopyMessageText(item.text, copyBtn);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "lea-msg-action-btn is-delete";
+          delBtn.title = "Supprimer ce message";
+          delBtn.setAttribute("aria-label", "Supprimer ce message");
+          delBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg><span>Supprimer</span>';
+          delBtn.addEventListener("click", function() {
+            const removed = conversationHistory.splice(idx, 1)[0];
+            if (removed && Array.isArray(leaLongHistory)) {
+              const li = leaLongHistory.findIndex(function(x) { return x && x.role === removed.role && x.text === removed.text; });
+              if (li !== -1) leaLongHistory.splice(li, 1);
+            }
+            if (!conversationHistory.length) {
+              currentReplyText = "";
+              if (outputBox) outputBox.textContent = "";
+            }
+            totalContextTokens = conversationHistory.reduce(function(n, x) { return n + (x.tokens || LeaBrainEngine.estimateTokens(x.text)); }, 0);
+            leaPersistentSave();
+            renderThread();
+          });
+
+          actions.appendChild(copyBtn);
+          actions.appendChild(delBtn);
+          div.appendChild(actions);
           threadBox.appendChild(div);
         });
         threadBox.scrollTop = threadBox.scrollHeight;
@@ -8939,6 +9075,17 @@ body.dark-mode .lea-composer-box .lea-msg-input,
 
       function leaPersistentLoad() {
         try {
+          // v77 : vider une fois tout ancien historique de messages pour repartir sur un chat vierge
+          if (!localStorage.getItem("verjo_lea_cleared_v77")) {
+            localStorage.removeItem("verjo_lea_memory_v4");
+            localStorage.removeItem("verjo_lea_memory_v3");
+            localStorage.setItem("verjo_lea_cleared_v77", "1");
+            conversationHistory = [];
+            leaLongHistory = [];
+            totalContextTokens = 0;
+            currentReplyText = "";
+            return;
+          }
           const saved = JSON.parse(localStorage.getItem("verjo_lea_memory_v4") || localStorage.getItem("verjo_lea_memory_v3") || "null");
           if (saved && typeof saved === "object") {
             if (saved.memoryFacts) memoryFacts = Object.assign(LeaBrainEngine.createInitialMemoryFacts(), saved.memoryFacts);
@@ -9808,6 +9955,15 @@ body.dark-mode .lea-composer-box .lea-msg-input,
         const text = String(raw || "");
         const n = LeaBrainEngine.normalizeStr(text);
         if (!n) return false;
+        // GUARD v73 : ne JAMAIS intercepter les exercices d'articles (le/la/l'/les), Maths, Grammaire ou phrases "...mot" !
+        const hasOrthoChoices = /\b(?:ie|it|y|id|iz|isc|eu|oeu|oei|are|ard|art|ors|ort|orps|ore)\b/i.test(text) || /\bis\s*(?:[,;/]|\bou\b)\s*(?:id|iz|it|ie|y)\b/i.test(text) || /\b(?:id|iz)\s*(?:[,;/]|\bou\b)\s*is\b/i.test(text);
+        if (!hasOrthoChoices) {
+          if (/\b(?:par|avec)\s+(?:les?|la|l['’]|un|une|des)(?:\s*(?:,|ou|et|\/)\s*(?:les?|la|l['’]|un|une|des))*\b/i.test(n)) return false;
+          if (/\b(metr\w*|longueur|longeur|calcul\w*|pose\w*|effectu\w*|decompos\w*|compt\w*|directrice|maitresse|majuscule|minuscule|animal|chose|personne|pps|pronom\w*|avoir|etre|fl[eè]ch\w*)\b/i.test(n)) return false;
+          if (/(?:\d+\s*[-–]\s*(?:\.{2,}|…)|(?:\.{2,}|…)\s*[-–]\s*\d+)/.test(text)) return false;
+          // "...nuage", "...boeuf est malade" => complétion de mot entier (article), pas de son ie/y/it
+          if (/(\.{2,}|…)\s*[a-zàâäéèêëîïôöùûü]{3,}/i.test(text)) return false;
+        }
         const hasBlank = /(?:\.{2,}|…|_+)/.test(text.replace(/\.\s+\.\s+\./g, "...").replace(/(?<=[\p{L}])-\s*-\s*-/gu, "...").replace(/---+/g, "..."));
         const hasChoices = /\bit\b(?:[\s,;/]+|\s+ou\s+)+.*\bie\b(?:[\s,;/]+|\s+ou\s+)+.*\by\b|\bie\b(?:[\s,;/]+|\s+ou\s+)+.*\by\b(?:[\s,;/]+|\s+ou\s+)+.*\bit\b|\bit\b[\s,;/]+\bie\b[\s,;/]+\by\b|\bie\b[\s,;/]+\by\b[\s,;/]+\bit\b/i.test(text)
           || /\b(?:ie|it)\b\s*[,;/]\s*\b(?:y|ie|it)\b\s*[,;/]?\s*(?:ou\s+)?\b(?:y|ie|it)\b/i.test(n)
@@ -10629,6 +10785,1102 @@ body.dark-mode .lea-composer-box .lea-msg-input,
       }
       // ===== FIN MODULE v64 PPS / AVOIR =====
 
+      // ===== MODULE v66 : FRANCAIS (IX-XXXIII) + MATHS (I-XV) + ANGLAIS (I-III) + MIXTES =====
+      const V66_INTROS_10 = [
+        "Voici la réponse :",
+        "Bien sûr, voici la solution :",
+        "D'accord, regardons ensemble :",
+        "Très bien, voici le résultat :",
+        "Voici la correction demandée :",
+        "Super question, voici la réponse :",
+        "Avec plaisir, voici :",
+        "C'est noté, voici la réponse exacte :",
+        "Voici ce que Léa te répond :",
+        "Excellente demande, voici la réponse :"
+      ];
+
+      function v66RandInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function v66Shuffle(arr) {
+        const out = arr.slice();
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = out[i];
+          out[i] = out[j];
+          out[j] = tmp;
+        }
+        return out;
+      }
+
+      function v66Format100(body, idx) {
+        const i = (typeof idx === "number" && idx >= 0) ? (idx % 100) : Math.floor(Math.random() * 100);
+        const intro = V66_INTROS_10[i % 10];
+        const fmt = Math.floor(i / 10) % 10;
+        const clean = String(body || "").trim();
+        switch (fmt) {
+          case 0: return intro + "\n" + clean;
+          case 1: return intro + " " + clean;
+          case 2: return "✓ " + intro + "\n" + clean;
+          case 3: return "• " + intro + "\n" + clean;
+          case 4: return intro + "\n→ " + clean;
+          case 5: return "[" + intro.replace(/:$/, "") + "]\n" + clean;
+          case 6: return intro + "\n" + clean + "\n(Bon courage !)";
+          case 7: return "Léa — " + intro + "\n" + clean;
+          case 8: return intro + "\n→→ " + clean;
+          default: return "★ " + intro + "\n" + clean + "\n✓";
+        }
+      }
+
+      function v66Norm(str) {
+        return String(str || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[’`]/g, "'")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function v66ExtractRequestedCount(raw, fallback) {
+        const low = String(raw || "").toLowerCase();
+        const m = low.match(/\b(\d{1,3})\b/);
+        if (m) return parseInt(m[1], 10);
+        const wordMap = {
+          "un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5,
+          "six": 6, "sept": 7, "huit": 8, "neuf": 9, "dix": 10,
+          "onze": 11, "douze": 12, "quinze": 15, "vingt": 20, "trente": 30,
+          "cinquante": 50, "cent": 100
+        };
+        const tokens = v66Norm(raw).split(/[^a-z]+/).filter(Boolean);
+        for (const t of tokens) {
+          if (wordMap[t] !== undefined) return wordMap[t];
+        }
+        return fallback;
+      }
+
+      // ===== BANQUE DE 300 FOURNITURES SCOLAIRES (FR XII) =====
+      const V66_SCHOOL_SUPPLIES_300 = (function() {
+        const base = [
+          "crayon à papier", "crayon de couleur", "gomme", "taille-crayon", "règle", "équerre", "rapporteur", "compas",
+          "stylo bleu", "stylo noir", "stylo rouge", "stylo vert", "stylo plume", "cartouche d'encre", "effaceur", "correcteur",
+          "crayon feutre", "surligneur jaune", "surligneur rose", "surligneur vert", "surligneur bleu", "surligneur orange",
+          "cahier 96 pages", "cahier 48 pages", "cahier 192 pages", "cahier de brouillon", "cahier de dessin", "cahier de poésie",
+          "cahier de textes", "agenda scolaire", "ardoise", "craie blanche", "craies de couleur", "brosse à ardoise", "feutre d'ardoise",
+          "chiffon d'ardoise", "trousse", "cartable", "sac à dos", "classeur", "intercalaires", "pochettes plastiques", "feuilles simples",
+          "feuilles doubles", "bloc-notes", "chemise à élastiques", "porte-vues", "trieur", "ciseaux", "colle en bâton", "colle liquide",
+          "ruban adhésif", "scotch", "agrafeuse", "agrafes", "trombone", "punaise", "élastique", "étiquettes scolaires", "protège-cahier bleu",
+          "protège-cahier rouge", "protège-cahier vert", "protège-cahier jaune", "protège-cahier transparent", "calculatrice", "dictionnaire",
+          "livre de français", "livre de mathématiques", "livre de lecture", "livre d'histoire", "livre de géographie", "livre de sciences",
+          "livre d'anglais", "manuel scolaire", "cahier d'exercices", "cahier d'écriture", "buvard", "brosse à tableau", "éponge", "craie bleue",
+          "craie rouge", "craie jaune", "craie verte", "stylo violet", "stylo rose", "stylo turquoise", "stylo marron", "stylo orange",
+          "crayon HB", "crayon 2B", "crayon 2H", "porte-mine", "mines 0,5 mm", "mines 0,7 mm", "fusain", "pastel sec", "pastel gras",
+          "craie grasse", "pinceau fin", "pinceau moyen", "pinceau large", "pinceau plat", "pinceau rond", "gobelet à eau", "palette de peinture",
+          "tube de gouache blanche", "tube de gouache noire", "tube de gouache rouge", "tube de gouache bleue", "tube de gouache jaune",
+          "tube de gouache verte", "aquarelle", "tablier de peinture", "papier calque", "papier millimétré", "papier cartonné", "papier crépon",
+          "papier Canson", "feuille A4 blanche", "feuille A4 couleur", "enveloppe", "marque-page", "trombones colorés", "pinces à dessin",
+          "baguette de comptage", "boulier", "jetons de calcul", "dés pédagogiques", "cubes emboîtables", "réglettes Cuisenaire", "carte de géographie",
+          "globe terrestre", "boussole", "loupe", "flacon d'encre bleue", "flacon d'encre noire", "plume d'écriture", "porte-plume", "compas à mine",
+          "mine de rechange", "règle de 15 cm", "règle de 20 cm", "règle de 30 cm", "règle souple", "double décimètre", "triple décimètre",
+          "mètre ruban scolaire", "gabarit géométrique", "pochoir alphabet", "pochoir chiffres", "tampon encreur", "encreur", "bâton de colle forte",
+          "ruban correcteur", "taille-crayon double", "taille-crayon avec réservoir", "gomme blanche", "gomme bicolore", "gomme mie de pain",
+          "stylo gel noir", "stylo gel bleu", "stylo gel rouge", "stylo effaçable bleu", "stylo effaçable noir", "stylo quatre couleurs",
+          "marqueur permanent noir", "marqueur permanent bleu", "marqueur permanent rouge", "marqueur effaçable noir", "marqueur effaçable bleu",
+          "marqueur effaçable rouge", "marqueur effaçable vert", "feutre fin noir", "feutre fin bleu", "feutre fin rouge", "feutre fin vert",
+          "feutre épais jaune", "feutre épais orange", "feutre épais rose", "feutre épais violet", "crayon cire rouge", "crayon cire bleu",
+          "crayon cire vert", "crayon cire jaune", "cahier grands carreaux", "cahier petits carreaux", "cahier spirale", "cahier musique",
+          "cahier travaux pratiques", "cahier géométrie", "carnet de notes", "carnet de vocabulaire", "fiche bristol blanche", "fiche bristol rose",
+          "fiche bristol bleue", "fiche bristol verte", "fiche bristol jaune", "intercalaire carton", "intercalaire plastique", "classeur souple",
+          "classeur à levier", "grand classeur", "petit classeur", "boîte d'archives", "range-revues", "chemise cartonnée bleue", "chemise cartonnée rouge",
+          "chemise cartonnée verte", "chemise cartonnée jaune", "chemise à rabats", "pochette perforée", "pochette transparente", "protège-documents",
+          "ruban adhésif double face", "dévidoir de scotch", "pâte à modeler", "rouleau à modeler", "emporte-pièce", "bâtonnets en bois",
+          "perforatrice", "ôte-agrafes", "cutter sécurisé", "tapis de découpe", "règle métallique", "équerre 60 degrés", "équerre 45 degrés",
+          "crayon gras noir", "feutre pinceau", "encre de Chine", "brosse ronde", "rouleau en mousse", "éponge de peinture", "vernis-colle",
+          "colle pailletée", "paillettes", "gommettes rondes", "gommettes étoiles", "autocollants", "étiquettes adhésives", "bouteille d'eau scolaire",
+          "gourde", "boîte à goûter", "mouchoirs", "trousse à deux compartiments", "trousse ronde", "trousse plate", "sac de sport",
+          "besace scolaire", "cartable à roulettes", "housse de cartable", "porte-crayons", "pot à crayons", "boîte de craies", "boîte de crayons de couleur",
+          "boîte de feutres", "étui de compas", "étui à règle", "protège-livre", "couvre-livre adhésif", "cahier d'appel", "emploi du temps",
+          "carte d'élève", "badge scolaire", "crayon bois triangulaire", "crayon bois hexagonal", "gomme fantaisie", "taille-crayon manuel",
+          "stylo bille vert", "stylo bille bleu", "stylo bille noir", "stylo bille rouge", "cahier Seyès 24x32", "cahier Seyès 17x22",
+          "bloc papier dessin", "carnet croquis", "pâte adhésive", "attache parisienne", "épingle de bureau", "trombones argentés",
+          "petits ciseaux bouts ronds", "grands ciseaux", "rapporteur 180 degrés", "rapporteur 360 degrés", "equerre transparente", "règle graduée",
+          "bâton de craie blanche", "bâton de craie colorée", "feutre noir pointe fine", "feutre bleu pointe fine", "crayon pastel", "craie pastel",
+          "calculatrice scientifique", "règle de tableau", "équerre de tableau", "compas de tableau", "rapporteur de tableau", "agenda de devoirs",
+          "carnet de correspondance", "cahier de liaison", "cahier de leçons", "cahier de mathématiques", "cahier de français", "cahier d'histoire",
+          "cahier de géographie", "cahier de sciences", "cahier d'anglais", "livret scolaire", "feuilles mobiles", "papier kraft", "papier origami",
+          "cahier d'activités", "manuel de lecture", "atlas scolaire", "lexique français", "table de multiplication", "tableau de conjugaison",
+          "mini-ardoise", "marqueur ardoise noir", "marqueur ardoise bleu", "marqueur ardoise rouge", "marqueur ardoise vert", "essuie-ardoise",
+          "crayon à mine rétractable", "correcteur liquide", "souris correctrice", "recharge souris correctrice", "boîte de géométrie"
+        ];
+        const out = base.slice(0, 300);
+        let idx = 1;
+        while (out.length < 300) {
+          out.push("fourniture scolaire n° " + idx);
+          idx++;
+        }
+        return out;
+      })();
+
+      // ===== NOMBRES EN LETTRES FRANÇAIS (MATHS III) =====
+      function v66NumberToFrench(n) {
+        n = Math.floor(Math.abs(Number(n)));
+        if (!Number.isFinite(n)) return "";
+        if (n === 0) return "zéro";
+        const units = ["", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize"];
+        const tens = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante", "quatre-vingt", "quatre-vingt"];
+        function under100(x) {
+          if (x < 17) return units[x];
+          if (x < 20) return "dix-" + units[x - 10];
+          const t = Math.floor(x / 10);
+          const u = x % 10;
+          if (t === 7 || t === 9) {
+            const sub = 10 + u;
+            if (t === 7 && u === 1) return "soixante et onze";
+            return tens[t] + "-" + under100(sub);
+          }
+          if (t === 8) {
+            if (u === 0) return "quatre-vingts";
+            return "quatre-vingt-" + units[u];
+          }
+          if (u === 0) return tens[t];
+          if (u === 1) return tens[t] + " et un";
+          return tens[t] + "-" + units[u];
+        }
+        function under1000(x) {
+          const h = Math.floor(x / 100);
+          const r = x % 100;
+          let res = "";
+          if (h > 0) {
+            res = (h === 1 ? "cent" : units[h] + " cent" + (r === 0 ? "s" : ""));
+          }
+          if (r > 0) {
+            res += (res ? " " : "") + under100(r);
+          }
+          return res;
+        }
+        if (n < 1000) return under1000(n);
+        if (n < 1000000) {
+          const th = Math.floor(n / 1000);
+          const r = n % 1000;
+          let res = (th === 1 ? "mille" : under1000(th).replace(/cents$/, "cent").replace(/vingts$/, "vingt") + " mille");
+          if (r > 0) res += " " + under1000(r);
+          return res;
+        }
+        const mil = Math.floor(n / 1000000);
+        const r = n % 1000000;
+        let res = (mil === 1 ? "un million" : v66NumberToFrench(mil) + " millions");
+        if (r > 0) res += " " + v66NumberToFrench(r);
+        return res;
+      }
+
+      // ===== DECOMPOSITION (MATHS IV) =====
+      function v66DecomposeNumber(n) {
+        n = Math.floor(Math.abs(Number(n)));
+        if (n === 0) return "0 : 0 unité";
+        const parts = [];
+        const milliers = Math.floor(n / 1000);
+        const centaines = Math.floor((n % 1000) / 100);
+        const dizaines = Math.floor((n % 100) / 10);
+        const unites = n % 10;
+        if (milliers > 0) parts.push(milliers + " millier" + (milliers > 1 ? "s" : ""));
+        if (centaines > 0) parts.push(centaines + " centaine" + (centaines > 1 ? "s" : ""));
+        if (dizaines > 0) parts.push(dizaines + " dizaine" + (dizaines > 1 ? "s" : ""));
+        if (unites > 0 || parts.length === 0) parts.push(unites + " unité" + (unites > 1 ? "s" : ""));
+        return n + " : " + parts.join(" et ");
+      }
+
+      // ===== POSER ET EFFECTUER (MATHS V) =====
+      function v66PoseOperation(a, op, b) {
+        a = Math.floor(Math.abs(Number(a)));
+        b = Math.floor(Math.abs(Number(b)));
+        if (op === "+") {
+          const sum = a + b;
+          const width = Math.max(String(a).length, String(b).length, String(sum).length) + 2;
+          const pad = (s) => " ".repeat(Math.max(0, width - String(s).length)) + s;
+          return a + " + " + b + " = " + sum + "\n" + pad(a) + "\n+" + pad(b).slice(1) + "\n" + "-".repeat(width) + "\n" + pad(sum);
+        }
+        if (op === "-") {
+          if (a < b) return a + " - " + b + " = " + (a - b) + " (en 11ème, le premier nombre est généralement plus grand que le deuxième).";
+          const diff = a - b;
+          const sA = String(a).split("").map(Number);
+          const sB = String(b).padStart(sA.length, "0").split("").map(Number);
+          let carry = 0;
+          const topParts = [];
+          const botParts = [];
+          for (let i = sA.length - 1; i >= 0; i--) {
+            let dA = sA[i];
+            let dB = sB[i] + carry;
+            if (dA < dB) {
+              topParts.unshift("1" + dA);
+              carry = 1;
+            } else {
+              topParts.unshift(String(dA));
+              carry = 0;
+            }
+            botParts.unshift(String(sB[i]) + (i < sA.length - 1 && (sA[i + 1] < (sB[i + 1] + 0)) ? "" : ""));
+          }
+          // Format aligné fidèle à l'exemple scolaire (ex. 5 15 / - 21 9 / ------- / 2 6)
+          let c = 0;
+          const tCols = new Array(sA.length);
+          const bCols = new Array(sA.length);
+          const rCols = String(diff).padStart(sA.length, " ").split("");
+          for (let i = sA.length - 1; i >= 0; i--) {
+            let da = sA[i];
+            let db = sB[i];
+            const prevCarry = c;
+            if (da < db + prevCarry) {
+              tCols[i] = "1" + da;
+              c = 1;
+            } else {
+              tCols[i] = " " + da;
+              c = 0;
+            }
+            bCols[i] = String(db) + (prevCarry ? "1" : " ");
+          }
+          const topLine = "  " + tCols.join(" ");
+          const botLine = "- " + bCols.join(" ");
+          const sepLine = "-".repeat(Math.max(topLine.length, botLine.length));
+          const resLine = "  " + rCols.map(ch => " " + ch).join(" ");
+          return a + " - " + b + " = " + diff + "\n" + topLine + "\n" + botLine + "\n" + sepLine + "\n" + resLine;
+        }
+        if (op === "*" || op === "x" || op === "×") {
+          const prod = a * b;
+          const width = Math.max(String(a).length, String(b).length, String(prod).length) + 2;
+          const pad = (s) => " ".repeat(Math.max(0, width - String(s).length)) + s;
+          const lines = [a + " × " + b + " = " + prod, pad(a), "×" + pad(b).slice(1), "-".repeat(width)];
+          if (String(b).length > 1) {
+            const sb = String(b);
+            for (let i = sb.length - 1; i >= 0; i--) {
+              const part = a * Number(sb[i]);
+              const shift = sb.length - 1 - i;
+              lines.push(pad(part + " ".repeat(shift)));
+            }
+            lines.push("-".repeat(width));
+          }
+          lines.push(pad(prod));
+          return lines.join("\n");
+        }
+        if (op === "/" || op === "÷") {
+          if (b === 0) return "On ne peut pas diviser par 0.";
+          const q = Math.floor(a / b);
+          const r = a % b;
+          return a + " ÷ " + b + " = " + q + (r ? " (reste " + r + ")" : "") + "\n" +
+            a + " | " + b + "\n" +
+            "-" + (q * b) + " | " + q + "\n" +
+            "Reste = " + r;
+        }
+        return "";
+      }
+
+      // ===== SYLLABES (FR XVIII) =====
+      function v66Syllabify(word) {
+        const w = String(word || "").toLowerCase().trim();
+        if (!w) return [];
+        const parts = w.match(/[^aeiouyàâäéèêëîïôöùûü]*[aeiouyàâäéèêëîïôöùûü]+(?:[^aeiouyàâäéèêëîïôöùûü](?![aeiouyàâäéèêëîïôöùûü]))*/gi);
+        return parts && parts.length ? parts : [w];
+      }
+
+      // ===== BANQUE DE SON / GRAPHÈMES (FR XXXI) =====
+      const V66_SOUND_WORDS = {
+        "h": ["hibou", "hôtel", "homme", "herbe", "hiver", "hache", "haricot", "histoire", "horloge", "hélicoptère"],
+        "ie": ["bougie", "pluie", "pie", "vie", "amie", "marie", "sortie", "farine", "boulangerie", "pâtisserie", "magie", "scie"],
+        "y": ["stylo", "pyjama", "cycle", "lycée", "yeux", "yaourt", "sympa", "système", "cygne", "yoyo"],
+        "it": ["lit", "petit", "bruit", "nuit", "fruit", "biscuit", "habit", "sourit", "écrit", "lait"],
+        "is": ["souris", "tapis", "radis", "avis", "pays", "amis", "gris", "bois", "mois", "maïs"],
+        "id": ["nid", "vide", "solide", "humide", "rapide", "guide", "ide", "ride", "acide", "timide"],
+        "iz": ["riz", "dix", "bizz", "horizon", "bizarre", "valise", "cerise", "chimie", "alize"],
+        "î": ["île", "dîner", "maître", "boîte", "chaîne", "traîner", "paraître", "naître", "connaître", "coût"],
+        "isc": ["biscuit", "disque", "piscine", "discours", "discuté", "risque", "discipline", "fiscal"],
+        "eu": ["feu", "bleu", "deux", "jeu", "pneu", "neveu", "cheveu", "fleur", "peur", "heure"],
+        "e": ["le", "de", "me", "te", "se", "ne", "petit", "cheval", "fenêtre", "cerise", "melon", "renard"],
+        "oeu": ["œuf", "bœuf", "sœur", "cœur", "vœu", "nœud", "œuvre", "mœurs"],
+        "oei": ["œil", "œillet", "œillade"],
+        "ar": ["car", "mar", "art", "parc", "mardi", "jardin", "renard", "canard", "phare", "mare"],
+        "are": ["gare", "mare", "phare", "tare", "rare", "avare", "guitare", "prépare", "répare"],
+        "ard": ["renard", "canard", "retard", "placard", "hasard", "bavard", "milliard", "boulevard"],
+        "art": ["art", "part", "quart", "départ", "marteau", "tarte", "carte", "département"],
+        "ors": ["alors", "dehors", "mors", "corps", "trésors", "accords", "ressorts"],
+        "ort": ["port", "fort", "mort", "sort", "sport", "tort", "effort", "confort", "rapport"],
+        "orps": ["corps", "justaucorps", "anticorps"],
+        "or": ["or", "bord", "nord", "port", "fort", "corne", "porte", "forme", "tortue", "horloge"],
+        "l'": ["l'école", "l'arbre", "l'enfant", "l'ami", "l'eau", "l'orange", "l'hôtel", "l'oiseau", "l'heure", "l'élève"],
+        "les": ["les élèves", "les arbres", "les livres", "les cahiers", "les crayons", "les fleurs", "les chats", "les chiens"],
+        "le": ["le livre", "le cahier", "le stylo", "le chat", "le chien", "le soleil", "le lit", "le jardin", "le vélo"],
+        "la": ["la table", "la chaise", "la porte", "la fenêtre", "la lune", "la fleur", "la maison", "la règle", "la gomme"]
+      };
+
+      // ===== NOMS PROPRES / COMMUNS (FR XXII, XXVI) =====
+      const V66_PROPER_NOUNS = [
+        "Paris", "Antananarivo", "Madagascar", "Toamasina", "Mahajanga", "Fianarantsoa", "Marie", "Marc", "Luc", "Paul",
+        "Anna", "Lina", "Yvon", "Luca", "Max", "Mandroseza", "Milou", "Babi", "France", "Lyon", "Marseille", "Nantes",
+        "Ravo", "Koto", "Soa", "Miora", "Feno", "Tiana", "Hery", "Vola"
+      ];
+      const V66_COMMON_NOUNS = [
+        "table", "chaise", "chat", "chien", "livre", "cahier", "stylo", "maison", "école", "arbre", "fleur", "oiseau",
+        "soleil", "lune", "pomme", "banane", "pain", "riz", "eau", "voiture", "vélo", "bateau", "crayon", "gomme", "règle",
+        "porte", "fenêtre", "jardin", "enfant", "garçon", "fille", "élève", "professeur", "maîtresse", "directrice"
+      ];
+
+      // ===== CLASSIFICATION ANIMAL / CHOSE / PERSONNE (FR XIX) =====
+      const V66_CATEGORY_MAP = {
+        animal: ["chat", "chien", "vache", "lion", "tigre", "oiseau", "poisson", "poule", "coq", "canard", "mouton", "chèvre", "cheval", "lapin", "souris", "singe", "éléphant", "girafe", "serpent", "grenouille", "tortue", "abeille", "papillon", "fourmi", "cochon", "âne", "loup", "renard", "ours", "zèbre", "milou", "babi"],
+        personne: ["garçon", "fille", "homme", "femme", "enfant", "bébé", "papa", "maman", "frère", "sœur", "oncle", "tante", "maîtresse", "maître", "directrice", "directeur", "élève", "écolier", "écolière", "médecin", "maçon", "menuisier", "tailleur", "couturière", "marchand", "ami", "amie", "marie", "marc", "luc", "paul", "anna", "yvon", "luca", "max", "koto", "soa", "miora", "feno", "tiana"],
+        chose: ["table", "chaise", "crayon", "stylo", "cahier", "livre", "gomme", "règle", "porte", "fenêtre", "maison", "école", "voiture", "vélo", "train", "avion", "ballon", "sac", "cartable", "trousse", "lit", "armoire", "tasse", "assiette", "cuillère", "fourchette", "couteau", "pain", "riz", "eau", "lait", "pomme", "banane", "mètre", "tulipe", "rose", "fleur", "arbre", "capeline", "chapeau", "robe", "chemise", "pantalon", "chaussure"]
+      };
+
+      // ===== ARTICLES LE / LA / L' / LES (FR XXVII-XXX, VOCABULAIRE ILLIMITÉ) =====
+      function v66ChooseArticle(noun) {
+        const w = String(noun || "").toLowerCase().replace(/^\.+|\.+$|[,;!?]+$/g, "").trim();
+        if (!w) return "le";
+        const wn = v66Norm(w);
+        if (typeof V72_EXACT_ARTICLES !== "undefined" && V72_EXACT_ARTICLES[wn]) return V72_EXACT_ARTICLES[wn];
+        // 1) Invariants singuliers se terminant par s/x/z (ou noms singuliers célèbres)
+        const singularInvariants = [
+          "souris", "pays", "bras", "nez", "bois", "riz", "tapis", "radis", "mois", "fils", "fois", "voix", "noix",
+          "croix", "prix", "corps", "temps", "os", "choix", "dos", "cours", "poids", "repas", "matelas", "succes",
+          "progres", "gaz", "bus", "ananas", "campus", "virus", "cactus", "cirrus", "atlas", "oasis", "brebis",
+          "vis", "toujours", "secours", "velours", "discours", "concours", "parcours", "univers", "printemps", "mars",
+          "sens", "hors", "faux", "taux", "chaux", "paix", "toux", "perdrix", "pharynx", "index", "sphinx"
+        ];
+        const pluralWords = [
+          "eleves", "garcons", "filles", "livres", "cahiers", "stylos", "chats", "chiens", "arbres", "fleurs",
+          "oiseaux", "enfants", "amis", "ecoliers", "ecolieres", "articles", "boeufs", "chevaux", "journaux",
+          "animaux", "bateaux", "gateaux", "chapeaux", "yeux", "cieux", "cheveux", "genoux", "cailloux", "bijoux"
+        ];
+        if (pluralWords.includes(wn)) return "les";
+        if ((/s$|x$|z$/.test(wn) || /(aux|eux|oux)$/.test(wn)) && !singularInvariants.includes(wn)) {
+          return "les";
+        }
+        // 2) Élision l' devant voyelle ou h muet (sauf h aspiré)
+        if (/^[aeiouyàâäéèêëîïôöùûüh]/i.test(w)) {
+          const hAspire = ["hibou", "haricot", "hache", "heros", "hamster", "herisson", "haie", "haut", "hollande", "hall", "honte", "hasard", "hamac", "hangar", "handicap", "hockey", "huit"];
+          const isHAspire = hAspire.some(h => wn === h || wn.startsWith(h + " "));
+          if (!isHAspire && !singularInvariants.includes(wn) && !pluralWords.includes(wn)) return "l'";
+        }
+        // 3) Exceptions masculines fréquentes qui ont une terminaison ressemblant au féminin
+        const mascExceptions = [
+          "lycee", "musee", "trophee", "squelette", "silence", "probleme", "systeme", "theme", "poeme",
+          "telephone", "groupe", "livre", "arbre", "beurre", "verre", "ventre", "centre", "chiffre", "coffre",
+          "cercle", "exemple", "oncle", "muscle", "siecle", "sable", "meuble", "cartable", "legume", "costume",
+          "volume", "rhume", "programme", "telegramme", "drame", "fromage", "garage", "village", "voyage",
+          "nuage", "visage", "age", "etage", "courage", "orage", "menage", "partage", "mariage", "passage",
+          "paysage", "message", "bagage", "stage", "incendie", "parapluie", "genie", "espace", "commerce",
+          "exercice", "service", "office", "indice", "caprice", "sacrifice", "magazine", "domaine", "capitaine",
+          "dictionnaire", "anniversaire", "commentaire", "salaire", "maire", "frere", "pere", "grand-pere",
+          "caractere", "cimetiere", "mystere", "monastere", "ministre", "litre", "metre", "theatre", "maitre",
+          "pretre", "etre", "boeuf", "oeuf", "cerf", "chef", "nez", "pied", "coeur", "bonheur", "malheur", "beurre"
+        ];
+        if (mascExceptions.includes(wn)) return "le";
+        // 4) Noms féminins connus & suffixes féminins productifs
+        const femWords = [
+          "table", "chaise", "porte", "fenetre", "maison", "ecole", "gomme", "regle", "trousse", "fleur", "lune",
+          "pomme", "banane", "voiture", "fille", "femme", "maitresse", "directrice", "souris", "tulipe", "rose",
+          "robe", "chemise", "capeline", "pluie", "bougie", "pie", "vie", "amie", "sortie", "mer", "terre", "nuit",
+          "boite", "chaine", "guitare", "tarte", "carte", "mere", "soeur", "tante", "vache", "poule", "chevre",
+          "tortue", "grenouille", "abeille", "fourmi", "piscine", "cerise", "valise", "longueur", "ardoise", "craie",
+          "brosse", "colle", "equerre", "feuille", "pochette", "main", "faim", "fin", "peur", "couleur", "douleur",
+          "chaleur", "valeur", "fleur", "heure", "saison", "raison", "chanson", "lecon", "facon", "boisson", "cuisson"
+        ];
+        if (femWords.includes(wn) || /(tion|sion|xion|te|tee|ette|elle|esse|erie|ie|euse|trice|ure|ade|ude|ise|ance|ence|aine|ine|oire)$/.test(wn)) {
+          return "la";
+        }
+        return "le";
+      }
+
+      // ===== METRES & METIERS (MATHS VIII-XV) =====
+      const V66_METERS = [
+        { name: "mètre ruban", key: "ruban", user: "le tailleur et la couturière", userKeys: ["tailleur", "couturiere", "couturier"] },
+        { name: "mètre roulant", key: "roulant", user: "le maçon", userKeys: ["macon"] },
+        { name: "mètre pliant", key: "pliant", user: "le menuisier", userKeys: ["menuisier"] },
+        { name: "mètre rigide plat", key: "rigide plat", user: "l'école", userKeys: ["ecole", "eleve", "maitresse", "professeur"] },
+        { name: "mètre rigide", key: "rigide", user: "le marchand d'étoffe", userKeys: ["marchand", "etoffe", "tissu"] }
+      ];
+
+      // ===== ANGLAIS COULEURS (ANGLAIS III) =====
+      const V66_COLORS_MAP = {
+        "moon": "yellow", "lune": "yellow",
+        "sky": "blue", "ciel": "blue",
+        "sun": "yellow", "soleil": "yellow",
+        "grass": "green", "herbe": "green",
+        "snow": "white", "neige": "white",
+        "coal": "black", "charbon": "black",
+        "banana": "yellow", "banane": "yellow",
+        "strawberry": "red", "fraise": "red",
+        "orange": "orange",
+        "chocolate": "brown", "chocolat": "brown",
+        "sea": "blue", "ocean": "blue", "mer": "blue",
+        "cloud": "white", "nuage": "white",
+        "blood": "red", "sang": "red",
+        "leaf": "green", "leaves": "green", "feuille": "green",
+        "milk": "white", "lait": "white",
+        "tomato": "red", "tomate": "red",
+        "carrot": "orange", "carotte": "orange",
+        "lemon": "yellow", "citron": "yellow",
+        "apple": "red, green or yellow", "pomme": "red, green or yellow",
+        "tree": "green and brown", "arbre": "green and brown",
+        "rose": "red (or pink, white, yellow)",
+        "night": "black", "nuit": "black",
+        "chalk": "white", "craie": "white",
+        "rice": "white", "riz": "white",
+        "coffee": "brown or black", "cafe": "brown or black",
+        "cat": "black, white, orange, brown or gray", "chat": "black, white, orange, brown or gray",
+        "dog": "brown, black, white or gray", "chien": "brown, black, white or gray",
+        "star": "yellow or white", "etoile": "yellow or white",
+        "water": "transparent (looks blue)", "eau": "transparent (looks blue)",
+        "fire": "orange and red", "feu": "orange and red"
+      };
+
+      // ===== DICTEES & ECRITURES (FR XXXII) =====
+      const V66_DICTEES = [
+        "Le petit chat dort près du lit.\nMarie lit un livre dans la cour.\nLa pluie tombe sur le jardin.\nLe soleil brille sur la colline.",
+        "L'élève range son cahier et son stylo.\nLa maîtresse écrit une belle phrase.\nLes enfants jouent avec un ballon.\nLa directrice salue toute l'école.",
+        "Papa achète du riz au marché.\nMaman prépare un bon repas chaud.\nLe chien Milou court très vite.\nNous aimons notre grande maison."
+      ];
+      const V66_COPIE_LE_SEL = "Le sel\n\nLe sel est blanc et très utile à la maison. Maman met un peu de sel dans le riz et dans la soupe. On achète le sel au marché dans un petit paquet. Il donne un bon goût à nos repas. Mais il ne faut pas en mettre trop pour rester en bonne santé.";
+
+      // ===== MOTEUR UNITAIRE v66 =====
+      function buildV66SingleReply(rawQuery) {
+        const q = String(rawQuery || "").trim();
+        if (!q) return null;
+        const norm = v66Norm(q);
+
+        // --- ANGLAIS I : Bonjour ---
+        if (/\b(bonjour|bonjur|bonsoir|salut)\b/.test(norm) && /\b(angl\w*|english)\b/.test(norm)) {
+          const wantsMatin = /\bmatin\b/.test(norm);
+          const wantsAprem = /\b(apres[- ]?midi|aprem|apre[- ]?midi)\b/.test(norm);
+          const wantsSoir = /\bsoir\b/.test(norm);
+          if (wantsMatin && wantsAprem) {
+            return v66Format100("Matin : Good morning\nAprès-midi : Good afternoon" + (wantsSoir ? "\nSoir : Good evening" : ""));
+          }
+          if (wantsMatin) return v66Format100("Bonjour le matin en anglais se dit : Good morning.");
+          if (wantsAprem) return v66Format100("Bonjour l'après-midi en anglais se dit : Good afternoon.");
+          if (wantsSoir) return v66Format100("Bonsoir en anglais se dit : Good evening.");
+          // Défaut aléatoire varié
+          const opts = [
+            "Matin : Good morning\nAprès-midi : Good afternoon",
+            "Le matin : Good morning (ou simplement Hello !).",
+            "L'après-midi : Good afternoon (ou Hi !).",
+            "Matin : Good morning · Après-midi : Good afternoon · Soir : Good evening."
+          ];
+          return v66Format100(opts[v66RandInt(0, opts.length - 1)]);
+        }
+
+        // --- ANGLAIS II : Au revoir ---
+        if (/\b(au ?revoir|aurevoir|au ?revoire|bye)\b/.test(norm) && /\b(angl\w*|english)\b/.test(norm)) {
+          const opts = [
+            "Goodbye",
+            "Goodbye (familier : Bye / Bye-bye)",
+            "Goodbye — et pour « à bientôt » : See you soon",
+            "Goodbye — et pour « à plus tard » : See you later"
+          ];
+          return v66Format100("Au revoir en anglais : " + opts[v66RandInt(0, opts.length - 1)]);
+        }
+
+        // --- ANGLAIS III : What color is ... ? ---
+        const colMatch = norm.match(/\b(?:what|wat)\s+(?:color|colour|clor|culor)\s+(?:is|are)\s+(?:the|te|a|an|la|le|l')?\s*([a-z' -]+?)\??$/);
+        if (colMatch) {
+          const objRaw = colMatch[1].replace(/\?+$/, "").trim();
+          const objKey = objRaw.replace(/\s+/g, " ");
+          const foundKey = V66_COLORS_MAP[objKey] ? objKey : Object.keys(V66_COLORS_MAP).find(k => objKey.includes(k));
+          if (foundKey) {
+            const cap = foundKey.charAt(0).toUpperCase() + foundKey.slice(1);
+            return v66Format100("The " + objRaw + " is " + V66_COLORS_MAP[foundKey] + ".");
+          }
+          return v66Format100("Je ne suis pas sûre de la couleur exacte de « " + objRaw + " », car cela peut varier. Précise-moi de quel objet il s'agit (ex. moon, sky, grass, banana, apple) !");
+        }
+
+        // --- MATHS XII : Combien de mètres ? ---
+        if (/\b(combien|cb)\b/.test(norm) && /\bmetr/.test(norm)) {
+          return v66Format100("Il y a 5 mètres :\n- le mètre ruban\n- le mètre roulant\n- le mètre pliant\n- le mètre rigide plat\n- le mètre rigide");
+        }
+
+        // --- MATHS VII / XI : Compléter par le mètre / la longueur (PRIORITAIRE avant XIII si phrase à trous) ---
+        if ((/\b(complet|omplet|cmplet|cmplt)/.test(norm) || /(\.{2,}|…)/.test(q)) && /\b(metr|longueur|longeur)/.test(norm)) {
+          if (/(\.{2,}|…)/.test(q)) {
+            let sentence = q.replace(/^.*?[:\/]\s*(?=[^:\/]*(\.{2,}|…))/, "").trim();
+            // Remplacer chaque trou selon le sens exact de la phrase
+            sentence = sentence
+              .replace(/unit[eé]\s+principale\s+de\s+(?:la\s+)?(\.{2,}|…)/gi, (m) => m.replace(/(\.{2,}|…)/, "la longueur").replace("la la ", "la "))
+              .replace(/mesurer\s+(?:la\s+)?(\.{2,}|…)/gi, (m) => m.replace(/(\.{2,}|…)/, "la longueur").replace("la la ", "la "))
+              .replace(/emploie\s+(?:le\s+)?(\.{2,}|…)/gi, (m) => m.replace(/(\.{2,}|…)/, "le mètre").replace("le le ", "le "))
+              .replace(/\b(?:le|la)\s*(\.{2,}|…)(?=\s*(?:c'est|est\s+l'unit))/gi, "Le mètre")
+              .replace(/(\.{2,}|…)/g, (m, p1, offset) => {
+                const before = v66Norm(sentence.slice(Math.max(0, offset - 25), offset));
+                if (/mesurer|longueur|longeur/.test(before) && /emploie|utilise/.test(v66Norm(sentence))) return "la longueur";
+                if (/de\s+la\s*$/.test(before)) return "longueur";
+                if (/\ble\s*$/.test(before)) return "mètre";
+                return "le mètre";
+              });
+            return v66Format100(sentence.replace(/\ble\s+le\s+/gi, "le ").replace(/\bla\s+la\s+/gi, "la "));
+          }
+          return v66Format100("- L'unité principale de la longueur est le mètre.\n- On emploie le mètre pour mesurer la longueur.");
+        }
+
+        // --- MATHS XIII : Unité principale de mesure de longueur ---
+        if (/\bunit/.test(norm) && /\bprincip/.test(norm) && /\b(long|longeur|longueur)/.test(norm)) {
+          return v66Format100("L'unité principale de mesure de longueur est le mètre.");
+        }
+
+        // --- MATHS XV : Donner N exemples de mètres (ou aléatoire) ---
+        if (/\b(exemp|cite|donn)/.test(norm) && /\bmetr/.test(norm) && !/\b(ruban|roulant|pliant|rigide)\b/.test(norm)) {
+          const hasNum = /\b([1-5])\b/.test(q) || /\b(un|une|deux|trois|quatre|cinq)\b/.test(norm);
+          const count = hasNum ? Math.min(5, Math.max(1, v66ExtractRequestedCount(q, 3))) : v66RandInt(1, 5);
+          const ordered = Math.random() < 0.35;
+          const pool = ordered ? V66_METERS.slice(0, count) : v66Shuffle(V66_METERS).slice(0, count);
+          return v66Format100(pool.map(m => m.name).join(", "));
+        }
+
+        // --- MATHS VIII : Vrai ou Faux mètres/métiers ---
+        if (/\b(vrai|vrais)\b.*\b(faux|fau)\b/.test(norm) && /\bmetr/.test(norm)) {
+          const bodyText = q.replace(/^.*?vrais?\s*(?:ou|\/)\s*faux?\s*[:\/-]?\s*/i, "");
+          const lines = bodyText.split(/\n|;/).map(s => s.trim()).filter(Boolean);
+          const out = lines.map(line => {
+            const ln = v66Norm(line);
+            const meter = V66_METERS.find(m => ln.includes(m.key));
+            if (!meter) return line + " → (Vérifie le nom du mètre)";
+            const rightUser = meter.userKeys.some(u => ln.includes(u));
+            return line + " → " + (rightUser ? "Vrai" : "Faux (le " + meter.name + " est employé par " + meter.user + ")");
+          });
+          return v66Format100(out.join("\n"));
+        }
+
+        // --- MATHS IX : Souligner la bonne réponse (mètres/métiers) ---
+        if (/\bsoulign\w*\b/.test(norm) && /\bmetr/.test(norm)) {
+          const meter = V66_METERS.find(m => m.userKeys.some(u => norm.includes(u)));
+          if (meter) {
+            return v66Format100("Bonne réponse soulignée : « " + meter.name + " » (employé par " + meter.user + ").");
+          }
+        }
+
+        // --- MATHS X : Relier par des flèches (mètres <-> métiers) ---
+        if (/\b(reli|flech|fl[eè]ch)/.test(norm) && /\bmetr/.test(norm)) {
+          const lines = [];
+          for (const m of V66_METERS) {
+            if (norm.includes(m.key)) {
+              lines.push("Le " + m.name + " → " + m.user);
+            }
+          }
+          if (lines.length) return v66Format100(lines.join("\n"));
+        }
+
+        // --- MATHS I : Compter de 1 en 1 (illimité) ---
+        if (/\b(compt|cont|cmpt)/.test(norm) && /\b\d+\s*(?:a|à|jusqu'a|jusqu'à|-)\s*\d+/.test(q.toLowerCase())) {
+          const m = q.toLowerCase().match(/(\d+)\s*(?:a|à|jusqu'a|jusqu'à|-)\s*(\d+)/);
+          if (m) {
+            const start = parseInt(m[1], 10);
+            const end = parseInt(m[2], 10);
+            const stepMatch = norm.match(/de\s+(\d+)\s+en\s+(\d+)/);
+            const step = stepMatch ? Math.max(1, parseInt(stepMatch[2], 10)) : 1;
+            if (Math.abs(end - start) / step <= 500) {
+              const seq = [];
+              if (start <= end) {
+                for (let x = start; x <= end; x += step) seq.push(x);
+              } else {
+                for (let x = start; x >= end; x -= step) seq.push(x);
+              }
+              return v66Format100(seq.join("-"));
+            }
+            return v66Format100("L'intervalle de " + start + " à " + end + " est très grand (plus de 500 nombres). Demande une tranche plus courte (ex. de 100 à 200).");
+          }
+        }
+
+        // --- MATHS II : Compléter les pointillés (suites numériques) ---
+        if (/(\.{2,}|…)/.test(q) && /\d/.test(q) && !/\b(metr|directrice|maitresse|animal|chose|personne|majuscule|minuscule)\b/.test(norm)) {
+          const seqMatch = q.match(/(?:\d+|\.{2,}|…)(?:\s*[-–,;]\s*(?:\d+|\.{2,}|…)){2,}/);
+          if (seqMatch) {
+            const rawTokens = seqMatch[0].split(/\s*[-–,;]\s*/);
+            const known = [];
+            rawTokens.forEach((tok, idx) => {
+              if (/^\d+$/.test(tok)) known.push({ idx, val: parseInt(tok, 10) });
+            });
+            if (known.length >= 2) {
+              const step = Math.round((known[1].val - known[0].val) / (known[1].idx - known[0].idx)) || 1;
+              const baseVal = known[0].val - known[0].idx * step;
+              const filled = rawTokens.map((_, idx) => baseVal + idx * step);
+              return v66Format100(filled.join("-"));
+            }
+          }
+        }
+
+        // --- MATHS III : Écrire en lettres ---
+        if (/\b(ecri|écri|transfor|convert)/.test(norm) && /\b(?:lettr\w*|letr\w*)\b/.test(norm)) {
+          const nums = q.match(/\d+/g);
+          if (nums && nums.length) {
+            const out = nums.map(x => x + " = " + v66NumberToFrench(x));
+            return v66Format100(out.join(" ; "));
+          }
+        }
+
+        // --- MATHS IV : Décomposer ---
+        if (/\b(decompos|decopos|dcompos|décompos)/.test(norm)) {
+          const nums = q.match(/\d+/g);
+          if (nums && nums.length) {
+            const out = nums.map(x => v66DecomposeNumber(x));
+            return v66Format100(out.join("\n"));
+          }
+        }
+
+        // --- MATHS V : Poser et effectuer ---
+        if (/\b(pos|effectu|effetue|calcul)/.test(norm)) {
+          const cleanOps = q.replace(/\bfois\b/gi, "*").replace(/×/g, "*").replace(/÷/g, "/");
+          const opMatches = [];
+          const re = /(\d+)\s*([+\-*xX\/])\s*(\d+)/g;
+          let m;
+          while ((m = re.exec(cleanOps)) !== null) {
+            opMatches.push({ a: m[1], op: m[2].toLowerCase(), b: m[3] });
+          }
+          if (opMatches.length) {
+            const res = opMatches.map(o => v66PoseOperation(o.a, o.op, o.b));
+            return v66Format100(res.join("\n\n"));
+          }
+        }
+
+        // --- MATHS VI : Tracer des figures géométriques ---
+        if (/\b(trac|dessin)/.test(norm) && /\b(droit|droite|ligne|bris|demi[- ]?droit|segmen|segment)\b/.test(norm)) {
+          const parts = [];
+          const segRe = /segment\s*(?:\[([A-Za-z]{2})\])?\s*(?:de\s*)?(\d+\s*cm)?/gi;
+          let sm;
+          while ((sm = segRe.exec(q)) !== null) {
+            const name = (sm[1] || "AB").toUpperCase();
+            const len = sm[2] || "2 cm";
+            parts.push("• Segment [" + name + "] de " + len + " : trace une ligne droite limitée par deux points " + name[0] + " et " + name[1] + " (longueur : " + len + ").\n  " + name[0] + "|----------|" + name[1] + " (" + len + ")");
+          }
+          const demiRe = /demi[- ]?droit[e]?\s*(?:\[([A-Za-z]{2})\[)?\s*(?:de\s*)?(\d+\s*cm)?/gi;
+          let dm;
+          while ((dm = demiRe.exec(q)) !== null) {
+            const name = (dm[1] || "AB").toUpperCase();
+            const len = dm[2] || "4 cm";
+            parts.push("• Demi-droite [" + name + "[ de " + len + " : part du point fixe " + name[0] + " et continue sans fin vers " + name[1] + ".\n  " + name[0] + "|-------------> " + name[1] + " (" + len + ")");
+          }
+          if (/horizont/.test(norm)) {
+            const lm = q.match(/horizont\w*[^,\n;]*?(\d+\s*cm)/i);
+            const len = lm ? lm[1] : "5 cm";
+            parts.push("• Droite horizontale de " + len + " : trace une ligne plate de gauche à droite.\n  —————————— (" + len + ")");
+          }
+          if (/vertic/.test(norm)) {
+            const lm = q.match(/vertic\w*[^,\n;]*?(\d+\s*cm)/i);
+            const len = lm ? lm[1] : "3 cm";
+            parts.push("• Droite verticale de " + len + " : trace une ligne droite de haut en bas.\n  |\n  | (" + len + ")\n  |");
+          }
+          if (/obliqu/.test(norm)) {
+            const lm = q.match(/obliqu\w*[^,\n;]*?(\d+\s*cm)/i);
+            const len = lm ? lm[1] : "6 cm";
+            parts.push("• Droite oblique de " + len + " : trace une ligne penchée.\n      /\n    / (" + len + ")\n  /");
+          }
+          if (/ligne\s+bris/.test(norm)) {
+            parts.push("• Ligne brisée : trace plusieurs segments reliés qui changent de direction.\n  /\\/\\/\\");
+          }
+          if (parts.length) return v66Format100(parts.join("\n\n"));
+        }
+
+        // --- FRANÇAIS X : Relier par des flèches vocabulaire école ---
+        if (/\b(reli|flech|fl[eè]ch)/.test(norm) && /\b(eleve|ecolier|directrice|maitresse)\b/.test(norm)) {
+          const out = [];
+          if (/fille/.test(norm)) out.push("les élèves filles → écolières");
+          if (/garcon/.test(norm)) out.push("les élèves garçons → écoliers");
+          if (/enseign/.test(norm)) out.push("la personne qui enseigne → la maîtresse");
+          if (/dirig/.test(norm)) out.push("la personne qui dirige notre école → la directrice");
+          if (out.length) return v66Format100(out.join("\n"));
+        }
+
+        // --- FRANÇAIS XI : Compléter par la directrice / la maîtresse ---
+        if (/\b(directrice|maitresse)\b/.test(norm) && (/\bcomplet/.test(norm) || /(\.{2,}|…)/.test(q))) {
+          if (/enseign/.test(norm) && /dirig/.test(norm)) {
+            return v66Format100("- La personne qui enseigne s'appelle la maîtresse.\n- La personne qui dirige notre école est la directrice.");
+          }
+          if (/enseign/.test(norm)) return v66Format100("La personne qui enseigne s'appelle la maîtresse.");
+          if (/dirig/.test(norm)) return v66Format100("La personne qui dirige notre école est la directrice.");
+        }
+
+        // --- FRANÇAIS XII : Citer 1 à 300 fournitures scolaires (défaut varié non hiérarchique) ---
+        if (/\bfourniture/.test(norm) && /\b(cite|donn|list|exemp)/.test(norm)) {
+          const hasExplicitNum = /\b\d{1,3}\b/.test(q) || /\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt|trente|cinquante|cent)\b/.test(norm);
+          const defN = v66RandInt(6, 15);
+          const count = Math.min(300, Math.max(1, hasExplicitNum ? v66ExtractRequestedCount(q, defN) : defN));
+          const picked = v66Shuffle(V66_SCHOOL_SUPPLIES_300).slice(0, count);
+          return v66Format100(count + " fourniture(s) scolaire(s) :\n" + picked.map((x, idx) => (idx + 1) + ". " + x).join("\n"));
+        }
+
+        // --- FRANÇAIS XVI : Combien de lettres dans l'alphabet français ---
+        if (/\bcombien\b/.test(norm) && /\blettr/.test(norm) && /\balphabet\b/.test(norm)) {
+          return v66Format100("Il y a 26 lettres dans l'alphabet français.");
+        }
+
+        // --- FRANÇAIS XVII (1) & (2) : Combien de voyelles / consonnes ---
+        if (/\bcombien\b/.test(norm) && /\bvoyell/.test(norm)) {
+          return v66Format100("Il y a 6 voyelles dans l'alphabet français : a, e, i, o, u, y.");
+        }
+        if (/\bcombien\b/.test(norm) && /\bconson/.test(norm)) {
+          return v66Format100("Il y a 20 consonnes dans l'alphabet français.");
+        }
+
+        // --- FRANÇAIS XIII : Citer les 26 lettres ou N lettres aléatoires ---
+        if (/\balphabet\b/.test(norm) && /\b(cite|donn|list|ecri|lettr)/.test(norm)) {
+          const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+          const hasNum = /\b(\d{1,2})\b/.test(q);
+          if (hasNum && parseInt(q.match(/\b(\d{1,2})\b/)[1], 10) < 26) {
+            const n = Math.min(26, Math.max(1, parseInt(q.match(/\b(\d{1,2})\b/)[1], 10)));
+            return v66Format100(n + " lettres aléatoires de l'alphabet : " + v66Shuffle(alpha).slice(0, n).join(" - "));
+          }
+          return v66Format100("Les 26 lettres de l'alphabet français :\n" + alpha.join(" - "));
+        }
+
+        // --- FRANÇAIS XVIII : Compter et séparer les syllabes ---
+        if (/\bsyllab/.test(norm)) {
+          const after = q.replace(/^.*?syllabes?\s*[:\/-]?\s*(?:de|des|du|le|la|l')?\s*/i, "").trim();
+          const words = after.split(/[,;\n]+/).map(w => w.trim()).filter(Boolean);
+          if (words.length) {
+            const onlyCount = /\bcompt/.test(norm) && !/\bsepar/.test(norm);
+            const onlySplit = /\bsepar/.test(norm) && !/\bcompt/.test(norm);
+            const lines = words.map(w => {
+              const s = v66Syllabify(w);
+              if (onlyCount) return w + " : " + s.length + " syllabe" + (s.length > 1 ? "s" : "");
+              if (onlySplit) return w + " : " + s.join("-");
+              return w + " : " + s.join("-") + " (" + s.length + " syllabe" + (s.length > 1 ? "s" : "") + ")";
+            });
+            return v66Format100(lines.join("\n"));
+          }
+        }
+
+        // --- FRANÇAIS XIX : animal / chose / personne ---
+        if (/\b(animal|chose|personne)\b/.test(norm) && /\b(complet|classe|dis|est|un|une)/.test(norm)) {
+          const after = q.replace(/^.*?(?:personne|chose|animal)\s*[:\/-]?\s*/i, "").trim();
+          const targetWords = after ? after.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean) : [];
+          const out = targetWords.map(w => {
+            const wn = v66Norm(w);
+            if (V66_CATEGORY_MAP.animal.includes(wn)) return w + " → animal";
+            if (V66_CATEGORY_MAP.personne.includes(wn)) return w + " → personne";
+            if (V66_CATEGORY_MAP.chose.includes(wn)) return w + " → chose";
+            return w + " → chose (à vérifier selon le contexte)";
+          });
+          if (out.length) return v66Format100(out.join("\n"));
+        }
+
+        // --- FRANÇAIS XXI : Entourer l'intrus ---
+        if (/\bintrus\b/.test(norm)) {
+          const after = q.replace(/^.*?intrus\s*[:\/-]?\s*/i, "").trim();
+          const items = after.split(/\s*[-,;\/]\s*/).map(s => s.trim()).filter(Boolean);
+          if (items.length >= 2) {
+            const properLower = V66_PROPER_NOUNS.map(x => v66Norm(x));
+            const commonLower = V66_COMMON_NOUNS.concat(['capeline','tulipe','rose','table','chaise']).map(x => v66Norm(x));
+            const isProper = (s) => {
+              const sn = v66Norm(s).replace(/^(un|une|le|la|les)\s+/, '');
+              if (commonLower.includes(sn) && !properLower.includes(sn)) return false;
+              if (properLower.includes(sn)) return true;
+              return /^[A-ZÉÈÊÀÂÎÏÔÖÙÛÜ]/.test(s.trim()) && !/^(Un|Une|Le|La|Les)\s/.test(s.trim());
+            };
+            const propers = items.filter(isProper);
+            const commons = items.filter(s => !isProper(s));
+            if (commons.length === 1 && propers.length >= 1) {
+              return v66Format100("Intrus entouré : (" + commons[0] + ") — c'est un nom commun.");
+            }
+            if (propers.length === 1 && commons.length >= 1) {
+              return v66Format100("Intrus entouré : (" + propers[0] + ") — c'est un nom propre.");
+            }
+          }
+        }
+
+        // --- FRANÇAIS XXII : Donner N noms propres (défaut varié aléatoire non hiérarchique) ---
+        if (/\bnom[s]?\s+propre/.test(norm) && /\b(donn|cite|list|exemp)/.test(norm)) {
+          const hasExplicitNum = /\b\d{1,3}\b/.test(q) || /\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt)\b/.test(norm);
+          const defN = v66RandInt(5, 12);
+          const n = Math.min(V66_PROPER_NOUNS.length, Math.max(1, hasExplicitNum ? v66ExtractRequestedCount(q, defN) : defN));
+          return v66Format100(n + " nom(s) propre(s) : " + v66Shuffle(V66_PROPER_NOUNS).slice(0, n).join(", "));
+        }
+
+        // --- FRANÇAIS XXVI : Donner N noms communs (défaut varié aléatoire non hiérarchique) ---
+        if (/\bnom[s]?\s+commun/.test(norm) && /\b(donn|cite|list|exemp)/.test(norm)) {
+          const hasExplicitNum = /\b\d{1,3}\b/.test(q) || /\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt)\b/.test(norm);
+          const defN = v66RandInt(5, 12);
+          const n = Math.min(V66_COMMON_NOUNS.length, Math.max(1, hasExplicitNum ? v66ExtractRequestedCount(q, defN) : defN));
+          return v66Format100(n + " nom(s) commun(s) : " + v66Shuffle(V66_COMMON_NOUNS).slice(0, n).join(", "));
+        }
+
+        // --- FRANÇAIS XXIII : majuscule ou minuscule ---
+        if (/\b(majuscule|minuscule)\b/.test(norm) && (/\bcomplet/.test(norm) || /(\.{2,}|…)/.test(q))) {
+          if (/propre/.test(norm)) return v66Format100("Le nom propre commence toujours par une lettre majuscule.");
+          if (/commun/.test(norm)) return v66Format100("Le nom commun commence par une lettre minuscule.");
+          return v66Format100("- Un nom propre commence par une majuscule.\n- Un nom commun commence par une minuscule.");
+        }
+
+        // --- FRANÇAIS XXV : Vrai ou Faux nom propre / nom commun ---
+        if (/\bvrai\b.*\bfaux\b/.test(norm) && /\bnom\s+(propre|commun)/.test(norm)) {
+          if (/nom\s+propre.*majuscule/.test(norm)) return v66Format100("Vrai : un nom propre commence toujours par une majuscule.");
+          if (/nom\s+propre.*minuscule/.test(norm)) return v66Format100("Faux : un nom propre commence toujours par une majuscule.");
+          if (/nom\s+commun.*minuscule/.test(norm)) return v66Format100("Vrai : un nom commun commence par une minuscule.");
+          if (/nom\s+commun.*majuscule/.test(norm)) return v66Format100("Faux : un nom commun commence par une minuscule.");
+        }
+
+        // --- FRANÇAIS XXVII-XXX : Compléter par le / la / l' / les (y compris "le et les" / "les ou le") ---
+        if (/\bcomplet/.test(norm) && /\b(le|la|l'|les)\b/.test(norm) && !/\b(directrice|maitresse|metr|longueur)\b/.test(norm) && !/(\.{2,}|…)\s*[a-zàâäéèêëîïôöùûü]+\s+[a-zàâäéèêëîïôöùûü]+/i.test(q)) {
+          const after = q.replace(/^.*?[:\/]\s*/, "").replace(/^.*?\b(?:le|la|l'|les)(?:\s*(?:,|et|\/)\s*(?:le|la|l'|les))*\s*/i, "").trim();
+          const words = after.split(/[,;\n]+/).map(w => w.replace(/\.{2,}|…/g, "").trim()).filter(Boolean);
+          if (words.length) {
+            const wantsSentence = /\bphrase\b/.test(norm);
+            const lines = words.map(w => {
+              const art = v66ChooseArticle(w);
+              const joined = art === "l'" ? ("l'" + w) : (art + " " + w);
+              return wantsSentence ? (joined + " → Voici " + joined + ".") : (art + " " + w).replace("l' ", "l'");
+            });
+            return v66Format100(lines.join("\n"));
+          }
+        }
+
+        // --- FRANÇAIS XXVII-XXX (UNIVERSEL v71) : Compléter automatiquement TOUT "...mot" dans une phrase ou liste ---
+        // Fonctionne même sans préciser "le/la/l'/les" et sans liste de vocabulaire figée
+        if (/(\.{2,}|…)\s*[a-zàâäéèêëîïôöùûü]/i.test(q) && !/\b(directrice|maitresse|metr|longueur|majuscule|minuscule|animal|chose|personne)\b/.test(norm) && !/(?:\d+\s*[-–]\s*(?:\.{2,}|…)|(?:\.{2,}|…)\s*[-–]\s*\d+)/.test(q)) {
+          let sentence = q.replace(/^.*?\b(?:complet\w*[^:\n]*?[:\/]|suivante?\s*[:\/])\s*/i, "").trim();
+          if (!sentence) sentence = q.trim();
+          // Remplacer chaque "...mot" par l'article calculé morphologiquement (majuscule en début de phrase)
+          const filled = sentence.replace(/(\.{2,}|…)\s*([a-zA-ZÀ-ÿœŒ'-]+)/g, (match, dots, word, offset) => {
+            const art = v66ChooseArticle(word);
+            const atStart = offset === 0 || /[.!?\n:;]\s*$/.test(sentence.slice(0, offset));
+            const outArt = atStart ? (art.charAt(0).toUpperCase() + art.slice(1)) : art;
+            return outArt === "l'" || outArt === "L'" ? (outArt + word) : (outArt + " " + word);
+          });
+          if (filled !== sentence) {
+            return v66Format100(filled);
+          }
+        }
+
+        // --- FRANÇAIS XXXI : Chercher N mots contenant un son/graphème (fix "orps" vs article "les", défaut varié) ---
+        if (/\bmot[s]?\b/.test(norm) && /\b(contenant|contiennent|contient|avec|cherch|donn|cite|trouv)/.test(norm)) {
+          const ql = q.toLowerCase();
+          let g = null;
+          // 1) Priorité aux guillemets : "orps", « ie », 'isc'
+          const quotedM = ql.match(/["«“']\s*(is[c]|oeu|oei|orps|are|ard|art|ors|ort|ie|it|is|id|iz|eu|ar|or|les|le|la|l'|î|y|h|e)\s*["»”']/);
+          if (quotedM) g = quotedM[1];
+          // 2) Sinon chercher APRÈS contenant / contiennent / qui contient / le son / graphème
+          if (!g) {
+            const afterM = ql.match(/(?:contenant|contiennent|contient|son|graph[eè]me|avec)\s+(?:le\s+|la\s+|l['’]\s*)?(is[c]|oeu|oei|orps|are|ard|art|ors|ort|ie|it|is|id|iz|eu|ar|or|les|le|la|l'|î|y|h|e)(?![a-zàâäéèêëîïôöùûü])/);
+            if (afterM) g = afterM[1];
+          }
+          // 3) Repli sans attraper les articles de la consigne ("donner les mots")
+          if (!g) {
+            const stripped = ql.replace(/\b(?:donn\w*|cherch\w*|cit\w*|trouv\w*)\s+(?:les|le|la)\s+mots\b/g, "mots");
+            const fbM = stripped.match(/\b(is[c]|oeu|oei|orps|are|ard|art|ors|ort|ie|it|is|id|iz|eu|ar|or|l'|î|y|h)\b/);
+            if (fbM) g = fbM[1];
+          }
+          if (g && V66_SOUND_WORDS[g]) {
+            const pool = V66_SOUND_WORDS[g];
+            const hasExplicitNum = /\b\d{1,3}\b/.test(q) || /\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/.test(norm);
+            const defCount = pool.length <= 5 ? pool.length : v66RandInt(Math.min(5, pool.length), Math.min(10, pool.length));
+            const count = Math.min(pool.length, Math.max(1, hasExplicitNum ? v66ExtractRequestedCount(q, defCount) : defCount));
+            const chosen = v66Shuffle(pool).slice(0, count);
+            return v66Format100(count + " mot(s) contenant « " + g + " » : " + chosen.join(", "));
+          }
+        }
+
+        // --- FRANÇAIS XXXII (1) : Dictée préparée 11ème ---
+        if (/\bdicte/.test(norm)) {
+          const count = Math.min(3, Math.max(1, v66ExtractRequestedCount(q, 1)));
+          const chosen = v66Shuffle(V66_DICTEES).slice(0, count);
+          return v66Format100(chosen.map((d, i) => "Dictée préparée " + (i + 1) + " :\n" + d).join("\n\n"));
+        }
+
+        // --- FRANÇAIS XXXII (2) : Écriture et copie 11ème (Le sel) ---
+        if (/\b(ecriture|copie)\b/.test(norm)) {
+          return v66Format100("Texte d'écriture et copie (niveau 11ème) :\n\n" + V66_COPIE_LE_SEL);
+        }
+
+        return null;
+      }
+
+      // ===== UTILITAIRE v67 : REORDER ÉNONCÉ + CONSIGNE EN BAS =====
+      function v67NormalizeStatementInstruction(rawQuery) {
+        const q = String(rawQuery || "").trim();
+        const lines = q.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        if (lines.length === 2) {
+          const l1 = lines[0];
+          const l2 = lines[1];
+          const n2 = v66Norm(l2);
+          const isInstr = /^(remplac|complet|soulign|decompos|ecri|vrai|faux|reli|entour|conjug|separ)/.test(n2);
+          const n1 = v66Norm(l1);
+          const l1IsQuestion = /\?$/.test(l1) || /^(remplac|complet|soulign|decompos|ecri|vrai|faux|reli|entour|conjug|pos|calcul|trac|compte|separ|combien|quel|quelle|comment|what|cite|donn)/.test(n1);
+          if (isInstr && !l1IsQuestion) {
+            return l2.replace(/[:\s]+$/, "") + " : " + l1;
+          }
+        }
+        return null;
+      }
+
+      // ===== FRANÇAIS XXXIII : MOTEUR MIXTE ILLIMITÉ (FR + MATHS + ANGLAIS) =====
+      function buildV66MixedReply(rawQuery) {
+        const q = String(rawQuery || "").trim();
+        if (!q || q.length < 14) return null;
+        // 1) Si c'est un seul exercice "Énoncé \n Consigne" (ex. "Julien écoute la maîtresse.\nRemplace par le PPS qui convient")
+        const reorderedSingle = v67NormalizeStatementInstruction(q);
+        if (reorderedSingle) {
+          const singleRes = (typeof buildPpsAvoirReply === "function" ? buildPpsAvoirReply(reorderedSingle) : null) || buildV66SingleReply(reorderedSingle);
+          if (singleRes) return singleRes;
+        }
+        // 2) Ne pas découper un exercice de flèches unique ni un QCM multi-lignes unique
+        const normAll = v66Norm(q);
+        if (/\b(reli|flech|fl[eè]ch)/.test(normAll) && !/\b(et aussi|puis|ensuite|\d+\))\b/i.test(q)) {
+          return null;
+        }
+        if (/\bsoulign\w*/.test(normAll) && /\n\s*[-•*]\s*/.test(q) && !/\b(et aussi|puis|ensuite)\b/i.test(q)) {
+          return null;
+        }
+        // ===== PARSEUR MULTI-QUESTIONS UNIVERSEL v74 (2, 3, 4, ..., INFINI) =====
+        const stripNumPrefix = (s) => String(s || "").replace(/^\s*\d+\s*[-).:]\s*/, "").replace(/^(?:et|puis|ensuite|apres|après)\s+/i, "").replace(/^(?:tu|vous|on)\s+(?=(?:complet|remplac|calcul|pos|decompos|ecri|soulign|trac|reli|compt|donn|cit|conjug)\w*)/i, "").trim();
+        const isBareOrHeaderInstr = (s) => {
+          const body = stripNumPrefix(s);
+          const bn = v66Norm(body);
+          return /^(remplac|complet|soulign|decompos|ecri|vrai|faux|reli|entour|conjug|pos|calcul|trac|compte|separ|cite|donn|cherch|combien|quel|quelle|comment|what)/.test(bn);
+        };
+        const isDataOnlyLine = (s) => {
+          const body = stripNumPrefix(s);
+          if (!body) return false;
+          if (/^\s*\d+\s*[-).:]/.test(s) && isBareOrHeaderInstr(s)) return false;
+          return !isBareOrHeaderInstr(s);
+        };
+
+        // Préserver le cas d'une liste d'articles sur 2 lignes ("complete par le et les:\n...boeuf;...articles")
+        const rawNewlines = q.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        if (rawNewlines.length === 2 && /\bcomplet/.test(v66Norm(rawNewlines[0])) && /\b(le|la|l'|les)\b/.test(v66Norm(rawNewlines[0])) && !/\b(et\s+apr[eè]s|calcul|conjug|pos)/i.test(rawNewlines[0]) && rawNewlines[1].includes(";")) {
+          const singleArt = (typeof buildV66SingleReply === "function") ? buildV66SingleReply(q) : null;
+          if (singleArt) return singleArt;
+        }
+
+        // Étape 1 : découper chaque ligne sur les connecteurs ("et apres", "et puis", "puis", "ensuite", "et" devant verbe d'action, ";", "? ")
+        const actionVerbs = "(?:tu\\s+|vous\\s+|on\\s+)?(?:compl[eéè]t|remplac|calcul|pos|d[eé]compos|[eéè]cri|soulign|trac|reli|compt|donn|cit|conjug|s[eé]par|entour|combien|quel|quelle|comment|what\\s+color)\\w*"; const connSplitRe = new RegExp("\\s*;\\s*|\\s*,\\s*(?=" + actionVerbs + ")|\\s+(?:et\\s+apr[eè]s|et\\s+puis|et\\s+ensuite|et\\s+aussi|apr[eè]s|puis|ensuite|et(?=\\s+" + actionVerbs + "))\\s+|(?<=\\?)\\s+(?=[A-ZÉÈÊÀÂÎÏÔÖÙÛÜa-z])", "i");
+        const flatTokens = [];
+        for (const ln of rawNewlines) {
+          const parts = ln.split(connSplitRe).map(x => x.trim()).filter(x => x.length >= 2);
+          for (const pt of parts) flatTokens.push(pt);
+        }
+        if (flatTokens.length < 2) return null;
+
+        // Étape 2 (v75) : regrouper TOUTES les lignes de données consécutives sous leur consigne
+        // (ex. "2-et écris en lettre\n10 =\n12 =\n24 =" -> "2-et écris en lettre : 10 = ; 12 = ; 24 =")
+        const mergedParts = [];
+        for (let i = 0; i < flatTokens.length; i++) {
+          const cur = flatTokens[i];
+          const nxt = flatTokens[i + 1];
+          if (nxt) {
+            const curBody = stripNumPrefix(cur);
+            const curIsHeader = isBareOrHeaderInstr(cur) && !/\d\s*[+\-*xX×÷\/]\s*\d/.test(curBody) && !/\b\d+\s*(?:a|à|jusqu'a|jusqu'à)\s*\d+/.test(curBody.toLowerCase());
+            if (curIsHeader && isDataOnlyLine(nxt)) {
+              const collected = [];
+              let j = i + 1;
+              while (j < flatTokens.length && isDataOnlyLine(flatTokens[j])) {
+                collected.push(flatTokens[j]);
+                j++;
+              }
+              mergedParts.push(cur.replace(/[:\s]+$/, "") + " : " + collected.join(" ; "));
+              i = j - 1;
+              continue;
+            }
+            // Cas B : "Julien écoute la maitresse." suivi de "Remplace par LE pps QUI CONVIENT"
+            const pairReorder = v67NormalizeStatementInstruction(cur + "\n" + nxt);
+            if (pairReorder) {
+              mergedParts.push(pairReorder);
+              i++;
+              continue;
+            }
+          }
+          mergedParts.push(cur);
+        }
+        if (mergedParts.length === 1) {
+          const cleanSingle = stripNumPrefix(mergedParts[0]);
+          return (typeof buildPpsAvoirReply === "function" ? buildPpsAvoirReply(cleanSingle) : null) || buildV66SingleReply(cleanSingle);
+        }
+
+        const answers = [];
+        for (const part of mergedParts) {
+          const cleanPart = stripNumPrefix(part);
+          const sub = (typeof buildPpsAvoirReply === "function" ? buildPpsAvoirReply(cleanPart) : null) || buildV66SingleReply(cleanPart);
+          if (sub) {
+            answers.push({ q: part, a: sub });
+          }
+        }
+        if (answers.length >= 2) {
+          return answers.map((item, idx) => (idx + 1) + ") " + item.q + "\n" + item.a).join("\n\n");
+        }
+        return null;
+      }
+      
+      // ===== DICTIONNAIRE GÉANT v72 (MILLIERS DE VOCABULAIRES 100 % HORS-LIGNE) =====
+      const V72_LEX_MASC = ["chat", "chien", "cheval", "lion", "tigre", "éléphant", "singe", "loup", "renard", "ours", "lapin", "coq", "canard", "mouton", "bouc", "âne", "cochon", "taureau", "bœuf", "veau", "cerf", "chevreuil", "sanglier", "écureuil", "hérisson", "hamster", "rat", "furet", "chameau", "dromadaire", "zèbre", "rhinocéros", "hippopotame", "crocodile", "alligator", "serpent", "cobra", "lézard", "caméléon", "crapaud", "têtard", "poisson", "requin", "dauphin", "baleine", "saumon", "thon", "crabe", "homard", "poulpe", "calamar", "escargot", "ver", "papillon", "moustique", "frelon", "bourdon", "scarabée", "criquet", "grillon", "poussin", "dindon", "paon", "perroquet", "corbeau", "pigeon", "moineau", "hirondelle", "aigle", "faucon", "hibou", "chouette", "flamant", "pélican", "pingouin", "manchot", "autruche", "cygne", "lémurien", "maki", "phoque", "morse", "castor", "blaireau", "kangourou", "koala", "panda", "bison", "yak", "buffle", "jaguar", "léopard", "guépard", "puma", "lynx", "chacal", "hyène", "scorpion", "mille-pattes", "phacochère", "garçon", "homme", "enfant", "bébé", "papa", "père", "frère", "oncle", "cousin", "neveu", "grand-père", "mari", "fiancé", "ami", "camarade", "voisin", "élève", "écolier", "étudiant", "professeur", "maître", "instituteur", "directeur", "proviseur", "médecin", "docteur", "infirmier", "pharmacien", "dentiste", "chirurgien", "vétérinaire", "maçon", "menuisier", "charpentier", "plombier", "électricien", "peintre", "sculpteur", "architecte", "ingénieur", "mécanicien", "chauffeur", "pilote", "capitaine", "marin", "pêcheur", "agriculteur", "fermier", "cultivateur", "jardinier", "boulanger", "pâtissier", "boucher", "charcutier", "poissonnier", "épicier", "marchand", "vendeur", "caissier", "banquier", "comptable", "avocat", "juge", "notaire", "policier", "gendarme", "pompier", "soldat", "garde", "gardien", "facteur", "journaliste", "écrivain", "auteur", "poète", "musicien", "chanteur", "danseur", "acteur", "cinéaste", "photographe", "sportif", "footballeur", "athlète", "nageur", "cycliste", "coureur", "arbitre", "entraîneur", "cuisinier", "serveur", "coiffeur", "tailleur", "cordonnier", "horloger", "bijoutier", "forgeron", "potier", "tisserand", "libraire", "bibliothécaire", "secrétaire", "ministre", "président", "maire", "roi", "prince", "héros", "champion", "voyageur", "touriste", "visiteur", "invité", "hôte", "passant", "client", "malade", "patient", "artisan", "livre", "cahier", "stylo", "crayon", "cartable", "classeur", "tableau", "bureau", "pupitre", "banc", "siège", "fauteuil", "lit", "matelas", "oreiller", "drap", "coussin", "placard", "tiroir", "buffet", "miroir", "tapis", "rideau", "plafond", "mur", "sol", "plancher", "escalier", "couloir", "balcon", "jardin", "parc", "champ", "pré", "bois", "désert", "volcan", "rocher", "caillou", "sable", "gravier", "nuage", "vent", "orage", "tonnerre", "éclair", "arc-en-ciel", "soleil", "jour", "matin", "midi", "soir", "mois", "siècle", "temps", "moment", "instant", "printemps", "été", "automne", "hiver", "pays", "village", "quartier", "marché", "magasin", "atelier", "usine", "garage", "hôpital", "dispensaire", "stade", "cinéma", "théâtre", "musée", "lycée", "collège", "palais", "château", "pont", "port", "aéroport", "bateau", "navire", "voilier", "avion", "hélicoptère", "train", "métro", "tramway", "bus", "autocar", "camion", "tracteur", "vélo", "scooter", "chariot", "panier", "seau", "arrosoir", "balai", "râteau", "marteau", "tournevis", "clous", "écrou", "boulon", "couteau", "ciseau", "couvercle", "plat", "bol", "verre", "gobelet", "flacon", "bocal", "bidon", "tonneau", "carton", "paquet", "colis", "cadeau", "jouet", "ballon", "tambour", "piano", "violon", "flûte", "accordéon", "micro", "écran", "clavier", "ordinateur", "téléphone", "appareil", "projecteur", "moteur", "frein", "pneu", "volant", "phare", "feu", "mètre", "compas", "rapporteur", "cercle", "triangle", "carré", "rectangle", "losange", "cube", "cylindre", "pain", "riz", "sucre", "sel", "poivre", "miel", "beurre", "fromage", "yaourt", "lait", "café", "thé", "jus", "sirop", "biscuit", "gâteau", "croissant", "chocolat", "bonbon", "caramel", "haricot", "pois", "maïs", "manioc", "taro", "chou", "poireau", "oignon", "ail", "citron", "raisin", "melon", "ananas", "kiwi", "litchi", "papaye", "abricot", "coing", "noix", "chapeau", "bonnet", "béret", "gilet", "pull", "manteau", "blouson", "pantalon", "short", "maillot", "costume", "pyjama", "tablier", "foulard", "gant", "soulier", "sabot", "parapluie", "parasol", "mouchoir", "peigne", "savon", "dentifrice", "shampooing", "parfum", "bijou", "collier", "bracelet", "anneau", "bouton", "fil", "tissu", "coton", "velours", "cuir", "métal", "acier", "fer", "cuivre", "zinc", "bambou", "roseau", "papier", "plastique", "caoutchouc", "ciment", "béton", "plâtre", "charbon", "pétrole", "gaz", "corps", "cœur", "cerveau", "bras", "coude", "poignet", "doigt", "ongle", "pied", "talon", "genou", "dos", "ventre", "cou", "front", "menton", "nez", "œil", "sourire", "regard", "rêve", "projet", "effort", "progrès", "succès", "travail", "devoir", "exercice", "problème", "calcul", "nombre", "chiffre", "résultat", "texte", "récit", "poème", "conte", "roman", "journal", "article", "mot", "nom", "verbe", "adjectif", "pronom", "son", "accent", "signe", "point", "trait", "dessin", "croquis", "plan", "schéma", "modèle", "outil", "instrument", "objet", "meuble", "vêtement", "aliment", "repas", "dessert", "fruit", "légume", "arbre", "arbuste", "buisson", "tronc", "rameau", "bourgeon", "pétale", "jardinage", "voyage", "départ", "retour", "chemin", "sentier", "trottoir"];
+      const V72_LEX_FEM = ["chatte", "chienne", "jument", "lionne", "tigresse", "éléphante", "guenon", "louve", "renarde", "ourse", "lapine", "poule", "cane", "brebis", "chèvre", "ânesse", "truie", "vache", "génisse", "biche", "laie", "souris", "girafe", "gazelle", "antilope", "panthère", "belette", "loutre", "marmotte", "taupe", "chauve-souris", "grenouille", "rainette", "tortue", "vipère", "couleuvre", "sardine", "truite", "carpe", "raie", "pieuvre", "méduse", "crevette", "langouste", "huître", "moule", "abeille", "guêpe", "fourmi", "mouche", "cigale", "libellule", "coccinelle", "araignée", "puce", "chenille", "limace", "sangue", "colombe", "tourterelle", "pie", "alouette", "mésange", "grue", "cigogne", "bécasse", "caille", "perdrix", "dinde", "oie", "pintade", "hyène", "otarie", "baleine", "orque", "civette", "mangouste", "tique", "mites", "fille", "femme", "maman", "mère", "sœur", "tante", "cousine", "nièce", "grand-mère", "épouse", "fiancée", "amie", "voisine", "écolière", "étudiante", "professeure", "maîtresse", "institutrice", "directrice", "proviseure", "infirmière", "pharmacienne", "dentiste", "chirurgienne", "vétérinaire", "menuisière", "plombière", "électricienne", "architecte", "ingénieure", "mécanicienne", "conductrice", "pilote", "agricultrice", "fermière", "cultivatrice", "jardinière", "boulangère", "pâtissière", "bouchère", "poissonnière", "épicière", "marchande", "vendeuse", "caissière", "banquière", "comptable", "avocate", "policière", "pompière", "factrice", "journaliste", "écrivaine", "poétesse", "musicienne", "chanteuse", "danseuse", "actrice", "photographe", "sportive", "nageuse", "cycliste", "coureuse", "cuisinière", "serveuse", "coiffeuse", "couturière", "modiste", "libraire", "bibliothécaire", "secrétaire", "ministre", "présidente", "mairesse", "reine", "princesse", "héroïne", "championne", "voyageuse", "touriste", "visiteuse", "invitée", "hôtesse", "cliente", "patiente", "artisane", "ouvrière", "employée", "patronne", "bergère", "lavandière", "table", "chaise", "porte", "fenêtre", "maison", "école", "classe", "salle", "cour", "bibliothèque", "cantine", "cuisine", "chambre", "douche", "baignoire", "armoire", "étagère", "commode", "lampe", "ampoule", "bougie", "horloge", "montre", "pendule", "cloche", "sonnette", "route", "rue", "avenue", "impasse", "place", "colline", "montagne", "vallée", "plaine", "rivière", "source", "cascade", "mare", "piscine", "plage", "côte", "île", "presqu'île", "forêt", "brousse", "jungle", "savane", "prairie", "pluie", "averse", "neige", "grêle", "brume", "rosée", "chaleur", "fraîcheur", "lumière", "ombre", "étoile", "planète", "lune", "terre", "mer", "vague", "marée", "tempête", "brise", "nuit", "matinée", "journée", "après-midi", "soirée", "semaine", "année", "saison", "fête", "vacance", "minute", "seconde", "heure", "ville", "capitale", "région", "province", "commune", "mairie", "poste", "gare", "banque", "pharmacie", "clinique", "boulangerie", "pâtisserie", "boucherie", "épicerie", "librairie", "imprimerie", "papeterie", "usine", "boutique", "vitrine", "voiture", "moto", "bicyclette", "charrette", "pirogue", "barque", "péniche", "fusée", "roue", "pédale", "chaîne", "portière", "cabine", "valise", "mallette", "trousse", "pochette", "chemise", "enveloppe", "feuille", "page", "carte", "affiche", "image", "photo", "peinture", "gravure", "sculpture", "gomme", "règle", "équerre", "craie", "ardoise", "brosse", "éponge", "colle", "agrafe", "punaise", "épingle", "aiguille", "bobine", "pelote", "corde", "ficelle", "sangle", "ceinture", "cravate", "écharpe", "jupe", "robe", "blouse", "veste", "tunique", "capeline", "casquette", "chaussette", "chaussure", "sandale", "botte", "pantoufle", "serviette", "nappe", "couverture", "couette", "assiette", "tasse", "soucoupe", "marmite", "casserole", "poêle", "passoire", "louche", "cuillère", "fourchette", "bouteille", "carafe", "théière", "cafetière", "cruche", "jarre", "boîte", "caisse", "corbeille", "poubelle", "pelle", "pioche", "hache", "scie", "lime", "pince", "clé", "serrure", "pomme", "poire", "banane", "orange", "mandarine", "mangue", "goyave", "papaye", "fraise", "framboise", "cerise", "prune", "pêche", "noix", "cacahuète", "noisette", "amande", "datte", "figue", "grenade", "carotte", "tomate", "salade", "laitue", "courge", "courgette", "aubergine", "pomme de terre", "patate", "betterave", "lentille", "farine", "semoule", "pâte", "soupe", "sauce", "confiture", "crème", "glace", "tarte", "crêpe", "gaufre", "brioche", "baguette", "galette", "omelette", "viande", "volaille", "saucisse", "côtelette", "fleur", "rose", "tulipe", "marguerite", "orchidée", "pivoine", "jonquille", "violette", "plante", "herbe", "mousse", "fougère", "branche", "racine", "tige", "graine", "écorce", "sève", "haie", "allée", "bordure", "barrière", "clôture", "cabane", "tente", "chanson", "musique", "mélodie", "danse", "histoire", "légende", "fable", "lettre", "phrase", "syllabe", "voyelle", "consonne", "leçon", "question", "réponse", "solution", "méthode", "addition", "soustraction", "multiplication", "division", "mesure", "longueur", "largeur", "hauteur", "surface", "distance", "taille", "forme", "ligne", "droite", "courbe", "figure", "tête", "joue", "oreille", "bouche", "lèvre", "dent", "langue", "gorge", "épaule", "main", "paume", "jambe", "cuisse", "cheville", "peau", "barbe", "mèche", "voix", "biscuiterie", "discothèque", "discipline", "décision", "direction", "attention", "punition", "invitation", "station"];
+      const V72_LEX_PROPER = ["Paris", "Lyon", "Marseille", "Toulouse", "Nice", "Nantes", "Strasbourg", "Bordeaux", "Lille", "Rennes", "Montpellier", "Antananarivo", "Toamasina", "Mahajanga", "Fianarantsoa", "Toliara", "Antsiranana", "Antsirabe", "Morondava", "Nosy Be", "Mandroseza", "Analakely", "Ivato", "Ambohimanga", "Madagascar", "France", "Sénégal", "Maroc", "Algérie", "Tunisie", "Cameroun", "Belgique", "Suisse", "Canada", "Italie", "Espagne", "Portugal", "Allemagne", "Angleterre", "Japon", "Chine", "Inde", "Brésil", "Égypte", "Kenya", "Afrique", "Europe", "Asie", "Amérique", "Océanie", "Julien", "Marie", "Marc", "Luc", "Paul", "Anna", "Lina", "Yvon", "Luca", "Max", "Claire", "Sophie", "Emma", "Léa", "Chloé", "Lucas", "Théo", "Hugo", "Léo", "Tom", "Noah", "Adam", "Gabriel", "Arthur", "Louis", "Raphaël", "Antoine", "Mathieu", "Pierre", "Jean", "Jacques", "Henri", "Charles", "Nicolas", "David", "Daniel", "Koto", "Ravo", "Soa", "Miora", "Feno", "Tiana", "Hery", "Vola", "Rindra", "Lova", "Sitraka", "Faly", "Aina", "Hasina", "Tsiry", "Mamy", "Rija", "Nivo", "Hanitra", "Voahangy", "Lalao", "Sahondra", "Bakoly", "Dina", "Mbolatiana", "Milou", "Babi", "Rex", "Fido"];
+      const V72_LEX_ANIMALS = ["chat", "chien", "cheval", "lion", "tigre", "éléphant", "singe", "loup", "renard", "ours", "lapin", "coq", "canard", "mouton", "bouc", "âne", "cochon", "taureau", "bœuf", "veau", "cerf", "chevreuil", "sanglier", "écureuil", "hérisson", "hamster", "rat", "furet", "chameau", "dromadaire", "zèbre", "rhinocéros", "hippopotame", "crocodile", "alligator", "serpent", "cobra", "lézard", "caméléon", "crapaud", "têtard", "poisson", "requin", "dauphin", "baleine", "saumon", "thon", "crabe", "homard", "poulpe", "calamar", "escargot", "ver", "papillon", "moustique", "frelon", "bourdon", "scarabée", "criquet", "grillon", "poussin", "dindon", "paon", "perroquet", "corbeau", "pigeon", "moineau", "hirondelle", "aigle", "faucon", "hibou", "chouette", "flamant", "pélican", "pingouin", "manchot", "autruche", "cygne", "lémurien", "maki", "phoque", "morse", "castor", "blaireau", "kangourou", "koala", "panda", "bison", "yak", "buffle", "jaguar", "léopard", "guépard", "puma", "lynx", "chacal", "hyène", "scorpion", "mille-pattes", "phacochère", "chatte", "chienne", "jument", "lionne", "tigresse", "éléphante", "guenon", "louve", "renarde", "ourse", "lapine", "poule", "cane", "brebis", "chèvre", "ânesse", "truie", "vache", "génisse", "biche", "laie", "souris", "girafe", "gazelle", "antilope", "panthère", "belette", "loutre", "marmotte", "taupe", "chauve-souris", "grenouille", "rainette", "tortue", "vipère", "couleuvre", "sardine", "truite", "carpe", "raie", "pieuvre", "méduse", "crevette", "langouste", "huître", "moule", "abeille", "guêpe", "fourmi", "mouche", "cigale", "libellule", "coccinelle", "araignée", "puce", "chenille", "limace", "sangue", "colombe", "tourterelle", "pie", "alouette", "mésange", "grue", "cigogne", "bécasse", "caille", "perdrix", "dinde", "oie", "pintade", "otarie", "orque", "civette", "mangouste", "tique", "mites"];
+      const V72_LEX_PEOPLE = ["garçon", "homme", "enfant", "bébé", "papa", "père", "frère", "oncle", "cousin", "neveu", "grand-père", "mari", "fiancé", "ami", "camarade", "voisin", "élève", "écolier", "étudiant", "professeur", "maître", "instituteur", "directeur", "proviseur", "médecin", "docteur", "infirmier", "pharmacien", "dentiste", "chirurgien", "vétérinaire", "maçon", "menuisier", "charpentier", "plombier", "électricien", "peintre", "sculpteur", "architecte", "ingénieur", "mécanicien", "chauffeur", "pilote", "capitaine", "marin", "pêcheur", "agriculteur", "fermier", "cultivateur", "jardinier", "boulanger", "pâtissier", "boucher", "charcutier", "poissonnier", "épicier", "marchand", "vendeur", "caissier", "banquier", "comptable", "avocat", "juge", "notaire", "policier", "gendarme", "pompier", "soldat", "garde", "gardien", "facteur", "journaliste", "écrivain", "auteur", "poète", "musicien", "chanteur", "danseur", "acteur", "cinéaste", "photographe", "sportif", "footballeur", "athlète", "nageur", "cycliste", "coureur", "arbitre", "entraîneur", "cuisinier", "serveur", "coiffeur", "tailleur", "cordonnier", "horloger", "bijoutier", "forgeron", "potier", "tisserand", "libraire", "bibliothécaire", "secrétaire", "ministre", "président", "maire", "roi", "prince", "héros", "champion", "voyageur", "touriste", "visiteur", "invité", "hôte", "passant", "client", "malade", "patient", "artisan", "fille", "femme", "maman", "mère", "sœur", "tante", "cousine", "nièce", "grand-mère", "épouse", "fiancée", "amie", "voisine", "écolière", "étudiante", "professeure", "maîtresse", "institutrice", "directrice", "proviseure", "infirmière", "pharmacienne", "chirurgienne", "menuisière", "plombière", "électricienne", "ingénieure", "mécanicienne", "conductrice", "agricultrice", "fermière", "cultivatrice", "jardinière", "boulangère", "pâtissière", "bouchère", "poissonnière", "épicière", "marchande", "vendeuse", "caissière", "banquière", "avocate", "policière", "pompière", "factrice", "écrivaine", "poétesse", "musicienne", "chanteuse", "danseuse", "actrice", "sportive", "nageuse", "coureuse", "cuisinière", "serveuse", "coiffeuse", "couturière", "modiste", "présidente", "mairesse", "reine", "princesse", "héroïne", "championne", "voyageuse", "visiteuse", "invitée", "hôtesse", "cliente", "patiente", "artisane", "ouvrière", "employée", "patronne", "bergère", "lavandière"];
+      const V72_LEX_THINGS = ["livre", "cahier", "stylo", "crayon", "cartable", "classeur", "tableau", "bureau", "pupitre", "banc", "siège", "fauteuil", "lit", "matelas", "oreiller", "drap", "coussin", "placard", "tiroir", "buffet", "miroir", "tapis", "rideau", "plafond", "mur", "sol", "plancher", "escalier", "couloir", "balcon", "jardin", "parc", "champ", "pré", "bois", "désert", "volcan", "rocher", "caillou", "sable", "gravier", "nuage", "vent", "orage", "tonnerre", "éclair", "arc-en-ciel", "soleil", "jour", "matin", "midi", "soir", "mois", "siècle", "temps", "moment", "instant", "printemps", "été", "automne", "hiver", "pays", "village", "quartier", "marché", "magasin", "atelier", "usine", "garage", "hôpital", "dispensaire", "stade", "cinéma", "théâtre", "musée", "lycée", "collège", "palais", "château", "pont", "port", "aéroport", "bateau", "navire", "voilier", "avion", "hélicoptère", "train", "métro", "tramway", "bus", "autocar", "camion", "tracteur", "vélo", "scooter", "chariot", "panier", "seau", "arrosoir", "balai", "râteau", "marteau", "tournevis", "clous", "écrou", "boulon", "couteau", "ciseau", "couvercle", "plat", "bol", "verre", "gobelet", "flacon", "bocal", "bidon", "tonneau", "carton", "paquet", "colis", "cadeau", "jouet", "ballon", "tambour", "piano", "violon", "flûte", "accordéon", "micro", "écran", "clavier", "ordinateur", "téléphone", "appareil", "projecteur", "moteur", "frein", "pneu", "volant", "phare", "feu", "mètre", "compas", "rapporteur", "cercle", "triangle", "carré", "rectangle", "losange", "cube", "cylindre", "pain", "riz", "sucre", "sel", "poivre", "miel", "beurre", "fromage", "yaourt", "lait", "café", "thé", "jus", "sirop", "biscuit", "gâteau", "croissant", "chocolat", "bonbon", "caramel", "haricot", "pois", "maïs", "manioc", "taro", "chou", "poireau", "oignon", "ail", "citron", "raisin", "melon", "ananas", "kiwi", "litchi", "papaye", "avocat", "abricot", "coing", "noix", "chapeau", "bonnet", "béret", "gilet", "pull", "manteau", "blouson", "pantalon", "short", "maillot", "costume", "pyjama", "tablier", "foulard", "gant", "soulier", "sabot", "parapluie", "parasol", "mouchoir", "peigne", "savon", "dentifrice", "shampooing", "parfum", "bijou", "collier", "bracelet", "anneau", "bouton", "fil", "tissu", "coton", "velours", "cuir", "métal", "acier", "fer", "cuivre", "zinc", "bambou", "roseau", "papier", "plastique", "caoutchouc", "ciment", "béton", "plâtre", "charbon", "pétrole", "gaz", "corps", "cœur", "cerveau", "bras", "coude", "poignet", "doigt", "ongle", "pied", "talon", "genou", "dos", "ventre", "cou", "front", "menton", "nez", "œil", "sourire", "regard", "rêve", "projet", "effort", "progrès", "succès", "travail", "devoir", "exercice", "problème", "calcul", "nombre", "chiffre", "résultat", "texte", "récit", "poème", "conte", "roman", "journal", "article", "mot", "nom", "verbe", "adjectif", "pronom", "son", "accent", "signe", "point", "trait", "dessin", "croquis", "plan", "schéma", "modèle", "outil", "instrument", "objet", "meuble", "vêtement", "aliment", "repas", "dessert", "fruit", "légume", "arbre", "arbuste", "buisson", "tronc", "rameau", "bourgeon", "pétale", "jardinage", "voyage", "départ", "retour", "chemin", "sentier", "trottoir", "table", "chaise", "porte", "fenêtre", "maison", "école", "classe", "salle", "cour", "bibliothèque", "cantine", "cuisine", "chambre", "douche", "baignoire", "armoire", "étagère", "commode", "lampe", "ampoule", "bougie", "horloge", "montre", "pendule", "cloche", "sonnette", "route", "rue", "avenue", "impasse", "place", "colline", "montagne", "vallée", "plaine", "rivière", "source", "cascade", "mare", "piscine", "plage", "côte", "île", "presqu'île", "forêt", "brousse", "jungle", "savane", "prairie", "pluie", "averse", "neige", "grêle", "brume", "rosée", "chaleur", "fraîcheur", "lumière", "ombre", "étoile", "planète", "lune", "terre", "mer", "vague", "marée", "tempête", "brise", "nuit", "matinée", "journée", "après-midi", "soirée", "semaine", "année", "saison", "fête", "vacance", "minute", "seconde", "heure", "ville", "capitale", "région", "province", "commune", "mairie", "poste", "gare", "banque", "pharmacie", "clinique", "boulangerie", "pâtisserie", "boucherie", "épicerie", "librairie", "imprimerie", "papeterie", "boutique", "vitrine", "voiture", "moto", "bicyclette", "charrette", "pirogue", "barque", "péniche", "fusée", "roue", "pédale", "chaîne", "portière", "cabine", "valise", "mallette", "trousse", "pochette", "chemise", "enveloppe", "feuille", "page", "carte", "affiche", "image", "photo", "peinture", "gravure", "sculpture", "gomme", "règle", "équerre", "craie", "ardoise", "brosse", "éponge", "colle", "agrafe", "punaise", "épingle", "aiguille", "bobine", "pelote", "corde", "ficelle", "sangle", "ceinture", "cravate", "écharpe", "jupe", "robe", "blouse", "veste", "tunique", "capeline", "casquette", "chaussette", "chaussure", "sandale", "botte", "pantoufle", "serviette", "nappe", "couverture", "couette", "assiette", "tasse", "soucoupe", "marmite", "casserole", "poêle", "passoire", "louche", "cuillère", "fourchette", "bouteille", "carafe", "théière", "cafetière", "cruche", "jarre", "boîte", "caisse", "corbeille", "poubelle", "pelle", "pioche", "hache", "scie", "lime", "pince", "clé", "serrure", "pomme", "poire", "banane", "orange", "mandarine", "mangue", "goyave", "fraise", "framboise", "cerise", "prune", "pêche", "cacahuète", "noisette", "amande", "datte", "figue", "grenade", "carotte", "tomate", "salade", "laitue", "courge", "courgette", "aubergine", "pomme de terre", "patate", "betterave", "lentille", "farine", "semoule", "pâte", "soupe", "sauce", "confiture", "crème", "glace", "tarte", "crêpe", "gaufre", "brioche", "baguette", "galette", "omelette", "viande", "volaille", "saucisse", "côtelette", "fleur", "rose", "tulipe", "marguerite", "orchidée", "pivoine", "jonquille", "violette", "plante", "herbe", "mousse", "fougère", "branche", "racine", "tige", "graine", "écorce", "sève", "haie", "allée", "bordure", "barrière", "clôture", "cabane", "tente", "chanson", "musique", "mélodie", "danse", "histoire", "légende", "fable", "lettre", "phrase", "syllabe", "voyelle", "consonne", "leçon", "question", "réponse", "solution", "méthode", "addition", "soustraction", "multiplication", "division", "mesure", "longueur", "largeur", "hauteur", "surface", "distance", "taille", "forme", "ligne", "droite", "courbe", "figure", "tête", "joue", "oreille", "bouche", "lèvre", "dent", "langue", "gorge", "épaule", "main", "paume", "jambe", "cuisse", "cheville", "peau", "barbe", "mèche", "voix", "biscuiterie", "discothèque", "discipline", "décision", "direction", "attention", "punition", "invitation", "station"];
+      const V72_LEX_PLURALS = ["chats", "chiens", "chevaux", "lions", "tigres", "éléphants", "singes", "loups", "renards", "lapins", "coqs", "canards", "moutons", "boucs", "ânes", "cochons", "taureaux", "bœufs", "veaux", "cerfs", "chevreuils", "sangliers", "écureuils", "hérissons", "hamsters", "rats", "furets", "chameaux", "dromadaires", "zèbres", "hippopotames", "crocodiles", "alligators", "serpents", "cobras", "lézards", "caméléons", "crapauds", "têtards", "poissons", "requins", "dauphins", "baleines", "saumons", "thons", "crabes", "homards", "poulpes", "calamars", "escargots", "vers", "papillons", "moustiques", "frelons", "bourdons", "scarabées", "criquets", "grillons", "poussins", "dindons", "paons", "perroquets", "corbeaux", "pigeons", "moineaux", "hirondelles", "aigles", "faucons", "hiboux", "chouettes", "flamants", "pélicans", "pingouins", "manchots", "autruches", "cygnes", "lémuriens", "makis", "phoques", "morses", "castors", "blaireaux", "kangourous", "koalas", "pandas", "bisons", "yaks", "buffles", "jaguars", "léopards", "guépards", "pumas", "chacals", "hyènes", "scorpions", "phacochères", "garçons", "hommes", "enfants", "bébés", "papas", "pères", "frères", "oncles", "cousins", "neveux", "maris", "fiancés", "amis", "camarades", "voisins", "élèves", "écoliers", "étudiants", "professeurs", "maîtres", "instituteurs", "directeurs", "proviseurs", "médecins", "docteurs", "infirmiers", "pharmaciens", "dentistes", "chirurgiens", "vétérinaires", "maçons", "menuisiers", "charpentiers", "plombiers", "électriciens", "peintres", "sculpteurs", "architectes", "ingénieurs", "mécaniciens", "chauffeurs", "pilotes", "capitaines", "marins", "pêcheurs", "agriculteurs", "fermiers", "cultivateurs", "jardiniers", "boulangers", "pâtissiers", "bouchers", "charcutiers", "poissonniers", "épiciers", "marchands", "vendeurs", "caissiers", "banquiers", "comptables", "avocats", "juges", "notaires", "policiers", "gendarmes", "pompiers", "soldats", "gardes", "gardiens", "facteurs", "journalistes", "écrivains", "auteurs", "poètes", "musiciens", "chanteurs", "danseurs", "acteurs", "cinéastes", "photographes", "sportifs", "footballeurs", "athlètes", "nageurs", "cyclistes", "coureurs", "arbitres", "entraîneurs", "cuisiniers", "serveurs", "coiffeurs", "tailleurs", "cordonniers", "horlogers", "bijoutiers", "forgerons", "potiers", "tisserands", "libraires", "bibliothécaires", "secrétaires", "ministres", "présidents", "maires", "rois", "princes", "champions", "voyageurs", "touristes", "visiteurs", "invités", "hôtes", "passants", "clients", "malades", "patients", "artisans", "livres", "cahiers", "stylos", "crayons", "cartables", "classeurs", "tableaux", "bureaux", "pupitres", "bancs", "sièges", "fauteuils", "lits", "oreillers", "draps", "coussins", "placards", "tiroirs", "buffets", "miroirs", "rideaux", "plafonds", "murs", "sols", "planchers", "escaliers", "couloirs", "balcons", "jardins", "parcs", "champs", "prés", "déserts", "volcans", "rochers", "cailloux", "sables", "graviers", "nuages", "vents", "orages", "tonnerres", "éclairs", "soleils", "jours", "matins", "midis", "soirs", "siècles", "moments", "instants", "étés", "automnes", "hivers", "villages", "quartiers", "marchés", "magasins", "ateliers", "usines", "garages", "hôpitaux", "dispensaires", "stades", "cinémas", "théâtres", "musées", "lycées", "collèges", "châteaux", "ponts", "ports", "aéroports", "bateaux", "navires", "voiliers", "avions", "hélicoptères", "trains", "métros", "tramways", "autocars", "camions", "tracteurs", "vélos", "scooters", "chariots", "paniers", "seaux", "arrosoirs", "balais", "râteaux", "marteaux", "écrous", "boulons", "couteaux", "ciseaux", "couvercles", "plats", "bols", "verres", "gobelets", "flacons", "bocaux", "bidons", "tonneaux", "cartons", "paquets", "cadeaux", "jouets", "ballons", "tambours", "pianos", "violons", "flûtes", "accordéons", "micros", "écrans", "claviers", "ordinateurs", "téléphones", "appareils", "projecteurs", "moteurs", "freins", "pneus", "volants", "phares", "feux", "mètres", "rapporteurs", "cercles", "triangles", "carrés", "rectangles", "losanges", "cubes", "cylindres", "pains", "sucres", "sels", "poivres", "miels", "beurres", "fromages", "yaourts", "laits", "cafés", "thés", "sirops", "biscuits", "gâteaux", "croissants", "chocolats", "bonbons", "caramels", "haricots", "maniocs", "taros", "choux", "poireaux", "oignons", "ails", "citrons", "raisins", "melons", "kiwis", "litchis", "papayes", "abricots", "coings", "chapeaux", "bonnets", "bérets", "gilets", "pulls", "manteaux", "blousons", "pantalons", "shorts", "maillots", "costumes", "pyjamas", "tabliers", "foulards", "gants", "souliers", "sabots", "parapluies", "parasols", "mouchoirs", "peignes", "savons", "dentifrices", "shampooings", "parfums", "bijoux", "colliers", "bracelets", "anneaux", "boutons", "fils", "tissus", "cotons", "cuirs", "métaux", "aciers", "fers", "cuivres", "zincs", "bambous", "roseaux", "papiers", "plastiques", "caoutchoucs", "ciments", "bétons", "plâtres", "charbons", "pétroles", "cœurs", "cerveaux", "coudes", "poignets", "doigts", "ongles", "pieds", "talons", "genoux", "ventres", "cous", "fronts", "mentons", "œils", "sourires", "regards", "rêves", "projets", "efforts", "travails", "devoirs", "exercices", "problèmes", "calculs", "nombres", "chiffres", "résultats", "textes", "récits", "poèmes", "contes", "romans", "journaux", "articles", "mots", "noms", "verbes", "adjectifs", "pronoms", "sons", "accents", "signes", "points", "traits", "dessins", "plans", "schémas", "modèles", "outils", "instruments", "objets", "meubles", "vêtements", "aliments", "desserts", "fruits", "légumes", "arbres", "arbustes", "buissons", "troncs", "rameaux", "bourgeons", "pétales", "jardinages", "voyages", "départs", "retours", "chemins", "sentiers", "trottoirs", "chattes", "chiennes", "juments", "lionnes", "tigresses", "éléphantes", "guenons", "louves", "renardes", "ourses", "lapines", "poules", "canes", "chèvres", "ânesses", "truies", "vaches", "génisses", "biches", "laies", "girafes", "gazelles", "antilopes", "panthères", "belettes", "loutres", "marmottes", "taupes", "grenouilles", "rainettes", "tortues", "vipères", "couleuvres", "sardines", "truites", "carpes", "raies", "pieuvres", "méduses", "crevettes", "langoustes", "huîtres", "moules", "abeilles", "guêpes", "fourmis", "mouches", "cigales", "libellules", "coccinelles", "araignées", "puces", "chenilles", "limaces", "sangues", "colombes", "tourterelles", "pies", "alouettes", "mésanges", "grues", "cigognes", "bécasses", "cailles", "dindes", "oies", "pintades", "otaries", "orques", "civettes", "mangoustes", "tiques", "filles", "femmes", "mamans", "mères", "sœurs", "tantes", "cousines", "nièces", "épouses", "fiancées", "amies", "voisines", "écolières", "étudiantes", "professeures", "maîtresses", "institutrices", "directrices", "proviseures", "infirmières", "pharmaciennes", "chirurgiennes", "menuisières", "plombières", "électriciennes", "ingénieures", "mécaniciennes", "conductrices", "agricultrices", "fermières", "cultivatrices", "jardinières", "boulangères", "pâtissières", "bouchères", "poissonnières", "épicières", "marchandes", "vendeuses", "caissières", "banquières", "avocates", "policières", "pompières", "factrices", "écrivaines", "poétesses", "musiciennes", "chanteuses", "danseuses", "actrices", "sportives", "nageuses", "coureuses", "cuisinières", "serveuses", "coiffeuses", "couturières", "modistes", "présidentes", "mairesses", "reines", "princesses", "héroïnes", "championnes", "voyageuses", "visiteuses", "invitées", "hôtesses", "clientes", "patientes", "artisanes", "ouvrières", "employées", "patronnes", "bergères", "lavandières", "tables", "chaises", "portes", "fenêtres", "maisons", "écoles", "classes", "salles", "cours", "bibliothèques", "cantines", "cuisines", "chambres", "douches", "baignoires", "armoires", "étagères", "commodes", "lampes", "ampoules", "bougies", "horloges", "montres", "pendules", "cloches", "sonnettes", "routes", "rues", "avenues", "impasses", "places", "collines", "montagnes", "vallées", "plaines", "rivières", "sources", "cascades", "mares", "piscines", "plages", "côtes", "îles", "presqu'îles", "forêts", "brousses", "jungles", "savanes", "prairies", "pluies", "averses", "neiges", "grêles", "brumes", "rosées", "chaleurs", "fraîcheurs", "lumières", "ombres", "étoiles", "planètes", "lunes", "terres", "mers", "vagues", "marées", "tempêtes", "brises", "nuits", "matinées", "journées", "soirées", "semaines", "années", "saisons", "fêtes", "vacances", "minutes", "secondes", "heures", "villes", "capitales", "régions", "provinces", "communes", "mairies", "postes", "gares", "banques", "pharmacies", "cliniques", "boulangeries", "pâtisseries", "boucheries", "épiceries", "librairies", "imprimeries", "papeteries", "boutiques", "vitrines", "voitures", "motos", "bicyclettes", "charrettes", "pirogues", "barques", "péniches", "fusées", "roues", "pédales", "chaînes", "portières", "cabines", "valises", "mallettes", "trousses", "pochettes", "chemises", "enveloppes", "feuilles", "pages", "cartes", "affiches", "images", "photos", "peintures", "gravures", "sculptures", "gommes", "règles", "équerres", "craies", "ardoises", "brosses", "éponges", "colles", "agrafes", "punaises", "épingles", "aiguilles", "bobines", "pelotes", "cordes", "ficelles", "sangles", "ceintures", "cravates", "écharpes", "jupes", "robes", "blouses", "vestes", "tuniques", "capelines", "casquettes", "chaussettes", "chaussures", "sandales", "bottes", "pantoufles", "serviettes", "nappes", "couvertures", "couettes", "assiettes", "tasses", "soucoupes", "marmites", "casseroles", "poêles", "passoires", "louches", "cuillères", "fourchettes", "bouteilles", "carafes", "théières", "cafetières", "cruches", "jarres", "boîtes", "caisses", "corbeilles", "poubelles", "pelles", "pioches", "haches", "scies", "limes", "pinces", "clés", "serrures", "pommes", "poires", "bananes", "oranges", "mandarines", "mangues", "goyaves", "fraises", "framboises", "cerises", "prunes", "pêches", "cacahuètes", "noisettes", "amandes", "dattes", "figues", "grenades", "carottes", "tomates", "salades", "laitues", "courges", "courgettes", "aubergines", "patates", "betteraves", "lentilles", "farines", "semoules", "pâtes", "soupes", "sauces", "confitures", "crèmes", "glaces", "tartes", "crêpes", "gaufres", "brioches", "baguettes", "galettes", "omelettes", "viandes", "volailles", "saucisses", "côtelettes", "fleurs", "roses", "tulipes", "marguerites", "orchidées", "pivoines", "jonquilles", "violettes", "plantes", "herbes", "mousses", "fougères", "branches", "racines", "tiges", "graines", "écorces", "sèves", "haies", "allées", "bordures", "barrières", "clôtures", "cabanes", "tentes", "chansons", "musiques", "mélodies", "danses", "histoires", "légendes", "fables", "lettres", "phrases", "syllabes", "voyelles", "consonnes", "leçons", "questions", "réponses", "solutions", "méthodes", "additions", "soustractions", "multiplications", "divisions", "mesures", "longueurs", "largeurs", "hauteurs", "surfaces", "distances", "tailles", "formes", "lignes", "droites", "courbes", "figures", "têtes", "joues", "oreilles", "bouches", "lèvres", "dents", "langues", "gorges", "épaules", "mains", "paumes", "jambes", "cuisses", "chevilles", "peaux", "barbes", "mèches", "biscuiteries", "discothèques", "disciplines", "décisions", "directions", "attentions", "punitions", "invitations", "stations"];
+
+      // Construction dynamique de la table d'articles exacts (singulier + pluriel)
+      const V72_EXACT_ARTICLES = (function() {
+        const map = Object.create(null);
+        const hAspireSet = new Set(["hibou","haricot","hache","heros","hamster","herisson","haie","haut","hollande","hall","honte","hasard","hamac","hangar","handicap","hockey","huit"]);
+        for (const w of V72_LEX_MASC) {
+          const k = v66Norm(w);
+          if (/^[aeiouyh]/i.test(k) && !hAspireSet.has(k)) map[k] = "l'";
+          else map[k] = "le";
+        }
+        for (const w of V72_LEX_FEM) {
+          const k = v66Norm(w);
+          if (/^[aeiouyh]/i.test(k) && !hAspireSet.has(k)) map[k] = "l'";
+          else map[k] = "la";
+        }
+        for (const p of V72_LEX_PLURALS) {
+          const k = v66Norm(p);
+          if (!map[k]) map[k] = "les";
+        }
+        return map;
+      })();
+
+      // Enrichissement automatique des banques d'exemples & catégories (sans doublons)
+      (function v72MergeAllBanks() {
+        const addUnique = (target, src) => {
+          const seen = new Set(target.map(x => v66Norm(x)));
+          for (const item of src) {
+            const k = v66Norm(item);
+            if (!seen.has(k)) {
+              seen.add(k);
+              target.push(item);
+            }
+          }
+        };
+        if (typeof V66_COMMON_NOUNS !== "undefined") {
+          addUnique(V66_COMMON_NOUNS, V72_LEX_MASC);
+          addUnique(V66_COMMON_NOUNS, V72_LEX_FEM);
+        }
+        if (typeof V66_PROPER_NOUNS !== "undefined") {
+          addUnique(V66_PROPER_NOUNS, V72_LEX_PROPER);
+        }
+        if (typeof V66_CATEGORY_MAP !== "undefined") {
+          addUnique(V66_CATEGORY_MAP.animal, V72_LEX_ANIMALS);
+          addUnique(V66_CATEGORY_MAP.personne, V72_LEX_PEOPLE);
+          addUnique(V66_CATEGORY_MAP.chose, V72_LEX_THINGS);
+        }
+        // Indexation automatique des 25 sons/graphèmes sur TOUT le dictionnaire
+        if (typeof V66_SOUND_WORDS !== "undefined") {
+          const allWords = V72_LEX_MASC.concat(V72_LEX_FEM).concat(V72_LEX_PROPER);
+          const keys = Object.keys(V66_SOUND_WORDS);
+          for (const g of keys) {
+            const target = V66_SOUND_WORDS[g];
+            const seen = new Set(target.map(x => x.toLowerCase()));
+            for (const w of allWords) {
+              const wl = w.toLowerCase();
+              let match = false;
+              if (g === "l'") match = /^[aeiouyàâäéèêëîïôöùûüh]/i.test(wl);
+              else if (g === "le" || g === "la" || g === "les") continue;
+              else match = wl.includes(g);
+              if (match && !seen.has(wl)) {
+                seen.add(wl);
+                target.push(g === "l'" ? ("l'" + w) : w);
+              }
+            }
+          }
+        }
+      })();
+      // ===== FIN DICTIONNAIRE GÉANT v72 =====
+
+      // ===== FIN MODULE v66 =====
+
       function answerQuery(rawQuery, shouldSpeak) {
         const q = String(rawQuery || "").trim() || "Bonjour ! Explique cette page VerjoOnlyElevenProgram";
         const isItIeYTask = isItIeYCompletionExercise(q);
@@ -10646,7 +11898,9 @@ body.dark-mode .lea-composer-box .lea-msg-input,
         const taughtNow = LeaBrainEngine.updateMemoryFacts(q, memoryFacts);
         pushContextTurn("user", q);
         const normQForIntent = LeaBrainEngine.normalizeStr(q);
+        const v66MixedReply = isItIeYTask ? null : buildV66MixedReply(q);
         const ppsAvoirReply = isItIeYTask ? null : buildPpsAvoirReply(q);
+        const v66SingleReply = isItIeYTask ? null : buildV66SingleReply(q);
         const executionReply = isItIeYTask ? null : leaExecutionReply(q);
         const grammarReply = isItIeYTask ? null : (leaGrammarReply(q, selectedLang) || buildGrammarSyllablesReply(q, selectedLang));
         const alphabetReply = isItIeYTask ? null : buildAlphabetCountReply(q, selectedLang);
@@ -10655,7 +11909,7 @@ body.dark-mode .lea-composer-box .lea-msg-input,
         const asksExamplesIntent = /exemple|citez|citer|donne|liste|propose|montre/.test(normQForIntent);
         const examplesReply = (!isItIeYTask && ((countRequested && asksExamplesIntent) || /exemple|citez|citer|donne.*exemple/.test(normQForIntent))) ? leaExampleReply(q) : null;
         const ownReply = isItIeYTask ? null : leaOwnAnswer(q, selectedLang);
-        const immediateReply = isItIeYTask ? null : (ppsAvoirReply || executionReply || arithmeticReply || grammarReply || alphabetReply || examplesReply || ownReply);
+        const immediateReply = isItIeYTask ? null : (v66MixedReply || ppsAvoirReply || v66SingleReply || executionReply || arithmeticReply || grammarReply || alphabetReply || examplesReply || ownReply);
         if (immediateReply) {
           const localizedReply = leaTranslateReply(immediateReply, selectedLang);
           pushContextTurn("assistant", localizedReply);
