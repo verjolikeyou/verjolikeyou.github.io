@@ -10711,8 +10711,53 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
           return ppsBuildCiteAllReply();
         }
 
-        // VI-2 — Conjuguer le verbe avoir au temps présent
-        if (/\b(avoir|avr)\b/.test(norm) && /\b(present|presen|prsent|temp|temps|conjug|conjugh|conjugu)\b/.test(norm)) {
+        // VI-2 & IX (v79) — Conjuguer le verbe avoir au présent : PPS précis (illimité/mixte/fautes) OU tableau complet
+        if (/\b(avoir|avr)\b/.test(norm) && /\b(present|presen|prsent|temp|temps|conjug\w*|conjugh\w*)\b/.test(norm)) {
+          const avoirMap = {
+            "je": "j'ai",
+            "tu": "tu as",
+            "il": "il a",
+            "elle": "elle a",
+            "nous": "nous avons",
+            "vous": "vous avez",
+            "ils": "ils ont",
+            "elles": "elles ont"
+          };
+          const avecMatch = q.toLowerCase().match(/\b(?:avec|pour|au|pps)\s+([a-zàâäéèêëîïôöùûü'’\s,\/\-\?]+)$/i);
+          if (avecMatch) {
+            const tail = avecMatch[1].replace(/[?.!,;:]+$/g, " ").trim();
+            const rawTokens = tail.split(/[\s,\/\-]+|\bet\b/i).map(t => t.replace(/[’']/g, "'").toLowerCase().trim()).filter(Boolean);
+            const chosen = [];
+            for (const tok of rawTokens) {
+              if (tok === "je" || tok === "j'" || tok === "j") { if (!chosen.includes("je")) chosen.push("je"); }
+              else if (tok === "tu" || tok === "t") { if (!chosen.includes("tu")) chosen.push("tu"); }
+              else if (tok === "il") { if (!chosen.includes("il")) chosen.push("il"); }
+              else if (tok === "elle") { if (!chosen.includes("elle")) chosen.push("elle"); }
+              else if (tok === "nous") { if (!chosen.includes("nous")) chosen.push("nous"); }
+              else if (tok === "vous") { if (!chosen.includes("vous")) chosen.push("vous"); }
+              else if (tok === "ils") { if (!chosen.includes("ils")) chosen.push("ils"); }
+              else if (tok === "elles") { if (!chosen.includes("elles")) chosen.push("elles"); }
+            }
+            if (chosen.length) {
+              const outForms = chosen.map(p => avoirMap[p]);
+              const body = outForms.length === 1
+                ? outForms[0]
+                : outForms.join(" ; ");
+              const formats10 = [
+                (b) => b,
+                (b) => "→ " + b,
+                (b) => "Avec ce PPS : " + b,
+                (b) => "Au présent : " + b,
+                (b) => "Verbe avoir au présent : " + b + ".",
+                (b) => "• " + b,
+                (b) => "« " + b + " »",
+                (b) => b + " (présent de l'indicatif)",
+                (b) => b + ".",
+                (b) => "✓ " + b
+              ];
+              return ppsPick(PPS_INTROS_10) + " " + ppsPick(formats10)(body);
+            }
+          }
           return ppsBuildAvoirFullReply();
         }
 
@@ -11881,6 +11926,78 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
 
       // ===== FIN MODULE v66 =====
 
+      // ===== MÉMOIRE DE CONTEXTE CONVERSATIONNEL v78 (ANGLAIS, MATHS, FRANÇAIS, AUTRES) =====
+      function v78ApplyConversationContext(rawQuery, history) {
+        const q = String(rawQuery || "").trim();
+        if (!q || !Array.isArray(history) || history.length < 2) return q;
+        // history[last] est la question courante (déjà poussée), donc on regarde les tours précédents
+        const prior = history.slice(0, -1).slice(-6);
+        const prevUserObj = prior.slice().reverse().find(x => x && x.role === "user");
+        const prevBotObj = prior.slice().reverse().find(x => x && x.role === "assistant");
+        const prevUser = prevUserObj ? String(prevUserObj.text || "") : "";
+        const prevBot = prevBotObj ? String(prevBotObj.text || "") : "";
+        const qn = v66Norm(q);
+        const pu = v66Norm(prevUser);
+        const pb = v66Norm(prevBot);
+
+        // Si la question courante est déjà complète et explicite (multi-lignes ou matière explicite), ne rien forcer
+        if (q.includes("\n") || /\b(angl\w*|english|metr\w*|longueur|alphabet|voyell|conson|fourniture|dictee|ecriture|copie|decompos\w*|calcul\w*|pose\w*)\b/.test(qn)) {
+          return q;
+        }
+
+        // 1) Contexte ANGLAIS (bonjour/au revoir/couleurs)
+        const wasEnglish = /\b(angl\w*|english|what color|good morning|good afternoon|good evening|goodbye|the sky|the moon)\b/.test(pu + " " + pb);
+        if (wasEnglish) {
+          if (/\b(comment|commen|cmment|et|le|la|l')\b/.test(qn) && /\b(bonjour|bonjur|bonsoir|au ?revoir|aurevoir|salut|merci|matin|apres[- ]?midi|aprem|soir)\b/.test(qn)) {
+            if (!/\b(bonjour|bonjur|bonsoir|au ?revoir|aurevoir|salut|merci)\b/.test(qn) && /\b(matin|apres[- ]?midi|aprem|soir)\b/.test(qn)) {
+              return "comment dire bonjour " + q.replace(/^\s*et\s+/i, "") + " en anglais ?";
+            }
+            return q.replace(/\?*$/, "") + " en anglais ?";
+          }
+          if (/\bwhat\s+color\b/.test(pu) && /^(?:et|and)\s+(?:the\s+|la\s+|le\s+|l')?([a-zàâäéèêëîïôöùûü\s-]+)\??$/i.test(q)) {
+            const m = q.match(/^(?:et|and)\s+(?:the\s+|la\s+|le\s+|l')?([a-zàâäéèêëîïôöùûü\s-]+)\??$/i);
+            if (m) return "What color is the " + m[1].trim() + "?";
+          }
+        }
+
+        // 2) Contexte MATHÉMATIQUES (écrire en lettres, décomposer, poser, compter, mètres)
+        if (/\b(ecri\w*\s+en\s+lettr|letr)/.test(pu) && /^(?:et\s+)?[\d\s,;=?]+$/.test(qn)) {
+          return "écris en lettres : " + q.replace(/^\s*et\s+/i, "");
+        }
+        if (/\bdecompos/.test(pu) && /^(?:et\s+)?[\d\s,;]+$/.test(qn)) {
+          return "décomposer " + q.replace(/^\s*et\s+/i, "");
+        }
+        if (/\b(compt\w*\s+de\s+\d|compt\w*\s+\d)/.test(pu) && /^(?:et\s+)?(?:de\s+)?\d+\s*(?:a|à)\s*\d+\??$/.test(q.toLowerCase())) {
+          return "comptez de 1 en 1 de " + q.replace(/^\s*et\s+/i, "").replace(/^\s*de\s+/i, "");
+        }
+        if (/\b(pos\w*|effectu\w*|calcul\w*)/.test(pu) && /^(?:et\s+)?\d+\s*[+\-*xX×÷\/]\s*\d+\??$/.test(q.trim())) {
+          return "calculer " + q.replace(/^\s*et\s+/i, "");
+        }
+        if (/\bmetr/.test(pu) && /\b(macon|menuisier|tailleur|couturiere|ecole|marchand)\b/.test(qn)) {
+          return "souligne la bonne réponse : " + q + " utilise quel mètre ?";
+        }
+
+        // 3) Contexte FRANÇAIS (articles, PPS, avoir, syllabes, sons)
+        if (/\b(complet\w*.*\b(le|la|l'|les)\b|\.\.\.[a-z])/i.test(pu) && /^(?:et\s+)?(?:\.\.\.|…)?\s*[a-zàâäéèêëîïôöùûü\s,;'-]+\??$/i.test(q) && q.length < 60) {
+          return "complète par le, la, l', les : " + q.replace(/^\s*et\s+/i, "");
+        }
+        if (/\b(avoir)\b/.test(pu) && /^(?:et\s+)?(?:avec\s+)?(je|j'|tu|il|elle|nous|vous|ils|elles)\s*\??$/i.test(qn)) {
+          return "conjugue le verbe avoir au présent avec " + q.replace(/^\s*(?:et\s+)?(?:avec\s+)?/i, "");
+        }
+        if (/\b(pps|remplac)/.test(pu) && /^(?:et\s+)/i.test(q) && !/\d/.test(q)) {
+          return "remplace par le PPS qui convient : " + q.replace(/^\s*et\s+/i, "");
+        }
+        if (/\bsyllab/.test(pu) && /^(?:et\s+)?(?:pour\s+)?[a-zàâäéèêëîïôöùûü'-]+\??$/i.test(q)) {
+          return "compte et sépare les syllabes : " + q.replace(/^\s*(?:et\s+)?(?:pour\s+)?/i, "");
+        }
+        if (/\bmot[s]?\b/.test(pu) && /\b(contenant|contiennent|avec)\b/.test(pu) && /^(?:et\s+)?(?:avec\s+)?["«']?[a-zî']{1,4}["»']?\s*\??$/i.test(q)) {
+          return "donner les mots qui contiennent " + q.replace(/^\s*(?:et\s+)?(?:avec\s+)?/i, "");
+        }
+
+        return q;
+      }
+      // ===== FIN MÉMOIRE CONTEXTE v78 =====
+
       function answerQuery(rawQuery, shouldSpeak) {
         const q = String(rawQuery || "").trim() || "Bonjour ! Explique cette page VerjoOnlyElevenProgram";
         const isItIeYTask = isItIeYCompletionExercise(q);
@@ -11897,10 +12014,11 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
         }
         const taughtNow = LeaBrainEngine.updateMemoryFacts(q, memoryFacts);
         pushContextTurn("user", q);
-        const normQForIntent = LeaBrainEngine.normalizeStr(q);
-        const v66MixedReply = isItIeYTask ? null : buildV66MixedReply(q);
-        const ppsAvoirReply = isItIeYTask ? null : buildPpsAvoirReply(q);
-        const v66SingleReply = isItIeYTask ? null : buildV66SingleReply(q);
+        const qCtx = isItIeYTask ? q : v78ApplyConversationContext(q, conversationHistory);
+        const normQForIntent = LeaBrainEngine.normalizeStr(qCtx);
+        const v66MixedReply = isItIeYTask ? null : buildV66MixedReply(qCtx);
+        const ppsAvoirReply = isItIeYTask ? null : buildPpsAvoirReply(qCtx);
+        const v66SingleReply = isItIeYTask ? null : buildV66SingleReply(qCtx);
         const executionReply = isItIeYTask ? null : leaExecutionReply(q);
         const grammarReply = isItIeYTask ? null : (leaGrammarReply(q, selectedLang) || buildGrammarSyllablesReply(q, selectedLang));
         const alphabetReply = isItIeYTask ? null : buildAlphabetCountReply(q, selectedLang);
