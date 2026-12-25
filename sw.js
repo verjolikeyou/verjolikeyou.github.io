@@ -4,7 +4,7 @@
 // + Alertes PA sans voix toutes les 15 minutes dÃƒÂ¨s 19h00 Madagascar (2026-12-05) pour l'examen du Lundi 07 dÃƒÂ©cembre 2026
 // SynchronisÃƒÂ© avec Professeure LÃƒÂ©a (IA Hors-Ligne multi-langues) et la Narratrice gÃƒÂ©nÃƒÂ©rale
 
-const CACHE_NAME = 'prog-11eme-offline-v96-def300x100';
+const CACHE_NAME = 'prog-11eme-offline-v108-noel-1300vocab-100styles';
 const NOTIF_DB_NAME = 'verjo-eleven-notif-db';
 const NOTIF_STORE_NAME = 'state';
 const REVISION_COUNTDOWN_KEY = 'revisionCountdownV2';
@@ -19,7 +19,6 @@ const MADA_OFFSET_MS = 3 * 60 * 60 * 1000;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './lea-knowledge.json',
   './manifest.json',
   './icon.svg',
   './pwa-192x192.png',
@@ -688,6 +687,12 @@ self.addEventListener('fetch', (event) => {
   }
 
   const lowPath = url.pathname.toLowerCase();
+  // Les requÃªtes API contiennent des paramÃ¨tres de recherche : ne jamais les
+  // mettre en cache avec ignoreSearch, sinon deux mots diffÃ©rents se mÃ©langent.
+  if (isSameOrigin && lowPath.startsWith('/api/lexicon/')) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
   const isPdfRequest = lowPath.endsWith('.pdf');
   const isScriptRequest = lowPath.endsWith('.js') || lowPath.endsWith('.mjs');
 
