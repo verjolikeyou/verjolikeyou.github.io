@@ -1853,6 +1853,53 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
 }
 </style>
 
+<style id="verjo-v90-color-marks">
+.lea-msg-text { white-space: pre-wrap; }
+.lea-souligne {
+  text-decoration: none;
+  border-bottom: 3px solid #2563eb;
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+  font-weight: 700;
+  padding: 0 4px 1px 4px;
+  border-radius: 3px;
+}
+.lea-entoure {
+  display: inline-block;
+  border: 2.5px solid #dc2626;
+  background: rgba(220, 38, 38, 0.10);
+  color: #b91c1c;
+  font-weight: 700;
+  padding: 1px 11px;
+  margin: 1px 2px;
+  border-radius: 999px;
+  line-height: 1.35;
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.18);
+}
+@media (prefers-color-scheme: dark) {
+  .lea-souligne {
+    border-bottom-color: #60a5fa;
+    background: rgba(96, 165, 250, 0.18);
+    color: #bfdbfe;
+  }
+  .lea-entoure {
+    border-color: #f87171;
+    background: rgba(248, 113, 113, 0.18);
+    color: #fecaca;
+    box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.25);
+  }
+}
+body.dark-mode .lea-souligne, html.dark .lea-souligne {
+  border-bottom-color: #60a5fa;
+  background: rgba(96, 165, 250, 0.18);
+  color: #bfdbfe;
+}
+body.dark-mode .lea-entoure, html.dark .lea-entoure {
+  border-color: #f87171;
+  background: rgba(248, 113, 113, 0.18);
+  color: #fecaca;
+}
+</style>
 </head>
 <body>
     <div class="container">
@@ -2765,8 +2812,9 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
           const utt = new SpeechSynthesisUtterance(txt);
           const isAnglais = window.location.pathname.indexOf("/anglais") === 0;
           utt.lang = isAnglais ? "en-GB" : "fr-FR";
-          utt.rate = window.location.pathname.indexOf("/methode-boscher/") === 0 ? 0.72 : 0.84;
-          utt.pitch = 1.08;
+          utt.rate = window.location.pathname.indexOf("/methode-boscher/") === 0 ? 0.80 : 0.94;
+          utt.pitch = 1.24;
+          utt.volume = 0.95;
           if (narrStopBtn) narrStopBtn.classList.add("visible");
           utt.onend = function() { if (narrStopBtn) narrStopBtn.classList.remove("visible"); };
           utt.onerror = function() { if (narrStopBtn) narrStopBtn.classList.remove("visible"); };
@@ -8146,16 +8194,31 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
         function selectOfflineVoice(voices, lang) {
           if (!voices || !voices.length) return null;
           const targetLang = lang === "mg" ? "fr" : lang;
-          const femaleHints = /female|femme|hortense|denise|julie|amelie|alice|marie|claire|helena|laura|monica|paulina|sabina|paloma|lucia|huihui|yaoyao|ting[- ]?ting|sin[- ]?ji|mei[- ]?jia|xiaoxiao|samantha|victoria|serena|kate|libby|sonia|zira/i;
+          const maleAvoid = /\b(male|homme|paul|thomas|antoine|henri|claude|daniel|david|george|mathieu|nicolas|olivier|pierre|remy|jerome|alain|bernard|charles|michel|yves|google.*male|fr-fr-x-frd|fr-fr-x-frc)\b/i;
+          const youngNaturalHints = /natural|neural|wavenet|amelie|audrey|vivienne|camille|chloe|lea|eloise|marie|julie|celine|alice|denise|hortense|manon|emma|lucie|claire|samantha|victoria|serena|libby|sonia|xiaoxiao|mei[- ]?jia/i;
+          const femaleHints = /female|femme|hortense|denise|julie|amelie|audrey|camille|chloe|lea|eloise|alice|marie|claire|celine|vivienne|manon|emma|lucie|helena|laura|monica|paulina|sabina|paloma|lucia|huihui|yaoyao|ting[- ]?ting|sin[- ]?ji|mei[- ]?jia|xiaoxiao|samantha|victoria|serena|kate|libby|sonia|zira|fr-fr-x-frb|fr-fr-x-fra|fr-fr-x-vlf/i;
           const langVoices = voices.filter((v) => {
             const vl = String(v.lang || "").toLowerCase();
             if (targetLang === "zh") return /^zh\b|^cmn\b/.test(vl);
             return vl.startsWith(targetLang);
           });
-          if (langVoices.length) {
-            return langVoices.find((v) => v.localService && femaleHints.test(v.name || "")) || langVoices.find((v) => v.localService) || langVoices.find((v) => femaleHints.test(v.name || "")) || langVoices[0];
-          }
-          return null;
+          if (!langVoices.length) return null;
+          const nonMale = langVoices.filter((v) => !maleAvoid.test(String(v.name || "")));
+          const pool = nonMale.length ? nonMale : langVoices;
+          const score = (v) => {
+            const nm = String(v.name || "");
+            const vl = String(v.lang || "").toLowerCase();
+            let s = 0;
+            if (youngNaturalHints.test(nm)) s += 10;
+            if (femaleHints.test(nm)) s += 6;
+            if (/neural|natural|wavenet|enhanced|premium/i.test(nm)) s += 5;
+            if (/fr-fr/.test(vl)) s += 3;
+            const isOffline = (typeof navigator !== "undefined" && navigator.onLine === false);
+            if (v.localService) s += (isOffline ? 12 : 4);
+            else if (isOffline) s -= 6;
+            return s;
+          };
+          return pool.slice().sort((a, b) => score(b) - score(a))[0] || null;
         }
         return __toCommonJS(leaBrain_exports);
       })();
@@ -8310,7 +8373,16 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
 
           const bodyDiv = document.createElement("div");
           bodyDiv.className = "lea-msg-text";
-          bodyDiv.textContent = item.text;
+          if (item.role !== "user" && /\[\[(?:SOULIGNE|ENTOURE):/.test(String(item.text || ""))) {
+            const esc = String(item.text || "")
+              .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+              .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+            bodyDiv.innerHTML = esc
+              .replace(/\[\[SOULIGNE:([^\]]+)\]\]/g, '<span class="lea-souligne">$1</span>')
+              .replace(/\[\[ENTOURE:([^\]]+)\]\]/g, '<span class="lea-entoure">$1</span>');
+          } else {
+            bodyDiv.textContent = item.text;
+          }
           div.appendChild(bodyDiv);
 
           const actions = document.createElement("div");
@@ -8323,7 +8395,7 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
           copyBtn.setAttribute("aria-label", "Copier ce message");
           copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copier</span>';
           copyBtn.addEventListener("click", function() {
-            leaCopyMessageText(item.text, copyBtn);
+            leaCopyMessageText(String(item.text || "").replace(/\[\[(?:SOULIGNE|ENTOURE):([^\]]+)\]\]/g, "$1"), copyBtn);
           });
 
           const delBtn = document.createElement("button");
@@ -8453,31 +8525,168 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
 
         const spokenText = leaCleanSpeechText(LeaBrainEngine.stripPinyinForSpeech(currentReplyText) || currentReplyText);
         if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
-          const utt = new SpeechSynthesisUtterance(spokenText);
-          utt.lang = selectedLang === "mg" ? "fr-FR" : LANG_CFG[selectedLang].tts;
-          utt.rate = 0.88;
-          utt.pitch = 1.08;
-          const voices = window.speechSynthesis.getVoices() || [];
-          const voice = LeaBrainEngine.selectOfflineVoice(voices, selectedLang);
-          if (voice) { utt.voice = voice; utt.lang = voice.lang || LANG_CFG[selectedLang].tts; }
-          utt.volume = 1;
-          utt.pitch = 0.78;
-          utt.rate = 0.92;
-          utt.onboundary = function(ev) {
-            if (token !== speakToken || typeof ev.charIndex !== "number") return;
-            if (!hasBoundary) { hasBoundary = true; fallbackTimers.forEach(clearTimeout); fallbackTimers = []; }
-            const found = wordTimeline.find(function(w) { return ev.charIndex >= w.startChar && ev.charIndex < w.endChar; }) ||
-                          wordTimeline.find(function(w) { return w.startChar >= ev.charIndex; });
-            if (found) articulateWord(found, token);
+          // ===== VOIX NATURELLE JEUNE v85 (intonation, prononciation, débit et pauses humaines) =====
+          const v85PrepareNaturalText = function(raw) {
+            let s = String(raw || "").replace(/\[\[(?:SOULIGNE|ENTOURE):([^\]]+)\]\]/g, "$1").normalize("NFKC")
+              .replace(/[\u200B-\u200D\uFEFF]/g, " ")
+              .replace(/\p{Extended_Pictographic}|\p{Emoji_Presentation}/gu, " ")
+              .replace(/[→➔➜➤✓✔★☆•▪▸▹\[\]{}|*_#<>]+/g, " ")
+              // Symboles mathématiques parlés naturellement
+              .replace(/×|✕|\*/g, " fois ")
+              .replace(/÷/g, " divisé par ")
+              .replace(/(?<=\d)\s*[+＋]\s*(?=\d)/g, " plus ")
+              // Séries de comptage (ex: 0-1-2-3-4) -> pauses douces, jamais "moins" ni "tiret"
+              .replace(/\b\d+(?:\s*[-−–]\s*\d+){2,}\b/g, function(seq){ return seq.replace(/\s*[-−–]\s*/g, ", "); })
+              // Listes de lettres (ex: A - B - C - D) -> pauses respiratoires douces
+              .replace(/\b([A-Za-z])(?:\s*[-−–]\s*([A-Za-z])){2,}\b/g, function(seq){ return seq.replace(/\s*[-−–]\s*/g, ", "); })
+              .replace(/(?<=\d)\s*[-−]\s*(?=\d)/g, " moins ")
+              .replace(/(?<=\d)\s*=?=\s*(?=\d)/g, " égale ")
+              // Abréviations et ordinaux français bien prononcés
+              .replace(/\bPPS\b/g, "pronom personnel sujet")
+              .replace(/\b1re\b/gi, "première")
+              .replace(/\b1er\b/gi, "premier")
+              .replace(/\b(\d{1,2})e\b/gi, "$1ième")
+              .replace(/\bex\.\s*/gi, "par exemple, ")
+              .replace(/\betc\.?(?!\w)/gi, "et cetera")
+              .replace(/\n+/g, ". ")
+              .replace(/\s+/g, " ")
+              .replace(/\s+([.,;:!?])/g, "$1")
+              .replace(/([.,;:!?])\s*([.,;:!?])+/g, "$1")
+              .trim();
+            return s;
           };
-          utt.onstart = scheduleFallback;
-          utt.onend = function() { if (token === speakToken) stopLeaSpeech(); };
-          utt.onerror = function() { scheduleFallback(); };
-          try {
-            window.speechSynthesis.resume();
-            window.speechSynthesis.speak(utt);
-            setTimeout(function(){ if (token === speakToken && window.speechSynthesis.paused) window.speechSynthesis.resume(); }, 180);
-          } catch (e) { scheduleFallback(); }
+          const v85SplitSentences = function(text) {
+            const rawParts = String(text || "").match(/[^.!?;:]+[.!?;:]*/g) || [String(text || "")];
+            const out = [];
+            for (let i = 0; i < rawParts.length; i++) {
+              const p = rawParts[i].trim();
+              if (!p) continue;
+              if (p.length > 150 && p.indexOf(",") !== -1) {
+                const sub = p.split(/,\s*/).filter(Boolean);
+                let buf = "";
+                for (let j = 0; j < sub.length; j++) {
+                  const cand = buf ? (buf + ", " + sub[j]) : sub[j];
+                  if (cand.length > 110 && buf) { out.push(buf + ","); buf = sub[j]; }
+                  else buf = cand;
+                }
+                if (buf) out.push(buf);
+              } else {
+                out.push(p);
+              }
+            }
+            return out.length ? out : [String(text || "")];
+          };
+          const naturalSource = v85PrepareNaturalText(LeaBrainEngine.stripPinyinForSpeech(currentReplyText) || currentReplyText || spokenText);
+          const v85Chunks = v85SplitSentences(naturalSource);
+          const liveVoices = window.speechSynthesis.getVoices() || [];
+          const cachedVoices = (typeof window !== "undefined" && Array.isArray(window.__v86CachedVoices)) ? window.__v86CachedVoices : [];
+          const voices = liveVoices.length ? liveVoices : cachedVoices;
+          if (liveVoices.length && typeof window !== "undefined") window.__v86CachedVoices = liveVoices;
+          const voice = LeaBrainEngine.selectOfflineVoice(voices, selectedLang);
+          const localFallbackVoice = voices.find(function(v){ return v && v.localService && /^fr\b/i.test(String(v.lang || "")); }) || voices.find(function(v){ return v && v.localService; }) || null;
+          let v86FallbackMode = false;
+          const baseLang = (voice && voice.lang) ? voice.lang : (selectedLang === "mg" ? "fr-FR" : LANG_CFG[selectedLang].tts);
+          let v85Idx = 0;
+          let v85PauseTimer = null;
+
+          const v85SpeakNext = function() {
+            if (token !== speakToken) return;
+            if (v85Idx >= v85Chunks.length) {
+              stopLeaSpeech();
+              return;
+            }
+            const chunk = v85Chunks[v85Idx++];
+            const isFirst = v85Idx === 1;
+            const isQuestion = /\?\s*$/.test(chunk);
+            const isExcl = /!\s*$/.test(chunk);
+            const isComma = /,\s*$/.test(chunk);
+            const isColon = /:\s*$/.test(chunk);
+            const isLetterList = /(?:\b[A-Za-z],\s*){3,}/.test(chunk);
+
+            const utt = new SpeechSynthesisUtterance(chunk);
+            utt.lang = baseLang;
+            if (voice) utt.voice = voice;
+            // Voix jeune, douce, chaleureuse et bien naturelle (fini pitch = 0.78 !)
+            if (isQuestion) {
+              utt.pitch = 1.28;   // intonation montante naturelle pour une question
+              utt.rate = 0.93;
+            } else if (isExcl) {
+              utt.pitch = 1.27;   // ton joyeux et naturel pour une salutation / encouragement
+              utt.rate = 0.97;
+            } else if (isLetterList) {
+              utt.pitch = 1.21;   // débit plus doux et bien articulé pour énumérer des lettres
+              utt.rate = 0.86;
+            } else if (isFirst && chunk.length < 48) {
+              utt.pitch = 1.25;   // attaque naturelle et jeune
+              utt.rate = 0.95;
+            } else {
+              // Légère variation humaine d'une phrase à l'autre pour éviter la monotonie
+              utt.pitch = 1.22 + ((v85Idx % 3 === 0) ? 0.03 : 0);
+              utt.rate = chunk.length > 90 ? 0.91 : 0.94;
+            }
+            utt.volume = 0.98;    // sortie haut-parleur bien audible et claire chaque jour
+
+            utt.onboundary = function(ev) {
+              if (token !== speakToken || typeof ev.charIndex !== "number") return;
+              if (!hasBoundary) { hasBoundary = true; fallbackTimers.forEach(clearTimeout); fallbackTimers = []; }
+              const found = wordTimeline.find(function(w) { return ev.charIndex >= w.startChar && ev.charIndex < w.endChar; }) ||
+                            wordTimeline.find(function(w) { return w.startChar >= ev.charIndex; });
+              if (found) articulateWord(found, token);
+            };
+            if (isFirst) utt.onstart = scheduleFallback;
+            utt.onend = function() {
+              if (token !== speakToken) return;
+              if (v85Idx >= v85Chunks.length) {
+                stopLeaSpeech();
+                return;
+              }
+              const pauseMs = isQuestion ? 260 : (isExcl ? 230 : (isColon ? 170 : (isComma ? 130 : 210)));
+              v85PauseTimer = setTimeout(v85SpeakNext, pauseMs);
+              fallbackTimers.push(v85PauseTimer);
+            };
+            utt.onerror = function() {
+              if (token !== speakToken) return;
+              // Secours automatique v86 : si la voix choisie échoue (ex. voix en ligne hors connexion),
+              // on relance immédiatement la même phrase avec une voix locale système ou par défaut.
+              if (!v86FallbackMode) {
+                v86FallbackMode = true;
+                try {
+                  const retryUtt = new SpeechSynthesisUtterance(chunk);
+                  retryUtt.lang = "fr-FR";
+                  if (localFallbackVoice && localFallbackVoice !== voice) retryUtt.voice = localFallbackVoice;
+                  retryUtt.pitch = Math.min(1.24, Math.max(1.18, utt.pitch));
+                  retryUtt.rate = utt.rate;
+                  retryUtt.volume = 0.98;
+                  retryUtt.onend = utt.onend;
+                  retryUtt.onerror = function() {
+                    if (token !== speakToken) return;
+                    if (v85Idx < v85Chunks.length) {
+                      v85PauseTimer = setTimeout(v85SpeakNext, 120);
+                      fallbackTimers.push(v85PauseTimer);
+                    } else { scheduleFallback(); }
+                  };
+                  window.speechSynthesis.resume();
+                  window.speechSynthesis.speak(retryUtt);
+                  return;
+                } catch (e2) {}
+              }
+              if (v85Idx < v85Chunks.length) {
+                v85PauseTimer = setTimeout(v85SpeakNext, 120);
+                fallbackTimers.push(v85PauseTimer);
+              } else {
+                scheduleFallback();
+              }
+            };
+            try {
+              if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+              window.speechSynthesis.speak(utt);
+              // Watchdogs Android WebView/Chrome : empêchent le haut-parleur de se mettre en pause
+              setTimeout(function(){ try { if (token === speakToken && window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch(e){} }, 220);
+              setTimeout(function(){ try { if (token === speakToken && window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch(e){} }, 600);
+            } catch (e) { scheduleFallback(); }
+          };
+
+          v85SpeakNext();
           fallbackTimers.push(setTimeout(function() {
             if (token === speakToken && !hasBoundary) scheduleFallback();
           }, 120));
@@ -9304,6 +9513,8 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
           if (/\b(?:par|avec)\s+(?:les?|la|l['’]|un|une|des)(?:\s*(?:,|ou|et|\/)\s*(?:les?|la|l['’]|un|une|des))*\b/i.test(n)) return false;
           if (/\b(metr\w*|longueur|longeur|calcul\w*|pose\w*|effectu\w*|decompos\w*|compt\w*|directrice|maitresse|majuscule|minuscule|animal|chose|personne|pps|pronom\w*|avoir|etre|fl[eè]ch\w*)\b/i.test(n)) return false;
           if (/(?:\d+\s*[-–]\s*(?:\.{2,}|…)|(?:\.{2,}|…)\s*[-–]\s*\d+)/.test(text)) return false;
+          // Suite alphabétique à trous (ex. "a-...-...-d-e-f-g")
+          if (/(?:[a-z]\s*[-–]\s*(?:\.{2,}|…)|(?:\.{2,}|…)\s*[-–]\s*[a-z])/i.test(text)) return false;
           // "...nuage", "...boeuf est malade" => complétion de mot entier (article), pas de son ie/y/it
           if (/(\.{2,}|…)\s*[a-zàâäéèêëîïôöùûü]{3,}/i.test(text)) return false;
         }
@@ -10867,7 +11078,13 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
           if (/garcon/.test(norm)) out.push("les élèves garçons → écoliers");
           if (/enseign/.test(norm)) out.push("la personne qui enseigne → la maîtresse");
           if (/dirig/.test(norm)) out.push("la personne qui dirige notre école → la directrice");
-          if (out.length) return v66Format100(out.join("\n"));
+          if (out.length) {
+            if (keepInline) {
+              const joined = out.map((s, idx) => idx < out.length - 1 ? s.replace(/\.$/, "") : s).join(", ");
+              return v66Format100(joined);
+            }
+            return v66Format100(out.join("\n"));
+          }
         }
 
         // --- FRANÇAIS XI : Compléter par la directrice / la maîtresse ---
@@ -10888,87 +11105,969 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
           return v66Format100(count + " fourniture(s) scolaire(s) :\n" + picked.map((x, idx) => (idx + 1) + ". " + x).join("\n"));
         }
 
-        // --- FRANÇAIS XVI : Combien de lettres dans l'alphabet français ---
+        // --- FRANÇAIS XIII (v80) : Suites alphabétiques à trous (ex. "a-...-...-d-e-f-g") ---
+        if (/(?:[a-z]\s*[-–]\s*(?:\.{2,}|…)|(?:\.{2,}|…)\s*[-–]\s*[a-z])/i.test(q)) {
+          const seqM = q.match(/(?:[a-zA-Z]|\.{2,}|…)(?:\s*[-–,;]\s*(?:[a-zA-Z]|\.{2,}|…)){2,}/);
+          if (seqM) {
+            const rawToks = seqM[0].split(/\s*[-–,;]\s*/);
+            const alphaLower = "abcdefghijklmnopqrstuvwxyz";
+            let anchorIdx = -1, anchorPos = -1, isUpper = false;
+            for (let i = 0; i < rawToks.length; i++) {
+              if (/^[a-zA-Z]$/.test(rawToks[i])) {
+                anchorIdx = i;
+                anchorPos = alphaLower.indexOf(rawToks[i].toLowerCase());
+                isUpper = (rawToks[i] === rawToks[i].toUpperCase());
+                break;
+              }
+            }
+            if (anchorIdx !== -1 && anchorPos !== -1) {
+              const startPos = anchorPos - anchorIdx;
+              const filled = rawToks.map((_, i) => {
+                const pos = startPos + i;
+                if (pos < 0 || pos >= 26) return rawToks[i];
+                const ch = alphaLower[pos];
+                return isUpper ? ch.toUpperCase() : ch;
+              });
+              return v66Format100(filled.join("-"));
+            }
+          }
+        }
+
+        // --- FRANÇAIS XIII (v82) : Rang d'une lettre donnée (ex. "quelle est la place de M ?") ---
+        if (/\b(place|rang|position|numero|num[eé]ro)\b/.test(norm) && /\b(lettre|lettr|alphabet)\b/.test(norm)) {
+          const lm = norm.match(/\bde\s+(?:la\s+lettre\s+)?([a-z])\b/);
+          if (lm) {
+            const ch = lm[1].toUpperCase();
+            const pos = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".indexOf(ch) + 1;
+            if (pos >= 1) {
+              const ordLabel = pos === 1 ? "1re" : (pos + "e");
+              return v66Format100("La lettre " + ch + " est la " + ordLabel + " lettre de l'alphabet français.");
+            }
+          }
+        }
+
+        // --- FRANÇAIS XIII (v82) : Lettre par rang/position (1re -> A jusqu'à 26e -> Z, en chiffres OU en lettres) ---
+        const v82OrdList = [
+          ["vingt-sixieme", 26], ["vingt sixieme", 26], ["vingt-cinquieme", 25], ["vingt cinquieme", 25],
+          ["vingt-quatrieme", 24], ["vingt quatrieme", 24], ["vingt-troisieme", 23], ["vingt troisieme", 23],
+          ["vingt-deuxieme", 22], ["vingt deuxieme", 22], ["vingt-et-unieme", 21], ["vingt et unieme", 21], ["vingt-unieme", 21],
+          ["vingtieme", 20], ["dix-neuvieme", 19], ["dix neuvieme", 19], ["dix-huitieme", 18], ["dix huitieme", 18],
+          ["dix-septieme", 17], ["dix septieme", 17], ["seizieme", 16], ["quinzieme", 15], ["quatorzieme", 14],
+          ["treizieme", 13], ["douzieme", 12], ["onzieme", 11], ["dixieme", 10], ["neuvieme", 9], ["huitieme", 8],
+          ["septieme", 7], ["sixieme", 6], ["cinquieme", 5], ["quatrieme", 4], ["troisieme", 3], ["deuxieme", 2],
+          ["seconde", 2], ["second", 2], ["premiere", 1], ["premier", 1],
+          ["avant-derniere", 25], ["avant-dernier", 25], ["derniere", 26], ["dernier", 26]
+        ];
+        if (/\b(alphabets?|lettre|lettr)\b/.test(norm)) {
+          const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+          let pos = null;
+          const numOrd = norm.match(/\b(\d{1,2})\s*(?:er|re|eme|e)\b/);
+          if (numOrd) {
+            pos = parseInt(numOrd[1], 10);
+          } else {
+            for (const [word, pVal] of v82OrdList) {
+              if (norm.includes(word)) { pos = pVal; break; }
+            }
+          }
+          if (pos && pos >= 1 && pos <= 26) {
+            const label = pos === 1 ? "La première lettre" : (pos === 26 ? "La dernière lettre (26e)" : ("La " + pos + "e lettre"));
+            return v66Format100(label + " de l'alphabet français est : " + alpha[pos - 1] + ".");
+          }
+        }
+
+        // --- FRANÇAIS XVI (v80) : Combien de lettres dans l'alphabet (+ "et citez") ---
         if (/\bcombien\b/.test(norm) && /\blettr/.test(norm) && /\balphabet\b/.test(norm)) {
+          const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+          if (/\b(cit\w*|donn\w*|list\w*|ecri\w*|lesquel\w*)\b/.test(norm)) {
+            return v66Format100("Il y a 26 lettres dans l'alphabet français :\n" + alpha.join(" - "));
+          }
           return v66Format100("Il y a 26 lettres dans l'alphabet français.");
         }
 
-        // --- FRANÇAIS XVII (1) & (2) : Combien de voyelles / consonnes ---
+        // --- FRANÇAIS XVII (1) & (2) (v80) : Combien de voyelles / consonnes (+ "et citez") ---
         if (/\bcombien\b/.test(norm) && /\bvoyell/.test(norm)) {
           return v66Format100("Il y a 6 voyelles dans l'alphabet français : a, e, i, o, u, y.");
         }
         if (/\bcombien\b/.test(norm) && /\bconson/.test(norm)) {
+          const cons = "BCDFGHJKLMNPQRSTVWXZ".split("");
+          if (/\b(cit\w*|donn\w*|list\w*|ecri\w*|lesquel\w*)\b/.test(norm)) {
+            return v66Format100("Il y a 20 consonnes dans l'alphabet français :\n" + cons.join(" - "));
+          }
           return v66Format100("Il y a 20 consonnes dans l'alphabet français.");
         }
 
-        // --- FRANÇAIS XIII : Citer les 26 lettres ou N lettres aléatoires ---
-        if (/\balphabet\b/.test(norm) && /\b(cite|donn|list|ecri|lettr)/.test(norm)) {
+        // --- FRANÇAIS XVII (v84) : Voyelles (toutes les 6 si "quels sont" / "citez les" sans chiffre, sinon N aléatoires) ---
+        if (/\bvoyell/.test(norm) && /\b(cite|cit|donn|list|ecri|exemp|encore|quel|lesquel|c'est|toutes?|tous|montr)/.test(norm)) {
+          const vowels = ["A","E","I","O","U","Y"];
+          const mV = q.match(/\b(\d{1,2})\b/);
+          const askAllV = !mV && /\b(quels?\s+sont|quelles?\s+sont|lesquel|toutes?\s+les|tous\s+les|c'est\s+quoi|citez?\s+les|cite[- ]les|list\w*\s+les|donn\w*\s+les)\b/.test(norm);
+          if (askAllV || (mV && parseInt(mV[1], 10) >= 6)) {
+            return v66Format100("Les 6 voyelles de l'alphabet français sont : " + vowels.join(" - ") + ".");
+          }
+          const defN = v66RandInt(2, 6);
+          const n = Math.min(vowels.length, Math.max(1, mV ? parseInt(mV[1], 10) : defN));
+          return v66Format100(n + " voyelle(s) de l'alphabet français : " + (typeof v81PickFresh === "function" ? v81PickFresh(vowels, n) : v66Shuffle(vowels).slice(0, n)).join(" - "));
+        }
+
+        // --- FRANÇAIS XVII (v84) : Consonnes (toutes les 20 si "quels sont" / "citez les" sans chiffre, sinon N aléatoires) ---
+        if (/\bconson/.test(norm) && /\b(cite|cit|donn|list|ecri|exemp|encore|quel|lesquel|c'est|toutes?|tous|montr)/.test(norm)) {
+          const cons = "BCDFGHJKLMNPQRSTVWXZ".split("");
+          const mC = q.match(/\b(\d{1,2})\b/);
+          const askAllC = !mC && /\b(quels?\s+sont|quelles?\s+sont|lesquel|toutes?\s+les|tous\s+les|c'est\s+quoi|citez?\s+les|cite[- ]les|list\w*\s+les|donn\w*\s+les)\b/.test(norm);
+          if (askAllC || (mC && parseInt(mC[1], 10) >= 20)) {
+            return v66Format100("Les 20 consonnes de l'alphabet français sont : " + cons.join(" - ") + ".");
+          }
+          const defN = v66RandInt(3, 10);
+          const n = Math.min(cons.length, Math.max(1, mC ? parseInt(mC[1], 10) : defN));
+          return v66Format100(n + " consonne(s) de l'alphabet français : " + (typeof v81PickFresh === "function" ? v81PickFresh(cons, n) : v66Shuffle(cons).slice(0, n)).join(" - "));
+        }
+
+        // --- FRANÇAIS XIII (v84) : Citer les 26 lettres ou N lettres aléatoires (même sans répéter "alphabet") ---
+        if ((/\balphabets?\b/.test(norm) && /\b(cite|cit|donn|list|ecri|lettr|quel|lesquel|c'est|toutes?|tous|montr)/.test(norm)) ||
+            (/\b(cite|cit|donn|list|ecri|encore|autre)\w*\b/.test(norm) && /\b(lettres?|letr\w*)\b/.test(norm) && !/\b(ecris?\s+en\s+lettr|en\s+lettres?)\b/.test(norm))) {
           const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-          const hasNum = /\b(\d{1,2})\b/.test(q);
-          if (hasNum && parseInt(q.match(/\b(\d{1,2})\b/)[1], 10) < 26) {
-            const n = Math.min(26, Math.max(1, parseInt(q.match(/\b(\d{1,2})\b/)[1], 10)));
-            return v66Format100(n + " lettres aléatoires de l'alphabet : " + v66Shuffle(alpha).slice(0, n).join(" - "));
+          const mNum = q.match(/\b(\d{1,2})\b/);
+          if (mNum) {
+            const nReq = parseInt(mNum[1], 10);
+            if (nReq >= 1 && nReq < 26) {
+              const picked = (typeof v81PickFresh === "function" ? v81PickFresh(alpha, nReq) : v66Shuffle(alpha).slice(0, nReq));
+              const lbl = nReq === 1 ? "1 lettre aléatoire de l'alphabet : " : (nReq + " lettres aléatoires de l'alphabet : ");
+              return v66Format100(lbl + picked.join(" - "));
+            }
           }
           return v66Format100("Les 26 lettres de l'alphabet français :\n" + alpha.join(" - "));
         }
 
-        // --- FRANÇAIS XVIII : Compter et séparer les syllabes ---
-        if (/\bsyllab/.test(norm)) {
-          const after = q.replace(/^.*?syllabes?\s*[:\/-]?\s*(?:de|des|du|le|la|l')?\s*/i, "").trim();
-          const words = after.split(/[,;\n]+/).map(w => w.trim()).filter(Boolean);
-          if (words.length) {
-            const onlyCount = /\bcompt/.test(norm) && !/\bsepar/.test(norm);
-            const onlySplit = /\bsepar/.test(norm) && !/\bcompt/.test(norm);
-            const lines = words.map(w => {
+        // --- FRANÇAIS XVIII (v87) : Compter et séparer les syllabes (100 styles, fautes proches, "separe", "et") ---
+        if (/\b(syllab\w*|silab\w*|sillab\w*|sylab\w*)\b/.test(norm) || (/\b(separ\w*|decoup\w*|coup\w*)\b/.test(norm) && !/\b(alphabet|lettre|voyell|conson|chiffre|nombre|unit|dizain|centain|calcul|phrase|mot\s+en)\b/.test(norm) && q.split(/\s+/).length <= 8)) {
+          const stopSyl = new Set(["compte","compter","comptez","combiens","combien","de","des","du","d","le","la","l","les","un","une","son","sa","ses","leur","leurs","ce","cet","cette","ces","mot","mots","syllabe","syllabes","silabe","silabes","sillabe","sillabes","sylabe","sylabes","separe","separes","separer","separez","decoupe","decouper","decoupez","coupe","couper","coupez","donne","donner","donnez","donnes","affiche","montre","moi","en","et","ou","aussi","pour","dans","est","sont","il","y","a","svp","stp"]);
+          let rawAfter = q;
+          if (q.includes(":")) rawAfter = q.slice(q.indexOf(":") + 1);
+          const cleanedWords = rawAfter
+            .replace(/[?!.,;()\[\]«»"“”]+/g, " ")
+            .replace(/\b(?:l'|d'|qu'|n')/gi, " ")
+            .split(/\s+(?:et\s+|,\s*|;\s*)?|[,;\n]+/i)
+            .map(w => w.trim())
+            .filter(w => {
+              if (!w || w.length < 2) return false;
+              const wn = v66Norm(w);
+              if (!wn || /^\d+$/.test(wn)) return false;
+              return !stopSyl.has(wn);
+            });
+          const uniqWords = [];
+          for (const w of cleanedWords) {
+            const wn = v66Norm(w);
+            if (!uniqWords.some(x => v66Norm(x) === wn)) uniqWords.push(w);
+          }
+          if (uniqWords.length) {
+            const hasCount = /\b(compt\w*|combien|nombre)\b/.test(norm);
+            const hasSplit = /\b(separ\w*|decoup\w*|coup\w*|donn\w*|montr\w*|affich\w*)\b/.test(norm);
+            const onlyCount = hasCount && !hasSplit;
+            const onlySplit = hasSplit && !hasCount && /\b(separ\w*|decoup\w*|coup\w*)\b/.test(norm);
+            const lines = uniqWords.map(w => {
               const s = v66Syllabify(w);
-              if (onlyCount) return w + " : " + s.length + " syllabe" + (s.length > 1 ? "s" : "");
-              if (onlySplit) return w + " : " + s.join("-");
-              return w + " : " + s.join("-") + " (" + s.length + " syllabe" + (s.length > 1 ? "s" : "") + ")";
+              const sylTxt = s.join(" - ");
+              const cntTxt = s.length + " syllabe" + (s.length > 1 ? "s" : "");
+              if (onlyCount) return w + " contient " + cntTxt + " : " + sylTxt + ".";
+              if (onlySplit) return w + " : " + sylTxt + " (" + cntTxt + ")";
+              return w + " : " + sylTxt + " (" + cntTxt + ")";
             });
             return v66Format100(lines.join("\n"));
           }
         }
 
-        // --- FRANÇAIS XIX : animal / chose / personne ---
-        if (/\b(animal|chose|personne)\b/.test(norm) && /\b(complet|classe|dis|est|un|une)/.test(norm)) {
-          const after = q.replace(/^.*?(?:personne|chose|animal)\s*[:\/-]?\s*/i, "").trim();
-          const targetWords = after ? after.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean) : [];
-          const out = targetWords.map(w => {
-            const wn = v66Norm(w);
-            if (V66_CATEGORY_MAP.animal.includes(wn)) return w + " → animal";
-            if (V66_CATEGORY_MAP.personne.includes(wn)) return w + " → personne";
-            if (V66_CATEGORY_MAP.chose.includes(wn)) return w + " → chose";
-            return w + " → chose (à vérifier selon le contexte)";
-          });
-          if (out.length) return v66Format100(out.join("\n"));
+                // --- FRANÇAIS v94 : Banques universelles (1340 noms : 195 pays, 410 animaux, 735 choses) + 438 définitions aléatoires ---
+        const V94_BANKS = {
+          pays: ["Madagascar", "France", "Japon", "Chine", "Canada", "Brésil", "Maroc", "Algérie", "Tunisie", "Égypte", "Allemagne", "Italie", "Espagne", "Portugal", "Belgique", "Suisse", "Pays-Bas", "Royaume-Uni", "Irlande", "Norvège", "Suède", "Finlande", "Danemark", "Islande", "Pologne", "Tchéquie", "Slovaquie", "Hongrie", "Autriche", "Roumanie", "Bulgarie", "Grèce", "Croatie", "Slovénie", "Serbie", "Bosnie-Herzégovine", "Monténégro", "Albanie", "Macédoine du Nord", "Ukraine", "Biélorussie", "Russie", "Estonie", "Lettonie", "Lituanie", "Moldavie", "Luxembourg", "Malte", "Chypre", "Monaco", "Andorre", "Saint-Marin", "Liechtenstein", "Vatican", "Turquie", "Géorgie", "Arménie", "Azerbaïdjan", "États-Unis", "Mexique", "Cuba", "Haïti", "République dominicaine", "Jamaïque", "Bahamas", "Barbade", "Belize", "Guatemala", "Honduras", "Salvador", "Nicaragua", "Costa Rica", "Panama", "Colombie", "Venezuela", "Équateur", "Pérou", "Bolivie", "Chili", "Argentine", "Uruguay", "Paraguay", "Guyana", "Suriname", "Sénégal", "Mali", "Mauritanie", "Gambie", "Guinée-Bissau", "Guinée", "Sierra Leone", "Liberia", "Côte d'Ivoire", "Ghana", "Togo", "Bénin", "Burkina Faso", "Niger", "Nigeria", "Cameroun", "Tchad", "République centrafricaine", "Guinée équatoriale", "Gabon", "Congo", "République démocratique du Congo", "Angola", "Namibie", "Botswana", "Afrique du Sud", "Lesotho", "Eswatini", "Mozambique", "Zimbabwe", "Zambie", "Malawi", "Tanzanie", "Kenya", "Ouganda", "Rwanda", "Burundi", "Somalie", "Éthiopie", "Érythrée", "Djibouti", "Soudan", "Soudan du Sud", "Libye", "Cap-Vert", "Comores", "Maurice", "Seychelles", "Sao Tomé-et-Principe", "Inde", "Pakistan", "Bangladesh", "Sri Lanka", "Népal", "Bhoutan", "Maldives", "Afghanistan", "Iran", "Irak", "Syrie", "Liban", "Jordanie", "Israël", "Palestine", "Arabie saoudite", "Yémen", "Oman", "Émirats arabes unis", "Qatar", "Bahreïn", "Koweït", "Kazakhstan", "Ouzbékistan", "Turkménistan", "Kirghizistan", "Tadjikistan", "Mongolie", "Corée du Sud", "Corée du Nord", "Taïwan", "Thaïlande", "Vietnam", "Laos", "Cambodge", "Birmanie", "Malaisie", "Singapour", "Indonésie", "Philippines", "Brunei", "Timor oriental", "Australie", "Nouvelle-Zélande", "Papouasie-Nouvelle-Guinée", "Fidji", "Samoa", "Tonga", "Vanuatu", "Îles Salomon", "Kiribati", "Tuvalu", "Nauru", "Palaos", "Micronésie", "Îles Marshall", "Trinité-et-Tobago", "Sainte-Lucie", "Grenade", "Saint-Vincent-et-les-Grenadines", "Antigua-et-Barbuda", "Dominique"],
+          animal: ["chien", "chiot", "chat", "chaton", "bœuf", "zébu", "taureau", "vache", "veau", "génisse", "buffle", "bison", "yak", "cheval", "jument", "poulain", "poney", "âne", "ânesse", "ânon", "mulet", "bardot", "mouton", "brebis", "agneau", "bélier", "chèvre", "bouc", "chevreau", "cochon", "porc", "truie", "porcelet", "sanglier", "phacochère", "poule", "coq", "poussin", "poulet", "chapon", "canard", "cane", "caneton", "oie", "jars", "oison", "dinde", "dindon", "pintade", "paon", "pigeon", "colombe", "tourterelle", "moineau", "corbeau", "corneille", "pie", "geai", "merle", "grive", "hirondelle", "martinet", "rossignol", "rouge-gorge", "mésange", "alouette", "fauvette", "pinson", "chardonneret", "étourneau", "aigle", "faucon", "épervier", "buse", "milan", "vautour", "condor", "hibou", "chouette", "grand-duc", "perroquet", "perruche", "ara", "cacatoès", "canari", "inséparable", "toucan", "calao", "colibri", "martin-pêcheur", "pic-vert", "coucou", "huppe", "autruche", "émeu", "casoars", "kiwi", "pingouin", "manchot", "albatros", "mouette", "goéland", "pélican", "cormoran", "cygne", "flamant rose", "héron", "aigrette", "cigogne", "ibis", "grue", "foulque", "poule d'eau", "bécasse", "perdrix", "caille", "faisan", "tétras", "lapin", "lapereau", "lièvre", "levraut", "souris", "souriceau", "rat", "mulot", "campagnol", "loir", "lérot", "hamster", "cochon d'Inde", "gerbille", "chinchilla", "marmotte", "castor", "ragondin", "rat musqué", "écureuil", "tamia", "hérisson", "taupe", "musaraigne", "chauve-souris", "roussette", "loutre", "vison", "furet", "belette", "hermine", "fouine", "martre", "blaireau", "putois", "moufette", "raton laveur", "panda roux", "coati", "lion", "lionne", "lionceau", "tigre", "tigresse", "tigreau", "léopard", "panthère", "guépard", "jaguar", "puma", "lynx", "ocelot", "serval", "caracal", "chat sauvage", "loup", "louve", "louveteau", "renard", "renarde", "renardeau", "chacal", "coyote", "dingo", "lycaon", "fossa", "hyène", "mangouste", "suricate", "civette", "genette", "ours", "ourse", "ourson", "ours polaire", "panda géant", "grizzli", "koala", "wombat", "kangourou", "wallaby", "opossum", "diable de Tasmanie", "ornithorynque", "échidné", "éléphant", "éléphanteau", "mammouth", "rhinocéros", "hippopotame", "tapir", "girafe", "okapi", "zèbre", "chameau", "dromadaire", "lama", "alpaga", "vigogne", "guanaco", "cerf", "biche", "faon", "chevreuil", "daim", "élan", "renne", "caribou", "gazelle", "antilope", "gnou", "impala", "koudou", "oryx", "chamois", "bouquetin", "mouflon", "singe", "gorille", "chimpanzé", "bonobo", "orang-outan", "gibbon", "babouin", "macaque", "capucin", "ouistiti", "mandrill", "lémurien", "maki catta", "sifaka", "indri", "aye-aye", "paresseux", "fourmilier", "tamanoir", "tatou", "pangolin", "caméléon", "lézard", "gecko", "iguane", "varan", "dragon de Komodo", "basilic", "anolis", "crocodile", "alligator", "caïman", "gavial", "tortue", "tortue de mer", "tortue terrestre", "serpent", "cobra", "vipère", "python", "boa", "anaconda", "mamba", "couleuvre", "crotale", "grenouille", "rainette", "crapaud", "salamandre", "triton", "axolotl", "poisson", "requin", "requin-marteau", "requin-baleine", "raie", "raie manta", "dauphin", "marsouin", "baleine", "baleine bleue", "orque", "cachalot", "narval", "béluga", "lamantin", "dugong", "phoque", "otarie", "morse", "lion de mer", "thon", "sardine", "hareng", "anchois", "maquereau", "saumon", "truite", "carpe", "brochet", "perche", "sandre", "silure", "anguille", "murène", "morue", "cabillaud", "sole", "turbot", "bar", "daurade", "rouget", "espadon", "barracuda", "piranha", "poisson-clown", "hippocampe", "tilapia", "guppy", "poisson rouge", "poulpe", "pieuvre", "calamar", "seiche", "nautile", "méduse", "anémone de mer", "corail", "étoile de mer", "oursin", "concombre de mer", "crabe", "tourteau", "araignée de mer", "homard", "langouste", "écrevisse", "crevette", "langoustine", "bernard-l'ermite", "balane", "moule", "huître", "palourde", "coquille Saint-Jacques", "bigorneau", "escargot", "limace", "ver de terre", "lombric", "sangsue", "mille-pattes", "scolopendre", "papillon", "chenille", "chrysalide", "mite", "abeille", "guêpe", "frelon", "bourdon", "mouche", "taon", "moustique", "moucheron", "fourmi", "termite", "cigale", "grillon", "sauterelle", "criquet", "mante religieuse", "phasme", "libellule", "demoiselle", "coccinelle", "scarabée", "hanneton", "lucane", "bousier", "luciole", "cafard", "blatte", "perce-oreille", "punaise", "puceron", "puce", "pou", "tique", "araignée", "mygale", "scorpion", "acarien", "dodo", "tyrannosaure"],
+          chose: ["crayon", "stylo", "stylo plume", "stylo bille", "crayon de couleur", "feutre", "marqueur", "surligneur", "gomme", "taille-crayon", "règle", "équerre", "rapporteur", "compas", "cahier", "classeur", "agenda", "ardoise", "craie", "éponge d'ardoise", "trousse", "cartable", "sac à dos", "ciseaux", "colle", "ruban adhésif", "scotch", "pinceau", "peinture", "palette", "pastel", "encrier", "bouteille d'encre", "correcteur", "blanco", "effaceur", "bloc-notes", "feuille", "papier", "enveloppe", "livre", "manuel", "dictionnaire", "atlas", "roman", "bande dessinée", "magazine", "journal", "brochure", "carte postale", "trombone", "agrafeuse", "agrafe", "punaise de bureau", "trombones", "pochette", "chemise cartonnée", "dossier", "intercalaire", "calculatrice", "tableau", "tableau noir", "tableau blanc", "craie blanche", "brosse à tableau", "bureau", "chaise", "table", "banc", "tabouret", "fauteuil", "canapé", "sofa", "lit", "berceau", "matelas", "oreiller", "traversin", "couette", "couverture", "drap", "taie d'oreiller", "plaid", "armoire", "placard", "commode", "étagère", "bibliothèque", "buffet", "vaisselier", "table de chevet", "coiffeuse", "miroir", "horloge", "pendule", "réveil", "cadre photo", "tableau peint", "poster", "vase", "pot de fleurs", "lampe", "abat-jour", "lustre", "veilleuse", "lanterne", "bougie", "chandelier", "allumette", "briquet", "tapis", "paillasson", "moquette", "rideau", "store", "coussin", "serviette", "nappe", "torchon", "chiffon", "éponge", "balai", "serpillière", "pelle à poussière", "brosse", "aspirateur", "poubelle", "sac poubelle", "seau", "bassine", "cuvette", "bassine d'eau", "machine à laver", "fer à repasser", "table à repasser", "sèche-linge", "étendoir", "pince à linge", "panier à linge", "cintre", "sac", "sacoche", "valise", "besace", "panier", "corbeille", "boîte", "caisse", "coffre", "cagette", "étui", "portefeuille", "porte-monnaie", "porte-clés", "bouteille", "gourde", "bidon", "thermos", "carafe", "pichet", "assiette", "assiette creuse", "bol", "tasse", "soucoupe", "verre", "gobelet", "mug", "flûte", "chopine", "cuillère", "cuillère à soupe", "cuillère à café", "fourchette", "couteau", "couteau à pain", "louche", "écumoire", "spatule", "fouet", "rouleau à pâtisserie", "planche à découper", "passoire", "tamis", "râpe", "économe", "ouvre-boîte", "tire-bouchon", "casse-noix", "mortier", "casserole", "poêle", "marmite", "cocotte", "faitout", "wok", "plat à gratin", "moule à gâteau", "saladier", "plateau", "théière", "cafetière", "bouilloire", "grille-pain", "four", "micro-ondes", "cuisinière", "réchaud", "réfrigérateur", "congélateur", "mixeur", "batteur", "robot de cuisine", "balance de cuisine", "minuteur", "gant de cuisine", "manique", "tablier", "bocal", "pot", "barquette", "couvercle", "paille", "cure-dent", "serviette de table", "set de table", "salier", "poivrier", "sucrier", "beurrier", "ordinateur", "ordinateur portable", "pc", "tablette", "ipad", "téléphone", "smartphone", "télévision", "télécommande", "radio", "chaîne hi-fi", "enceinte", "haut-parleur", "casque audio", "écouteurs", "micro", "microphone", "appareil photo", "caméra", "webcam", "imprimante", "scanner", "photocopieuse", "clavier", "souris", "écran", "moniteur", "tapis de souris", "clé usb", "disque dur", "carte mémoire", "chargeur", "batterie", "pile", "câble", "rallonge", "multiprise", "adaptateur", "routeur", "modem", "antenne", "console de jeux", "manette", "montre connectée", "projecteur", "vidéoprojecteur", "drone", "robot", "ampoule", "interrupteur", "office", "excel", "word", "powerpoint", "outlook", "access", "onenote", "pdf", "photoshop", "gimp", "canva", "paint", "navigateur", "chrome", "firefox", "logiciel", "application", "jeu", "jeu vidéo", "jouet", "ballon", "balle", "poupée", "peluche", "cartes", "jeu de cartes", "échecs", "dames", "domino", "puzzle", "lego", "toupie", "bille", "cerf-volant", "ludo", "scrabble", "monopoly", "uno", "corde à sauter", "frisbee", "raquette", "filet", "skate", "patins", "trottinette", "bicyclette", "vélo", "tricycle", "moto", "scooter", "mobylette", "voiture", "automobile", "taxi", "bus", "autobus", "car", "minibus", "camion", "camionnette", "fourgon", "ambulance", "voiture de police", "camion de pompiers", "tracteur", "remorque", "pelleteuse", "grue", "train", "wagon", "locomotive", "tgv", "métro", "tramway", "téléphérique", "avion", "planeur", "hélicoptère", "montgolfière", "fusée", "satellite", "bateau", "navire", "ferry", "paquebot", "voilier", "barque", "pirogue", "canoë", "kayak", "radeau", "sous-marin", "yacht", "ancre", "rame", "pagaie", "gouvernail", "voile", "boussole", "jumelles", "pantalon", "jean", "chemise", "chemisier", "robe", "jupe", "short", "t-shirt", "polo", "pull", "gilet", "sweat", "veste", "blouson", "manteau", "imperméable", "pyjama", "peignoir", "chapeau", "casquette", "bonnet", "béret", "chaussette", "collant", "chaussure", "botte", "sandale", "tong", "pantoufle", "basket", "jupon", "ceinture", "bretelles", "cravate", "nœud papillon", "écharpe", "foulard", "gant", "moufle", "maillot", "costume", "uniforme", "kimono", "tablier d'école", "bague", "collier", "bracelet", "boucle d'oreille", "broche", "pendentif", "montre", "lunettes", "lunettes de soleil", "parapluie", "ombrelle", "canne", "éventail", "bouton", "fermeture éclair", "aiguille", "épingle", "dé à coudre", "fil", "pelote", "bobine", "tissu", "étoffe", "laine", "coton", "soie", "cuir", "toile", "corde", "ficelle", "ruban", "mètre ruban", "mètre pliant", "mètre roulant", "mètre rigide", "mètre rigide plat", "marteau", "tournevis", "pince", "clé anglaise", "clé plate", "scie", "perceuse", "ponceuse", "vis", "clou", "écrou", "boulon", "rondelle", "cheville", "hache", "hachette", "pelle", "pioche", "râteau", "bêche", "binette", "houe", "sécateur", "cisaille", "brouette", "arrosoir", "tuyau d'arrosage", "échelle", "escabeau", "niveau", "tenaille", "lime", "rabot", "truelle", "pinceau à mur", "rouleau à peinture", "échafaudage", "enclume", "ciseau à bois", "équerre de maçon", "guitare", "piano", "synthétiseur", "orgue", "violon", "alto", "violoncelle", "contrebasse", "harpe", "lyre", "clarinette", "hautbois", "basson", "saxophone", "trompette", "tuba", "cor", "accordéon", "tambour", "djembé", "cymbale", "triangle", "maracas", "xylophone", "valiha", "kabosy", "ukulélé", "mandoline", "banjo", "harmonica", "diapason", "métronome", "partition", "baguette", "archet", "clé", "cadenas", "serrure", "poignée", "porte", "fenêtre", "volet", "grille", "clôture", "barrière", "mur", "toit", "cheminée", "escalier", "marche", "rampe", "ascenseur", "brique", "tuile", "planche", "poutre", "clou de charpente", "ciment", "sable", "gravier", "pierre", "caillou", "roche", "marbre", "argile", "verre à vitre", "métal", "fer", "acier", "cuivre", "aluminium", "or", "argent", "bois", "bambou", "plastique", "caoutchouc", "pomme", "banane", "orange", "mangue", "ananas", "papaye", "poire", "raisin", "fraise", "framboise", "myrtille", "mûre", "citron", "pastèque", "melon", "avocat", "noix de coco", "mandarine", "clémentine", "pêche", "abricot", "cerise", "prune", "kiwi", "litchi", "goyave", "grenade", "figue", "datte", "pamplemousse", "carotte", "tomate", "pomme de terre", "oignon", "ail", "poireau", "chou", "brocoli", "salade", "laitue", "épinard", "concombre", "courgette", "aubergine", "haricot", "pois", "lentille", "manioc", "patate douce", "igname", "poivron", "piment", "betterave", "navet", "radis", "céleri", "courge", "citrouille", "potiron", "champignon", "pain", "brioche", "croissant", "riz", "gâteau", "biscuit", "tarte", "crêpe", "gaufre", "fromage", "beurre", "yaourt", "soupe", "viande", "saucisse", "jambon", "œuf", "pâtes", "spaghetti", "farine", "sucre", "sel", "poivre", "huile", "vinaigre", "confiture", "miel", "chocolat", "bonbon", "glace", "pizza", "sandwich", "eau", "jus", "thé", "café", "limonade", "lait", "sirop", "savon", "shampoing", "dentifrice", "brosse à dents", "peigne", "brosse à cheveux", "rasoir", "parfum", "crème", "coton-tige", "mouchoir", "pansement", "bandage", "thermomètre", "stéthoscope", "seringue", "médicament", "sirop médicinal", "comprimé", "trousse de secours", "fleur", "rose", "tulipe", "marguerite", "tournesol", "orchidée", "lys", "jasmin", "hibiscus", "lotus", "arbre", "branche", "racine", "graine", "fruit", "écorce", "tronc", "buisson", "herbe", "nuage", "pluie", "neige", "grêle", "glace d'eau", "arc-en-ciel", "étoile", "soleil", "lune", "planète", "comète", "globe terrestre", "carte géographique", "drapeau", "timbre", "monnaie", "billet", "pièce de monnaie", "ticket", "passeport"]
+        };
+        const V94_DEFS = {"nom propre": "Un nom propre désigne une personne, un animal ou un lieu précis (pays, ville, quartier…). Il commence toujours par une lettre majuscule et appartient à un seul être ou un seul lieu.", "noms propres": "Les noms propres désignent des personnes, des animaux ou des lieux précis (ex. Marie, Madagascar, Paris). Ils commencent toujours par une lettre majuscule.", "nom commun": "Un nom commun désigne une personne, un animal ou une chose en général. Il commence par une lettre minuscule (en milieu de phrase) et est souvent précédé d'un déterminant (le, la, un, une).", "noms communs": "Les noms communs désignent des êtres ou des choses en général (ex. papa, chat, crayon, table). Ils s'écrivent avec une minuscule.", "nom": "Un nom est un mot qui sert à nommer une personne, un animal, une chose, un lieu ou une idée.", "noms": "Les noms sont des mots qui désignent des personnes, des animaux, des choses ou des lieux. On distingue les noms communs et les noms propres.", "verbe": "Un verbe est un mot qui exprime une action (manger, courir, lire) ou un état (être, devenir, paraître). Il se conjugue selon la personne et le temps.", "adjectif": "Un adjectif qualificatif est un mot qui précise comment est un nom (grand, petit, bleu, gentil).", "article": "Un article est un petit mot placé devant un nom (le, la, l', les, un, une, des) qui indique son genre et son nombre.", "article defini": "Les articles définis sont : le (masculin singulier), la (féminin singulier), l' (devant une voyelle ou un h muet) et les (pluriel).", "article indefini": "Les articles indéfinis sont : un (masculin singulier), une (féminin singulier) et des (pluriel).", "determinant": "Un déterminant est un petit mot placé devant un nom (le, la, un, une, mon, ce…) qui indique son genre et son nombre.", "pronom": "Un pronom est un mot qui remplace un nom pour éviter de le répéter (je, tu, il, elle, nous, vous, ils, elles).", "pps": "Un pronom personnel sujet (PPS) indique qui fait l'action : je, tu, il, elle (au singulier) et nous, vous, ils, elles (au pluriel).", "pronom personnel sujet": "Les pronoms personnels sujets sont : je, tu, il, elle, nous, vous, ils, elles. Ils remplacent le sujet d'une phrase.", "sujet": "Le sujet est la personne, l'animal ou la chose qui fait l'action du verbe. On le trouve en posant la question « qui est-ce qui ? ».", "phrase": "Une phrase est une suite de mots qui a un sens. Elle commence par une lettre majuscule et se termine par un point (., ! ou ?).", "syllabe": "Une syllabe est un morceau de mot prononcé d'un seul coup de voix. Elle contient au moins une voyelle prononcée (ex. pa-pa = 2 syllabes).", "voyelle": "Une voyelle est une lettre qui se prononce seule sans obstacle. En français, il y a 6 voyelles : a, e, i, o, u, y.", "consonne": "Une consonne est une lettre qui s'associe à une voyelle pour former une syllabe. En français, il y a 20 consonnes.", "alphabet": "L'alphabet français est l'ensemble ordonné des 26 lettres utilisées pour écrire : 6 voyelles et 20 consonnes.", "majuscule": "Une majuscule est une grande lettre utilisée au début d'une phrase et pour commencer un nom propre (ex. A, B, M, P).", "minuscule": "Une minuscule est une petite lettre utilisée pour écrire la majorité des mots et les noms communs (ex. a, b, m, p).", "singulier": "Le singulier indique qu'il n'y a qu'une seule personne, un seul animal ou une seule chose (ex. le chat, une pomme).", "pluriel": "Le pluriel indique qu'il y a plusieurs personnes, plusieurs animaux ou plusieurs choses (ex. les chats, des pommes).", "masculin": "Un nom est masculin lorsqu'on peut placer « un » ou « le » devant (ex. le stylo, un garçon).", "feminin": "Un nom est féminin lorsqu'on peut placer « une » ou « la » devant (ex. la table, une fille).", "genre": "Le genre d'un nom indique s'il est masculin (le/un) ou féminin (la/une).", "nombre": "En grammaire, le nombre indique si un nom est au singulier (un seul) ou au pluriel (plusieurs). En mathématiques, il sert à compter ou mesurer.", "synonyme": "Un synonyme est un mot qui a presque le même sens qu'un autre mot (ex. beau / joli, rapide / vite).", "antonyme": "Un antonyme (ou contraire) est un mot qui a le sens opposé d'un autre mot (ex. grand / petit, chaud / froid).", "contraire": "Le contraire (antonyme) est un mot de sens opposé à un autre (ex. jour / nuit, ouvert / fermé).", "homonyme": "Un homonyme est un mot qui se prononce de la même façon qu'un autre mais qui n'a pas le même sens (ex. mer / mère).", "famille de mots": "Une famille de mots regroupe des mots formés à partir du même radical et ayant un lien de sens (ex. jardin, jardiner, jardinier).", "intrus": "Un intrus est un élément (mot, nombre ou objet) qui n'appartient pas à la même catégorie que les autres éléments d'une liste.", "ponctuation": "La ponctuation regroupe les signes qui organisent une phrase : le point (.), la virgule (,), le point d'interrogation (?), le point d'exclamation (!).", "virgule": "La virgule (,) marque une courte pause dans une phrase ou sépare les éléments d'une énumération.", "point": "Le point (.) se place à la fin d'une phrase déclarative pour indiquer qu'elle est terminée.", "apostrophe": "L'apostrophe (') remplace une voyelle élidée devant un mot commençant par une voyelle ou un h muet (ex. l'école, j'aime).", "accent": "Un accent est un signe placé sur une voyelle pour modifier sa prononciation ou le sens d'un mot : aigu (é), grave (è), circonflexe (ê).", "conjugaison": "La conjugaison consiste à modifier la forme d'un verbe selon la personne (je, tu, il…) et le temps (présent, passé, futur).", "present": "Le présent est un temps qui exprime une action qui se passe maintenant ou une habitude (ex. je parle, nous avons).", "passe": "Le passé exprime une action déjà terminée, qui a eu lieu avant maintenant (ex. hier, j'ai joué).", "futur": "Le futur exprime une action qui se passera plus tard, après maintenant (ex. demain, je partirai).", "avoir": "Avoir est un verbe auxiliaire essentiel qui exprime la possession (j'ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont).", "etre": "Être est un verbe auxiliaire essentiel qui exprime un état ou une qualité (je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont).", "infinitif": "L'infinitif est la forme de base d'un verbe, celle qui n'est pas conjuguée (ex. manger, finir, prendre).", "orthographe": "L'orthographe est la manière correcte d'écrire les mots d'une langue.", "grammaire": "La grammaire est l'ensemble des règles qui expliquent comment les mots fonctionnent et s'accordent dans une phrase.", "vocabulaire": "Le vocabulaire est l'ensemble des mots d'une langue et de leurs sens.", "dictee": "Une dictée est un exercice où l'on écrit les mots et phrases prononcés par le professeur pour vérifier l'orthographe.", "definition": "Une définition est une phrase qui explique clairement ce que signifie un mot ou une notion.", "exemple": "Un exemple est un cas précis donné pour illustrer et mieux faire comprendre une règle ou une idée.", "mot": "Un mot est un groupe de lettres ayant un sens précis.", "lettre": "Une lettre est un signe graphique de l'alphabet qui permet d'écrire les sons et les mots.", "prefixe": "Un préfixe est un groupe de lettres placé au début d'un mot pour en modifier le sens (ex. re-faire, in-connu).", "suffixe": "Un suffixe est un groupe de lettres placé à la fin d'un mot pour former un nouveau mot (ex. jardin-ier, chant-eur).", "radical": "Le radical est la partie principale d'un mot qui porte son sens et sert à former toute une famille de mots.", "adverbe": "Un adverbe est un mot invariable qui précise un verbe, un adjectif ou un autre adverbe (ex. vite, bien, demain).", "preposition": "Une préposition est un mot invariable qui relie des mots dans une phrase (à, de, dans, sur, sous, pour, avec).", "conjonction": "Une conjonction est un mot invariable qui relie des mots ou des phrases (et, ou, mais, donc, car).", "masculin singulier": "Un nom masculin singulier désigne un seul être ou une seule chose du genre masculin (ex. un chat, le livre).", "feminin singulier": "Un nom féminin singulier désigne une seule personne, un seul animal ou une seule chose du genre féminin (ex. une fille, la robe).", "complement": "Un complément apporte une précision dans la phrase (où, quand, comment, quoi).", "paragraphe": "Un paragraphe est un bloc de phrases regroupées autour d'une même idée.", "texte": "Un texte est un ensemble de phrases organisées qui racontent une histoire ou transmettent une information.", "champ lexical": "Un champ lexical regroupe des mots qui se rapportent à un même thème (ex. école : cahier, crayon, élève, tableau).", "addition": "L'addition est l'opération qui consiste à ajouter ou rassembler plusieurs nombres pour trouver une somme. Son signe est « + ».", "soustraction": "La soustraction est l'opération qui consiste à enlever ou ôter un nombre d'un autre pour trouver la différence. Son signe est « - ».", "multiplication": "La multiplication est une addition répétée du même nombre pour trouver un produit. Son signe est « × ».", "division": "La division est l'opération qui sert à partager une quantité en parts égales. Son signe est « ÷ ».", "somme": "La somme est le résultat d'une addition (ex. dans 4 + 3 = 7, la somme est 7).", "difference": "La différence est le résultat d'une soustraction (ex. dans 9 - 4 = 5, la différence est 5).", "produit": "Le produit est le résultat d'une multiplication.", "quotient": "Le quotient est le résultat d'une division.", "chiffre": "Un chiffre est un symbole qui sert à écrire les nombres : 0, 1, 2, 3, 4, 5, 6, 7, 8, 9.", "unite": "L'unité représente 1 seul élément (ex. dans 24, il y a 4 unités).", "dizaine": "Une dizaine est un paquet de 10 unités (ex. dans 24, il y a 2 dizaines).", "centaine": "Une centaine est un paquet de 100 unités, soit 10 dizaines (ex. dans 125, il y a 1 centaine).", "pair": "Un nombre pair est un nombre entier qui se termine par 0, 2, 4, 6 ou 8 et qui est divisible par 2.", "impair": "Un nombre impair est un nombre entier qui se termine par 1, 3, 5, 7 ou 9.", "double": "Le double d'un nombre est ce nombre multiplié par 2 (ex. le double de 5 est 10).", "moitie": "La moitié d'un nombre est ce nombre partagé en 2 parts égales (ex. la moitié de 8 est 4).", "retenue": "La retenue est un chiffre que l'on reporte dans la colonne de gauche quand un calcul dépasse 9 (ou lors d'un emprunt en soustraction).", "point geometrique": "En géométrie, un point est une figure sans dimension qui indique une position précise.", "droite": "Une droite est une ligne droite infinie, sans début ni fin, qui passe par une infinité de points alignés.", "demi droite": "Une demi-droite est une portion de droite limitée d'un seul côté par un point appelé origine.", "segment": "Un segment est une portion de droite limitée par deux points appelés extrémités (ex. le segment [AB]).", "ligne horizontale": "Une ligne horizontale est une ligne droite couchée, parallèle au sol ou à l'horizon.", "ligne verticale": "Une ligne verticale est une ligne droite debout, de haut en bas, comme un fil à plomb.", "ligne oblique": "Une ligne oblique est une ligne droite penchée, ni horizontale ni verticale.", "ligne brisee": "Une ligne brisée est une suite de segments qui changent de direction en formant des angles.", "ligne courbe": "Une ligne courbe est une ligne qui change doucement de direction sans former d'angle pointu.", "perpendiculaire": "Deux droites sont perpendiculaires lorsqu'elles se croisent en formant un angle droit (90°).", "parallele": "Deux droites sont parallèles lorsqu'elles ont la même direction et gardent toujours la même distance sans jamais se croiser.", "angle droit": "Un angle droit est un angle exact de 90°, comme le coin d'une feuille ou d'une équerre.", "carre": "Un carré est une figure à 4 côtés égaux et 4 angles droits.", "rectangle": "Un rectangle est une figure à 4 angles droits dont les côtés opposés sont égaux.", "triangle": "Un triangle est une figure géométrique qui possède 3 côtés et 3 sommets.", "cercle": "Un cercle est une courbe fermée dont tous les points sont à la même distance du centre.", "metre": "Le mètre (m) est l'unité principale de mesure de longueur.", "centimetre": "Le centimètre (cm) est une petite unité de longueur : 1 mètre = 100 centimètres.", "millimetre": "Le millimètre (mm) est une très petite unité de longueur : 1 centimètre = 10 millimètres.", "kilometre": "Le kilomètre (km) sert à mesurer de grandes distances : 1 kilomètre = 1 000 mètres.", "longueur": "La longueur est la mesure de la distance entre deux points ou de la taille d'un objet.", "regle graduee": "La règle graduée est un instrument marqué en centimètres et millimètres pour tracer droit et mesurer des longueurs.", "metre ruban": "Le mètre ruban est un ruban souple gradué utilisé surtout par le tailleur et la couturière.", "metre roulant": "Le mètre roulant est un ruban enroulable utilisé surtout par le maçon pour mesurer les murs et chantiers.", "metre pliant": "Le mètre pliant est un mètre en bois ou plastique articulé utilisé surtout par le menuisier.", "metre rigide": "Le mètre rigide est une grande règle graduée utilisée par le marchand d'étoffe ou à l'école.", "equerre": "L'équerre est un outil en forme de triangle rectangle qui sert à vérifier et tracer des angles droits.", "compas": "Le compas est un outil à deux branches qui sert à tracer des cercles et à reporter des longueurs.", "geometrie": "La géométrie est la partie des mathématiques qui étudie les points, les lignes, les angles et les formes.", "arithmetique": "L'arithmétique est la partie des mathématiques qui étudie les nombres et les calculs (+, -, ×, ÷).", "systeme metrique": "Le système métrique est l'ensemble des unités de mesure basées sur le mètre, le litre et le gramme.", "calcul": "Un calcul est une opération mathématique effectuée pour trouver un résultat.", "mesure": "Mesurer consiste à déterminer une grandeur (longueur, masse, durée…) à l'aide d'une unité.", "perimetre": "Le périmètre d'une figure est la longueur totale de son contour.", "aire": "L'aire (ou surface) est la mesure de l'espace intérieur d'une figure géométrique.", "kilogramme": "Le kilogramme (kg) est l'unité principale pour mesurer la masse (le poids) des objets.", "litre": "Le litre (L) est l'unité principale pour mesurer la quantité de liquide.", "heure": "L'heure est une unité de mesure du temps égale à 60 minutes.", "minute": "La minute est une unité de temps égale à 60 secondes.", "seconde": "La seconde est l'unité de base du temps : 60 secondes font 1 minute.", "animal": "Un animal est un être vivant qui se nourrit, respire, se déplace et se reproduit.", "animaux": "Les animaux sont des êtres vivants sensibles qui se déplacent (en marchant, nageant, volant, rampant ou sautant).", "animal qui nage": "Un animal qui nage se déplace dans l'eau grâce à ses nageoires ou ses pattes palmées (ex. poisson, dauphin, canard).", "animal qui vole": "Un animal qui vole se déplace dans l'air grâce à ses ailes (ex. pigeon, aigle, papillon, abeille).", "animal qui marche": "Un animal qui marche se déplace sur la terre ferme avec ses pattes (ex. chien, chat, bœuf, cheval).", "animal qui rampe": "Un animal qui rampe avance en glissant sur le ventre ou avec de très petites pattes (ex. serpent, escargot, ver).", "animal qui saute": "Un animal qui saute se déplace par bonds grâce à ses pattes puissantes (ex. grenouille, kangourou, lapin, criquet).", "mammifere": "Un mammifère est un animal généralement recouvert de poils dont la femelle allaite ses petits.", "oiseau": "Un oiseau est un animal couvert de plumes qui possède un bec et deux ailes.", "poisson": "Un poisson est un animal aquatique couvert d'écailles qui respire par des branchies et nage avec des nageoires.", "reptile": "Un reptile est un animal à écailles sèches qui rampe ou marche près du sol (ex. serpent, lézard, tortue, crocodile).", "insecte": "Un insecte est un petit animal invertébré qui possède 6 pattes et souvent des ailes (ex. fourmi, abeille, papillon).", "amphibien": "Un amphibien (ex. grenouille) est un animal qui peut vivre à la fois dans l'eau et sur la terre ferme.", "chose": "Une chose est un objet, un élément matériel ou abstrait qui n'est ni une personne ni un animal (ex. crayon, table, livre).", "personne": "Une personne désigne un être humain (ex. maman, élève, Marius, le maître).", "plante": "Une plante est un être vivant végétal qui pousse dans le sol et fabrique sa nourriture grâce à la lumière du soleil.", "arbre": "Un arbre est une grande plante avec un tronc en bois, des branches, des feuilles et des racines.", "fleur": "La fleur est la partie colorée d'une plante qui permet sa reproduction et donne souvent un fruit.", "fruit": "Un fruit est la partie comestible d'une plante qui contient les graines (ex. pomme, mangue, banane).", "legume": "Un légume est une plante ou partie de plante cultivée dans le jardin potager pour être mangée (ex. carotte, tomate, chou).", "racine": "La racine est la partie souterraine de la plante qui la fixe au sol et absorbe l'eau et les nutriments.", "feuille": "La feuille est l'organe vert de la plante qui capte la lumière du soleil pour la faire pousser.", "eau": "L'eau est un liquide transparent, sans odeur ni goût, indispensable à la vie de tous les êtres vivants.", "air": "L'air est un mélange de gaz invisibles qui entoure la Terre et que nous respirons.", "soleil": "Le Soleil est l'étoile au centre de notre système solaire qui éclaire et réchauffe la Terre.", "lune": "La Lune est le satellite naturel de la Terre qui brille la nuit en renvoyant la lumière du Soleil.", "terre": "La Terre est la planète sur laquelle nous vivons, surnommée la planète bleue car elle contient beaucoup d'eau.", "etoile": "Une étoile est une énorme boule de gaz très chaude qui produit sa propre lumière dans l'espace.", "planete": "Une planète est un corps céleste qui tourne autour d'une étoile et ne produit pas sa propre lumière.", "nuage": "Un nuage est un amas de minuscules gouttelettes d'eau ou de cristaux de glace flottant dans le ciel.", "pluie": "La pluie est l'eau qui tombe des nuages sous forme de gouttes.", "vent": "Le vent est de l'air en mouvement à la surface de la Terre.", "cyclone": "Un cyclone est une très forte tempête tropicale accompagnée de vents violents et de pluies abondantes.", "arc en ciel": "L'arc-en-ciel est un arc de 7 couleurs qui apparaît dans le ciel quand le soleil éclaire des gouttes de pluie.", "sel": "Le sel est une substance blanche extraite de la mer (par évaporation) ou de la terre, qui sert à assaisonner les aliments.", "evaporation": "L'évaporation est le passage de l'eau de l'état liquide à l'état gazeux (vapeur) sous l'effet de la chaleur.", "mer": "La mer est une grande étendue d'eau salée qui borde les continents.", "ocean": "Un océan est la plus grande étendue d'eau salée sur la Terre (Atlantique, Pacifique, Indien…).", "fleuve": "Un fleuve est un grand cours d'eau douce qui se jette dans une mer ou un océan.", "riviere": "Une rivière est un cours d'eau douce qui se jette dans un autre cours d'eau ou un fleuve.", "lac": "Un lac est une grande étendue d'eau entourée de terre.", "ile": "Une île est une terre entourée d'eau de tous les côtés (ex. Madagascar).", "montagne": "Une montagne est un relief très élevé de la Terre avec des pentes et un sommet.", "foret": "Une forêt est une grande étendue couverte d'arbres abritant de nombreux animaux.", "saison": "Une saison est une période de l'année caractérisée par un climat particulier (printemps, été, automne, hiver ou saison sèche/des pluies).", "proprete": "La propreté consiste à garder son corps, ses vêtements et son environnement propres pour rester en bonne santé.", "hygiene": "L'hygiène regroupe les habitudes qui protègent la santé (se laver les mains, se brosser les dents, prendre une douche).", "environnement": "L'environnement est tout ce qui nous entoure : la nature, l'air, l'eau, la cour d'école, les maisons.", "poubelle": "La poubelle est un récipient destiné à recevoir les déchets pour garder l'endroit propre.", "savon": "Le savon est un produit utilisé avec de l'eau pour nettoyer la peau, les vêtements ou les objets.", "pays": "Un pays est un territoire habité par une population, avec ses frontières, ses lois et sa capitale (ex. Madagascar, France, Japon).", "ville": "Une ville est une grande localité où habitent beaucoup de personnes, avec des écoles, des magasins et des routes.", "village": "Un village est une petite localité rurale avec moins d'habitants qu'une ville.", "quartier": "Un quartier est une partie précise d'une ville (ex. Mandroseza, Analakely).", "capitale": "La capitale est la ville principale d'un pays où se trouve le gouvernement (ex. Antananarivo pour Madagascar, Paris pour la France).", "continent": "Un continent est une immense étendue de terre sur la planète (Afrique, Europe, Asie, Amérique, Océanie, Antarctique).", "madagascar": "Madagascar est une grande île de l'océan Indien, située au large de l'Afrique de l'Est. Sa capitale est Antananarivo.", "antananarivo": "Antananarivo est la capitale de Madagascar, située sur les hauts plateaux au centre du pays.", "france": "La France est un pays d'Europe occidentale dont la capitale est Paris.", "paris": "Paris est la capitale de la France, traversée par la Seine.", "ecole": "L'école est le lieu où les élèves viennent apprendre à lire, écrire, compter et vivre ensemble.", "directrice": "La directrice (ou le directeur) est la personne qui dirige et organise l'école.", "maitresse": "La maîtresse (ou le maître) est la personne qui enseigne les leçons aux élèves en classe.", "eleve": "Un élève (ou écolier) est un enfant qui va à l'école pour apprendre.", "ecolier": "Un écolier est un garçon qui va à l'école primaire. Pour une fille, on dit une écolière.", "fourniture scolaire": "Une fourniture scolaire est un objet utilisé par l'élève pour travailler en classe (crayon, stylo, cahier, gomme, règle).", "classe": "Une classe est une salle où se réunissent les élèves avec leur enseignant pour étudier.", "jardin": "Un jardin est un terrain cultivé où poussent des fleurs, des arbres ou des légumes (potager).", "jardinier": "Le jardinier est la personne qui s'occupe des plantes et des légumes dans le jardin.", "marche": "Le marché est le lieu où l'on achète et vend des aliments, des fruits, des légumes et des objets.", "hopital": "L'hôpital est le lieu où l'on soigne les personnes malades ou blessées.", "bibliotheque": "La bibliothèque est un lieu où l'on peut lire et emprunter des livres.", "famille": "La famille regroupe les personnes liées par la parenté : parents, enfants, frères, sœurs, grands-parents.", "maman": "Maman est le nom affectueux donné à la mère.", "papa": "Papa est le nom affectueux donné au père.", "metier": "Un métier est le travail qu'une personne exerce pour gagner sa vie et aider la société.", "medecin": "Le médecin (ou docteur) est la personne qui examine et soigne les malades.", "maçon": "Le maçon est l'ouvrier qui construit des murs et des bâtiments avec des briques, des pierres et du ciment.", "macon": "Le maçon est l'ouvrier qui construit des murs et des bâtiments avec des briques, des pierres et du ciment.", "menuisier": "Le menuisier est l'artisan qui fabrique et répare des meubles et des objets en bois.", "tailleur": "Le tailleur (ou la couturière) fabrique, coud et répare les vêtements.", "couturiere": "La couturière est la personne qui coud, ajuste et confectionne des vêtements.", "marchand": "Le marchand est la personne qui vend des marchandises (tissus, fruits, légumes, objets).", "boulanger": "Le boulanger prépare et vend du pain, des baguettes et des viennoiseries.", "policier": "Le policier protège les habitants et veille au respect des lois.", "pompier": "Le pompier éteint les incendies et porte secours aux personnes en danger.", "pilote": "Le pilote est la personne qui conduit un avion ou un hélicoptère.", "agriculteur": "L'agriculteur cultive la terre pour produire des aliments (riz, légumes, fruits).", "pecheur": "Le pêcheur attrape des poissons et des fruits de mer pour nourrir la population.", "ordinateur": "Un ordinateur est une machine électronique capable de traiter des informations, d'afficher des textes, des images et d'exécuter des logiciels.", "pc": "Un PC (ordinateur personnel) est un ordinateur utilisé à la maison, à l'école ou au bureau.", "clavier": "Le clavier est le périphérique composé de touches qui permet d'écrire du texte sur un ordinateur.", "souris": "La souris informatique permet de déplacer le curseur sur l'écran et de cliquer sur des éléments.", "ecran": "L'écran (moniteur) est la partie de l'ordinateur ou du téléphone qui affiche les images et les textes.", "imprimante": "L'imprimante est un appareil qui reproduit sur papier les documents affichés sur l'ordinateur.", "telephone": "Le téléphone est un appareil électronique qui permet de communiquer à distance par la voix, les messages ou internet.", "smartphone": "Un smartphone est un téléphone intelligent avec écran tactile permettant d'installer des applications et d'aller sur internet.", "tablette": "Une tablette est un ordinateur portable plat avec un écran tactile.", "logiciel": "Un logiciel (ou programme) est un ensemble d'instructions qui permet à un ordinateur ou téléphone d'effectuer une tâche.", "application": "Une application est un logiciel conçu pour un appareil comme un téléphone, une tablette ou un ordinateur.", "office": "Microsoft Office est une suite de logiciels bureautiques comprenant notamment Word, Excel et PowerPoint.", "excel": "Excel est un logiciel tableur qui sert à organiser des données en tableaux, faire des calculs et créer des graphiques.", "word": "Word est un logiciel de traitement de texte utilisé pour rédiger, corriger et mettre en page des documents.", "powerpoint": "PowerPoint est un logiciel qui sert à créer des présentations avec des diapositives.", "outlook": "Outlook est un logiciel utilisé pour envoyer et recevoir des e-mails et gérer un calendrier.", "pdf": "Un PDF est un format de fichier qui garde la même mise en page sur tous les appareils.", "internet": "Internet est le réseau mondial qui relie des milliards d'ordinateurs et permet d'échanger des informations.", "navigateur": "Un navigateur web (Chrome, Firefox, Edge…) est un logiciel qui permet de consulter des sites internet.", "cle usb": "Une clé USB est un petit objet de stockage qui permet de transporter des fichiers d'un ordinateur à un autre.", "wifi": "Le Wi-Fi est une technologie qui permet de connecter des appareils à internet sans fil.", "calculatrice": "Une calculatrice est un appareil électronique qui permet d'effectuer rapidement des calculs.", "fichier": "Un fichier est un document numérique enregistré sur un ordinateur (texte, image, vidéo, son).", "dossier": "Un dossier est un espace virtuel qui permet de ranger et d'organiser plusieurs fichiers.", "crayon": "Un crayon est une fourniture scolaire en bois contenant une mine (graphite ou couleur) pour écrire ou dessiner.", "stylo": "Un stylo est un instrument d'écriture qui utilise de l'encre pour écrire sur du papier.", "gomme": "Une gomme est une fourniture scolaire qui sert à effacer les traits de crayon.", "cahier": "Un cahier est un ensemble de feuilles de papier reliées dans lequel les élèves écrivent leurs leçons et exercices.", "livre": "Un livre est un ouvrage imprimé composé de pages reliées contenant des histoires ou des connaissances.", "trousse": "La trousse est une petite pochette où l'élève range ses stylos, crayons, gomme et taille-crayon.", "cartable": "Le cartable est le sac utilisé par l'écolier pour transporter ses cahiers, livres et fournitures.", "tapis": "Un tapis est un revêtement en tissu épais posé sur le sol pour décorer, réchauffer ou essuyer les pieds.", "sac": "Un sac est un contenant souple (en tissu, cuir ou plastique) qui sert à porter ou ranger des objets.", "table": "Une table est un meuble formé d'un plateau plat posé sur des pieds, utilisé pour manger ou travailler.", "chaise": "Une chaise est un meuble muni d'un dossier et de pieds, conçu pour qu'une personne s'assoie.", "lit": "Le lit est le meuble sur lequel on dort, généralement équipé d'un matelas, d'oreillers et de draps.", "armoire": "Une armoire est un grand meuble fermé par des portes qui sert à ranger des vêtements ou des objets.", "lampe": "Une lampe est un objet qui produit de la lumière pour éclairer une pièce.", "miroir": "Un miroir est une surface brillante qui renvoie l'image de ce qui se trouve devant elle.", "montre": "Une montre est un petit objet porté au poignet qui indique l'heure.", "parapluie": "Un parapluie est un objet pliant qui protège de la pluie.", "lunettes": "Les lunettes sont un accessoire muni de verres qui aide à mieux voir ou protège les yeux du soleil.", "ciseaux": "Les ciseaux sont un outil à deux lames tranchantes qui sert à couper du papier, du tissu ou d'autres matériaux.", "marteau": "Le marteau est un outil composé d'un manche et d'une tête lourde servant à enfoncer des clous.", "scie": "La scie est un outil muni d'une lame dentée qui sert à couper du bois ou du métal.", "cle": "Une clé est un petit objet en métal qui sert à ouvrir ou fermer une serrure ou un cadenas.", "voiture": "Une voiture est un véhicule à quatre roues équipé d'un moteur pour transporter des personnes sur la route.", "bus": "Un bus est un grand véhicule routier conçu pour transporter de nombreux passagers.", "avion": "Un avion est un appareil volant muni d'ailes et de moteurs permettant de voyager dans les airs.", "bateau": "Un bateau est un moyen de transport qui flotte et navigue sur l'eau.", "velo": "Un vélo (bicyclette) est un véhicule à deux roues qu'on fait avancer en pédalant.", "train": "Le train est un moyen de transport composé de wagons tirés par une locomotive qui roule sur des rails.", "jeu": "Un jeu est une activité amusante pratiquée seul ou à plusieurs, souvent selon des règles (ex. cartes, échecs, ballon).", "ballon": "Un ballon est un objet rond rempli d'air utilisé dans de nombreux jeux et sports.", "guitare": "La guitare est un instrument de musique à cordes que l'on pince avec les doigts ou un médiator.", "piano": "Le piano est un grand instrument de musique à clavier dont les touches actionnent des cordes.", "valiha": "La valiha est un instrument de musique traditionnel malgache en bambou muni de cordes.", "kabosy": "Le kabosy est une petite guitare traditionnelle de Madagascar.", "couleur": "Une couleur est la sensation visuelle produite par la lumière réfléchie par un objet (rouge, bleu, jaune, vert…).", "vetement": "Un vêtement est un article que l'on porte sur le corps pour se protéger et se couvrir (chemise, pantalon, robe).", "aliment": "Un aliment est ce que l'on mange pour donner de l'énergie au corps et grandir.", "boisson": "Une boisson est un liquide que l'on boit pour se désaltérer (eau, jus, lait, thé).", "boeuf": "Le bœuf est un grand animal domestique herbivore (de la famille des bovins), élevé pour le travail, le lait ou la viande.", "bœuf": "Le bœuf est un grand animal domestique herbivore (de la famille des bovins), élevé pour le travail, le lait ou la viande.", "zebu": "Le zébu est un bovin à bosse très présent à Madagascar et en Afrique, utilisé pour l'agriculture et l'élevage.", "chat": "Le chat est un petit animal domestique carnivore, agile et indépendant, qui ronronne.", "chien": "Le chien est un animal domestique fidèle, souvent surnommé le meilleur ami de l'homme.", "cheval": "Le cheval est un grand mammifère herbivore à sabots, rapide et souvent monté par l'homme.", "vache": "La vache est la femelle du taureau ; elle produit du lait et mange de l'herbe.", "mouton": "Le mouton est un animal domestique herbivore élevé pour sa laine, son lait et sa viande.", "chevre": "La chèvre est un animal domestique agile qui broute l'herbe et les feuilles et donne du lait.", "poule": "La poule est un oiseau de basse-cour qui pond des œufs. Le mâle s'appelle le coq.", "coq": "Le coq est le mâle de la poule, reconnaissable à sa crête rouge et à son chant matinal.", "canard": "Le canard est un oiseau aquatique aux pattes palmées qui marche, nage et vole.", "lapin": "Le lapin est un petit mammifère herbivore aux longues oreilles qui se déplace en sautant.", "lion": "Le lion est un grand félin sauvage vivant en Afrique, surnommé le roi des animaux.", "tigre": "Le tigre est le plus grand des félins sauvages, reconnaissable à son pelage orange rayé de noir.", "elephant": "L'éléphant est le plus grand animal terrestre ; il possède une trompe, de grandes oreilles et des défenses.", "girafe": "La girafe est l'animal terrestre le plus grand en hauteur grâce à son très long cou.", "singe": "Le singe est un mammifère agile qui grimpe facilement aux arbres.", "lemurien": "Le lémurien est un primate unique vivant à Madagascar, souvent reconnaissable à sa longue queue.", "maki": "Le maki catta est un lémurien de Madagascar célèbre pour sa queue annelée noire et blanche.", "cameleon": "Le caméléon est un reptile célèbre pour sa capacité à changer de couleur et pour sa longue langue.", "grenouille": "La grenouille est un amphibien qui nage dans l'eau et se déplace sur terre en sautant.", "kangourou": "Le kangourou est un mammifère marsupial d'Australie qui se déplace par grands bonds.", "serpent": "Le serpent est un reptile allongé sans pattes qui se déplace en rampant.", "tortue": "La tortue est un reptile protégé par une carapace dure sur le dos.", "crocodile": "Le crocodile est un grand reptile carnivore vivant près des rivières et des lacs.", "dauphin": "Le dauphin est un mammifère marin très intelligent qui nage rapidement dans les océans.", "requin": "Le requin est un grand poisson marin rapide muni de nageoires et de dents tranchantes.", "baleine": "La baleine est le plus grand animal vivant sur Terre ; c'est un mammifère marin.", "papillon": "Le papillon est un insecte volant aux ailes colorées qui naît d'une chenille.", "abeille": "L'abeille est un insecte volant qui butine les fleurs et fabrique le miel.", "fourmi": "La fourmi est un petit insecte social très travailleur qui vit en colonie.", "hibou": "Le hibou est un oiseau nocturne aux grands yeux et aux aigrettes sur la tête.", "hirondelle": "L'hirondelle est un petit oiseau migrateur rapide reconnaissable à sa queue fourchue.", "aigle": "L'aigle est un grand oiseau rapace à la vue très perçante qui vole très haut.", "perroquet": "Le perroquet est un oiseau tropical coloré capable d'imiter la voix humaine.", "lundi": "Lundi est le premier jour de la semaine.", "mardi": "Mardi est le deuxième jour de la semaine.", "mercredi": "Mercredi est le troisième jour de la semaine.", "jeudi": "Jeudi est le quatrième jour de la semaine.", "vendredi": "Vendredi est le cinquième jour de la semaine.", "samedi": "Samedi est le sixième jour de la semaine et le début du week-end.", "dimanche": "Dimanche est le septième et dernier jour de la semaine, traditionnellement jour de repos.", "semaine": "Une semaine dure 7 jours : lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche.", "mois": "Un mois est une des 12 divisions de l'année (28 à 31 jours).", "annee": "Une année dure 12 mois, soit 365 jours (366 jours une année bissextile).", "jour": "Un jour dure 24 heures, comprenant le matin, l'après-midi, le soir et la nuit.", "matin": "Le matin est le début de la journée, du lever du soleil jusqu'à midi (en anglais : morning).", "apres midi": "L'après-midi est la partie de la journée située entre midi et le soir (en anglais : afternoon).", "soir": "Le soir est la fin de la journée, quand le soleil se couche (en anglais : evening).", "nuit": "La nuit est la période sombre entre le coucher et le lever du soleil.", "calendrier": "Un calendrier permet de repérer les jours, les semaines, les mois et les saisons de l'année.", "greeting": "« Greeting » signifie « salutation » en anglais (ex. Good morning, Good afternoon, Good bye).", "good morning": "« Good morning » veut dire « Bonjour » le matin en anglais.", "good afternoon": "« Good afternoon » veut dire « Bonjour » l'après-midi en anglais.", "good evening": "« Good evening » veut dire « Bonsoir » en anglais.", "good bye": "« Good bye » veut dire « Au revoir » en anglais.", "sun": "« Sun » veut dire « soleil » en anglais. The sun is yellow.", "moon": "« Moon » veut dire « lune » en anglais. The moon is yellow.", "yellow": "« Yellow » veut dire « jaune » en anglais.", "teacher": "« Teacher » veut dire « professeur / maître / maîtresse » en anglais.", "hello": "« Hello » veut dire « Bonjour / Salut » en anglais.", "thank you": "« Thank you » veut dire « Merci » en anglais.", "respect": "Le respect consiste à bien traiter les autres, à écouter et à prendre soin des biens communs.", "politesse": "La politesse regroupe les mots et gestes aimables : bonjour, merci, s'il vous plaît, pardon.", "courage": "Le courage est la force d'affronter une difficulté ou d'essayer même quand c'est difficile.", "patience": "La patience est la qualité de savoir attendre calmement sans s'énerver.", "amitie": "L'amitié est un lien d'affection et de confiance entre deux ou plusieurs personnes.", "partage": "Le partage consiste à donner une partie de ce que l'on a aux autres.", "solidarite": "La solidarité est le fait de s'entraider face aux difficultés.", "responsable": "Être responsable signifie prendre soin de ses affaires, de ses devoirs et de son environnement.", "histoire": "L'histoire est l'étude des événements passés ou le récit d'une aventure.", "geographie": "La géographie est l'étude de la Terre, des pays, des mers, des montagnes et des populations.", "sport": "Le sport est une activité physique pratiquée pour la santé, le plaisir ou la compétition.", "football": "Le football est un sport collectif où deux équipes tentent de marquer des buts avec un ballon au pied.", "musique": "La musique est l'art de combiner des sons et des rythmes pour créer une mélodie agréable.", "dessin": "Le dessin est l'art de représenter des formes, des objets ou des scènes avec un crayon ou des couleurs.", "peinture": "La peinture consiste à appliquer des couleurs liquides sur un support pour créer une image ou décorer.", "lecture": "La lecture est l'action de lire et de comprendre un texte écrit.", "ecriture": "L'écriture est l'action de tracer des lettres et des mots pour exprimer des idées.", "copie": "La copie est un exercice où l'on recopie un texte proprement sans faire de fautes.", "exercice": "Un exercice est une activité pratique qui sert à s'entraîner et vérifier qu'on a bien compris la leçon.", "lecon": "Une leçon est ce qu'on apprend en classe sur un sujet précis.", "revision": "La révision consiste à relire et refaire ses leçons et exercices pour mieux mémoriser avant un examen.", "examen": "Un examen est une épreuve qui permet de vérifier les connaissances apprises.", "devoir": "Un devoir est un travail donné par l'enseignant à faire en classe ou à la maison.", "proverbe": "Un proverbe est une courte phrase connue qui transmet un conseil ou une sagesse.", "poeme": "Un poème est un texte écrit avec des vers, du rythme et souvent des rimes.", "fable": "Une fable est une courte histoire (souvent avec des animaux) qui se termine par une morale.", "conte": "Un conte est une histoire imaginaire ou merveilleuse racontée pour distraire et instruire.", "morale": "La morale est la leçon de sagesse qu'on peut retenir à la fin d'une histoire ou d'une fable.", "chapeau": "Un chapeau est un vêtement porté sur la tête pour se protéger du soleil ou du froid.", "robe": "Une robe est un vêtement féminin qui couvre le haut et le bas du corps d'une seule pièce.", "pantalon": "Un pantalon est un vêtement qui couvre les deux jambes séparément.", "chemise": "Une chemise est un vêtement à manches et boutons porté sur le haut du corps.", "chaussure": "Une chaussure est un objet porté aux pieds pour marcher et les protéger.", "chaussette": "Une chaussette est un vêtement en tissu doux porté sur le pied à l'intérieur de la chaussure.", "ceinture": "Une ceinture est une bande souple portée autour de la taille pour maintenir un pantalon.", "echarpe": "Une écharpe est une longue bande de tissu portée autour du cou pour se protéger du froid.", "casquette": "Une casquette est un couvre-chef muni d'une visière qui protège les yeux du soleil.", "manteau": "Un manteau est un vêtement chaud et long porté par-dessus les autres vêtements quand il fait froid.", "pain": "Le pain est un aliment de base fabriqué avec de la farine, de l'eau, du sel et de la levure.", "riz": "Le riz est une céréale très cultivée à Madagascar et en Asie, base de nombreux repas.", "lait": "Le lait est une boisson blanche nourrissante produite par les mammifères comme la vache.", "fromage": "Le fromage est un aliment fabriqué à partir de lait caillé et égoutté.", "miel": "Le miel est une substance sucrée fabriquée par les abeilles à partir du nectar des fleurs.", "confiture": "La confiture est un mélange de fruits cuits avec du sucre.", "sucre": "Le sucre est une substance au goût doux extraite de la canne à sucre ou de la betterave.", "farine": "La farine est une poudre obtenue en broyant des céréales comme le blé ou le maïs.", "oeuf": "L'œuf est un aliment pondu par les oiseaux, notamment la poule.", "œuf": "L'œuf est un aliment pondu par les oiseaux, notamment la poule.", "soupe": "La soupe est un plat chaud liquide préparé avec de l'eau et des légumes ou de la viande.", "pomme": "La pomme est un fruit rond et croquant qui pousse sur le pommier.", "banane": "La banane est un fruit jaune allongé, sucré et facile à éplucher.", "mangue": "La mangue est un fruit tropical sucré et parfumé avec un gros noyau plat.", "orange": "L'orange est un agrume rond, juteux et riche en vitamine C.", "ananas": "L'ananas est un fruit tropical sucré recouvert d'une peau écailleuse.", "citron": "Le citron est un agrume jaune ou vert très acide utilisé en cuisine et en jus.", "carotte": "La carotte est un légume racine orange, croquant et riche en vitamines.", "tomate": "La tomate est un légume-fruit rouge très utilisé dans les salades et les sauces.", "oignon": "L'oignon est un légume bulbe qui relève le goût des plats cuisinés.", "ail": "L'ail est une plante aromatique dont les gousses parfument la cuisine.", "pomme de terre": "La pomme de terre est un tubercule nourrissant qui pousse sous la terre.", "manioc": "Le manioc est une racine comestible très cultivée dans les pays tropicaux comme Madagascar.", "haricot": "Le haricot est un légume sec ou vert très nourrissant.", "assiette": "Une assiette est un plat rond dans lequel on sert la nourriture.", "bol": "Un bol est un récipient rond utilisé pour boire du lait ou manger de la soupe.", "cuillere": "La cuillère est un couvert en forme de petite pelle creuse pour manger les liquides.", "fourchette": "La fourchette est un couvert muni de dents qui sert à piquer les aliments.", "couteau": "Le couteau est un ustensile muni d'une lame tranchante pour couper les aliments.", "verre": "Un verre est un récipient transparent utilisé pour boire.", "casserole": "Une casserole est un ustensile de cuisine à manche long servant à faire cuire des aliments.", "marmite": "Une marmite est un grand récipient muni d'un couvercle pour cuire le riz, la soupe ou les plats.", "balai": "Un balai est un outil muni d'un long manche qui sert à nettoyer le sol.", "cuisine": "La cuisine est la pièce de la maison où l'on prépare et cuit les repas.", "chambre": "La chambre est la pièce de la maison où l'on dort et se repose.", "salon": "Le salon est la pièce principale où la famille se retrouve et reçoit des invités.", "garage": "Le garage est le local fermé où l'on range la voiture ou les outils.", "toit": "Le toit est la partie supérieure d'une maison qui protège de la pluie et du soleil.", "porte": "La porte est une ouverture mobile qui permet d'entrer ou de sortir d'une pièce ou d'une maison.", "fenetre": "La fenêtre est une ouverture dans un mur qui laisse entrer la lumière et l'air.", "escalier": "L'escalier est une suite de marches permettant de monter ou descendre d'un étage.", "brosse a dents": "La brosse à dents sert à nettoyer les dents chaque jour avec du dentifrice.", "serviette": "La serviette est un linge doux utilisé pour s'essuyer les mains, le visage ou le corps.", "peigne": "Le peigne est un objet à dents qui sert à démêler et coiffer les cheveux.", "dent": "Une dent est une petite structure dure dans la bouche qui sert à mâcher les aliments.", "main": "La main est la partie au bout du bras, munie de cinq doigts, qui sert à saisir et écrire.", "pied": "Le pied est la partie au bout de la jambe qui permet de se tenir debout et de marcher.", "oeil": "L'œil est l'organe de la vue qui permet de voir les formes et les couleurs.", "oreille": "L'oreille est l'organe de l'ouïe qui permet d'entendre les sons.", "nez": "Le nez est l'organe de l'odorat qui permet de sentir les odeurs et de respirer.", "bouche": "La bouche sert à manger, boire, respirer et parler.", "coeur": "Le cœur est le muscle qui pompe le sang dans tout le corps.", "cerveau": "Le cerveau est l'organe dans la tête qui contrôle la pensée, la mémoire et les mouvements.", "rouge": "Le rouge est une couleur vive, comme celle de la fraise ou du sang.", "bleu": "Le bleu est une couleur froide, comme celle du ciel dégagé ou de la mer.", "jaune": "Le jaune est une couleur claire et lumineuse, comme celle du soleil ou du citron.", "vert": "Le vert est une couleur obtenue en mélangeant le bleu et le jaune, comme celle de l'herbe.", "noir": "Le noir est la couleur la plus sombre, celle de la nuit sans lune.", "blanc": "Le blanc est la couleur la plus claire, comme celle de la neige ou de la craie.", "rose": "Le rose est une couleur douce obtenue en mélangeant du rouge et du blanc.", "violet": "Le violet est une couleur obtenue en mélangeant le bleu et le rouge.", "marron": "Le marron est une couleur brune, comme celle du bois ou du chocolat."};
+        const v94NormKey = (s) => v66Norm(String(s || "").replace(/œ/gi, "oe").replace(/æ/gi, "ae"))
+          .replace(/[’']/g, " ")
+          .replace(/^(?:et\s+|aussi\s+|peux\s+tu\s+|stp\s+|svp\s+)*/i, "")
+          .replace(/^(?:donn(?:er|e|ez)(?:\s+moi)?\s+(?:la|une|sa|son)?\s*|qu(?:elle|el)\s+est\s+(?:la|une)?\s*|c est quoi\s+|qu est ce qu(?:e)?\s+)/i, "")
+          .replace(/^(?:(?:\d{1,3}|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt|trente|quarante|cinquante|cent)\s+)?(?:autre(?:s)?\s+|nouvelle(?:s)?\s+|differente(?:s)?\s+)?(?:definir|definis|definition(?:s)?|defintion(?:s)?|definiton(?:s)?|definision(?:s)?|definitoin(?:s)?|dfinition(?:s)?|def(?:s)?|explique|expliquer|signifie|veut dire)\s*/i, "")
+          .replace(/^(?:de la|de l|des|du|de|d|la|le|les|un|une|mot|terme)\s+/i, "")
+          .replace(/[?!.,:;]+$/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        const V96_DEFS_NOM_COMMUN = ["Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Sa première lettre reste minuscule dans une phrase normale, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Sa première lettre reste minuscule dans une phrase normale, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Sa première lettre reste minuscule dans une phrase normale, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Sa première lettre reste minuscule dans une phrase normale, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Sa première lettre reste minuscule dans une phrase normale, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il ne prend une majuscule que s'il débute une phrase ou un titre, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il ne prend une majuscule que s'il débute une phrase ou un titre, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. On l'écrit habituellement avec une initiale minuscule, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. On l'écrit habituellement avec une initiale minuscule, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. On l'écrit habituellement avec une initiale minuscule, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. On l'écrit habituellement avec une initiale minuscule, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. On l'écrit habituellement avec une initiale minuscule, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun désigne de manière générale une personne, un animal, une chose ou une idée. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Sa première lettre reste minuscule dans une phrase normale, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Sa première lettre reste minuscule dans une phrase normale, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Sa première lettre reste minuscule dans une phrase normale, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Sa première lettre reste minuscule dans une phrase normale, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Sa première lettre reste minuscule dans une phrase normale, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il ne prend une majuscule que s'il débute une phrase ou un titre, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il ne prend une majuscule que s'il débute une phrase ou un titre, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. On l'écrit habituellement avec une initiale minuscule, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. On l'écrit habituellement avec une initiale minuscule, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. On l'écrit habituellement avec une initiale minuscule, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. On l'écrit habituellement avec une initiale minuscule, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. On l'écrit habituellement avec une initiale minuscule, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun est un mot qui représente toute une catégorie d'êtres, d'objets ou de notions. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Sa première lettre reste minuscule dans une phrase normale, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Sa première lettre reste minuscule dans une phrase normale, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Sa première lettre reste minuscule dans une phrase normale, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Sa première lettre reste minuscule dans une phrase normale, comme dans les mots « table », « chat », « élève » ou « cahier ».", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Sa première lettre reste minuscule dans une phrase normale, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il ne prend une majuscule que s'il débute une phrase ou un titre, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il ne prend une majuscule que s'il débute une phrase ou un titre, comme dans les mots « table », « chat », « élève » ou « cahier ».", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. On l'écrit habituellement avec une initiale minuscule, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. On l'écrit habituellement avec une initiale minuscule, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. On l'écrit habituellement avec une initiale minuscule, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. On l'écrit habituellement avec une initiale minuscule, comme dans les mots « table », « chat », « élève » ou « cahier ».", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. On l'écrit habituellement avec une initiale minuscule, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, comme dans les mots « table », « chat », « élève » ou « cahier ».", "En grammaire, le nom commun nomme des personnes, des animaux, des choses ou des sentiments sans les individualiser. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Sa première lettre reste minuscule dans une phrase normale, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Sa première lettre reste minuscule dans une phrase normale, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Sa première lettre reste minuscule dans une phrase normale, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Sa première lettre reste minuscule dans une phrase normale, comme dans les mots « table », « chat », « élève » ou « cahier ».", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Sa première lettre reste minuscule dans une phrase normale, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il ne prend une majuscule que s'il débute une phrase ou un titre, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il ne prend une majuscule que s'il débute une phrase ou un titre, comme dans les mots « table », « chat », « élève » ou « cahier ».", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. On l'écrit habituellement avec une initiale minuscule, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. On l'écrit habituellement avec une initiale minuscule, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. On l'écrit habituellement avec une initiale minuscule, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. On l'écrit habituellement avec une initiale minuscule, comme dans les mots « table », « chat », « élève » ou « cahier ».", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. On l'écrit habituellement avec une initiale minuscule, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, comme dans les mots « table », « chat », « élève » ou « cahier ».", "On appelle nom commun un mot général qui s'applique à tous les éléments d'un même genre. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Sa première lettre reste minuscule dans une phrase normale, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Sa première lettre reste minuscule dans une phrase normale, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Sa première lettre reste minuscule dans une phrase normale, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Sa première lettre reste minuscule dans une phrase normale, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Sa première lettre reste minuscule dans une phrase normale, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il ne prend une majuscule que s'il débute une phrase ou un titre, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il ne prend une majuscule que s'il débute une phrase ou un titre, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. On l'écrit habituellement avec une initiale minuscule, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. On l'écrit habituellement avec une initiale minuscule, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. On l'écrit habituellement avec une initiale minuscule, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. On l'écrit habituellement avec une initiale minuscule, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. On l'écrit habituellement avec une initiale minuscule, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun sert à nommer n'importe quel représentant d'une espèce, d'un groupe ou d'une catégorie d'objets. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Sa première lettre reste minuscule dans une phrase normale, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Sa première lettre reste minuscule dans une phrase normale, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Sa première lettre reste minuscule dans une phrase normale, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Sa première lettre reste minuscule dans une phrase normale, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Sa première lettre reste minuscule dans une phrase normale, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il ne prend une majuscule que s'il débute une phrase ou un titre, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il ne prend une majuscule que s'il débute une phrase ou un titre, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. On l'écrit habituellement avec une initiale minuscule, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. On l'écrit habituellement avec une initiale minuscule, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. On l'écrit habituellement avec une initiale minuscule, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. On l'écrit habituellement avec une initiale minuscule, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. On l'écrit habituellement avec une initiale minuscule, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun identifie un être vivant, un objet ou un concept de façon générale, sans désigner un individu unique. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Sa première lettre reste minuscule dans une phrase normale, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Sa première lettre reste minuscule dans une phrase normale, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Sa première lettre reste minuscule dans une phrase normale, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Sa première lettre reste minuscule dans une phrase normale, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Sa première lettre reste minuscule dans une phrase normale, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il ne prend une majuscule que s'il débute une phrase ou un titre, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il ne prend une majuscule que s'il débute une phrase ou un titre, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. On l'écrit habituellement avec une initiale minuscule, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. On l'écrit habituellement avec une initiale minuscule, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. On l'écrit habituellement avec une initiale minuscule, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. On l'écrit habituellement avec une initiale minuscule, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. On l'écrit habituellement avec une initiale minuscule, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun est un terme ordinaire de la langue française qui évoque une classe entière de choses ou d'êtres. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Sa première lettre reste minuscule dans une phrase normale, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Sa première lettre reste minuscule dans une phrase normale, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Sa première lettre reste minuscule dans une phrase normale, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Sa première lettre reste minuscule dans une phrase normale, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Sa première lettre reste minuscule dans une phrase normale, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il ne prend une majuscule que s'il débute une phrase ou un titre, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il ne prend une majuscule que s'il débute une phrase ou un titre, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. On l'écrit habituellement avec une initiale minuscule, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. On l'écrit habituellement avec une initiale minuscule, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. On l'écrit habituellement avec une initiale minuscule, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. On l'écrit habituellement avec une initiale minuscule, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. On l'écrit habituellement avec une initiale minuscule, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Le nom commun permet de parler d'une réalité générale : personne, animal, objet, lieu non précis ou notion abstraite. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Sa première lettre reste minuscule dans une phrase normale, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Sa première lettre reste minuscule dans une phrase normale, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Sa première lettre reste minuscule dans une phrase normale, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Sa première lettre reste minuscule dans une phrase normale, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Sa première lettre reste minuscule dans une phrase normale, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il ne prend une majuscule que s'il débute une phrase ou un titre, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il ne prend une majuscule que s'il débute une phrase ou un titre, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. On l'écrit habituellement avec une initiale minuscule, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. On l'écrit habituellement avec une initiale minuscule, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. On l'écrit habituellement avec une initiale minuscule, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. On l'écrit habituellement avec une initiale minuscule, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. On l'écrit habituellement avec une initiale minuscule, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Par définition, le nom commun regroupe sous un même mot plusieurs êtres ou objets qui partagent les mêmes caractéristiques. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il s'écrit avec une lettre minuscule à l'intérieur d'une phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il commence par une minuscule, sauf lorsqu'il est placé en tout début de phrase, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Sa première lettre reste minuscule dans une phrase normale, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Sa première lettre reste minuscule dans une phrase normale, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Sa première lettre reste minuscule dans une phrase normale, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Sa première lettre reste minuscule dans une phrase normale, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Sa première lettre reste minuscule dans une phrase normale, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il ne prend une majuscule que s'il débute une phrase ou un titre, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il ne prend une majuscule que s'il débute une phrase ou un titre, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il ne prend une majuscule que s'il débute une phrase ou un titre, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. On l'écrit habituellement avec une initiale minuscule, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. On l'écrit habituellement avec une initiale minuscule, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. On l'écrit habituellement avec une initiale minuscule, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. On l'écrit habituellement avec une initiale minuscule, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. On l'écrit habituellement avec une initiale minuscule, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie).", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il est très souvent précédé d'un déterminant comme le, la, un, une ou des.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et on peut le mettre au singulier ou au pluriel selon le sens de la phrase.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il s'accompagne généralement d'un article ou d'un autre déterminant.", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, comme dans les mots « table », « chat », « élève » ou « cahier ».", "Un nom commun est un mot variable utilisé pour désigner une catégorie générale d'êtres, de lieux, d'objets ou d'idées. Il porte une minuscule en milieu de phrase, ce qui aide à le reconnaître rapidement, et il peut varier en nombre et parfois en genre (ex. : un ami / une amie)."];
+        const V96_DEFS_NOM_PROPRE = ["Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il commence toujours par une lettre majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il commence toujours par une lettre majuscule, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il commence toujours par une lettre majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il commence toujours par une lettre majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il commence toujours par une lettre majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Sa première lettre s'écrit systématiquement en majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Sa première lettre s'écrit systématiquement en majuscule, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Sa première lettre s'écrit systématiquement en majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Sa première lettre s'écrit systématiquement en majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Sa première lettre s'écrit systématiquement en majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. On ne l'écrit jamais avec une minuscule initiale, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. On ne l'écrit jamais avec une minuscule initiale, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. On ne l'écrit jamais avec une minuscule initiale, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. On ne l'écrit jamais avec une minuscule initiale, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. On ne l'écrit jamais avec une minuscule initiale, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il se reconnaît facilement grâce à sa majuscule obligatoire, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il se reconnaît facilement grâce à sa majuscule obligatoire, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre désigne une personne, un animal ou un lieu précis et unique. Il se reconnaît facilement grâce à sa majuscule obligatoire, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il commence toujours par une lettre majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il commence toujours par une lettre majuscule, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il commence toujours par une lettre majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il commence toujours par une lettre majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il commence toujours par une lettre majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Sa première lettre s'écrit systématiquement en majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Sa première lettre s'écrit systématiquement en majuscule, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Sa première lettre s'écrit systématiquement en majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Sa première lettre s'écrit systématiquement en majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Sa première lettre s'écrit systématiquement en majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. On ne l'écrit jamais avec une minuscule initiale, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. On ne l'écrit jamais avec une minuscule initiale, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. On ne l'écrit jamais avec une minuscule initiale, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. On ne l'écrit jamais avec une minuscule initiale, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. On ne l'écrit jamais avec une minuscule initiale, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il se reconnaît facilement grâce à sa majuscule obligatoire, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il se reconnaît facilement grâce à sa majuscule obligatoire, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre est un mot qui identifie un individu, un animal ou un endroit particulier. Il se reconnaît facilement grâce à sa majuscule obligatoire, afin de montrer qu'il désigne un être ou un endroit unique.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il commence toujours par une lettre majuscule, et il est le plus souvent employé sans déterminant devant lui.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il commence toujours par une lettre majuscule, et il est généralement invariable au singulier comme au pluriel.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il commence toujours par une lettre majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il commence toujours par une lettre majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il commence toujours par une lettre majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est le plus souvent employé sans déterminant devant lui.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est généralement invariable au singulier comme au pluriel.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Sa première lettre s'écrit systématiquement en majuscule, et il est le plus souvent employé sans déterminant devant lui.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Sa première lettre s'écrit systématiquement en majuscule, et il est généralement invariable au singulier comme au pluriel.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Sa première lettre s'écrit systématiquement en majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Sa première lettre s'écrit systématiquement en majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Sa première lettre s'écrit systématiquement en majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. On ne l'écrit jamais avec une minuscule initiale, et il est le plus souvent employé sans déterminant devant lui.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. On ne l'écrit jamais avec une minuscule initiale, et il est généralement invariable au singulier comme au pluriel.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. On ne l'écrit jamais avec une minuscule initiale, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. On ne l'écrit jamais avec une minuscule initiale, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. On ne l'écrit jamais avec une minuscule initiale, afin de montrer qu'il désigne un être ou un endroit unique.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est le plus souvent employé sans déterminant devant lui.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est généralement invariable au singulier comme au pluriel.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est le plus souvent employé sans déterminant devant lui.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est généralement invariable au singulier comme au pluriel.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il se reconnaît facilement grâce à sa majuscule obligatoire, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il se reconnaît facilement grâce à sa majuscule obligatoire, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "En grammaire, le nom propre sert à nommer un être ou un lieu unique pour le distinguer des autres. Il se reconnaît facilement grâce à sa majuscule obligatoire, afin de montrer qu'il désigne un être ou un endroit unique.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il commence toujours par une lettre majuscule, et il est le plus souvent employé sans déterminant devant lui.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il commence toujours par une lettre majuscule, et il est généralement invariable au singulier comme au pluriel.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il commence toujours par une lettre majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il commence toujours par une lettre majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il commence toujours par une lettre majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est le plus souvent employé sans déterminant devant lui.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est généralement invariable au singulier comme au pluriel.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Sa première lettre s'écrit systématiquement en majuscule, et il est le plus souvent employé sans déterminant devant lui.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Sa première lettre s'écrit systématiquement en majuscule, et il est généralement invariable au singulier comme au pluriel.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Sa première lettre s'écrit systématiquement en majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Sa première lettre s'écrit systématiquement en majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Sa première lettre s'écrit systématiquement en majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. On ne l'écrit jamais avec une minuscule initiale, et il est le plus souvent employé sans déterminant devant lui.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. On ne l'écrit jamais avec une minuscule initiale, et il est généralement invariable au singulier comme au pluriel.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. On ne l'écrit jamais avec une minuscule initiale, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. On ne l'écrit jamais avec une minuscule initiale, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. On ne l'écrit jamais avec une minuscule initiale, afin de montrer qu'il désigne un être ou un endroit unique.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est le plus souvent employé sans déterminant devant lui.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est généralement invariable au singulier comme au pluriel.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est le plus souvent employé sans déterminant devant lui.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est généralement invariable au singulier comme au pluriel.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il se reconnaît facilement grâce à sa majuscule obligatoire, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il se reconnaît facilement grâce à sa majuscule obligatoire, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "On appelle nom propre le nom particulier attribué à une personne, une ville, un pays, un fleuve ou un animal. Il se reconnaît facilement grâce à sa majuscule obligatoire, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il commence toujours par une lettre majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il commence toujours par une lettre majuscule, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il commence toujours par une lettre majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il commence toujours par une lettre majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il commence toujours par une lettre majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Sa première lettre s'écrit systématiquement en majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Sa première lettre s'écrit systématiquement en majuscule, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Sa première lettre s'écrit systématiquement en majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Sa première lettre s'écrit systématiquement en majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Sa première lettre s'écrit systématiquement en majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. On ne l'écrit jamais avec une minuscule initiale, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. On ne l'écrit jamais avec une minuscule initiale, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. On ne l'écrit jamais avec une minuscule initiale, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. On ne l'écrit jamais avec une minuscule initiale, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. On ne l'écrit jamais avec une minuscule initiale, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il se reconnaît facilement grâce à sa majuscule obligatoire, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il se reconnaît facilement grâce à sa majuscule obligatoire, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre appartient à un seul être ou à un seul lieu précis dans le monde. Il se reconnaît facilement grâce à sa majuscule obligatoire, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il commence toujours par une lettre majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il commence toujours par une lettre majuscule, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il commence toujours par une lettre majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il commence toujours par une lettre majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il commence toujours par une lettre majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Sa première lettre s'écrit systématiquement en majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Sa première lettre s'écrit systématiquement en majuscule, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Sa première lettre s'écrit systématiquement en majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Sa première lettre s'écrit systématiquement en majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Sa première lettre s'écrit systématiquement en majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. On ne l'écrit jamais avec une minuscule initiale, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. On ne l'écrit jamais avec une minuscule initiale, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. On ne l'écrit jamais avec une minuscule initiale, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. On ne l'écrit jamais avec une minuscule initiale, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. On ne l'écrit jamais avec une minuscule initiale, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il se reconnaît facilement grâce à sa majuscule obligatoire, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il se reconnaît facilement grâce à sa majuscule obligatoire, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre permet de reconnaître immédiatement une personne ou un endroit déterminé. Il se reconnaît facilement grâce à sa majuscule obligatoire, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il commence toujours par une lettre majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il commence toujours par une lettre majuscule, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il commence toujours par une lettre majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il commence toujours par une lettre majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il commence toujours par une lettre majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Sa première lettre s'écrit systématiquement en majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Sa première lettre s'écrit systématiquement en majuscule, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Sa première lettre s'écrit systématiquement en majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Sa première lettre s'écrit systématiquement en majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Sa première lettre s'écrit systématiquement en majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. On ne l'écrit jamais avec une minuscule initiale, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. On ne l'écrit jamais avec une minuscule initiale, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. On ne l'écrit jamais avec une minuscule initiale, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. On ne l'écrit jamais avec une minuscule initiale, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. On ne l'écrit jamais avec une minuscule initiale, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il se reconnaît facilement grâce à sa majuscule obligatoire, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il se reconnaît facilement grâce à sa majuscule obligatoire, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre est un mot qui ne désigne pas une catégorie générale mais un être ou un lieu bien précis. Il se reconnaît facilement grâce à sa majuscule obligatoire, afin de montrer qu'il désigne un être ou un endroit unique.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il commence toujours par une lettre majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il commence toujours par une lettre majuscule, et il est généralement invariable au singulier comme au pluriel.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il commence toujours par une lettre majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il commence toujours par une lettre majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il commence toujours par une lettre majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est le plus souvent employé sans déterminant devant lui.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est généralement invariable au singulier comme au pluriel.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Sa première lettre s'écrit systématiquement en majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Sa première lettre s'écrit systématiquement en majuscule, et il est généralement invariable au singulier comme au pluriel.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Sa première lettre s'écrit systématiquement en majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Sa première lettre s'écrit systématiquement en majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Sa première lettre s'écrit systématiquement en majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. On ne l'écrit jamais avec une minuscule initiale, et il est le plus souvent employé sans déterminant devant lui.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. On ne l'écrit jamais avec une minuscule initiale, et il est généralement invariable au singulier comme au pluriel.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. On ne l'écrit jamais avec une minuscule initiale, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. On ne l'écrit jamais avec une minuscule initiale, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. On ne l'écrit jamais avec une minuscule initiale, afin de montrer qu'il désigne un être ou un endroit unique.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est le plus souvent employé sans déterminant devant lui.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est généralement invariable au singulier comme au pluriel.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est le plus souvent employé sans déterminant devant lui.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est généralement invariable au singulier comme au pluriel.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il se reconnaît facilement grâce à sa majuscule obligatoire, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il se reconnaît facilement grâce à sa majuscule obligatoire, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Par définition, le nom propre individualise un prénom, un nom de famille, un pays, une ville ou un quartier. Il se reconnaît facilement grâce à sa majuscule obligatoire, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il commence toujours par une lettre majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il commence toujours par une lettre majuscule, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il commence toujours par une lettre majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il commence toujours par une lettre majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il commence toujours par une lettre majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Sa première lettre s'écrit systématiquement en majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Sa première lettre s'écrit systématiquement en majuscule, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Sa première lettre s'écrit systématiquement en majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Sa première lettre s'écrit systématiquement en majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Sa première lettre s'écrit systématiquement en majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). On ne l'écrit jamais avec une minuscule initiale, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). On ne l'écrit jamais avec une minuscule initiale, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). On ne l'écrit jamais avec une minuscule initiale, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). On ne l'écrit jamais avec une minuscule initiale, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). On ne l'écrit jamais avec une minuscule initiale, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est le plus souvent employé sans déterminant devant lui.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est généralement invariable au singulier comme au pluriel.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il se reconnaît facilement grâce à sa majuscule obligatoire, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il se reconnaît facilement grâce à sa majuscule obligatoire, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Le nom propre nomme une réalité unique (personne, animal domestique, ville, continent, pays). Il se reconnaît facilement grâce à sa majuscule obligatoire, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il commence toujours par une lettre majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il commence toujours par une lettre majuscule, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il commence toujours par une lettre majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il commence toujours par une lettre majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il commence toujours par une lettre majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il garde obligatoirement sa majuscule initiale, même au milieu d'une phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Sa première lettre s'écrit systématiquement en majuscule, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Sa première lettre s'écrit systématiquement en majuscule, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Sa première lettre s'écrit systématiquement en majuscule, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Sa première lettre s'écrit systématiquement en majuscule, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Sa première lettre s'écrit systématiquement en majuscule, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. On ne l'écrit jamais avec une minuscule initiale, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. On ne l'écrit jamais avec une minuscule initiale, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. On ne l'écrit jamais avec une minuscule initiale, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. On ne l'écrit jamais avec une minuscule initiale, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. On ne l'écrit jamais avec une minuscule initiale, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il porte toujours une majuscule au début, quelle que soit sa place dans la phrase, afin de montrer qu'il désigne un être ou un endroit unique.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est le plus souvent employé sans déterminant devant lui.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il se reconnaît facilement grâce à sa majuscule obligatoire, et il est généralement invariable au singulier comme au pluriel.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il se reconnaît facilement grâce à sa majuscule obligatoire, comme dans « Marie », « Madagascar », « Antananarivo » ou « France ».", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il se reconnaît facilement grâce à sa majuscule obligatoire, ce qui le distingue nettement du nom commun qui commence par une minuscule.", "Un nom propre sert de marque d'identité pour un seul individu, un seul animal ou un seul lieu géographique. Il se reconnaît facilement grâce à sa majuscule obligatoire, afin de montrer qu'il désigne un être ou un endroit unique."];
+        const V96_DEF_OPENINGS = [
+          "Définition de « {k} » : ",
+          "Voici ce que signifie « {k} » : ",
+          "« {k} » — définition : ",
+          "En clair, pour « {k} » : ",
+          "À retenir sur « {k} » : ",
+          "Explication simple de « {k} » : ",
+          "Ce qu'il faut savoir sur « {k} » : ",
+          "Sens du terme « {k} » : ",
+          "Pour bien comprendre « {k} » : ",
+          "Rappel de cours — « {k} » : "
+        ];
+        const V96_DEF_ENDINGS = [
+          "",
+          " C'est bien clair ?",
+          " Garde bien cette règle en mémoire !",
+          " Tu peux la relire doucement.",
+          " C'est facile à retenir !",
+          " Voilà l'essentiel à connaître.",
+          " Bravo pour ta curiosité !",
+          " Essaie de t'en souvenir pour ton exercice.",
+          " N'hésite pas à demander des exemples.",
+          " C'est une notion importante en classe."
+        ];
+        const v96FormatDefWithStyle = (key, defText) => {
+          const op = V96_DEF_OPENINGS[Math.floor(Math.random() * V96_DEF_OPENINGS.length)].replace("{k}", key);
+          const end = V96_DEF_ENDINGS[Math.floor(Math.random() * V96_DEF_ENDINGS.length)];
+          return op + "\n" + defText + end;
+        };
+        const v96ExtractDefCount = (text) => {
+          const s = v66Norm(String(text || ""));
+          const dm = s.match(/\b(\d{1,3})\b/);
+          if (dm) return Math.min(300, Math.max(1, parseInt(dm[1], 10)));
+          const words = [
+            ["trois cents", 300], ["deux cents", 200], ["cent cinquante", 150], ["cent", 100],
+            ["cinquante", 50], ["quarante", 40], ["trente", 30], ["vingt", 20],
+            ["quinze", 15], ["douze", 12], ["onze", 11], ["dix", 10],
+            ["neuf", 9], ["huit", 8], ["sept", 7], ["six", 6], ["cinq", 5],
+            ["quatre", 4], ["trois", 3], ["deux", 2], ["une", 1], ["un", 1]
+          ];
+          for (const [w, val] of words) {
+            if (new RegExp("\\b" + w + "\\b").test(s)) return val;
+          }
+          return 1;
+        };
+        const v96IsDefWord = (s) => /\b(definir|definis|definition(?:s)?|defintion(?:s)?|definiton(?:s)?|definision(?:s)?|definitoin(?:s)?|dfinition(?:s)?|def(?:s)?|c'est quoi|c est quoi|qu'est[- ]ce que?|qu'est[- ]ce qu')\b/.test(s);
+
+        // A) v96 : Définitions (300 nom commun + 300 nom propre + 438 notions, 100 styles aléatoires par définition)
+        const v94IsDefReq = v96IsDefWord(norm);
+        if (v94IsDefReq) {
+          let v94Key = v94NormKey(q);
+          const v94KeyNoS = v94Key.replace(/s\b/g, "").replace(/\s+/g, " ").trim();
+          const v96WantsNomPropre = /\bnom[s]?\s+propre/.test(norm);
+          const v96WantsNomCommun = /\bnom[s]?\s+commun/.test(norm);
+          const v96Count = v96ExtractDefCount(q);
+
+          // Cas prioritaire v96 : 1 à 300 définitions distinctes de nom propre ou nom commun (100 styles aléatoires pour CHACUNE)
+          if (v96WantsNomPropre || v96WantsNomCommun) {
+            const v96PoolAll = v96WantsNomPropre ? V96_DEFS_NOM_PROPRE : V96_DEFS_NOM_COMMUN;
+            const v96Label = v96WantsNomPropre ? "nom propre" : "nom commun";
+            const v96PriorText = (typeof v81LastHistoryRef !== "undefined" && Array.isArray(v81LastHistoryRef))
+              ? v81LastHistoryRef.slice(0, -1).filter(x => x && x.role === "assistant").map(x => String(x.text || "")).join("\n")
+              : "";
+            const v96Fresh = v96PoolAll.filter(d => !v96PriorText.includes(d.slice(0, 60)));
+            const v96Source = v96Fresh.length >= v96Count ? v96Fresh : v96PoolAll;
+            const v96Picked = v66Shuffle(v96Source.slice()).slice(0, Math.min(v96Count, v96PoolAll.length));
+            if (v96Picked.length === 1) {
+              return v66Format100(v96FormatDefWithStyle(v96Label, v96Picked[0]));
+            }
+            const v96Blocks = v96Picked.map((d, i) => (i + 1) + ") " + v96FormatDefWithStyle(v96Label, d));
+            return v66Format100("Voici " + v96Picked.length + " définitions différentes de « " + v96Label + " » :\n\n" + v96Blocks.join("\n\n"));
+          }
+
+          const v94Candidates = [
+            v94Key,
+            v94KeyNoS,
+            v94Key.replace(/\bnom propre\b/, "nom propre"),
+            v94Key.replace(/\bnoms propres\b/, "nom propre"),
+            v94Key.replace(/\bnoms communs\b/, "nom commun")
+          ];
+          let v94FoundKey = null;
+          for (const ck of v94Candidates) {
+            if (ck && V94_DEFS[ck]) { v94FoundKey = ck; break; }
+          }
+          // Ne jamais s'auto-définir sur "donner la definition" sans mot explicite "mot definition"
+          if (v94FoundKey === "definition" && !/\bmot\s+definition\b/.test(norm)) {
+            v94FoundKey = null;
+          }
+          if (!v94FoundKey && v94Key && v94Key !== "definition") {
+            const v94AllKeys = Object.keys(V94_DEFS).filter(k => k !== "definition");
+            const v94Matches = v94AllKeys.filter(k => v94Key.includes(k) || (v94Key.length >= 4 && k.includes(v94Key)));
+            if (v94Matches.length) {
+              v94Matches.sort((a, b) => b.length - a.length);
+              v94FoundKey = v94Matches[0];
+            }
+          }
+          if (!v94FoundKey && /^\s*(?:definir|definis|definition|defintion|definiton|def|une?\s+definition(?:\s+aleatoire)?|aleatoire)\s*\??\s*$/.test(norm)) {
+            const v94AllKeys = Object.keys(V94_DEFS);
+            v94FoundKey = v94AllKeys[Math.floor(Math.random() * v94AllKeys.length)];
+          }
+          if (v94FoundKey) {
+            return v66Format100(v96FormatDefWithStyle(v94FoundKey, V94_DEFS[v94FoundKey]));
+          }
         }
 
-        // --- FRANÇAIS XXI : Entourer l'intrus ---
-        if (/\bintrus\b/.test(norm)) {
-          const after = q.replace(/^.*?intrus\s*[:\/-]?\s*/i, "").trim();
-          const items = after.split(/\s*[-,;\/]\s*/).map(s => s.trim()).filter(Boolean);
-          if (items.length >= 2) {
-            const properLower = V66_PROPER_NOUNS.map(x => v66Norm(x));
-            const commonLower = V66_COMMON_NOUNS.concat(['capeline','tulipe','rose','table','chaise']).map(x => v66Norm(x));
+        // B) v94 : Générateur aléatoire universel de N noms (pays, chose, animal — ordre libre, non rangé !)
+        // Exemples : "donner moi 10 noms d'un pays", "donner 10 noms d'une chose", "noms d'un animal", "10 animaux", "pays 5 exemples"
+        const v94WantsPays = /\bpays\b/.test(norm);
+        const v94WantsAnimal = /\b(animal|animaux)\b/.test(norm);
+        const v94WantsChose = /\b(chose|choses|objet|objets)\b/.test(norm);
+        const v94HasMultipleCats = [v94WantsPays, v94WantsAnimal, v94WantsChose].filter(Boolean).length >= 2;
+        const v94IsFillExercise = /\b(complet\w*|soulign\w*|entour\w*|intrus|instru[sc]?|vrai\s+ou\s+faux)\b/.test(norm) || /\best\s+(?:un|une|un\s+nom\s+d'un|un\s+nom\s+d'une)\b/i.test(q) || /\.(2,)|_(2,)/.test(q);
+        const v94HasGenCue = /\b(donn\w*|cit\w*|list\w*|exemp\w*|nom[s]?|trouv\w*|montr\w*|ecri\w*|propos\w*|sort\w*|chois\w*|aleatoir\w*)\b/.test(norm) || /\b\d{1,4}\b/.test(norm);
+        if (!v94IsFillExercise && !v94HasMultipleCats && !v94IsDefReq && v94HasGenCue && (v94WantsPays || v94WantsAnimal || v94WantsChose)) {
+          const v94Kind = v94WantsPays ? "pays" : (v94WantsAnimal ? "animal" : "chose");
+          const v94Pool = V94_BANKS[v94Kind];
+          const v94ExplicitNum = /\b\d{1,4}\b/.test(q) || /\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|quinze|vingt|trente|quarante|cinquante|cent)\b/.test(norm);
+          const v94DefN = v66RandInt(5, 12);
+          let v94ReqN = v94DefN;
+          if (v94ExplicitNum) {
+            const v94M = q.match(/\b(\d{1,4})\b/);
+            v94ReqN = v94M ? parseInt(v94M[1], 10) : v66ExtractRequestedCount(q, v94DefN);
+          }
+          const v94N = Math.min(v94Pool.length, Math.max(1, v94ReqN));
+          const v94Picked = v66Shuffle(v94Pool).slice(0, v94N);
+          const v94Label = v94Kind === "pays"
+            ? (v94N + " nom(s) de pays")
+            : (v94Kind === "animal" ? (v94N + " nom(s) d'animal") : (v94N + " nom(s) de chose"));
+          return v66Format100(v94Label + " : " + v94Picked.join(", "));
+        }
+
+// --- FRANÇAIS XIX (v88) : animal / chose / personne (phrases à trous, pointillés, espaces, mots seuls, 100 styles) ---
+        if (!/\b(soulign\w*|entour\w*|intrus)\b/.test(norm) && /\b(animal|animaux|chose|choses|personne|personnes)\b/.test(norm) && /\b(complet|compl|class|dis|est|un|une|nom|donn|met|rempl|ecri|indiqu|trouv)/.test(norm)) {
+          const animalSet = new Set((V66_CATEGORY_MAP.animal || []).map(x => v66Norm(x)));
+          const personneSet = new Set((V66_CATEGORY_MAP.personne || []).map(x => v66Norm(x)));
+          const choseSet = new Set((V66_CATEGORY_MAP.chose || []).map(x => v66Norm(x)));
+          const placeSet = new Set([
+            "madagascar","france","paris","antananarivo","tana","alasora","mahajanga","majunga","toamasina","tamatave",
+            "fianarantsoa","toliara","tulear","antsiranana","diego","antsirabe","morondava","nosy","sainte-marie","ambositra",
+            "afrique","europe","asie","amerique","oceanie","antarctique","canada","japon","chine","inde","russie","bresil",
+            "maroc","senegal","algerie","tunisie","egypte","kenya","tanzanie","maurice","reunion","comores","seychelles",
+            "mayotte","allemagne","italie","espagne","portugal","belgique","suisse","angleterre","londres","rome","madrid",
+            "berlin","tokyo","pekin","moscou","marseille","lyon","toulouse","bordeaux","nantes","lille","genève","geneve",
+            "bruxelles","montreal","quebec","ny","washington","usa","etats-unis","cameroun","gabon","mali","benin","togo",
+            "ghana","nigeria","ethiopie","mozambique","angola","namibie","botswana","zimbabwe","zambie","malawi","pays",
+            "ville","village","quartier","commune","province","region","ile","continent","terre","lune","soleil","monde"
+          ]);
+          const properSet = (typeof V66_PROPER_NOUNS !== "undefined" && Array.isArray(V66_PROPER_NOUNS))
+            ? new Set(V66_PROPER_NOUNS.map(x => v66Norm(x)))
+            : new Set(["marius","claudette","jean","paul","marie","julien","lucas","emma","claire","leo","lea","tina","tojo","rabe","rasoa","rakoto","sophie","marc","luc","anna","nina","sarah","nadia","alice","tom","sam","babi","milou","miranto"]);
+          const stopCat = new Set(["le","la","l","les","un","une","des","du","de","d","est","sont","c","ce","cet","cette","ces","nom","noms","animal","animaux","chose","choses","personne","personnes","complete","complet","completer","completez","par","classe","classez","classer","et","ou","en","dans","qui","que","mot","mots","phrase","phrases","suivant","suivante","suivantes"]);
+          const classifyCategory = (text) => {
+            const cleaned = String(text || "")
+              .replace(/[✦•▪▸▹★☆→➔➤]+/g, " ")
+              .replace(/(?:\.{2,}|…|_{2,})/g, " ")
+              .replace(/\b(?:d'|l'|qu'|c'|n')/gi, " ")
+              .replace(/[^a-zA-ZÀ-ÿ'\s-]+/g, " ");
+            const toks = cleaned.split(/\s+/).map(t => t.trim()).filter(Boolean);
+            // 1) Pays / villes / lieux -> TOUJOURS "chose" même avec majuscule (v89)
+            for (const tok of toks) {
+              const tn = v66Norm(tok);
+              if (!tn || stopCat.has(tn)) continue;
+              if (placeSet.has(tn)) return "chose";
+            }
+            // 2) Lexique animal / personne / nom propre (hors lieux) / chose
+            for (const tok of toks) {
+              const tn = v66Norm(tok);
+              if (!tn || stopCat.has(tn)) continue;
+              const sing = tn.endsWith("s") && tn.length > 3 ? tn.slice(0, -1) : tn;
+              if (animalSet.has(tn) || animalSet.has(sing)) return "animal";
+              if (personneSet.has(tn) || personneSet.has(sing)) return "personne";
+              if (properSet.has(tn) && !placeSet.has(tn)) return "personne";
+              if (choseSet.has(tn) || choseSet.has(sing)) return "chose";
+            }
+            // 3) Majuscule de prénom si mot non listé et PAS un lieu/pays
+            for (const tok of toks) {
+              const tn = v66Norm(tok);
+              if (!tn || stopCat.has(tn) || placeSet.has(tn)) continue;
+              if (/^[A-ZÀ-Ÿ][a-zà-ÿ]{2,}$/.test(tok) && toks.indexOf(tok) === 0 && !/^(Le|La|Les|Un|Une|Des|Mon|Ma|Mes|Ce|Cette|Ces)$/.test(tok)) {
+                return "personne";
+              }
+            }
+            // 4) Concept / nom commun abstrait ou objet non listé (ex: "la vie", "le temps") -> "chose"
+            for (const tok of toks) {
+              const tn = v66Norm(tok);
+              if (!tn || stopCat.has(tn)) continue;
+              return "chose";
+            }
+            return null;
+          };
+
+          // Découper en lignes en retirant complètement la ligne d'en-tête ("Complète par : animal — chose — personne :")
+          const rawLines = q.split(/\n+/).map(s => s.trim()).filter(Boolean);
+          let items = [];
+          for (const line of rawLines) {
+            const ln = v66Norm(line);
+            const tailAfterColon = line.includes(":") ? line.slice(line.lastIndexOf(":") + 1).trim() : "";
+            const hasInlineData = tailAfterColon.length > 0 && !/\b(animal|chose|personne)\b/i.test(tailAfterColon);
+            const isHeader = !hasInlineData &&
+                             /\b(complet\w*|class\w*|ecri\w*|rempl\w*|met\w*)\b/.test(ln) &&
+                             /\b(animal|chose|personne)\b/.test(ln) &&
+                             !/\best\s+un\b|\best\s+une\b|\best\s+un\s+nom\b|\.{2,}|…|_{2,}/.test(ln);
+            if (isHeader) continue;
+            // Retirer un éventuel en-tête collé sur la même ligne (ex: "classe par animal, chose, personne : chat, stylo, maman")
+            let bodyLine = line;
+            if (line.includes(":") && /\b(animal|animaux|chose|choses|personne|personnes)\b/i.test(line.slice(0, line.lastIndexOf(":")))) {
+              bodyLine = line.slice(line.lastIndexOf(":") + 1).trim();
+            } else {
+              bodyLine = line.replace(/^.*?(?:\b(?:animal|animaux|chose|choses|personne|personnes)\b[\s—–\-,\/]*){2,}\s*[:\-]?\s*/i, "").trim();
+            }
+            if (!bodyLine && !isHeader) bodyLine = line;
+            if (!bodyLine) continue;
+            // v89 : Découper aussi plusieurs sous-phrases "est un/une" sur la même ligne séparées par "et", "," ou ";"
+            const estCount = (bodyLine.match(/\best\s+(?:un|une|un\s+nom)\b/gi) || []).length;
+            if (estCount >= 2) {
+              for (const part of bodyLine.split(/\s*(?:,|;|\bet\b)\s*/i).map(x => x.trim()).filter(Boolean)) items.push(part);
+            } else if (!/\best\s+(?:un|une|un\s+nom)\b/i.test(bodyLine) && /[,;]/.test(bodyLine)) {
+              for (const part of bodyLine.split(/[,;]+/).map(x => x.trim()).filter(Boolean)) items.push(part);
+            } else {
+              items.push(bodyLine);
+            }
+          }
+
+          // v90 : Mémoriser si l'utilisateur a écrit toutes les sous-phrases sur UNE seule ligne (séparées par ",")
+          const nonHeaderLines = rawLines.filter(l => {
+            const lnn = v66Norm(l);
+            return /\best\s+(?:un|une|un\s+nom)\b/i.test(lnn) || (!/\b(complet\w*|class\w*)\b/.test(lnn) && !/\b(animal|chose|personne)\b/.test(lnn));
+          });
+          const keepInline = items.length >= 2 && /\n/.test(q) && q.split(/\n+/).map(x=>x.trim()).filter(Boolean).length === 2 && /[,;]/.test(q.split(/\n+/).map(x=>x.trim()).filter(Boolean)[1] || '');
+          const out = items.map(rawItem => {
+            const itemClean = rawItem.replace(/\s+/g, " ").trim();
+            const bulletM = itemClean.match(/^([✦•▪▸▹★☆\-\*]+\s*|\d+[\).\-]\s*)/);
+            const prefix = bulletM ? (bulletM[1].trim() + " ") : "";
+            const content = bulletM ? itemClean.slice(bulletM[0].length).trim() : itemClean;
+            const cat = classifyCategory(content);
+            if (!cat) return prefix + content + " → chose (à vérifier selon le contexte)";
+            const hasBlank = /(?:\.{2,}|…|_{2,})/.test(content);
+            const isSentence = /\best\s+(?:un|une|le|la|l'|un\s+nom\s+d'un|un\s+nom\s+d'une)\b/i.test(content);
+            if (hasBlank) {
+              const filled = content
+                .replace(/\s*(?:\.{2,}|…|_{2,})\s*/g, " " + cat + " ")
+                .replace(/\s+/g, " ")
+                .replace(/\s+([.,!?;:])/g, "$1")
+                .trim();
+              return prefix + filled + (/[.!?]$/.test(filled) ? "" : ".");
+            }
+            if (isSentence) {
+              const base = content.replace(/[:\-\s]+$/, "").trim();
+              return prefix + base + " " + cat + (/[.!?]$/.test(base) ? "" : ".");
+            }
+            return prefix + content + " → " + cat;
+          });
+          if (out.length) {
+            if (keepInline) {
+              const joined = out.map((s, idx) => idx < out.length - 1 ? s.replace(/\.$/, "") : s).join(", ");
+              return v66Format100(joined);
+            }
+            return v66Format100(out.join("\n"));
+          }
+        }
+
+        // --- FRANÇAIS XXI (v90) : Soulignes la bonne réponse (QCM noms propres/communs, ordre libre, 100 styles) ---
+        if (/\bsoulign\w*/.test(norm) && /\b(nom[s]?\s+propres?|majuscul\w*|minuscul\w*|miniscul\w*|seule\s+personne|tout\s+le\s+monde|appartient\w*|nom[s]?\s+communs?)\b/.test(norm)) {
+          const lines = q.split(/\n+/).map(l => l.trim()).filter(Boolean);
+          const qcmAnswers = [];
+          let curQ = "";
+          let curOpts = [];
+          const flushQ = () => {
+            if (!curQ && !curOpts.length) return;
+            const qn = v66Norm(curQ);
+            const optsNorm = curOpts.map(o => v66Norm(o));
+            let picked = null;
+            let why = "";
+            // 1) "Les noms propres commencent par :" -> majuscule
+            if (/\b(nom[s]?\s+propre|commenc\w*)\b/.test(qn) && optsNorm.some(o => /majuscul/.test(o))) {
+              picked = curOpts.find(o => /majuscul/i.test(v66Norm(o)));
+              why = "un nom propre commence toujours par une lettre majuscule.";
+            }
+            // 2) "Les noms communs commencent par :" -> minuscule
+            else if (/\bnom[s]?\s+commun/.test(qn) && optsNorm.some(o => /min[iu]scul/.test(o))) {
+              picked = curOpts.find(o => /min[iu]scul/i.test(v66Norm(o)));
+              why = "un nom commun commence par une lettre minuscule (en milieu de phrase).";
+            }
+            // 3) "... est un nom qui appartient à :" (une seule personne vs tout le monde)
+            else if (/\bappartient\b/.test(qn) && optsNorm.some(o => /tout\s+le\s+monde|seule\s+personne/.test(o))) {
+              const firstWord = (curQ.replace(/^[-•✦*\d\).\s]+/, "").split(/\s+/)[0] || "");
+              const fwNorm = v66Norm(firstWord);
+              const commonPeople = new Set(["maman","papa","frere","soeur","maitre","maitresse","eleve","garcon","fille","homme","femme","enfant","bebe","ami","amie","camarade","professeur","docteur","medecin","chat","chien","stylo","table","crayon","chaise","livre","ecole","maison"]);
+              const properPeople = new Set((V66_PROPER_NOUNS || []).map(x => v66Norm(x)));
+              if (commonPeople.has(fwNorm) || /^(le|la|les|un|une|des)$/i.test(fwNorm)) {
+                picked = curOpts.find(o => /tout\s+le\s+monde/i.test(v66Norm(o)));
+                why = "c'est un nom commun (il appartient à tout le monde).";
+              } else if (properPeople.has(fwNorm) || /^[A-ZÀ-Ÿ][a-zà-ÿ]+$/.test(firstWord)) {
+                picked = curOpts.find(o => /seule\s+personne/i.test(v66Norm(o)));
+                why = "c'est un nom propre (il appartient à une seule personne).";
+              }
+            }
+            if (picked) {
+              const qLabel = curQ.replace(/^[-•✦*\d\).\s]+/, "").replace(/\s*:\s*$/, "").trim();
+              const block = ["- " + qLabel + " :"];
+              for (const opt of curOpts) {
+                const oLabel = opt.replace(/^[-•✦*\d\).\s]+/, "").trim();
+                if (opt === picked) block.push("  - [[SOULIGNE:" + oLabel + "]]");
+                else block.push("  - " + oLabel);
+              }
+              qcmAnswers.push(block.join("\n"));
+            }
+            curQ = ""; curOpts = [];
+          };
+          for (const line of lines) {
+            const ln = v66Norm(line);
+            if (/^soulign\w*/.test(ln) && line.includes(":") && !/\b(commenc|appartient)\b/.test(ln)) continue;
+            if (/\b(commenc\w*|appartient\w*)\b/.test(ln) && /:\s*$/.test(line)) {
+              flushQ(); curQ = line;
+            } else if (/^[-•✦*]\s*/.test(line) && curQ) {
+              curOpts.push(line);
+            } else if (curQ && line.length > 0 && !/\b(soulign|ordre)\b/.test(ln)) {
+              curOpts.push(line);
+            }
+          }
+          flushQ();
+          if (qcmAnswers.length) return v66Format100(qcmAnswers.join("\n"));
+        }
+
+        // --- FRANÇAIS XXI (v92) : Entourer l'intrus universel (multi-listes, tous mots, logiciels/bureautique, jeux, animaux incl. bœuf/boeuf, lieux, personnes, majorité intelligente) ---
+        if (/\b(intrus|instru[sc]?|entour\w*)\b/.test(norm)) {
+          const v95CleanEdge = (txt) => String(txt || "")
+            .replace(/^\s*(?:et\s+|aussi\s+|encore\s+|voici\s+|alors\s+|donc\s+|maintenant\s+|svp\s+|stp\s+|merci\s+)+/i, "")
+            .replace(/^(?:entour\w*|intrus|instru[sc]?|trouv\w*|cherch\w*)(?:\s+(?:les?|la|l'|un|une|aussi|pour|a|à|ceci|cela|celui[- ]ci|dans|de|des|du|sur|voici|encore|maintenant|svp|stp))*\s*[:\/]?\s*/i, "")
+            .replace(/\s*(?:entour\w*(?:\s+(?:l'\s*intrus|les?\s+intrus|intrus|instru[sc]?))?|l'\s*intrus|intrus|instru[sc]?|stp|svp|merci|aussi|encore)\s*[.?!]*\s*$/i, "")
+            .trim();
+          const v92AfterRaw = (q.includes(":") || /\b(?:intrus|instru[sc]?|entour\w*)[^\n]*\//.test(q))
+            ? q.replace(/^.*?(?:intrus|instru[sc]?|entour\w*[^:\n]*|ceci|cela|voici)\s*[:\/]\s*/i, "").trim()
+            : v95CleanEdge(q);
+          const v92After = v95CleanEdge(v92AfterRaw);
+          const v92RawBlocks = v92After.split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
+          const v92SplitItems = (txt) => txt
+            .split(/\s*(?:\n+|—|–|-{2,}|\s+-\s+|[,;\/])\s*/)
+            .map(s => s.replace(/^[•✦*\-]+\s*/, "").replace(/^\d+[\).]\s+/, "").replace(/[.?]+$/, "").trim())
+            .filter(Boolean);
+
+          // Construire les groupes d'exercices (supporte plusieurs lignes indépendantes comme :
+          // "crayon - ordinateur - stylo\nmardi - lundi - boeuf")
+          let v92Groups = [];
+          const v92LinesNonEmpty = v92After.split(/\n+/).map(l => l.trim()).filter(Boolean);
+          const v92EachLineIsList = v92LinesNonEmpty.length >= 2 && v92LinesNonEmpty.every(l => v92SplitItems(l).length >= 2);
+          if (v92EachLineIsList) {
+            v92Groups = v92LinesNonEmpty.map(l => ({ items: v92SplitItems(l), isColumnLayout: false }));
+          } else if (v92RawBlocks.length >= 2 && v92RawBlocks.every(b => v92SplitItems(b).length >= 2)) {
+            v92Groups = v92RawBlocks.map(b => ({
+              items: v92SplitItems(b),
+              isColumnLayout: b.includes("\n") && b.split(/\n+/).map(x => x.trim()).filter(Boolean).length >= 2
+            }));
+          } else {
+            const isCol = v92After.includes("\n") && v92LinesNonEmpty.length >= 2;
+            v92Groups = [{ items: v92SplitItems(v92After), isColumnLayout: isCol }];
+          }
+
+          const v92SemanticFamilies = {
+            fournitures_ecriture: new Set([
+              'stylo','crayon','crayon de couleur','feutre','marqueur','surligneur','porte plume','plume','gomme',
+              'taille crayon','regle','equerre','rapporteur','cahier','classeur','agenda','ardoise','craie','compas',
+              'trousse','cartable','sac a dos','ciseaux','colle','pinceau','peinture','pastel','encre','correcteur',
+              'blanco','effaceur','bloc notes','feuille','papier','livre','manuel','dictionnaire','cahier de texte',
+              'trombone','agrafeuse','scotch','ruban adhesif','pochette','chemise','dossier'
+            ]),
+            logiciels_bureautique: new Set([
+              'office','microsoft office','libreoffice','openoffice','excel','word','powerpoint','outlook','access',
+              'publisher','onenote','teams','google docs','google sheets','google slides','calc','writer','impress',
+              'pdf','acrobat','photoshop','illustrator','gimp','canva','paint','notepad','bloc notes logiciel',
+              'chrome','firefox','edge','safari','opera','navigateur','windows','linux','ubuntu','macos','android',
+              'ios','application','app','logiciel','programme','tableur','traitement de texte','navigateur web',
+              'whatsapp','facebook','youtube','telegram','zoom','skype','gmail','drive'
+            ]),
+            appareils_electroniques: new Set([
+              'ordinateur','pc','laptop','ordinateur portable','telephone','portable','smartphone','mobile','tablette',
+              'ipad','television','tele','tv','radio','appareil photo','camera','webcam','imprimante','scanner',
+              'photocopieuse','clavier','souris informatique','ecran','moniteur','calculatrice','calculette','enceinte',
+              'haut parleur','casque','ecouteurs','cle usb','disque dur','carte memoire','chargeur','batterie','cable',
+              'console','manette','routeur','modem','wifi','micro','microphone','projecteur','videoprojecteur','montre connectee'
+            ]),
+            jeux_loisirs: new Set([
+              'jeu','jeux','jouet','ballon','balle','poupee','peluche','carte','cartes','jeu de cartes','echec','echecs',
+              'dame','dames','domino','puzzle','lego','toupie','bille','billes','cerf volant','ludo','scrabble',
+              'monopoly','uno','marelle','corde a sauter','cache cache','devinette','jeu video','mario','minecraft',
+              'playstation','xbox','nintendo','football','foot','basket','basketball','volley','volleyball','tennis',
+              'ping pong','badminton','natation','course','velo sport','loisir','loisirs','dessin','musique','danse','theatre'
+            ]),
+            fruits: new Set([
+              'pomme','banane','orange','mangue','ananas','papaye','poire','raisin','fraise','framboise','myrtille',
+              'mure','citron','citron vert','pasteque','melon','avocat','noix de coco','coco','mandarine','clementine',
+              'peche','abricot','cerise','prune','kiwi','litchi','goyave','grenade','figue','datte','pamplemousse',
+              'fruit de la passion','corossol','jacquier','kaki','mangoustan','nefle'
+            ]),
+            legumes: new Set([
+              'carotte','tomate','pomme de terre','oignon','ail','echalote','poireau','chou','chou fleur','brocoli',
+              'salade','laitue','epinard','bredes','brede','concombre','courgette','aubergine','haricot','haricot vert',
+              'pois','petit pois','lentille','manioc','patate douce','igname','taro','poivron','piment','betterave',
+              'navet','radis','celeri','courge','citrouille','potiron','champignon','mais','asperge','artichaut'
+            ]),
+            animaux: new Set([
+              'boeuf','zebu','taureau','vache','veau','genisse','buffle','bison','chien','chiot','chat','chaton',
+              'cheval','poney','jument','poulain','ane','mulet','mouton','brebis','agneau','belier','chevre','bouc',
+              'chevreau','cochon','porc','truie','porcelet','sanglier','poule','coq','poussin','poulet','canard',
+              'caneton','oie','dinde','dindon','pintade','pigeon','colombe','moineau','corbeau','pie','hirondelle',
+              'aigle','faucon','vautour','hibou','chouette','perroquet','perruche','canari','autruche','pingouin',
+              'manchot','cygne','flamant','heron','cigogne','lapin','lievre','souris','rat','hamster','cochon d inde',
+              'ecureuil','herisson','taupe','chauve souris','castor','loutre','phoque','morse','lion','lionne',
+              'tigre','leopard','guepard','panthere','jaguar','puma','lynx','loup','renard','chacal','hyene','ours',
+              'panda','koala','kangourou','elephant','rhinoceros','hippopotame','girafe','zebre','chameau','dromadaire',
+              'lama','cerf','biche','faon','gazelle','antilope','singe','gorille','chimpanze','orang outan','babouin',
+              'lemurien','maki','cameleon','lezard','gecko','iguane','crocodile','alligator','caiman','tortue',
+              'serpent','cobra','vipere','python','boa','grenouille','crapaud','salamandre','poisson','requin','raie',
+              'dauphin','baleine','orque','thon','sardine','saumon','truite','carpe','tilapia','poulpe','pieuvre',
+              'calamar','seiche','meduse','etoile de mer','crabe','homard','crevette','langouste','moule','huitre',
+              'escargot','limace','ver','lombric','papillon','chenille','abeille','guepe','bourdon','mouche',
+              'moustique','fourmi','termite','cigale','grillon','sauterelle','criquet','libellule','coccinelle',
+              'scarabee','cafard','blatte','puce','poux','araignee','scorpion','animal','animaux'
+            ]),
+            meubles: new Set([
+              'table','chaise','fauteuil','canape','sofa','lit','berceau','armoire','placard','commode','bureau',
+              'etagere','bibliotheque meuble','tabouret','banc','buffet','matelas','chevet','coiffeuse','meuble','meubles'
+            ]),
+            vetements: new Set([
+              'pantalon','jean','chemise','chemisier','robe','jupe','short','tee shirt','t shirt','polo','pull',
+              'gilet','sweat','veste','blouson','manteau','impermable','impermeable','pyjama','chapeau','casquette',
+              'bonnet','chaussette','collant','chaussure','basket chaussure','botte','sandale','tong','pantoufle',
+              'jupon','ceinture','cravate','echarpe','foulard','gant','maillot','costume','uniforme','vetement','vetements','habit'
+            ]),
+            moyens_transport: new Set([
+              'voiture','auto','automobile','taxi','taxi be','taxi brousse','bus','autobus','car','minibus','camion',
+              'camionnette','fourgon','moto','scooter','mobylette','velo','bicyclette','trottinette','tricycle',
+              'pousse pousse','train','tgv','metro','tramway','avion','helicoptere','fusee','bateau','navire','ferry',
+              'paquebot','voilier','barque','pirogue','canoe','kayak','tracteur','ambulance','transport'
+            ]),
+            instruments_musique: new Set([
+              'guitare','piano','synthetiseur','orgue','violon','alto','violoncelle','contrebasse','flute','flute a bec',
+              'tambour','djembé','djembe','batterie','trompette','trombone','tuba','cor','accordeon','harpe','lyre',
+              'saxophone','clarinette','hautbois','xylophone','maracas','triangle','cymbale','valiha','kabosy','grosse caisse','ukulele'
+            ]),
+            aliments: new Set([
+              'pain','baguette','brioche','croissant','riz','gateau','biscuit','cookie','tarte','crepe','gaufre',
+              'fromage','beurre','margarine','yaourt','soupe','potage','bouillon','viande','steack','steak','poulet roti',
+              'poisson pane','saucisse','jambon','oeuf','omelette','pates','spaghetti','macaroni','farine','sucre','sel',
+              'poivre','huile','vinaigre','sauce','confiture','miel','chocolat','bonbon','glace','pizza','sandwich','burger','frites'
+            ]),
+            boissons: new Set([
+              'eau','eau minerale','jus','jus de fruit','jus d orange','the','tisane','cafe','cacao','limonade','soda',
+              'cola','lait','sirop','chocolat chaud','smoothie','boisson','ranon apango'
+            ]),
+            couleurs: new Set([
+              'rouge','bleu','bleue','vert','verte','jaune','noir','noire','blanc','blanche','rose','violet','violette',
+              'orange','gris','grise','marron','brun','brune','beige','turquoise','dore','argente','indigo','pourpre','couleur'
+            ]),
+            jours: new Set(['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche']),
+            mois: new Set(['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre']),
+            saisons: new Set(['printemps','ete','automne','hiver','saison seche','saison des pluies']),
+            parties_corps: new Set([
+              'tete','visage','front','joue','menton','bras','avant bras','main','poignet','paume','doigt','pouce','ongle',
+              'jambe','cuisse','mollet','pied','cheville','talon','orteil','genou','coude','epaule','ventre','nombril',
+              'poitrine','dos','hanche','fesse','oeil','yeux','sourcil','cil','oreille','nez','narine','bouche','levre',
+              'langue','dent','gencive','cou','gorge','nuque','cheveu','cheveux','barbe','peau','os','coeur','poumon','cerveau'
+            ]),
+            pieces_maison: new Set([
+              'cuisine','chambre','salon','sejour','salle de bain','salle de bains','toilette','toilettes','wc',
+              'garage','grenier','cave','bureau piece','salle a manger','couloir','entree','balcon','terrasse','veranda','buanderie'
+            ]),
+            lieux: new Set([
+              'ecole','college','lycee','universite','classe','hopital','clinique','dispensaire','marche','magasin',
+              'boutique','supermarche','epicerie','boulangerie','boucherie','pharmacie','mairie','prefecture','gare',
+              'aeroport','port','banque','poste','bibliotheque','librairie','musee','cinema','theatre lieu','stade',
+              'piscine','gymnase','eglise','cathedrale','temple','mosquee','restaurant','cafe lieu','hotel','usine',
+              'parc','jardin','jardin public','plage','foret','montagne','riviere','lac','mer','ocean','ile','village','ville'
+            ]),
+            metiers: new Set([
+              'medecin','docteur','infirmier','infirmiere','dentiste','pharmacien','maitre','maitresse','professeur',
+              'enseignant','instituteur','directeur','ingenieur','architecte','informaticien','developpeur','avocat',
+              'juge','policier','gendarme','pompier','soldat','militaire','pilote','chauffeur','conducteur','capitaine',
+              'boulanger','patissier','boucher','cuisinier','serveur','marchand','vendeur','commercant','agriculteur',
+              'fermier','cultivateur','eleveur','pecheur','jardinier','menuisier','charpentier','macon','plombier',
+              'electricien','mecanicien','peintre','tailleur','couturier','couturiere','coiffeur','cordonnier','journaliste','facteur','comptable','banquier','secretaire'
+            ]),
+            famille: new Set([
+              'papa','pere','maman','mere','frere','soeur','grand pere','grand mere','papy','mamie','oncle','tante',
+              'cousin','cousine','neveu','niece','fils','fille','enfant','bebe','mari','femme','epoux','epouse','parents','famille','parrain','marraine'
+            ]),
+            outils: new Set([
+              'marteau','tournevis','pince','cle','scie','perceuse','vis','clou','ecrou','boulon','hache','pelle',
+              'pioche','rateau','brouette','arrosoir','echelle','niveau','metre ruban','tenaille','lime','rabot','truelles','truelle'
+            ]),
+            vaisselle: new Set([
+              'assiette','bol','tasse','verre','gobelet','mug','cuillere','fourchette','couteau','casserole','poele',
+              'marmite','cocotte','faitout','plat','saladier','carafe','bouteille','pichet','plateau','louche','spatule','passoire','theiere','cafetiere'
+            ]),
+            matieres_scolaires: new Set([
+              'francais','mathematiques','maths','mathematique','histoire','geographie','sciences','svt','physique',
+              'chimie','anglais','malagasy','malgache','espagnol','allemand','dessin','arts plastiques','musique matiere',
+              'sport matiere','eps','grammaire','conjugaison','orthographe','vocabulaire','lecture','ecriture','dictee','calcul','geometrie','calcul mental','instruction civique'
+            ]),
+            meteo_nature: new Set([
+              'soleil','lune','etoile','nuage','pluie','orage','eclair','tonnerre','vent','tempete','cyclone','neige',
+              'grele','brouillard','arc en ciel','arbre','fleur','herbe','feuille arbre','branche','racine','terre',
+              'pierre','roche','sable','eau nature','feu','air','ciel','colline','vallee','cascade'
+            ]),
+            objets_quotidien: new Set([
+              'tapis','paillasson','moquette','rideau','coussin','oreiller','couverture','drap','plaide','plaid',
+              'serviette','nappe','torchon','chiffon','eponge','balai','serpilliere','pelle poussiere','brosse',
+              'sac','sacoche','valise','besace','panier','corbeille','boite','caisse','coffre','cagette','etui',
+              'portefeuille','porte monnaie','porte cles','bouteille','gourde','bidon','seau','bassine','cuvette',
+              'miroir','horloge','pendule','cadre','vase','lampe','lanterne','bougie','allumette','briquet',
+              'parapluie','ombrelle','canne','eventail','lunettes','montre','bague','collier','bracelet','bijou',
+              'cle','cadenas','serrure','chaine','corde','ficelle','ruban','fil','aiguille','epingle','bouton',
+              'fermeture','tissu','etoffe','laine','coton','cuir','toile','couette','traversin','hamac','poubelle',
+              'savon','peigne','brosse a dents','dentifrice','rasoir','ciseaux maison'
+            ]),
+            pays_villes: new Set([
+              'paris','lyon','marseille','toulouse','bordeaux','nantes','lille','strasbourg','nice','londres','rome',
+              'madrid','berlin','tokyo','pekin','moscou','new york','antananarivo','tana','mandroseza','alasora',
+              'ivato','analakely','behoririka','mahamasina','isotry','anosy','antaninarenina','ambohimanarina',
+              'ambohibao','andoharanofotsy','mahajanga','majunga','toamasina','tamatave','fianarantsoa','toliara',
+              'tulear','antsiranana','diego','antsirabe','morondava','ambositra','nosy be','madagascar','france',
+              'allemagne','italie','espagne','portugal','belgique','suisse','angleterre','japon','chine','canada',
+              'maroc','senegal','maurice','reunion','comores','seychelles','afrique','europe','asie','amerique','oceanie','etats unis','bresil','inde','australie','russie','egypte'
+            ])
+          };
+
+          const v92FamilyLabels = {
+            fournitures_ecriture: 'des fournitures pour écrire ou travailler à l’école',
+            logiciels_bureautique: 'des logiciels ou outils bureautiques',
+            appareils_electroniques: 'des appareils électroniques',
+            jeux_loisirs: 'des jeux ou loisirs',
+            fruits: 'des fruits',
+            legumes: 'des légumes',
+            animaux: 'des animaux',
+            meubles: 'des meubles',
+            vetements: 'des vêtements',
+            moyens_transport: 'des moyens de transport',
+            instruments_musique: 'des instruments de musique',
+            aliments: 'des aliments',
+            boissons: 'des boissons',
+            couleurs: 'des couleurs',
+            jours: 'des jours de la semaine',
+            mois: 'des mois de l’année',
+            saisons: 'des saisons',
+            parties_corps: 'des parties du corps',
+            pieces_maison: 'des pièces de la maison',
+            lieux: 'des lieux',
+            metiers: 'des métiers',
+            famille: 'des membres de la famille',
+            outils: 'des outils',
+            vaisselle: 'des objets de vaisselle',
+            matieres_scolaires: 'des matières scolaires',
+            meteo_nature: 'des éléments de la nature ou de la météo',
+            objets_quotidien: 'des objets du quotidien ou de la maison',
+            pays_villes: 'des noms de lieux (pays, villes ou quartiers)',
+            personnes: 'des noms de personnes'
+          };
+
+          const v92SingleLabels = {
+            fournitures_ecriture: 'une fourniture scolaire',
+            logiciels_bureautique: 'un logiciel ou outil bureautique',
+            appareils_electroniques: 'un appareil électronique',
+            jeux_loisirs: 'un jeu ou loisir',
+            fruits: 'un fruit',
+            legumes: 'un légume',
+            animaux: 'un animal',
+            meubles: 'un meuble',
+            vetements: 'un vêtement',
+            moyens_transport: 'un moyen de transport',
+            instruments_musique: 'un instrument de musique',
+            aliments: 'un aliment',
+            boissons: 'une boisson',
+            couleurs: 'une couleur',
+            jours: 'un jour de la semaine',
+            mois: 'un mois de l’année',
+            saisons: 'une saison',
+            parties_corps: 'une partie du corps',
+            pieces_maison: 'une pièce de la maison',
+            lieux: 'un lieu',
+            metiers: 'un métier',
+            famille: 'un membre de la famille',
+            outils: 'un outil',
+            vaisselle: 'un objet de vaisselle',
+            matieres_scolaires: 'une matière scolaire',
+            meteo_nature: 'un élément de la nature ou de la météo',
+            objets_quotidien: 'un objet du quotidien',
+            pays_villes: 'un nom de lieu',
+            personnes: 'un nom de personne'
+          };
+
+          const v92SemanticNorm = (value) => v66Norm(String(value || '')
+            .replace(/œ/gi, 'oe')
+            .replace(/æ/gi, 'ae')
+            .trim())
+            .replace(/[’']/g, ' ')
+            .replace(/^(un|une|le|la|les|des|du|de la|de l|l|mon|ma|mes|ton|ta|tes|son|sa|ses)\s+/, '')
+            .replace(/[-_]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+          const v92SingularCandidates = (word) => {
+            const cands = [word];
+            if (word.endsWith('aux') && word.length > 4) cands.push(word.slice(0, -3) + 'al');
+            if (word.endsWith('eaux') && word.length > 4) cands.push(word.slice(0, -1));
+            if (word.endsWith('eux') && word.length > 3) cands.push(word.slice(0, -1));
+            if (word.endsWith('s') && word.length > 3) cands.push(word.slice(0, -1));
+            if (word.endsWith('x') && word.length > 3) cands.push(word.slice(0, -1));
+            return cands;
+          };
+
+          const placeSetI = v92SemanticFamilies.pays_villes;
+          const properLower = new Set((V66_PROPER_NOUNS || []).map(x => v92SemanticNorm(x)).concat([
+            "marie","marius","claudette","jean","paul","julien","lucas","emma","claire","miranto","mamy","tojo",
+            "rabe","rasoa","rakoto","sophie","marc","luc","anna","nina","sarah","nadia","alice","tom","sam","babi",
+            "milou","lea","leo","hugo","theo","chloe","manon","camille","nicolas","david","pierre","jacques","helene",
+            "laura","lisa","kevin","eric","thomas","antoine","julie","cindy","hery","rivo","fara","koloina","hasina","tiana","tahiana","voahangy","andry","dina","mbola","solo","jeanette","nirina"
+          ]));
+          const animalLower = new Set((V66_CATEGORY_MAP.animal || []).map(x => v92SemanticNorm(x)));
+          const choseLower = new Set((V66_CATEGORY_MAP.chose || []).map(x => v92SemanticNorm(x)));
+          const commonLower = new Set((V66_COMMON_NOUNS || []).concat(['capeline','tulipe','rose','table','chaise','boeuf','jeu','office','excel','crayon','gomme']).map(x => v92SemanticNorm(x)));
+
+          const v92FamilyOf = (value) => {
+            const word = v92SemanticNorm(value);
+            const cands = v92SingularCandidates(word);
+            for (const c of cands) {
+              for (const [family, words] of Object.entries(v92SemanticFamilies)) {
+                if (words.has(c)) return family;
+              }
+            }
+            for (const c of cands) {
+              if (animalLower.has(c)) return 'animaux';
+              if (properLower.has(c)) return 'personnes';
+            }
+            return null;
+          };
+
+          const v92SolveOne = (items, isColumnLayout) => {
+            if (!items || items.length < 2) return null;
+            const sep = isColumnLayout ? '\n' : ' — ';
+            const formatAnswer = (oddIndex, reason) => {
+              const oddItem = items[oddIndex];
+              const shown = items.map((it, i) => i === oddIndex ? '[[ENTOURE:' + it + ']]' : it).join(sep);
+              return shown + '\nIntrus entouré : [[ENTOURE:' + oddItem + ']] — ' + reason;
+            };
+
+            // 1) Moteur sémantique précis + règle de majorité intelligente (fonctionne même si 1 mot est inconnu)
+            const fams = items.map(v92FamilyOf);
+            const counts = {};
+            fams.forEach(f => { if (f) counts[f] = (counts[f] || 0) + 1; });
+            const ranked = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+            if (ranked.length >= 1) {
+              const majFam = ranked[0][0];
+              const majCount = ranked[0][1];
+              // Cas idéal : exactement items.length - 1 mots dans la famille majoritaire et 1 intrus (connu OU inconnu)
+              if (majCount >= 2 && majCount === items.length - 1) {
+                const oddIndex = fams.findIndex(f => f !== majFam);
+                const oddItem = items[oddIndex];
+                const oddFam = fams[oddIndex];
+                const oddDetail = (oddFam && v92SingleLabels[oddFam])
+                  ? ('est ' + v92SingleLabels[oddFam] + ' et ')
+                  : '';
+                return formatAnswer(oddIndex, 'les autres sont ' + v92FamilyLabels[majFam] + ', tandis que « ' + oddItem + ' » ' + oddDetail + 'appartient à une autre catégorie.');
+              }
+              // Cas 2 mots seulement dans 2 familles différentes (si un seul est connu et l'autre pas, on évite d'inventer)
+              if (items.length === 2 && ranked.length === 2 && ranked[0][1] === 1 && ranked[1][1] === 1) {
+                return formatAnswer(1, '« ' + items[0] + ' » est ' + v92SingleLabels[fams[0]] + ', alors que « ' + items[1] + ' » est ' + v92SingleLabels[fams[1]] + '.');
+              }
+              // Cas v93 universel (singleton spécialisé) : si 1 seul mot appartient à une catégorie spécialisée connue
+              // et que tous les autres (2+) ne sont pas dans cette catégorie, on entoure ce mot unique.
+              if (items.length >= 3 && ranked.length === 1 && majCount === 1) {
+                const oddIndex = fams.findIndex(f => f === majFam);
+                const oddItem = items[oddIndex];
+                const labelSingle = v92SingleLabels[majFam] || 'un mot d’une autre catégorie';
+                return formatAnswer(oddIndex, 'les autres sont des objets ou noms d’une autre catégorie, tandis que « ' + oddItem + ' » est ' + labelSingle + '.');
+              }
+            }
+
+            // 2) Catégorie grammaticale large : lieu vs personne vs animal vs chose (avec majorité intelligente)
+            const catOf = (s) => {
+              const sn = v92SemanticNorm(s);
+              const cands = v92SingularCandidates(sn);
+              for (const c of cands) {
+                if (placeSetI.has(c)) return "lieu";
+                if (animalLower.has(c) || v92SemanticFamilies.animaux.has(c)) return "animal";
+                if (properLower.has(c)) return "personne";
+                if (choseLower.has(c)) return "chose";
+              }
+              const f = v92FamilyOf(s);
+              if (f && f !== 'animaux' && f !== 'personnes' && f !== 'pays_villes' && f !== 'lieux' && f !== 'metiers' && f !== 'famille') {
+                return "chose";
+              }
+              return null;
+            };
+            const cats = items.map(catOf);
+            const catCounts = {};
+            cats.forEach(c => { if (c) catCounts[c] = (catCounts[c] || 0) + 1; });
+            const catRanked = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+            if (catRanked.length >= 1 && catRanked[0][1] >= 2 && catRanked[0][1] === items.length - 1) {
+              const majKey = catRanked[0][0];
+              const oddIndex = cats.findIndex(c => c !== majKey);
+              const oddKey = cats[oddIndex];
+              const labelOf = (k, plural) => {
+                if (k === "lieu") return plural ? "des noms de lieux" : "un nom de lieu";
+                if (k === "personne") return plural ? "des noms de personnes" : "un nom de personne";
+                if (k === "animal") return plural ? "des animaux" : "un animal";
+                if (k === "chose") return plural ? "des choses" : "une chose";
+                return "un mot d’une autre catégorie";
+              };
+              const reason = oddKey
+                ? ("c'est " + labelOf(oddKey, false) + " (les autres sont " + labelOf(majKey, true) + ").")
+                : ("les autres sont " + labelOf(majKey, true) + ", tandis que « " + items[oddIndex] + " » appartient à une autre catégorie.");
+              return formatAnswer(oddIndex, reason);
+            }
+
+            // 3) Nom propre vs nom commun
             const isProper = (s) => {
-              const sn = v66Norm(s).replace(/^(un|une|le|la|les)\s+/, '');
-              if (commonLower.includes(sn) && !properLower.includes(sn)) return false;
-              if (properLower.includes(sn)) return true;
+              const sn = v92SemanticNorm(s);
+              if (commonLower.has(sn) && !properLower.has(sn) && !placeSetI.has(sn)) return false;
+              if (properLower.has(sn) || placeSetI.has(sn)) return true;
               return /^[A-ZÉÈÊÀÂÎÏÔÖÙÛÜ]/.test(s.trim()) && !/^(Un|Une|Le|La|Les)\s/.test(s.trim());
             };
             const propers = items.filter(isProper);
             const commons = items.filter(s => !isProper(s));
-            if (commons.length === 1 && propers.length >= 1) {
-              return v66Format100("Intrus entouré : (" + commons[0] + ") — c'est un nom commun.");
+            if (commons.length === 1 && propers.length >= 2) {
+              const oddIndex = items.findIndex(s => !isProper(s));
+              return formatAnswer(oddIndex, "c'est un nom commun (les autres sont des noms propres).");
             }
-            if (propers.length === 1 && commons.length >= 1) {
-              return v66Format100("Intrus entouré : (" + propers[0] + ") — c'est un nom propre.");
+            if (propers.length === 1 && commons.length >= 2) {
+              const oddIndex = items.findIndex(isProper);
+              return formatAnswer(oddIndex, "c'est un nom propre (les autres sont des noms communs).");
             }
+
+            // 4) Fallback morphologique universel (nombre vs mots, majuscule vs minuscule, etc.)
+            const isNum = (s) => /^\d+([.,]\d+)?$/.test(String(s || '').trim());
+            const nums = items.filter(isNum);
+            const nonNums = items.filter(s => !isNum(s));
+            if (nums.length === 1 && nonNums.length >= 2) {
+              return formatAnswer(items.findIndex(isNum), "c'est un nombre, tandis que les autres sont des mots.");
+            }
+            if (nonNums.length === 1 && nums.length >= 2) {
+              return formatAnswer(items.findIndex(s => !isNum(s)), "c'est un mot, tandis que les autres sont des nombres.");
+            }
+
+            // Si un seul mot a un suffixe/catégorie de famille grammaticale ou est très différent
+            // (ex: 1 verbe à l'infinitif vs noms), tester les terminaisons infinitives courantes
+            const isInfVerb = (s) => {
+              const sn = v92SemanticNorm(s);
+              return sn.length >= 4 && /(er|ir|re)$/.test(sn) && !v92FamilyOf(s);
+            };
+            const verbs = items.filter(isInfVerb);
+            if (verbs.length === 1 && items.length >= 3) {
+              return formatAnswer(items.findIndex(isInfVerb), "il ressemble à un verbe, tandis que les autres sont des noms.");
+            }
+            if (items.length - verbs.length === 1 && verbs.length >= 2) {
+              return formatAnswer(items.findIndex(s => !isInfVerb(s)), "les autres ressemblent à des verbes, tandis que ce mot appartient à une autre catégorie.");
+            }
+
+            return null;
+          };
+
+          const v92Answers = [];
+          for (const grp of v92Groups) {
+            const ans = v92SolveOne(grp.items, grp.isColumnLayout);
+            if (ans) v92Answers.push(ans);
+          }
+          if (v92Answers.length) {
+            return v66Format100(v92Answers.join("\n\n"));
           }
         }
 
         // --- FRANÇAIS XXII : Donner N noms propres (défaut varié aléatoire non hiérarchique) ---
-        if (/\bnom[s]?\s+propre/.test(norm) && /\b(donn|cite|list|exemp)/.test(norm)) {
+        if (/\bnom[s]?\s+propre/.test(norm) && /\b(donn|cite|list|exemp)/.test(norm) && !v96IsDefWord(norm)) {
           const hasExplicitNum = /\b\d{1,3}\b/.test(q) || /\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt)\b/.test(norm);
           const defN = v66RandInt(5, 12);
           const n = Math.min(V66_PROPER_NOUNS.length, Math.max(1, hasExplicitNum ? v66ExtractRequestedCount(q, defN) : defN));
@@ -10976,15 +12075,34 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
         }
 
         // --- FRANÇAIS XXVI : Donner N noms communs (défaut varié aléatoire non hiérarchique) ---
-        if (/\bnom[s]?\s+commun/.test(norm) && /\b(donn|cite|list|exemp)/.test(norm)) {
+        if (/\bnom[s]?\s+commun/.test(norm) && /\b(donn|cite|list|exemp)/.test(norm) && !v96IsDefWord(norm)) {
           const hasExplicitNum = /\b\d{1,3}\b/.test(q) || /\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt)\b/.test(norm);
           const defN = v66RandInt(5, 12);
           const n = Math.min(V66_COMMON_NOUNS.length, Math.max(1, hasExplicitNum ? v66ExtractRequestedCount(q, defN) : defN));
           return v66Format100(n + " nom(s) commun(s) : " + v66Shuffle(V66_COMMON_NOUNS).slice(0, n).join(", "));
         }
 
-        // --- FRANÇAIS XXIII : majuscule ou minuscule ---
-        if (/\b(majuscule|minuscule)\b/.test(norm) && (/\bcomplet/.test(norm) || /(\.{2,}|…)/.test(q))) {
+        // --- FRANÇAIS XXIII (v95) : majuscule ou minuscule (multi-lignes, ordre libre, avec/sans pointillés) ---
+        if (/\b(majuscul\w*|minuscul\w*|miniscul\w*)\b/.test(norm) && (/\bcomplet\w*/.test(norm) || /(\.{2,}|…|_{2,})/.test(q))) {
+          const v95Lines = q.split(/\n+/).map(l => l.trim()).filter(Boolean);
+          const v95Out = [];
+          for (const ln of v95Lines) {
+            const lnn = v66Norm(ln);
+            if (/^\d*[\).\s]*complet\w*/.test(lnn) && ln.includes(":")) continue;
+            const hasDots = /\.{2,}|…|_{2,}/.test(ln);
+            if (/\bnom[s]?\s+commun/.test(lnn) && (/\bcommenc\w*/.test(lnn) || hasDots)) {
+              const filled = hasDots
+                ? ln.replace(/\.{2,}|…|_{2,}/, "minuscule")
+                : (ln.replace(/[.:\s]+$/, "") + " minuscule.");
+              v95Out.push(filled.replace(/\s+\./g, ".").trim());
+            } else if (/\bnom[s]?\s+propre/.test(lnn) && (/\bcommenc\w*/.test(lnn) || hasDots)) {
+              const filled = hasDots
+                ? ln.replace(/\.{2,}|…|_{2,}/, "majuscule")
+                : (ln.replace(/[.:\s]+$/, "") + " majuscule.");
+              v95Out.push(filled.replace(/\s+\./g, ".").trim());
+            }
+          }
+          if (v95Out.length) return v66Format100(v95Out.join("\n"));
           if (/propre/.test(norm)) return v66Format100("Le nom propre commence toujours par une lettre majuscule.");
           if (/commun/.test(norm)) return v66Format100("Le nom commun commence par une lettre minuscule.");
           return v66Format100("- Un nom propre commence par une majuscule.\n- Un nom commun commence par une minuscule.");
@@ -11092,9 +12210,144 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
       }
 
       // ===== FRANÇAIS XXXIII : MOTEUR MIXTE ILLIMITÉ (FR + MATHS + ANGLAIS) =====
+      function v84BuildMixedAlphabetReply(rawQuery) {
+        const q = String(rawQuery || "").trim();
+        const norm = v66Norm(q);
+        // Uniquement pour les questions portant sur l'alphabet / voyelles / consonnes (sans maths/anglais)
+        if (/\b(calcul\w*|pos\w*|decompos\w*|anglais|english|what color|bonjour|bonsoir|au revoir|pps|avoir|conjug\w*|syllab\w*|fourniture|metr\w*)\b/.test(norm)) {
+          return null;
+        }
+        const hasAlpha = /\balphabets?\b/.test(norm);
+        const hasLettr = /\b(lettres?|letr\w*)\b/.test(norm) && !/\becris?\s+en\s+lettr/.test(norm);
+        const hasVow = /\bvoyell/.test(norm);
+        const hasCons = /\bconson/.test(norm);
+        const hasCombien = /\bcombien\b/.test(norm);
+        const hasCite = /\b(cite|cit|list|ecri|donn|quel|lesquel|c'est|montr|aussi)\w*/.test(norm);
+        const hasOrd = /\b(\d{1,2}\s*(?:er|re|eme|e)|premi[eè]re?|deuxi[eè]me?|seconde?|troisi[eè]me?|quatri[eè]me?|cinqui[eè]me?|sixi[eè]me?|septi[eè]me?|huiti[eè]me?|neuvi[eè]me?|dixi[eè]me?|onzi[eè]me?|douzi[eè]me?|treizi[eè]me?|quatorzi[eè]me?|quinzi[eè]me?|seizi[eè]me?|dix[- ](?:sept|huit|neuv)i[eè]me?|vingt(?:-et-)?\w*i[eè]me?|avant[- ]derni[eè]re?|derni[eè]re?)\b/.test(norm);
+        const hasPlace = /\b(place|rang|position)\b/.test(norm);
+
+        // Compter combien de volets distincts de l'alphabet sont demandés
+        const topicCount = (hasAlpha || hasLettr ? 1 : 0) + (hasVow ? 1 : 0) + (hasCons ? 1 : 0) + (hasOrd ? 1 : 0) + (hasPlace ? 1 : 0);
+        const isCombienAndCite = hasCombien && hasCite && (hasAlpha || hasLettr || hasVow || hasCons);
+        if (topicCount < 2 && !isCombienAndCite) return null;
+        if (!hasAlpha && !hasVow && !hasCons && !hasLettr) return null;
+
+        const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+        const vowels = ["A","E","I","O","U","Y"];
+        const cons = "BCDFGHJKLMNPQRSTVWXZ".split("");
+        const parts = [];
+
+        // Découpage intelligent des clauses pour extraire les nombres exacts par clause
+        const clauses = q.split(/\s*(?:,|;|\?|\bet\s+aussi\b|\baussi\b|\bet\b|\bpuis\b|\bensuite\b)\s*/i).map(s => s.trim()).filter(Boolean);
+        const findClauseNum = (re) => {
+          for (const cl of clauses) {
+            const cn = v66Norm(cl);
+            if (re.test(cn)) {
+              const m = cl.match(/\b(\d{1,2})\b/);
+              if (m) return parseInt(m[1], 10);
+            }
+          }
+          return null;
+        };
+
+        const seen = new Set();
+        const addPart = (key, text) => { if (!seen.has(key)) { seen.add(key); parts.push(text); } };
+
+        for (const cl of clauses) {
+          const cn = v66Norm(cl);
+          const mN = cl.match(/\b(\d{1,2})\b/);
+          const nVal = mN ? parseInt(mN[1], 10) : null;
+
+          // Position ordinale
+          if (/\b(\d{1,2}\s*(?:er|re|eme|e)|premi[eè]re?|deuxi[eè]me?|seconde?|troisi[eè]me?|quatri[eè]me?|cinqui[eè]me?|sixi[eè]me?|septi[eè]me?|huiti[eè]me?|neuvi[eè]me?|dixi[eè]me?|onzi[eè]me?|douzi[eè]me?|treizi[eè]me?|quatorzi[eè]me?|quinzi[eè]me?|seizi[eè]me?|dix[- ](?:sept|huit|neuv)i[eè]me?|vingt(?:-et-)?\w*i[eè]me?|avant[- ]derni[eè]re?|derni[eè]re?)\b/.test(cn)) {
+            const ordRes = buildV66SingleReply(cl + " de l'alphabet français");
+            if (ordRes) {
+              const core = ordRes.split("\n").filter(l => /lettre de l'alphabet/i.test(l)).join(" ") || ordRes;
+              addPart("ord_" + cn, core.replace(/^[•\-→✓\[\]]+\s*/, "").trim());
+            }
+          }
+          // Place / rang inverse d'une lettre
+          if (/\b(place|rang|position)\b/.test(cn)) {
+            const ml = cl.match(/\b(?:de\s+la\s+lettre|lettre|de|du)?\s*["«']?([A-Za-z])["»']?\s*$/i);
+            if (ml) {
+              const ch = ml[1].toUpperCase();
+              const idx = alpha.indexOf(ch);
+              if (idx >= 0) {
+                const pos = idx + 1;
+                const rk = pos === 1 ? "1re" : (pos + "e");
+                addPart("rank_" + ch, "La lettre " + ch + " est la " + rk + " lettre de l'alphabet français.");
+              }
+            }
+          }
+          // Voyelles
+          if (/\bvoyell/.test(cn)) {
+            if (/\bcombien\b/.test(cn) && !/\b(cite|cit|list|donn|ecri|quel)/.test(cn)) {
+              addPart("vow_count", "Il y a 6 voyelles dans l'alphabet français : " + vowels.join(" - ") + ".");
+            } else if (nVal && nVal >= 1 && nVal < 6) {
+              const pv = (typeof v81PickFresh === "function" ? v81PickFresh(vowels, nVal) : v66Shuffle(vowels).slice(0, nVal));
+              addPart("vow_list", nVal + " voyelle(s) de l'alphabet français : " + pv.join(" - ") + ".");
+            } else {
+              addPart("vow_all", "Les 6 voyelles de l'alphabet français sont : " + vowels.join(" - ") + ".");
+            }
+          }
+          // Consonnes
+          if (/\bconson/.test(cn)) {
+            if (/\bcombien\b/.test(cn) && !/\b(cite|cit|list|donn|ecri|quel)/.test(cn)) {
+              addPart("cons_count", "Il y a 20 consonnes dans l'alphabet français.");
+            } else if (nVal && nVal >= 1 && nVal < 20) {
+              const pc = (typeof v81PickFresh === "function" ? v81PickFresh(cons, nVal) : v66Shuffle(cons).slice(0, nVal));
+              addPart("cons_list", nVal + " consonne(s) de l'alphabet français : " + pc.join(" - ") + ".");
+            } else {
+              addPart("cons_all", "Les 20 consonnes de l'alphabet français sont : " + cons.join(" - ") + ".");
+            }
+          }
+          // Les 26 lettres / alphabet
+          if ((/\balphabets?\b/.test(cn) || /\b(lettres?|letr\w*)\b/.test(cn)) && !/\bvoyell/.test(cn) && !/\bconson/.test(cn) && !/\b(place|rang|position)\b/.test(cn) && !/\b(\d{1,2}\s*(?:er|re|eme|e)|premi[eè]re?|deuxi[eè]me?|seconde?|derni[eè]re?)\b/.test(cn)) {
+            if (/\bcombien\b/.test(cn)) {
+              addPart("alpha_count", "Il y a 26 lettres dans l'alphabet français.");
+            } else if (nVal && nVal >= 1 && nVal < 26) {
+              const pa = (typeof v81PickFresh === "function" ? v81PickFresh(alpha, nVal) : v66Shuffle(alpha).slice(0, nVal));
+              addPart("alpha_n", nVal + " lettre(s) aléatoire(s) de l'alphabet : " + pa.join(" - ") + ".");
+            } else {
+              addPart("alpha_all", "Les 26 lettres de l'alphabet français : " + alpha.join(" - ") + ".");
+            }
+          }
+        }
+
+        // Si "combien de consonnes/lettres et citez-les" (clause 2 = juste "citez-les" sans répéter le nom)
+        if (hasCombien && hasCite) {
+          if (hasCons && !seen.has("cons_all") && !seen.has("cons_list")) {
+            addPart("cons_all", "Les 20 consonnes de l'alphabet français sont : " + cons.join(" - ") + ".");
+          }
+          if (hasVow && !seen.has("vow_all") && !seen.has("vow_list") && !seen.has("vow_count")) {
+            addPart("vow_all", "Les 6 voyelles de l'alphabet français sont : " + vowels.join(" - ") + ".");
+          }
+          if ((hasAlpha || hasLettr) && !hasCons && !hasVow && !seen.has("alpha_all") && !seen.has("alpha_n")) {
+            addPart("alpha_all", "Les 26 lettres de l'alphabet français : " + alpha.join(" - ") + ".");
+          }
+        }
+
+        if (parts.length < 2) return null;
+        return v66Format100(parts.map((p, i) => (i + 1) + ") " + p).join("\n"));
+      }
+
       function buildV66MixedReply(rawQuery) {
         const q = String(rawQuery || "").trim();
         if (!q || q.length < 14) return null;
+        const alphaMixed = v84BuildMixedAlphabetReply(q);
+        if (alphaMixed) return alphaMixed;
+        // v88 : Ne pas aplatir un exercice unique animal / chose / personne multi-lignes avec des ";"
+        const normPre = v66Norm(q);
+        if (/\b(animal|animaux)\b/.test(normPre) && /\b(chose|choses|personne|personnes)\b/.test(normPre) &&
+            !/\b(calcul\w*|pos\w*|decompos\w*|anglais|english|what color|bonjour|pps|avoir|conjug\w*|syllab\w*|alphabet|voyell|conson|metr\w*)\b/.test(normPre)) {
+          return null;
+        }
+        if (/\b(intrus|entour\w*)\b/.test(normPre) && !/\b(calcul\w*|pos\w*|decompos\w*|anglais|english|what color|bonjour|pps|avoir|conjug\w*|syllab\w*|alphabet|voyell|conson)\b/.test(normPre)) {
+          return null;
+        }
+        if (/\bsoulign\w*/.test(normPre) && /\b(nom[s]?\s+propres?|majuscul\w*|minuscul\w*|miniscul\w*|seule\s+personne|tout\s+le\s+monde|appartient\w*)\b/.test(normPre)) {
+          return null;
+        }
         // 1) Si c'est un seul exercice "Énoncé \n Consigne" (ex. "Julien écoute la maîtresse.\nRemplace par le PPS qui convient")
         const reorderedSingle = v67NormalizeStatementInstruction(q);
         if (reorderedSingle) {
@@ -11268,11 +12521,35 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
       // ===== FIN MODULE v66 =====
 
       // ===== MÉMOIRE DE CONTEXTE CONVERSATIONNEL v78 (ANGLAIS, MATHS, FRANÇAIS, AUTRES) =====
+      let v81LastHistoryRef = [];
+      function v81PickFresh(pool, count) {
+        const hist = Array.isArray(v81LastHistoryRef) ? v81LastHistoryRef : [];
+        const botTexts = hist.filter(x => x && x.role === "assistant").slice(-12).map(x => String(x.text || ""));
+        const usedUpper = new Set();
+        const usedNorm = new Set();
+        for (const bt of botTexts) {
+          const tail = bt.includes(":") ? bt.slice(bt.lastIndexOf(":") + 1) : bt;
+          const upHits = tail.match(/\b[A-Z]\b/g) || [];
+          if (upHits.length < 20 && !/\b26\s+lettres\b/i.test(bt)) {
+            for (const m of upHits) usedUpper.add(m);
+          }
+          for (const tok of tail.split(/[,;\n\-]+/).map(s => v66Norm(s)).filter(Boolean)) usedNorm.add(tok);
+        }
+        const fresh = pool.filter(item => {
+          const s = String(item);
+          if (/^[A-Z]$/.test(s)) return !usedUpper.has(s);
+          return !usedNorm.has(v66Norm(s));
+        });
+        const src = fresh.length >= count ? fresh : fresh.concat(v66Shuffle(pool.filter(x => !fresh.includes(x))));
+        return v66Shuffle(src.slice(0, Math.max(count, Math.min(fresh.length || pool.length, pool.length)))).slice(0, count);
+      }
+
       function v78ApplyConversationContext(rawQuery, history) {
+        v81LastHistoryRef = Array.isArray(history) ? history : [];
         const q = String(rawQuery || "").trim();
         if (!q || !Array.isArray(history) || history.length < 2) return q;
         // history[last] est la question courante (déjà poussée), donc on regarde les tours précédents
-        const prior = history.slice(0, -1).slice(-6);
+        const prior = history.slice(0, -1).slice(-12);
         const prevUserObj = prior.slice().reverse().find(x => x && x.role === "user");
         const prevBotObj = prior.slice().reverse().find(x => x && x.role === "assistant");
         const prevUser = prevUserObj ? String(prevUserObj.text || "") : "";
@@ -11281,8 +12558,11 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
         const pu = v66Norm(prevUser);
         const pb = v66Norm(prevBot);
 
-        // Si la question courante est déjà complète et explicite (multi-lignes ou matière explicite), ne rien forcer
-        if (q.includes("\n") || /\b(angl\w*|english|metr\w*|longueur|alphabet|voyell|conson|fourniture|dictee|ecriture|copie|decompos\w*|calcul\w*|pose\w*)\b/.test(qn)) {
+        // Si la question courante est déjà complète et explicite (matière explicite), ne rien forcer
+        // Exception v92 : une liste multi-lignes après "entoure l'intrus" reste rattachée au contexte intrus.
+        const v92PriorIntrusEarly = prior.slice(-8).some(x => /\b(intrus|instru[sc]?|entour\w*)\b/.test(v66Norm(x && x.text || "")));
+        const v92IsMultiLineIntrus = q.includes("\n") && v92PriorIntrusEarly && !/\b(intrus|entour\w*|soulign\w*|complet\w*|calcul\w*|conjug\w*)\b/.test(qn);
+        if (!v92IsMultiLineIntrus && (q.includes("\n") || /\b(angl\w*|english|metr\w*|longueur|alphabet|voyell|conson|fourniture|dictee|ecriture|copie|decompos\w*|calcul\w*|pose\w*)\b/.test(qn))) {
           return q;
         }
 
@@ -11328,11 +12608,130 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
         if (/\b(pps|remplac)/.test(pu) && /^(?:et\s+)/i.test(q) && !/\d/.test(q)) {
           return "remplace par le PPS qui convient : " + q.replace(/^\s*et\s+/i, "");
         }
-        if (/\bsyllab/.test(pu) && /^(?:et\s+)?(?:pour\s+)?[a-zàâäéèêëîïôöùûü'-]+\??$/i.test(q)) {
+        // 3b) Contexte v87 : SYLLABES ("separe papa" -> "compte son syllabe", "separe papa et camarade" -> "donner les syllabes")
+        const v87ExtractSyllableWords = (txt) => {
+          const stop = new Set(["compte","compter","comptez","combien","de","des","du","d","le","la","l","les","un","une","son","sa","ses","leur","leurs","ce","cet","cette","ces","mot","mots","syllabe","syllabes","silabe","silabes","sillabe","sillabes","sylabe","sylabes","separe","separes","separer","separez","decoupe","decouper","decoupez","coupe","couper","coupez","donne","donner","donnez","donnes","contient","contiennent","morceaux","sonores","ecoute","pauses","partage","parties","en","et","ou","aussi","pour","dans","est","sont","il","y","a","avec","plus","de","la","les","du","des","et","svp","stp"]);
+          const s = String(txt || "").replace(/[«»"“”:,;!?()\[\]]+/g, " ").replace(/\b(?:l'|d'|qu'|n')/gi, " ");
+          const out = [];
+          for (const tok of s.split(/\s+/)) {
+            const w = tok.trim();
+            if (!w || w.length < 2) continue;
+            const wn = v66Norm(w);
+            if (!wn || /^\d+$/.test(wn) || stop.has(wn)) continue;
+            if (!out.some(x => v66Norm(x) === wn)) out.push(w);
+          }
+          return out;
+        };
+        const isSylFollowup = /\b(syllab\w*|silab\w*|sillab\w*|sylab\w*)\b/.test(qn) ||
+          /\b(compte|combien)\s+(?:son|sa|ses|leur|leurs|les|le|ce)\s*(?:syllab|silab|sillab|sylab)?/i.test(qn);
+        const priorHasSyl = /\b(syllab\w*|silab\w*|sillab\w*|sylab\w*|separ\w*|decoup\w*)\b/.test(prior.map(x => v66Norm(x && x.text || "")).join(" "));
+        if (isSylFollowup && priorHasSyl) {
+          const curWords = v87ExtractSyllableWords(q);
+          if (curWords.length === 0) {
+            // Aucun nouveau mot dans la question (ex: "compte son syllabe", "donner les syllabes") -> reprendre le dernier message utilisateur syllabes !
+            for (let i = prior.length - 1; i >= 0; i--) {
+              const pObj = prior[i];
+              if (!pObj || pObj.role !== "user") continue;
+              const ptn = v66Norm(pObj.text || "");
+              if (/\b(syllab\w*|silab\w*|sillab\w*|sylab\w*|separ\w*|decoup\w*)\b/.test(ptn)) {
+                const pw = v87ExtractSyllableWords(pObj.text || "");
+                if (pw.length) {
+                  const wantCount = /\b(compt\w*|combien|nombre)\b/.test(qn);
+                  return (wantCount ? "compte et sépare les syllabes : " : "donner et sépare les syllabes : ") + pw.join(", ");
+                }
+              }
+            }
+          }
+        }
+        if (/\b(syllab\w*|silab\w*|sillab\w*|sylab\w*|separ\w*)\b/.test(pu) && /^(?:et\s+)?(?:pour\s+)?[a-zàâäéèêëîïôöùûü'-]+\??$/i.test(q)) {
           return "compte et sépare les syllabes : " + q.replace(/^\s*(?:et\s+)?(?:pour\s+)?/i, "");
         }
         if (/\bmot[s]?\b/.test(pu) && /\b(contenant|contiennent|avec)\b/.test(pu) && /^(?:et\s+)?(?:avec\s+)?["«']?[a-zî']{1,4}["»']?\s*\??$/i.test(q)) {
           return "donner les mots qui contiennent " + q.replace(/^\s*(?:et\s+)?(?:avec\s+)?/i, "");
+        }
+
+        // 3e) Contexte v96 : "definir", "donner la definition", "2 autres définitions", "deux autres def" après un sujet
+        const v96CtxDefMatch = /^\s*(?:et\s+|aussi\s+|peux[- ]tu\s+)?(?:donn(?:er|e|ez)(?:[- ]moi)?\s+)?(?:(?:la|sa|son|une|les|des|leur)?\s*)?(?:(\d{1,3}|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt|trente|quarante|cinquante|cent)\s+)?(?:autre(?:s)?\s+|nouvelle(?:s)?\s+|differente(?:s)?\s+|encore\s+(?:une\s+)?)?(?:qu(?:elle|el)\s+est\s+(?:la|sa|une)?\s*)?(?:definir|definis|definition(?:s)?|defintion(?:s)?|definiton(?:s)?|definision(?:s)?|definitoin(?:s)?|dfinition(?:s)?|def(?:s)?|c'est quoi|c est quoi|explique|expliquer)(?:\s+(?:autre(?:s)?|differente(?:s)?|stp|svp|s'il\s+te\s+plait))*\s*\??\s*$/.exec(qn);
+        if (v96CtxDefMatch) {
+          const v96CtxCountStr = v96CtxDefMatch[1] ? (" " + v96CtxDefMatch[1] + " autres") : "";
+          for (let i = prior.length - 1; i >= 0; i--) {
+            const ptn = v66Norm(prior[i] && prior[i].text || "");
+            if (/\bnom[s]?\s+propres?\b/.test(ptn)) return v96CtxCountStr ? ("donner" + v96CtxCountStr + " definitions d'un nom propre") : "definir nom propre";
+            if (/\bnom[s]?\s+communs?\b/.test(ptn)) return v96CtxCountStr ? ("donner" + v96CtxCountStr + " definitions d'un nom commun") : "definir nom commun";
+            if (/\bpps\b|pronom[s]?\s+personnel/.test(ptn)) return "definir pps";
+            if (/\bverbe\b/.test(ptn)) return "definir verbe";
+            if (/\b(syllab\w*)/.test(ptn)) return "definir syllabe";
+          }
+        }
+
+        // 3d) Contexte v92 : relance "entoure l'intrus" sans répéter la consigne (ex: "mardi - lundi - boeuf")
+        const priorHasIntrus = prior.slice(-8).some(x => {
+          const t = v66Norm(x && x.text || "");
+          return /\b(intrus|instru[sc]?|entour\w*)\b/.test(t) || t.includes("intrus entoure");
+        });
+        const looksLikeIntrusList = !/\b(intrus|entour\w*|soulign\w*|complet\w*|calcul\w*|conjug\w*|syllab\w*|silab\w*|pps|avoir|etre|ecri\w*\s+en\s+lettr)\b/.test(qn) &&
+          q.split(/\s*(?:\n+|—|–|-{2,}|\s+-\s+|[,;\/])\s*/).map(s => s.trim()).filter(Boolean).length >= 2 &&
+          !/\best\s+(?:un|une|un\s+nom\s+d'un|un\s+nom\s+d'une)\b/i.test(q);
+        if (priorHasIntrus && looksLikeIntrusList) {
+          return "entoure l'intrus :\n" + q;
+        }
+
+        // 3c) Contexte v89 : relance "animal / personne / chose" avec phrases "est un/une" sans répéter la consigne
+        const priorHasCat = /\b(animal|animaux)\b/.test(prior.map(x => v66Norm(x && x.text || "")).join(" ")) &&
+                            /\b(personne|personnes|chose|choses)\b/.test(prior.map(x => v66Norm(x && x.text || "")).join(" "));
+        if (priorHasCat && /\best\s+(?:un|une|un\s+nom\s+d'un|un\s+nom\s+d'une)\b/i.test(q) && !/\b(animal|personne|chose|soulign\w*|entour\w*|intrus|nom[s]?\s+propre|majuscule|minuscule|miniscule)\b/.test(qn)) {
+          return "complète par animal, personne, chose :\n" + q;
+        }
+
+        // 4a) Contexte v84 : "citez", "citez les", "cite-les", "lesquels", "liste les", "donne les" (sans chiffre)
+        const isBareCiteAll = /^(?:(?:et\s+)?(?:citez?|cit[eé]s?|list(?:ez|er|e)?|donn(?:ez|er|e)?|montr(?:ez|er|e)?|ecri(?:s|vez|re)?)(?:[- ]?(?:les|le|la|moi|tous|toutes|l'ensemble))?|lesquel(?:le)?s(?:\s+sont[- ]?(?:ils|elles))?|c'est\s+quoi|quels?\s+sont[- ]?(?:ils|elles)|quelles?\s+sont[- ]?(?:ils|elles))\s*\??$/i.test(qn);
+        if (isBareCiteAll) {
+          // Cherche le sujet alphabet/voyelles/consonnes le plus récent dans prior (de la fin vers le début)
+          for (let i = prior.length - 1; i >= 0; i--) {
+            const tn = v66Norm(prior[i] && prior[i].text || "");
+            if (!tn) continue;
+            // Si la réponse/question parle spécifiquement des consonnes (sans lister aussi tout l'alphabet)
+            const hasC = /\bconson/.test(tn);
+            const hasV = /\bvoyell/.test(tn);
+            const hasA = /\b(alphabets?|lettres?|lettr)\b/.test(tn);
+            if (hasC && !hasV) return "quels sont les consonnes de l'alphabet français";
+            if (hasV && !hasC) return "quels sont les voyelles de l'alphabet français";
+            if (hasA) return "quels sont les 26 lettres de l'alphabet français";
+            if (/\bfourniture/.test(tn)) return "citez 5 fournitures scolaires";
+            if (/\bnom[s]?\s+propre/.test(tn)) return "donne 3 noms propres";
+            if (/\bnom[s]?\s+commun/.test(tn)) return "donne 3 noms communs";
+          }
+        }
+
+        // 4) Contexte v83 : "citez N lettres", "donner encore N lettres/voyelles/consonnes", "donner N", "encore N", "N autres"
+        const allPriorText = prior.map(x => v66Norm(x && x.text || "")).join(" ");
+        const recentText = pu + " " + pb;
+        const encoreM = qn.match(/^(?:(?:donn\w*|cit\w*|list\w*|ecri\w*|montr\w*|trouv\w*)\s+)?(?:(?:encore|autres?|en\s+encore|d'autres?)\s*)?(\d{1,3})?(?:\s+(?:autres?|nouvell\w*|de\s+plus))?(?:\s+(?:lettres?|letr\w*|voyelles?|consonnes?|exemples?))?\s*(?:encore|autres?|de\s+plus)?\s*\??$/);
+        const isShortCountFollowup = encoreM && (
+          /^(?:donn\w*|cit\w*|list\w*|ecri\w*|montr\w*|trouv\w*)\s+\d{1,3}\b/.test(qn) ||
+          /\b(encore|autres?|de\s+plus|nouvell\w*)\b/.test(qn)
+        );
+        if (isShortCountFollowup) {
+          const nStr = encoreM[1] || "";
+          const ctxStr = /\b(voyell|conson|alphabet|lettr|fourniture|nom[s]?\s+propre|nom[s]?\s+commun|metr)/.test(recentText) ? recentText : allPriorText;
+          if (/\bvoyell/.test(qn) || (!/\b(lettre|letr|conson)/.test(qn) && /\bvoyell/.test(ctxStr))) {
+            return "donner " + (nStr || "3") + " voyelles dans l'alphabet français";
+          }
+          if (/\bconson/.test(qn) || (!/\b(lettre|letr|voyell)/.test(qn) && /\bconson/.test(ctxStr))) {
+            return "donner " + (nStr || "3") + " consonnes dans l'alphabet français";
+          }
+          if (/\b(lettre|letr)/.test(qn) || /\b(alphabets?|lettre|lettr)\b/.test(ctxStr)) {
+            return "donner " + (nStr || "2") + " lettres de l'alphabet français";
+          }
+          if (/\bfourniture/.test(ctxStr)) return "citez " + (nStr || "5") + " fournitures scolaires";
+          if (/\bnom[s]?\s+propre/.test(ctxStr)) return "donne " + (nStr || "3") + " noms propres";
+          if (/\bnom[s]?\s+commun/.test(ctxStr)) return "donne " + (nStr || "3") + " noms communs";
+          if (/\bmetr/.test(ctxStr)) return "donner " + (nStr || "2") + " exemples de mètre";
+        }
+        if (/\b(alphabets?|lettre|lettr)\b/.test(prior.map(x => v66Norm(x && x.text || "")).join(" ")) && (/\b(premi[eè]re?|seconde?|deuxi[eè]me?|troisi[eè]me?|quatri[eè]me?|cinqui[eè]me?|sixi[eè]me?|septi[eè]me?|huiti[eè]me?|neuvi[eè]me?|dixi[eè]me?|onzi[eè]me?|douzi[eè]me?|treizi[eè]me?|quatorzi[eè]me?|quinzi[eè]me?|seizi[eè]me?|dix[- ](?:sept|huit|neuv)i[eè]me?|vingt(?:\w|-)*|derni[eè]re?|avant[- ]derni[eè]re?|\d{1,2}\s*(?:er|re|eme|e))\b/.test(qn) || /\b(place|rang|position)\b/.test(qn)) && !/\balphabets?\b/.test(qn)) {
+          const cleanFollow = q.replace(/^\s*et\s+/i, "").replace(/\?*$/, "");
+          const hasLettre = /\blettr/i.test(cleanFollow) || /\b(place|rang|position)\b/i.test(cleanFollow);
+          return cleanFollow + (hasLettre ? " de l'alphabet français ?" : " lettre de l'alphabet français ?");
         }
 
         return q;
@@ -11543,6 +12942,58 @@ html.dark-mode .lea-msg-action-btn, body.dark-mode .lea-msg-action-btn, [data-th
       }
   })();
   </script>
+<script id="verjo-v86-speaker-guard">
+(function(){
+  if (typeof window === "undefined") return;
+  try {
+    if (localStorage.getItem("verjo_lea_speaker_enabled_v86") === null) {
+      localStorage.setItem("verjo_lea_speaker_enabled_v86", "1");
+    }
+  } catch (e) {}
+  window.__v86CachedVoices = window.__v86CachedVoices || [];
+  function refreshVoices() {
+    try {
+      if ("speechSynthesis" in window) {
+        const list = window.speechSynthesis.getVoices() || [];
+        if (list.length) window.__v86CachedVoices = list;
+      }
+    } catch (e) {}
+  }
+  function resumeSpeaker() {
+    try {
+      if ("speechSynthesis" in window && window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+    } catch (e) {}
+  }
+  refreshVoices();
+  if ("speechSynthesis" in window) {
+    try {
+      if (typeof window.speechSynthesis.addEventListener === "function") {
+        window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+      } else {
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
+    } catch (e) {}
+  }
+  // Débloque proprement le haut-parleur au premier geste utilisateur sur téléphone/Android
+  let unlocked = false;
+  function unlockOnce() {
+    if (unlocked) return;
+    unlocked = true;
+    refreshVoices();
+    resumeSpeaker();
+  }
+  ["pointerdown", "touchstart", "click", "keydown"].forEach(function(evt){
+    window.addEventListener(evt, unlockOnce, { passive: true, once: true });
+  });
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) { refreshVoices(); resumeSpeaker(); }
+  });
+  // Petite relance de sécurité quotidienne pour éviter la mise en veille de la file audio
+  setInterval(resumeSpeaker, 10000);
+})();
+</script>
 </body>
 </html>
 """
