@@ -1345,56 +1345,151 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
 
     <div class="lea-ia-top-grid">
       <div class="lea-face-column">
-      <div class="lea-face-wrap" id="lea-face-wrap" data-mouth-state="rest" data-spoken-word="">
-        <svg viewBox="0 0 220 220" width="100%" height="100%" aria-label="Visage animé de Professeure Léa">
+      <div class="lea-face-wrap lea-robot-face" id="lea-face-wrap" data-mouth-state="rest" data-spoken-word="">
+        <svg viewBox="0 0 220 220" width="100%" height="100%" aria-label="Professeure Léa — belle fille robotique IA réaliste" style="display:block;border-radius:50%;overflow:hidden;">
           <defs>
-            <linearGradient id="leaHair" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#5C3A28"/>
-              <stop offset="50%" stop-color="#3F2417"/>
-              <stop offset="100%" stop-color="#26140C"/>
+            <radialGradient id="frBg" cx="50%" cy="38%" r="65%">
+              <stop offset="0%" stop-color="#1e293b"/>
+              <stop offset="58%" stop-color="#0f172a"/>
+              <stop offset="100%" stop-color="#020617"/>
+            </radialGradient>
+            <radialGradient id="frSkin" cx="44%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#fff7fb"/>
+              <stop offset="42%" stop-color="#f1edf6"/>
+              <stop offset="76%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#94a3b8"/>
+            </radialGradient>
+            <linearGradient id="frHair" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1e293b"/>
+              <stop offset="45%" stop-color="#0f172a"/>
+              <stop offset="100%" stop-color="#1e1b4b"/>
             </linearGradient>
-            <linearGradient id="leaSkin" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#FFE6D5"/>
-              <stop offset="65%" stop-color="#FAD0B8"/>
-              <stop offset="100%" stop-color="#F2B89B"/>
+            <linearGradient id="frSuit" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="55%" stop-color="#dbeafe"/>
+              <stop offset="100%" stop-color="#93c5fd"/>
             </linearGradient>
-            <linearGradient id="leaJacket" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#2563EB"/>
-              <stop offset="100%" stop-color="#4F46E5"/>
+            <linearGradient id="frSuitTrim" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#4f46e5"/>
             </linearGradient>
+            <radialGradient id="frIris" cx="48%" cy="46%" r="52%">
+              <stop offset="0%" stop-color="#ecfeff"/>
+              <stop offset="32%" stop-color="#22d3ee"/>
+              <stop offset="70%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </radialGradient>
+            <linearGradient id="frLip" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f472b6"/>
+              <stop offset="100%" stop-color="#be185d"/>
+            </linearGradient>
+            <radialGradient id="frAura" cx="50%" cy="45%" r="52%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.48"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="frGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="1.9" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
           </defs>
-          <circle cx="110" cy="110" r="110" fill="#EFF6FF"/>
-          <path d="M44 92 C36 142, 34 188, 52 214 L168 214 C186 188, 184 142, 176 92 C166 42, 54 42, 44 92 Z" fill="url(#leaHair)"/>
-          <path d="M46 220 C52 182, 76 172, 110 172 C144 172, 168 182, 174 220 Z" fill="url(#leaJacket)"/>
-          <path d="M84 173 L110 198 L136 173 L126 168 L110 183 L94 168 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-          <path d="M97 154 L97 177 Q110 186 123 177 L123 154 Z" fill="#F5C0A3"/>
-          <rect x="54" y="98" width="12" height="26" rx="6" fill="#818CF8" stroke="#FFFFFF" stroke-width="2"/>
-          <rect x="154" y="98" width="12" height="26" rx="6" fill="#818CF8" stroke="#FFFFFF" stroke-width="2"/>
-          <path id="lea-face-oval" d="M67 96 C67 60, 153 60, 153 96 C153 132, 134 159, 110 159 C86 159, 67 132, 67 96 Z" fill="url(#leaSkin)"/>
-          <ellipse cx="83" cy="122" rx="9" ry="5" fill="#FB7185" opacity="0.28"/>
-          <ellipse cx="137" cy="122" rx="9" ry="5" fill="#FB7185" opacity="0.28"/>
-          <path d="M79 92 Q89 86.5 99 90.5" fill="none" stroke="#4A2C1D" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M121 90.5 Q131 86.5 141 92" fill="none" stroke="#4A2C1D" stroke-width="2.4" stroke-linecap="round"/>
-          <g id="lea-eyes-open">
-            <ellipse cx="89" cy="105" rx="10" ry="9" fill="#FFFFFF"/>
-            <circle cx="89.5" cy="105.5" r="6.3" fill="#1D4ED8"/>
-            <circle cx="89.5" cy="106" r="3" fill="#0F172A"/>
-            <circle cx="87" cy="102.5" r="2.2" fill="#FFFFFF"/>
-            <path d="M78 102 Q89 94.5 100 102" fill="none" stroke="#2D1910" stroke-width="2.6" stroke-linecap="round"/>
-            <ellipse cx="131" cy="105" rx="10" ry="9" fill="#FFFFFF"/>
-            <circle cx="130.5" cy="105.5" r="6.3" fill="#1D4ED8"/>
-            <circle cx="130.5" cy="106" r="3" fill="#0F172A"/>
-            <circle cx="128" cy="102.5" r="2.2" fill="#FFFFFF"/>
-            <path d="M120 102 Q131 94.5 142 102" fill="none" stroke="#2D1910" stroke-width="2.6" stroke-linecap="round"/>
-          </g>
-          <path d="M109 116 Q107 123 111.5 124.5" fill="none" stroke="#DC987A" stroke-width="1.9" stroke-linecap="round"/>
-          <g id="lea-mouth-group">
-            <path d="M97 139.5 Q110 145.5 123 139.5" fill="none" stroke="#D9466E" stroke-width="2.6" stroke-linecap="round"/>
-          </g>
-          <path d="M57 98 C56 54, 85 36, 110 36 C135 36, 164 54, 163 98 C156 76, 141 64, 127 62 C119 72, 108 77, 94 79 C82 81, 69 80, 57 98 Z" fill="url(#leaHair)"/>
-          <g transform="translate(136, 67) rotate(16)">
-            <rect x="-10" y="-3" width="20" height="6" rx="3" fill="#FF2E93" stroke="#FFF1F2" stroke-width="1"/>
-            <circle cx="-6" cy="0" r="2.2" fill="#FDE047"/>
+
+          <!-- Fond studio cinéma + aura bleutée -->
+          <circle cx="110" cy="110" r="110" fill="url(#frBg)"/>
+          <circle cx="110" cy="96" r="82" fill="url(#frAura)" opacity="0.42"/>
+          <circle cx="110" cy="110" r="103" fill="none" stroke="#38bdf8" stroke-width="0.6" stroke-dasharray="4 6" opacity="0.32"/>
+
+          <!-- CORPS ARTICULÉ (épaules, buste, bras qui bougent selon l'explication) -->
+          <g id="lea-body-rig" style="transform-origin:110px 214px;transition:transform 0.34s cubic-bezier(0.22,0.61,0.36,1);will-change:transform;">
+            <!-- Chevelure longue arrière cyber-soyeuse -->
+            <path d="M56 80 C44 120, 42 172, 54 218 L166 218 C178 172, 176 120, 164 80 C152 38, 68 38, 56 80 Z" fill="url(#frHair)"/>
+            <path d="M58 100 C52 135, 52 168, 60 202" fill="none" stroke="#38bdf8" stroke-width="0.9" opacity="0.42"/>
+            <path d="M162 100 C168 135, 168 168, 160 202" fill="none" stroke="#38bdf8" stroke-width="0.9" opacity="0.42"/>
+
+            <!-- Bras gauche articulé -->
+            <g id="lea-arm-left" style="transform-origin:66px 176px;transition:transform 0.28s cubic-bezier(0.22,0.61,0.36,1);will-change:transform;">
+              <path d="M68 170 C54 176, 46 196, 44 222 L66 222 C67 204, 72 188, 78 178 Z" fill="url(#frSuit)" stroke="#64748b" stroke-width="0.9"/>
+              <circle cx="62" cy="176" r="5" fill="#1e293b" stroke="#38bdf8" stroke-width="0.9"/>
+            </g>
+
+            <!-- Bras droit articulé -->
+            <g id="lea-arm-right" style="transform-origin:154px 176px;transition:transform 0.28s cubic-bezier(0.22,0.61,0.36,1);will-change:transform;">
+              <path d="M152 170 C166 176, 174 196, 176 222 L154 222 C153 204, 148 188, 142 178 Z" fill="url(#frSuit)" stroke="#64748b" stroke-width="0.9"/>
+              <circle cx="158" cy="176" r="5" fill="#1e293b" stroke="#38bdf8" stroke-width="0.9"/>
+            </g>
+
+            <!-- Buste féminin futuriste céramique-perle -->
+            <path d="M66 174 C72 162, 88 158, 110 158 C132 158, 148 162, 154 174 L158 222 L62 222 Z" fill="url(#frSuit)" stroke="#64748b" stroke-width="0.95"/>
+            <path d="M84 163 L110 194 L136 163" fill="none" stroke="url(#frSuitTrim)" stroke-width="2.1" stroke-linecap="round" filter="url(#frGlow)"/>
+            <!-- Noyau neural lumineux sur la poitrine -->
+            <circle cx="110" cy="196" r="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+            <circle cx="110" cy="196" r="2.7" fill="#22d3ee" filter="url(#frGlow)"/>
+
+            <!-- Cou fin robotique féminin -->
+            <path d="M98 140 L98 164 Q110 172 122 164 L122 140 Z" fill="url(#frSkin)" stroke="#94a3b8" stroke-width="0.8"/>
+            <path d="M98 153 Q110 157 122 153" fill="none" stroke="#38bdf8" stroke-width="0.7" opacity="0.55"/>
+
+            <!-- TÊTE FÉMININE ARTICULÉE -->
+            <g id="lea-head-rig" style="transform-origin:110px 142px;transition:transform 0.22s cubic-bezier(0.22,0.61,0.36,1);will-change:transform;">
+              <!-- Oreillettes holographiques fines -->
+              <rect x="61" y="88" width="9" height="26" rx="4.5" fill="#1e293b" stroke="#38bdf8" stroke-width="0.9"/>
+              <rect x="63.5" y="94" width="2.4" height="14" rx="1.2" fill="#22d3ee" filter="url(#frGlow)"/>
+              <rect x="150" y="88" width="9" height="26" rx="4.5" fill="#1e293b" stroke="#38bdf8" stroke-width="0.9"/>
+              <rect x="154.1" y="94" width="2.4" height="14" rx="1.2" fill="#22d3ee" filter="url(#frGlow)"/>
+
+              <!-- Ovale du visage féminin porcelain-titane -->
+              <path id="lea-face-oval" d="M68 88 C68 48, 152 48, 152 88 C152 122, 134 148, 110 148 C86 148, 68 122, 68 88 Z" fill="url(#frSkin)" stroke="#94a3b8" stroke-width="0.9"/>
+              <!-- Douces lumières de pommettes & reflets cinéma -->
+              <ellipse cx="86" cy="112" rx="10" ry="5.5" fill="#f9a8d4" opacity="0.30"/>
+              <ellipse cx="134" cy="112" rx="10" ry="5.5" fill="#f9a8d4" opacity="0.30"/>
+              <ellipse cx="110" cy="64" rx="22" ry="8" fill="#ffffff" opacity="0.52"/>
+              <!-- Discrètes lignes robotiques élégantes -->
+              <path d="M74 96 L74 118 L86 132" fill="none" stroke="#94a3b8" stroke-width="0.55" opacity="0.55"/>
+              <path d="M146 96 L146 118 L134 132" fill="none" stroke="#94a3b8" stroke-width="0.55" opacity="0.55"/>
+
+              <!-- Sourcils fins arqués féminins -->
+              <path d="M79 84 Q89.5 78.5 100.5 82.8" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M119.5 82.8 Q130.5 78.5 141 84" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round"/>
+
+              <!-- Grands yeux expressifs en amande avec cils et iris cyan réalistes -->
+              <g id="lea-eyes-open">
+                <!-- Oeil gauche -->
+                <path d="M79 96 Q90 88 101 96 Q90 103.5 79 96 Z" fill="#ffffff" stroke="#334155" stroke-width="1"/>
+                <circle cx="90" cy="95.8" r="5.3" fill="url(#frIris)" filter="url(#frGlow)"/>
+                <circle cx="90" cy="95.8" r="2.2" fill="#020617"/>
+                <circle cx="88.2" cy="93.9" r="1.4" fill="#ffffff"/>
+                <path d="M77.5 95.8 Q90 87 102 95.6" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- Oeil droit -->
+                <path d="M119 96 Q130 88 141 96 Q130 103.5 119 96 Z" fill="#ffffff" stroke="#334155" stroke-width="1"/>
+                <circle cx="130" cy="95.8" r="5.3" fill="url(#frIris)" filter="url(#frGlow)"/>
+                <circle cx="130" cy="95.8" r="2.2" fill="#020617"/>
+                <circle cx="128.2" cy="93.9" r="1.4" fill="#ffffff"/>
+                <path d="M118 95.6 Q130 87 142.5 95.8" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+              </g>
+
+              <!-- Nez fin et élégant -->
+              <path d="M108 97 L107 113 Q110 116.5 113 113" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+              <path d="M109.5 99 L109.5 112" stroke="#ffffff" stroke-width="1.1" opacity="0.65"/>
+
+              <!-- Bouche féminine robotique synchronisée aux phonèmes -->
+              <g id="lea-mouth-group" style="transition:transform 0.06s linear;">
+                <path d="M96 128.5 Q103 126.2 110 128 Q117 126.2 124 128.5 Q110 134 96 128.5 Z" fill="url(#frLip)" stroke="#9d174d" stroke-width="0.9"/>
+              </g>
+
+              <!-- Menton articulé discret suivant l'ouverture réelle de la mâchoire -->
+              <g id="lea-jaw-rig" style="transition:transform 0.065s linear;">
+                <path d="M95 137 Q110 144 125 137" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="110" cy="143" r="0.9" fill="#38bdf8" opacity="0.75"/>
+              </g>
+
+              <!-- Mèches et frange féminine brillante encadrant le visage -->
+              <path d="M62 90 C60 44, 88 32, 110 32 C132 32, 160 44, 158 90 C150 66, 134 55, 118 54 C104 64, 92 70, 74 74 C67 78, 64 83, 62 90 Z" fill="url(#frHair)"/>
+              <path d="M74 68 Q94 56 122 52" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.65"/>
+              <!-- Discret bijou cyber lumineux dans les cheveux -->
+              <g transform="translate(138, 62) rotate(16)">
+                <rect x="-8" y="-2.2" width="16" height="4.4" rx="2.2" fill="#38bdf8" opacity="0.9" filter="url(#frGlow)"/>
+                <circle cx="-4" cy="0" r="1.4" fill="#fff"/>
+              </g>
+            </g>
           </g>
         </svg>
       </div>
@@ -8930,26 +9025,70 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
       function setMouthViseme(viseme) {
         if (!mouthGroup || !faceWrap) return;
         faceWrap.setAttribute("data-mouth-state", viseme);
-        const drop = viseme === "wide" ? 2.6 : viseme === "round" ? 1.8 : viseme === "medium" ? 1.4 : viseme === "spread" ? 0.9 : viseme === "small" ? 0.6 : 0;
-        if (faceOval) {
-          faceOval.setAttribute("d", "M67 96 C67 60, 153 60, 153 96 C153 132, 134 " + (159 + drop) + ", 110 " + (159 + drop) + " C86 " + (159 + drop) + ", 67 132, 67 96 Z");
+        const drop = viseme === "wide" ? 4.8 : viseme === "round" ? 3.8 : viseme === "medium" ? 2.8 : viseme === "spread" ? 2.0 : viseme === "fv" ? 1.6 : viseme === "small" ? 0.9 : 0;
+        const jawEl = document.getElementById("lea-jaw-rig");
+        if (jawEl) jawEl.style.transform = "translateY(" + drop.toFixed(1) + "px)";
+
+        const wTxt = String(faceWrap.getAttribute("data-spoken-word") || "");
+        const hash = Array.from(wTxt).reduce((a, c) => a + c.charCodeAt(0), 0);
+        const isQ = /\?/.test(wTxt);
+        const isE = /!/.test(wTxt);
+
+        // Mouvement articulé de la TÊTE
+        const headEl = document.getElementById("lea-head-rig");
+        if (headEl) {
+          if (viseme === "rest") {
+            headEl.style.transform = "rotate(0deg) translateY(0px)";
+          } else {
+            const rot = isQ ? 3.0 : isE ? -2.2 : (((hash % 7) - 3) * 0.85);
+            const nod = (viseme === "wide" || viseme === "round") ? 1.5 : (viseme === "medium" ? 0.9 : 0.3);
+            headEl.style.transform = "rotate(" + rot.toFixed(2) + "deg) translateY(" + nod.toFixed(1) + "px)";
+          }
         }
+
+        // Mouvement articulé du CORPS (buste + épaules) selon l'explication
+        const bodyEl = document.getElementById("lea-body-rig");
+        if (bodyEl) {
+          if (viseme === "rest") {
+            bodyEl.style.transform = "rotate(0deg) translateY(0px)";
+          } else {
+            const bRot = isQ ? 1.1 : isE ? -0.9 : (((hash % 5) - 2) * 0.45);
+            const bLift = (viseme === "wide" || viseme === "medium") ? -1.4 : -0.6;
+            bodyEl.style.transform = "rotate(" + bRot.toFixed(2) + "deg) translateY(" + bLift.toFixed(1) + "px)";
+          }
+        }
+
+        // Gestes expressifs des BRAS synchronisés à l'explication
+        const armL = document.getElementById("lea-arm-left");
+        const armR = document.getElementById("lea-arm-right");
+        if (armL && armR) {
+          if (viseme === "rest") {
+            armL.style.transform = "rotate(0deg)";
+            armR.style.transform = "rotate(0deg)";
+          } else {
+            const gest = isQ ? 8 : isE ? -7 : ((hash % 9) - 4) * 1.6;
+            armL.style.transform = "rotate(" + (gest * 0.9).toFixed(1) + "deg)";
+            armR.style.transform = "rotate(" + (-gest * 0.9).toFixed(1) + "deg)";
+          }
+        }
+
+        // Lèvres féminines articulées selon les phonèmes exacts
         if (viseme === "mbp") {
-          mouthGroup.innerHTML = '<path d="M96 140 Q110 137.8 124 140 Q110 142.2 96 140 Z" fill="#D9466E" stroke="#BE123C" stroke-width="1.6"/><path d="M95 140 Q110 140.4 125 140" fill="none" stroke="#881337" stroke-width="1.5" stroke-linecap="round"/>';
+          mouthGroup.innerHTML = '<path d="M96 128.5 Q110 127 124 128.5 Q110 130.5 96 128.5 Z" fill="#be185d" stroke="#831843" stroke-width="0.9"/>';
         } else if (viseme === "fv") {
-          mouthGroup.innerHTML = '<path d="M97 139 Q110 137 123 139 Q120 145.5 110 145.5 Q100 145.5 97 139 Z" fill="#E11D48" stroke="#BE123C" stroke-width="1.7"/><path d="M100.5 138.8 Q110 139.6 119.5 138.8 L118 142 Q110 142.6 102 142 Z" fill="#FFFFFF"/>';
+          mouthGroup.innerHTML = '<path d="M96.5 127.8 Q110 126 123.5 127.8 Q121 132.5 110 132.5 Q99 132.5 96.5 127.8 Z" fill="#9d174d" stroke="#be185d" stroke-width="1"/><path d="M100 127.9 Q110 128.8 120 127.9 L119 130.1 Q110 130.7 101 130.1 Z" fill="#f8fafc"/>';
         } else if (viseme === "spread") {
-          mouthGroup.innerHTML = '<path d="M93.5 138.5 Q110 136 126.5 138.5 Q123 145.5 110 145.5 Q97 145.5 93.5 138.5 Z" fill="#9F1239" stroke="#E11D48" stroke-width="1.8"/><path d="M97 138.8 Q110 140.2 123 138.8 L121.5 141.4 Q110 142 98.5 141.4 Z" fill="#FFFFFF"/>';
+          mouthGroup.innerHTML = '<path d="M93.5 127.4 Q110 125.4 126.5 127.4 Q123 133.5 110 133.5 Q97 133.5 93.5 127.4 Z" fill="#831843" stroke="#ec4899" stroke-width="1.1"/><path d="M97 127.8 Q110 129 123 127.8 L121.5 130.1 Q110 130.7 98.5 130.1 Z" fill="#f8fafc"/>';
         } else if (viseme === "round") {
-          mouthGroup.innerHTML = '<ellipse cx="110" cy="141.2" rx="7.8" ry="7.4" fill="#881337" stroke="#E11D48" stroke-width="2.1"/><ellipse cx="110" cy="136.8" rx="4.4" ry="1.6" fill="#FFFFFF" opacity="0.9"/><ellipse cx="110" cy="144.6" rx="4.8" ry="2.4" fill="#FB7185"/>';
+          mouthGroup.innerHTML = '<ellipse cx="110" cy="129.6" rx="7.2" ry="6.2" fill="#831843" stroke="#f472b6" stroke-width="1.4"/><ellipse cx="110" cy="126.2" rx="3.8" ry="1.2" fill="#f8fafc" opacity="0.9"/><ellipse cx="110" cy="132.8" rx="4.2" ry="1.9" fill="#fb7185"/>';
         } else if (viseme === "wide") {
-          mouthGroup.innerHTML = '<path d="M94 137.5 Q110 134 126 137.5 Q123 152.2 110 152.2 Q97 152.2 94 137.5 Z" fill="#881337" stroke="#E11D48" stroke-width="2"/><path d="M97.5 137.8 Q110 140 122.5 137.8 Q120.5 141.8 110 141.8 Q99.5 141.8 97.5 137.8 Z" fill="#FFFFFF"/><ellipse cx="110" cy="148.5" rx="8" ry="2.8" fill="#FB7185"/>';
+          mouthGroup.innerHTML = '<path d="M94.5 126.5 Q110 124 125.5 126.5 Q122.5 138.2 110 138.2 Q97.5 138.2 94.5 126.5 Z" fill="#831843" stroke="#ec4899" stroke-width="1.3"/><path d="M98 126.9 Q110 128.8 122 126.9 L120.2 130 Q110 130.5 99.8 130 Z" fill="#f8fafc"/><ellipse cx="110" cy="135.2" rx="6.6" ry="2.1" fill="#fb7185"/>';
         } else if (viseme === "medium") {
-          mouthGroup.innerHTML = '<path d="M96 138 Q110 135 124 138 Q121 147.8 110 147.8 Q99 147.8 96 138 Z" fill="#9F1239" stroke="#E11D48" stroke-width="1.9"/><path d="M100 138.2 Q110 140 120 138.2 Q118 141.2 110 141.2 Q102 141.2 100 138.2 Z" fill="#FFFFFF"/><ellipse cx="110" cy="145.2" rx="6.5" ry="2.1" fill="#FB7185"/>';
+          mouthGroup.innerHTML = '<path d="M96 127.2 Q110 125 124 127.2 Q121 135 110 135 Q99 135 96 127.2 Z" fill="#9d174d" stroke="#ec4899" stroke-width="1.1"/><path d="M100 127.6 Q110 129 120 127.6 L118.5 129.8 Q110 130.3 101.5 129.8 Z" fill="#f8fafc"/><ellipse cx="110" cy="132.8" rx="5.2" ry="1.6" fill="#fb7185"/>';
         } else if (viseme === "small") {
-          mouthGroup.innerHTML = '<ellipse cx="110" cy="140.5" rx="7.5" ry="4.5" fill="#9D174D" stroke="#E11D48" stroke-width="1.8"/><ellipse cx="110" cy="139" rx="5.2" ry="1.8" fill="#FFF1F2" opacity="0.88"/>';
+          mouthGroup.innerHTML = '<ellipse cx="110" cy="128.8" rx="7" ry="3.2" fill="#9d174d" stroke="#f472b6" stroke-width="1"/><ellipse cx="110" cy="127.6" rx="4.4" ry="1.2" fill="#fdf2f8" opacity="0.88"/>';
         } else {
-          mouthGroup.innerHTML = '<path d="M97 139.5 Q110 145.5 123 139.5" fill="none" stroke="#D9466E" stroke-width="2.6" stroke-linecap="round"/>';
+          mouthGroup.innerHTML = '<path d="M96 128.5 Q103 126.2 110 128 Q117 126.2 124 128.5 Q110 134 96 128.5 Z" fill="url(#frLip)" stroke="#9d174d" stroke-width="0.9"/>';
         }
       }
 
@@ -9027,13 +9166,15 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
 
           const bodyDiv = document.createElement("div");
           bodyDiv.className = "lea-msg-text";
-          if (item.role !== "user" && /\[\[(?:SOULIGNE|ENTOURE):/.test(String(item.text || ""))) {
+          if (item.role !== "user" && /\[\[(?:SOULIGNE|ENTOURE|GEO_SVG|OP_POSEE):/.test(String(item.text || ""))) {
             const esc = String(item.text || "")
               .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
               .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
             bodyDiv.innerHTML = esc
               .replace(/\[\[SOULIGNE:([^\]]+)\]\]/g, '<span class="lea-souligne">$1</span>')
-              .replace(/\[\[ENTOURE:([^\]]+)\]\]/g, '<span class="lea-entoure">$1</span>');
+              .replace(/\[\[ENTOURE:([^\]]+)\]\]/g, '<span class="lea-entoure">$1</span>')
+              .replace(/\[\[GEO_SVG:([^\]]+)\]\]/g, function(_, spec){ return (typeof v113BuildGeoSvg === "function") ? v113BuildGeoSvg(spec) : ""; })
+              .replace(/\[\[OP_POSEE:([^\]]+)\]\]/g, function(_, spec){ return (typeof v114BuildOpHtml === "function") ? v114BuildOpHtml(spec) : ""; });
           } else {
             bodyDiv.textContent = item.text;
           }
@@ -9049,7 +9190,7 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
           copyBtn.setAttribute("aria-label", "Copier ce message");
           copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copier</span>';
           copyBtn.addEventListener("click", function() {
-            leaCopyMessageText(String(item.text || "").replace(/\[\[(?:SOULIGNE|ENTOURE):([^\]]+)\]\]/g, "$1"), copyBtn);
+            leaCopyMessageText(String(item.text || "").replace(/\[\[OP_POSEE:([^\]]+)\]\]/g, function(_, sp){ return (typeof v114OpTokenToPlain === "function") ? v114OpTokenToPlain(sp) : " "; }).replace(/\[\[GEO_SVG:[^\]]+\]\]/g, " ").replace(/\[\[(?:SOULIGNE|ENTOURE):([^\]]+)\]\]/g, "$1"), copyBtn);
           });
 
           const delBtn = document.createElement("button");
@@ -9142,11 +9283,30 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
         }, offset));
       }
 
+      // v112 : Garde-fou haut-parleur "forever" (empêche la coupure 15s de Chrome/Android et la collecte GC)
+      if (!window._leaTtsKeepAliveInstalled) {
+        window._leaTtsKeepAliveInstalled = true;
+        window._leaKeepAliveTimer = setInterval(function() {
+          try {
+            if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+              if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+            }
+          } catch (e) {}
+        }, 5000);
+        document.addEventListener("visibilitychange", function() {
+          try {
+            if (!document.hidden && "speechSynthesis" in window && window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
+          } catch (e) {}
+        });
+      }
       function speakCurrentReply() {
         stopLeaSpeech();
         if (!currentReplyText) return;
         speakToken += 1;
         const token = speakToken;
+        try { if ("speechSynthesis" in window && window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
         wordTimeline = LeaBrainEngine.buildWordTimeline(currentReplyText, 0.88);
         if (faceWrap) faceWrap.classList.add("is-speaking");
         if (pauseBtn) pauseBtn.style.display = "inline-block";
@@ -9172,7 +9332,7 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
         if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
           // ===== VOIX NATURELLE JEUNE v85 (intonation, prononciation, débit et pauses humaines) =====
           const v85PrepareNaturalText = function(raw) {
-            let s = String(raw || "").replace(/\[\[(?:SOULIGNE|ENTOURE):([^\]]+)\]\]/g, "$1").normalize("NFKC")
+            let s = String(raw || "").replace(/\[\[OP_POSEE:([^\]]+)\]\]/g, function(_, sp){ return (typeof v114OpTokenToPlain === "function") ? v114OpTokenToPlain(sp) : " "; }).replace(/\[\[GEO_SVG:[^\]]+\]\]/g, " ").replace(/\[\[(?:SOULIGNE|ENTOURE):([^\]]+)\]\]/g, "$1").normalize("NFKC")
               .replace(/[\u200B-\u200D\uFEFF]/g, " ")
               .replace(/\p{Extended_Pictographic}|\p{Emoji_Presentation}/gu, " ")
               .replace(/[→➔➜➤✓✔★☆•▪▸▹\[\]{}|*_#<>]+/g, " ")
@@ -9310,6 +9470,7 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
                       fallbackTimers.push(v85PauseTimer);
                     } else { scheduleFallback(); }
                   };
+                  window._leaActiveUtt = retryUtt;
                   window.speechSynthesis.resume();
                   window.speechSynthesis.speak(retryUtt);
                   return;
@@ -9323,11 +9484,13 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
               }
             };
             try {
+              window._leaActiveUtt = utt; // Empêche le ramasse-miettes (GC) de couper la voix en plein milieu
               if (window.speechSynthesis.paused) window.speechSynthesis.resume();
               window.speechSynthesis.speak(utt);
               // Watchdogs Android WebView/Chrome : empêchent le haut-parleur de se mettre en pause
               setTimeout(function(){ try { if (token === speakToken && window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch(e){} }, 220);
               setTimeout(function(){ try { if (token === speakToken && window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch(e){} }, 600);
+              setTimeout(function(){ try { if (token === speakToken && window.speechSynthesis.speaking && !window.speechSynthesis.paused) { window.speechSynthesis.pause(); window.speechSynthesis.resume(); } } catch(e){} }, 12000);
             } catch (e) { scheduleFallback(); }
           };
 
@@ -10203,6 +10366,12 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
         const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
         const compact = norm(raw);
         if (!compact) return null;
+        // v110 GUARD : ne jamais confondre "m'aider" / "aider" / "poser l'opération" avec "m'aimer"
+        const rawLowNoAcc = String(raw || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'`]/g, " ");
+        const hasExplicitLoveWord = /\b(amour|affection|amoureux|amoureuse|t\s*aime[sz]?|m\s*aime[sz]?|tu\s+m\s*aime[sz]?|vous\s+m\s*aime[sz]?|sentiment[s]?\s+amoureux)\b/.test(rawLowNoAcc);
+        if (!hasExplicitLoveWord && /\b(aid\w*|maid\w*|aidez|aide|secour\w*|coup\s+de\s+main|pos{1,2}e?[rz]?|poze[rz]?|operat\w*|calcul\w*|colonne[s]?|addition\w*|soustraction\w*|multiplication\w*|division\w*|squelet\w*|skelet\w*|organe\w*|gout\w*|coagul\w*|sang|anim\w*|nagent|volent|marchent|rampent|sautent|pattes?|insect\w*|oiseau\w*|fille|travail\w*|metier\w*|exemples?)\b/.test(rawLowNoAcc)) {
+          return null;
+        }
         const anchors = [
           "estcequetumaimesvraimentlea", "escequtumaimes", "estcequetutiensvraimentamoi",
           "tudelasamourpourmoi", "tumasvraiment", "tuaidelamourpourmoi",
@@ -10217,7 +10386,8 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
         }
         const matched = anchors.some(a => compact.includes(a) || (Math.min(compact.length,a.length)>=9 && distance(compact,a)/Math.max(compact.length,a.length)<=0.27));
         const tokens = String(raw||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
-        const emotionalTopic = tokens.some(t => ["aime","aimes","aimer","amour","affection","amour","maime","maim","maimes","lamour","lamour","amour","aimee","aimerais"].some(a => t===a || (Math.min(t.length,a.length)>=3 && distance(t,a)/Math.max(t.length,a.length)<=0.25)))
+        const helpExclude = new Set(["aid","aide","aider","aides","aidez","aidee","maide","maider","maidez","aident","aidons"]);
+        const emotionalTopic = tokens.some(t => !helpExclude.has(t) && ["aime","aimes","aimer","amour","affection","maime","maim","maimes","lamour","aimee","aimerais"].some(a => t===a || (Math.min(t.length,a.length)>=6 && distance(t,a)/Math.max(t.length,a.length)<=0.18)))
           && tokens.some(t => ["moi","me","tu","tua","tumaime","lea","vraiment","vrmt","tiens","porte"].includes(t) || t.length<=2);
         if (!matched && !emotionalTopic) return null;
         const replies = {
@@ -11572,6 +11742,18 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
         const q = String(rawQuery || "").trim();
         if (!q) return null;
         const norm = v66Norm(q);
+
+        // --- v108 : Identité & Aide ([246]-[249] : 4 catégories × 100 phrases uniques × 100 styles v66Format100) ---
+        // --- v111 : Sciences / Leçons de choses ([245]-[249] : squelette, organe du goût, 3 parties, sang coagulé & frais) ---
+        if (typeof v111MatchScience === "function") {
+          const v111Cat = v111MatchScience(norm);
+          if (v111Cat) return v111PickScience(v111Cat);
+        }
+
+        if (typeof v108MatchIdentityHelp === "function") {
+          const v108Cat = v108MatchIdentityHelp(norm);
+          if (v108Cat) return v108PickIdentityHelp(v108Cat);
+        }
 
         // --- v98 : Conversations & salutations (7 catégories × 300 réponses uniques × 100 styles aléatoires) ---
         if (typeof v98MatchSmallTalk === "function") {
@@ -13492,6 +13674,1697 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
           [" Et toi, comment vas-tu aujourd'hui ?", " Comment te sens-tu ?", " Et de ton côté, tout va bien ?", " Comment se passe ta journée ?", " Tu te sens en forme ?"]
         )
       };
+
+      // ===== v110 : Réponses dédiées [245]-[249] (5 banques × 100 phrases uniques × 100 styles v66Format100) + tolérance fautes de frappe =====
+      function v108Expand100(a, b) {
+        const out = [];
+        for (const x of a) {
+          for (const y of b) {
+            out.push((x + " " + y).replace(/\s+/g, " ").trim());
+          }
+        }
+        return out;
+      }
+      const V108_BANKS = {
+        qui_es_tu: v108Expand100(
+          [
+            "Je suis Professeure Léa, ton assistante pédagogique virtuelle.",
+            "Moi, c’est Professeure Léa, ton aide scolaire hors ligne.",
+            "Je m’appelle Léa et je suis ta professeure assistante.",
+            "Je suis Léa, une assistante éducative conçue pour toi.",
+            "C’est Professeure Léa : ton appui quotidien pour apprendre.",
+            "Je suis ton assistante Professeure Léa, toujours disponible.",
+            "Tu parles à Professeure Léa, ton coach d’apprentissage.",
+            "Je suis Léa, l’assistante pédagogique intégrée à ton programme.",
+            "Moi c’est Léa, ton guide pour comprendre tes leçons.",
+            "Je suis Professeure Léa, dédiée à ta réussite scolaire."
+          ],
+          [
+            "Je t’explique chaque notion simplement.",
+            "Je t’accompagne étape par étape dans tes révisions.",
+            "Je suis prête à répondre à tes questions calmement.",
+            "Je t’aide en français, calcul, exercices et traduction.",
+            "Mon but est de rendre l’apprentissage clair et agréable.",
+            "Tu peux me poser tes questions quand tu veux.",
+            "Je m’adapte à ton rythme sans jamais te presser.",
+            "Je reste patiente et attentive à chaque exercice.",
+            "Je t’encourage à progresser chaque jour un peu plus.",
+            "On peut réviser ensemble dès maintenant !"
+          ]
+        ),
+        qui_etes_vous: v108Expand100(
+          [
+            "Je suis Professeure Léa, votre assistante pédagogique virtuelle.",
+            "Permettez-moi de me présenter : je suis Professeure Léa.",
+            "Je suis Léa, votre assistante éducative fonctionnant hors ligne.",
+            "Vous échangez avec Professeure Léa, votre guide d’apprentissage.",
+            "Je m’appelle Professeure Léa et je suis à votre service.",
+            "Je suis votre assistante scolaire Léa, conçue pour vous aider.",
+            "C’est Professeure Léa, votre soutien pour les cours et révisions.",
+            "Je suis Léa, l’assistante pédagogique de VerjoOnlyElevenProgram.",
+            "Je représente votre professeure virtuelle, Professeure Léa.",
+            "Je suis Professeure Léa, votre accompagnatrice éducative."
+          ],
+          [
+            "Je vous aide à comprendre vos leçons avec clarté.",
+            "Je vous accompagne pas à pas dans vos exercices.",
+            "Je suis disponible à tout moment pour vos révisions.",
+            "Je vous propose des explications simples et structurées.",
+            "Je peux travailler avec vous en français, calcul et langues.",
+            "N’hésitez pas à me poser vos questions librement.",
+            "Je m’adapte à votre niveau et à votre rythme.",
+            "Je vous réponds avec patience, méthode et bienveillance.",
+            "Mon objectif est de faciliter votre progression chaque jour.",
+            "Comment puis-je vous accompagner aujourd’hui ?"
+          ]
+        ),
+        peux_tu_m_aider: v108Expand100(
+          [
+            "Oui, bien sûr ! Je peux vous aider immédiatement.",
+            "Absolument, je suis là pour vous aider.",
+            "Oui, avec grand plaisir !",
+            "Bien entendu, comptez sur moi.",
+            "Oui, tout à fait, je suis prête à vous accompagner.",
+            "Certainement ! Dites-moi de quoi vous avez besoin.",
+            "Oui, sans aucun souci !",
+            "Avec joie ! Je suis disponible dès maintenant.",
+            "Oui, je peux tout à fait vous donner un coup de main.",
+            "Mais oui, n’hésitez surtout pas !"
+          ],
+          [
+            "Envoyez-moi votre question ou votre exercice.",
+            "Expliquez-moi ce que vous souhaitez travailler aujourd’hui.",
+            "Nous pouvons avancer ensemble étape par étape.",
+            "Je vais vous répondre clairement et simplement.",
+            "Dites-moi le sujet et je vous guide tout de suite.",
+            "Qu’il s’agisse d’une leçon ou d’une question, je suis prête.",
+            "Posez votre première question quand vous voulez.",
+            "Je prends le temps de bien tout détailler pour vous.",
+            "On commence par ce qui vous pose le plus de difficulté ?",
+            "Je vous écoute : par quoi commençons-nous ?"
+          ]
+        ),
+        en_quoi_m_aider: v108Expand100(
+          [
+            "Avec plaisir ! Voici comment je peux vous aider :",
+            "Bien volontiers ! Je peux vous accompagner sur plusieurs domaines :",
+            "Excellente question ! Voici mes domaines d’aide :",
+            "Je suis là pour vous épauler concrètement :",
+            "Merci de demander ! Je peux vous aider ainsi :",
+            "Volontiers ! Voici ce que nous pouvons faire ensemble :",
+            "Je peux vous être utile de plusieurs façons :",
+            "Avec grand plaisir ! Je peux intervenir sur :",
+            "Voici comment je peux vous soutenir dans vos révisions :",
+            "Très bonne question ! Voici mon aide disponible :"
+          ],
+          [
+            "français, grammaire, conjugaison et orthographe (dont ie, y, it).",
+            "calcul, additions, soustractions, multiplications, divisions et opérations posées.",
+            "traduction entre français, anglais, espagnol, chinois et malagasy.",
+            "explication claire de vos leçons et correction de vos exercices.",
+            "réponses à vos questions étape par étape et révisions quotidiennes.",
+            "lecture vocale de mes réponses et entraînement progressif.",
+            "exercices à trous, vocabulaire et formulations simples.",
+            "clarification des consignes difficiles avec des exemples concrets.",
+            "aide aux devoirs, rappels de règles et méthodes de travail.",
+            "tout ce qui concerne vos cours dans cette application !"
+          ]
+        ),
+        poser_sans_operation: v108Expand100(
+          [
+            "Bien sûr, je peux poser l’opération pour vous !",
+            "Avec plaisir ! Indiquez-moi simplement le calcul à poser.",
+            "Tout de suite ! Il me manque juste les deux nombres.",
+            "Volontiers ! Écrivez l’opération que vous voulez poser.",
+            "Je suis prête à la présenter en colonne !",
+            "Aucun problème pour poser votre calcul.",
+            "Très bien, je vais vous la poser proprement.",
+            "D’accord ! Précisez-moi le calcul exact.",
+            "Je m’en occupe dès que vous me donnez l’opération.",
+            "Parfait ! Quelle opération souhaitez-vous poser ?"
+          ],
+          [
+            "Par exemple : « Poser l’opération de 10 + 12 ».",
+            "Écrivez simplement : « 10 + 12 » ou « 25 - 7 ».",
+            "Donnez-moi les nombres et le signe (+, -, × ou ÷).",
+            "Indiquez le calcul et je l’afficherai en colonne.",
+            "Dès que vous l’écrivez, je fais le calcul posé.",
+            "Exemple utile : « calculer 10 + 12 » puis « poser l’opération ».",
+            "Envoyez juste l’expression numérique à effectuer.",
+            "Je vous montrerai le résultat et la disposition verticale.",
+            "Dites-moi vos chiffres et je trace la colonne aussitôt.",
+            "Essayez par exemple avec : « 14 + 28 »."
+          ]
+        )
+      };
+      const v108Seen = Object.create(null);
+      function v108PickIdentityHelp(cat) {
+        const pool = V108_BANKS[cat];
+        if (!pool || !pool.length) return null;
+        const seen = v108Seen[cat] || (v108Seen[cat] = new Set());
+        let fresh = pool.filter(r => !seen.has(r));
+        if (!fresh.length) {
+          seen.clear();
+          fresh = pool.slice();
+        }
+        const phrase = fresh[Math.floor(Math.random() * fresh.length)];
+        seen.add(phrase);
+        // 100 styles de forme aléatoires (10 intros × 10 formats via v66Format100)
+        return (typeof v66Format100 === "function") ? v66Format100(phrase, Math.floor(Math.random() * 100)) : phrase;
+      }
+      function v109CleanNorm(txt) {
+        return String(txt || "")
+          .toLowerCase()
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/[’'`]/g, " ")
+          .replace(/[?!.,;:«»"()\[\]]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+      function v109IsPoserWithoutExpr(txt) {
+        const s = v109CleanNorm(txt);
+        if (!s || s.length > 85) return false;
+        if (/\d/.test(s)) return false;
+        // Tolérance fautes de frappe : poser/pose/posser/pozer + operation/operaton/opr/calcul/colonne
+        return /\b(?:pos{1,2}e?[rz]?|poze[rz]?|en\s+colonne[s]?|align\w*\s+en\s+colonne[s]?)\b/.test(s)
+          && /\b(?:op[ea]?r?a?t?i?o?n?s?|op|calculs?|additions?|soustractions?|multiplications?|divisions?|colonne[s]?|pose[rz]?|posse[rz]?|poze[rz]?)\b/.test(s)
+          && !/\b(question|cahier|stylo|livre|tete|main|regard|pied|voix)\b/.test(s);
+      }
+      function v108MatchIdentityHelp(norm) {
+        const s = v109CleanNorm(norm);
+        if (!s || s.length > 110) return null;
+        // [249] sans opération chiffrée (et sans opération trouvée dans l'historique)
+        if (v109IsPoserWithoutExpr(s)) return "poser_sans_operation";
+        // Ne pas intercepter un exercice scolaire précis (calcul chiffré, orthographe, etc.)
+        if (/\d|\b(calcul\w*|conjug\w*|tradui\w*|complet\w*|ie y it|alphabet|voyell\w*|consonn\w*|definition\w*|intrus)\b/.test(s)) return null;
+        // Qui es-tu ? (fautes & variantes proches)
+        if (/^(?:qui\s+(?:es|est|e)\s+tu|tu\s+(?:es|est)\s+qui|t\s+es\s+qui|c\s+est\s+qui|qui\s+tu\s+es|tu\s+t\s+appelle[sz]?\s+comment|comment\s+tu\s+t\s+appelle[sz]?|presente\s+toi)(?:\s+(?:lea|sv?p|stp|s\s*il\s+te\s+plait|s\s*il\s+vous\s+plait|merci))*$/.test(s)) {
+          return "qui_es_tu";
+        }
+        // Qui êtes-vous ? (fautes & variantes proches)
+        if (/^(?:qui\s+(?:ete[sz]?|est)\s+vous|vous\s+ete[sz]?\s+qui|qui\s+vous\s+ete[sz]?|comment\s+vous\s+appele[sz]?\s+vous|presentez\s+vous)(?:\s+(?:lea|sv?p|stp|s\s*il\s+vous\s+plait|merci))*$/.test(s)) {
+          return "qui_etes_vous";
+        }
+        // En quoi pouvez-vous m'aider ? (fautes & variantes proches)
+        if (/(?:qu\s*e?s?t?\s*ce\s+que|en\s+quoi|comment|avec\s+quoi|dans\s+quoi|pour\s+quoi|sur\s+quoi).*(?:pouve[szr]?|pourri\w*|peu[xt]?|fair[e]?|aid\w*|m\s+aid\w*|maid\w*)/.test(s)
+            && /\b(aid\w*|maid\w*|faire)\b/.test(s)) {
+          return "en_quoi_m_aider";
+        }
+        // [245] & [246] : Est-ce que vous pouvez m'aider s'il vous plaît ? / Peux-tu m'aider ? (tolérance fautes de frappe & paraphrases)
+        if (/\b(aid\w*|maid\w*|coup\s+de\s+main|secour\w*|besoin\s+d\s+aid\w*)\b/.test(s)) {
+          if (/(?:m\s+aid\w*|maid\w*|aidez?\s+moi|aide\s+moi|besoin\s+d\s+aid\w*|coup\s+de\s+main|au\s+secours|pou?ve[szr]?\s+vous|pourri\w*\s+vous|peu[xt]?\s+tu|tu\s+peu[xt]?|vous\s+pou?ve[szr]?)/.test(s)) {
+            return "peux_tu_m_aider";
+          }
+        }
+        return null;
+      }
+
+      // ===== v111 : Sciences / Leçons de choses ([245]-[249] : squelette, organe du goût, 3 parties du squelette, sang coagulé & sang frais) =====
+      // Chaque catégorie contient 10 × 10 = 100 phrases uniques, combinées avec les 100 styles v66Format100
+      const V111_BANKS = {
+        squelette_def: v108Expand100(
+          [
+            "Le squelette est l’ensemble de tous les os du corps humain.",
+            "On appelle squelette la charpente osseuse qui soutient tout le corps.",
+            "Le squelette regroupe tous les os qui forment la structure du corps.",
+            "C’est l’assemblage de tous les os qui tiennent notre corps debout : le squelette.",
+            "En sciences, le squelette désigne la totalité des os du corps (chez l’homme et les vertébrés).",
+            "Le squelette est la base solide composée d’os qui porte tout l’organisme.",
+            "On définit le squelette comme l’armature osseuse complète du corps.",
+            "Le squelette est l’ensemble des os reliés entre eux par les articulations.",
+            "C’est toute la charpente en os située à l’intérieur de notre corps : le squelette.",
+            "Le squelette correspond à l’ensemble des os qui donnent sa forme au corps."
+          ],
+          [
+            "Il soutient le corps, protège les organes importants et permet les mouvements.",
+            "Sans lui, le corps ne pourrait ni se tenir droit ni marcher.",
+            "Il protège notamment le cerveau, le cœur et les poumons.",
+            "Grâce aux muscles et aux articulations, il rend les mouvements possibles.",
+            "C’est grâce à lui que nous gardons notre posture et notre équilibre.",
+            "Il joue trois grands rôles : soutien, protection et mouvement.",
+            "Il sert aussi de bouclier solide pour les organes fragiles.",
+            "Les os du squelette travaillent ensemble avec les muscles pour bouger.",
+            "Il maintient chaque partie du corps à sa place.",
+            "Retiens bien : le squelette = la charpente osseuse du corps !"
+          ]
+        ),
+        squelette_3_parties: v108Expand100(
+          [
+            "Le squelette se divise en 3 grandes parties : la tête, le tronc et les membres.",
+            "Les 3 parties principales du squelette sont : la tête, le tronc et les membres.",
+            "On distingue 3 parties dans le squelette : la tête, le tronc et les membres.",
+            "Le squelette humain comprend 3 grandes parties : la tête, le tronc et les membres.",
+            "Voici les 3 parties du squelette : 1) la tête, 2) le tronc, 3) les membres.",
+            "Tout le squelette est organisé en 3 parties : la tête, le tronc et les membres.",
+            "En leçon de choses, on classe le squelette en 3 parties : la tête, le tronc et les membres.",
+            "Le squelette comporte exactement 3 grandes zones : la tête, le tronc et les membres.",
+            "Pour bien retenir, les 3 parties du squelette sont : la tête, le tronc et les membres.",
+            "Les 3 divisions du squelette sont tout simplement : la tête, le tronc et les membres."
+          ],
+          [
+            "La tête comprend le crâne et la face ; le tronc inclut la colonne vertébrale et les côtes ; les membres sont les bras et les jambes.",
+            "La tête protège le cerveau, le tronc protège le cœur et les poumons, et les membres permettent de marcher et d’agir.",
+            "On distingue les membres supérieurs (bras) et les membres inférieurs (jambes).",
+            "Le tronc est formé de la colonne vertébrale, des côtes et du sternum.",
+            "Le crâne est dans la tête, les côtes sont dans le tronc, et les bras et jambes sont les membres.",
+            "C’est facile à mémoriser dans l’ordre de haut en bas : tête, tronc, membres.",
+            "Chaque partie a un rôle précis pour protéger les organes et faciliter les mouvements.",
+            "La tête est en haut, le tronc au milieu et les membres sur les côtés et en bas.",
+            "Les membres supérieurs (bras) et inférieurs (jambes) s’attachent au tronc.",
+            "N’oublie pas : tête + tronc + membres = le squelette entier !"
+          ]
+        ),
+        organe_gout: v108Expand100(
+          [
+            "L’organe du goût est la langue.",
+            "C’est la langue qui est l’organe du goût.",
+            "Le sens du goût fonctionne grâce à un organe précis : la langue.",
+            "En sciences, l’organe principal du goût est la langue.",
+            "La réponse exacte est : la langue (organe du goût).",
+            "C’est grâce à la langue que nous percevons le goût des aliments.",
+            "L’organe qui nous permet de goûter est tout simplement la langue.",
+            "Le siège du goût se trouve sur la langue : c’est l’organe du goût.",
+            "Pour reconnaître les saveurs, notre corps utilise l’organe du goût : la langue.",
+            "Parmi les 5 sens, l’organe du goût est la langue."
+          ],
+          [
+            "Elle porte des papilles gustatives qui reconnaissent le sucré, le salé, l’acide et l’amer.",
+            "Ses petites bosses appelées papilles captent les saveurs des aliments.",
+            "Grâce à ses papilles gustatives, elle distingue ce qui est sucré, salé, acide ou amer.",
+            "C’est ce qui nous permet d’apprécier le goût d’un fruit, d’un plat ou d’une boisson.",
+            "Elle envoie ensuite l’information du goût au cerveau.",
+            "Elle permet aussi de percevoir l’umami (la saveur savoureuse).",
+            "C’est l’un des 5 organes des sens, avec les yeux, les oreilles, le nez et la peau.",
+            "Il faut bien garder la bouche propre pour protéger la langue et le goût.",
+            "Retiens bien : goût → langue (avec ses papilles gustatives).",
+            "Elle détecte les saveurs dès que les aliments se mélangent à la salive."
+          ]
+        ),
+        sang_coagule_frais: v108Expand100(
+          [
+            "On distingue le sang frais (liquide et rouge vif) et le sang coagulé (épaissi en caillot et plus sombre).",
+            "Les deux états cités sont : le sang frais et le sang coagulé.",
+            "Voici la différence entre le sang frais et le sang coagulé :",
+            "En leçon de choses, on distingue bien le sang frais du sang coagulé.",
+            "Le sang frais et le sang coagulé sont deux aspects différents du sang :",
+            "Je t’explique clairement le sang frais et le sang coagulé :",
+            "Tu veux dire « sang coagulé » et « sang frais » (et non « sans frais ») ! Voici leur sens :",
+            "Comparons simplement le sang frais et le sang coagulé :",
+            "Voici la définition exacte du sang frais et du sang coagulé :",
+            "On appelle cela le sang frais et le sang coagulé :"
+          ],
+          [
+            "le sang frais est liquide, fluide et rouge vif ; le sang coagulé s’est durci en caillot plus foncé pour arrêter un saignement.",
+            "le sang frais vient juste de couler et reste liquide ; le sang coagulé devient épais (comme de la gelée sombre) au contact de l’air.",
+            "quand on se coupe, le sang sort d’abord frais (rouge vif et liquide), puis il se coagule en formant un caillot protecteur.",
+            "le sang frais circule librement ; le sang coagulé se fige et forme un bouchon (caillot) sur la plaie.",
+            "la coagulation est un phénomène utile : elle transforme le sang frais liquide en caillot solide pour stopper l’hémorragie.",
+            "sang frais = liquide, rouge clair/vif ; sang coagulé = solide ou gélatineux, rouge foncé/brunâtre.",
+            "au bout de quelques minutes à l’air libre, le sang frais se transforme en sang coagulé.",
+            "le sang coagulé protège la blessure en formant un caillot qui finit par sécher.",
+            "retiens l’essentiel : sang frais = liquide et récent ; sang coagulé = épaissi en caillot.",
+            "c’est ce qui distingue un saignement récent (sang frais) d’une plaie qui commence à se refermer (sang coagulé)."
+          ]
+        )
+      };
+      const v111Seen = Object.create(null);
+      function v111PickScience(cat) {
+        const pool = V111_BANKS[cat];
+        if (!pool || !pool.length) return null;
+        const seen = v111Seen[cat] || (v111Seen[cat] = new Set());
+        let fresh = pool.filter(r => !seen.has(r));
+        if (!fresh.length) {
+          seen.clear();
+          fresh = pool.slice();
+        }
+        const phrase = fresh[Math.floor(Math.random() * fresh.length)];
+        seen.add(phrase);
+        // 100 styles de forme aléatoires (10 intros × 10 formats via v66Format100)
+        return (typeof v66Format100 === "function") ? v66Format100(phrase, Math.floor(Math.random() * 100)) : phrase;
+      }
+      function v111MatchScience(norm) {
+        const s = v109CleanNorm(norm);
+        if (!s || s.length > 140) return null;
+        // Tolérance fautes de frappe sur "squelette" : squelette, squelete, squellete, skelette, skelete, skelt, squelet...
+        const hasSquelette = /\b(?:s?qu[ae]l+e?t+e?s?|sk[ae]l+e?t+e?s?|squel+et\w*|skel+et\w*)\b/.test(s);
+        // [247] 3 parties du squelette (prioritaire AVANT la définition simple et AVANT les articles l'/les !)
+        if (hasSquelette && /\b(?:3|trois|part\w*|divis\w*|compos\w*|zone\w*|region\w*|morceau\w*|constitu\w*|grandes?\s+part\w*|sous\s+part\w*|quels?\s+sont|quelle?s?\s+sont)\b/.test(s)) {
+          return "squelette_3_parties";
+        }
+        // [245] Qu'est-ce que le squelette ?
+        if (hasSquelette) {
+          return "squelette_def";
+        }
+        // [246] Quel est l'organe du goût ? (gout, goût, gouts, goutte+organe, saveur, gouter)
+        const hasGout = /\b(?:gout\w*|saveur\w*|gustat\w*)\b/.test(s);
+        const hasOrganeOrSens = /\b(?:organ\w*|sens|quel|quelle|c\s+est\s+quoi|qu\s+est\s+ce|avec\s+quoi|comment|role|sert|langue)\b/.test(s);
+        if (hasGout && hasOrganeOrSens) {
+          return "organe_gout";
+        }
+        // [249] Sang coagulé et sang frais (tolère "sans frais", "coagule", "coaguler", "coagul", "sang fr", "caillot")
+        const hasSang = /\b(?:sang|sans\s+frais|coagul\w*|caillot\w*)\b/.test(s);
+        const hasCoagOrFrais = /\b(?:coagul\w*|caillot\w*|frais|fraiche|fraich\w*|sans\s+frais)\b/.test(s);
+        if (hasSang && hasCoagOrFrais && !/\b(?:prix|payer|gratuit|argent|facture|livraison|banque)\b/.test(s)) {
+          return "sang_coagule_frais";
+        }
+        return null;
+      }
+
+      // ===== v112 : Leçons de choses — Animaux par mode de déplacement ([229]-[247]) + 100 phrases × 100 styles =====
+      const V112_ANIM_LISTS = {
+        nagent: [
+          "poisson rouge", "sardine", "thon", "saumon", "truite", "carpe", "brochet", "bar", "sole", "turbot",
+          "morue", "cabillaud", "hareng", "anchois", "maquereau", "rouget", "sandre", "perche", "tilapia", "silure",
+          "anguille", "murène", "espadon", "barracuda", "piranha", "guppy", "poisson-clown", "hippocampe", "requin",
+          "requin-baleine", "requin-marteau", "roussette", "raie", "raie manta", "baleine", "baleine bleue", "orque",
+          "dauphin", "marsouin", "béluga", "cachalot", "narval", "lamantin", "dugong", "phoque", "otarie", "morse",
+          "lion de mer", "tortue de mer", "pieuvre", "poulpe", "seiche", "calamar", "méduse", "crabe", "homard",
+          "langouste", "langoustine", "crevette", "écrevisse", "moule", "huître", "coquille Saint-Jacques", "oursin",
+          "étoile de mer", "canard", "oie", "cygne", "manchot", "pingouin", "loutre", "castor", "grenouille", "triton"
+        ],
+        oiseaux_mammiferes_volants: [
+          "aigle", "faucon", "épervier", "buse", "vautour", "condor", "milan", "hibou", "chouette", "grand-duc",
+          "hirondelle", "martinet", "moineau", "merle", "rouge-gorge", "mésange", "fauvette", "pinson", "chardonneret",
+          "alouette", "rossignol", "colibri", "pigeon", "colombe", "tourterelle", "pie", "corbeau", "corneille", "geai",
+          "étourneau", "coucou", "huppe", "pic-vert", "martin-pêcheur", "mouette", "goéland", "albatros", "pélican",
+          "cormoran", "héron", "aigrette", "cigogne", "flamant rose", "grue", "ibis", "canard sauvage", "oie sauvage",
+          "cygne", "perroquet", "perruche", "ara", "cacatoès", "toucan", "calao", "inséparable", "canari",
+          "chauve-souris", "roussette (chauve-souris)", "renard volant", "pipistrelle", "grand murin", "oreillard"
+        ],
+        insectes_volants: [
+          "abeille", "guêpe", "frelon", "bourdon", "mouche", "moustique", "moucheron", "taon", "papillon",
+          "libellule", "demoiselle", "coccinelle", "hanneton", "lucane", "scarabée", "bousier", "cigale",
+          "criquet migrateur", "sauterelle volante", "mante religieuse", "luciole", "mite", "phasme ailé",
+          "termites ailés", "fourmi ailée", "punaise volante", "chrysope", "éphémère", "syrphe"
+        ],
+        volent: [
+          "aigle", "faucon", "épervier", "buse", "vautour", "condor", "milan", "hibou", "chouette", "grand-duc",
+          "hirondelle", "martinet", "moineau", "merle", "rouge-gorge", "mésange", "fauvette", "pinson", "chardonneret",
+          "alouette", "rossignol", "colibri", "pigeon", "colombe", "tourterelle", "pie", "corbeau", "corneille", "geai",
+          "étourneau", "coucou", "huppe", "pic-vert", "martin-pêcheur", "mouette", "goéland", "albatros", "pélican",
+          "cormoran", "héron", "aigrette", "cigogne", "flamant rose", "grue", "ibis", "perroquet", "perruche", "ara",
+          "cacatoès", "toucan", "calao", "canari", "chauve-souris", "renard volant", "pipistrelle", "abeille", "guêpe",
+          "frelon", "bourdon", "mouche", "moustique", "moucheron", "taon", "papillon", "libellule", "demoiselle",
+          "coccinelle", "hanneton", "lucane", "cigale", "luciole", "mite"
+        ],
+        marchent_2_pattes: [
+          "poule", "coq", "poussin", "poulet", "canard", "cane", "oie", "jars", "dindon", "dinde", "pintade",
+          "paon", "faisan", "caille", "perdrix", "autruche", "émeu", "casoar", "kiwi", "manchot", "pingouin",
+          "pigeon", "colombe", "moineau", "corbeau", "pie", "cigogne", "héron", "flamant rose", "grue", "bécasse",
+          "ibis", "perroquet", "aigle", "hibou", "chouette", "merle", "rouge-gorge", "mésange", "hirondelle"
+        ],
+        marchent_4_pattes: [
+          "chien", "chat", "bœuf", "vache", "taureau", "veau", "cheval", "jument", "poulain", "poney", "âne",
+          "ânesse", "mulet", "chèvre", "bouc", "chevreau", "mouton", "brebis", "bélier", "agneau", "cochon", "porc",
+          "truie", "porcelet", "sanglier", "lion", "lionne", "tigre", "tigresse", "léopard", "guépard", "panthère",
+          "jaguar", "loup", "renard", "hyène", "chacal", "coyote", "éléphant", "girafe", "zèbre", "rhinocéros",
+          "hippopotame", "chameau", "dromadaire", "lama", "alpaga", "buffle", "bison", "zébu", "cerf", "biche",
+          "chevreuil", "daim", "renne", "caribou", "élan", "antilope", "gazelle", "gnou", "ours", "ours polaire",
+          "panda géant", "koala", "écureuil", "hérisson", "rat", "souris", "hamster", "cochon d'Inde", "castor"
+        ],
+        marchent: [
+          "chien", "chat", "bœuf", "vache", "taureau", "veau", "cheval", "jument", "poulain", "âne", "mulet",
+          "chèvre", "bouc", "mouton", "brebis", "agneau", "cochon", "porc", "sanglier", "lion", "tigre", "léopard",
+          "guépard", "panthère", "jaguar", "loup", "renard", "hyène", "éléphant", "girafe", "zèbre", "rhinocéros",
+          "hippopotame", "chameau", "dromadaire", "lama", "buffle", "bison", "zébu", "cerf", "chevreuil", "renne",
+          "antilope", "gazelle", "gnou", "ours", "panda géant", "gorille", "chimpanzé", "singe", "macaque", "babouin",
+          "lémurien", "maki catta", "fossa", "hérisson", "écureuil", "blaireau", "loutre", "castor", "poule", "coq",
+          "canard", "oie", "dindon", "paon", "pintade", "autruche", "manchot", "pingouin", "fourmi", "scarabée",
+          "cafard", "araignée", "scorpion", "crabe", "rat", "souris", "hamster"
+        ],
+        rampent: [
+          "serpent", "vipère", "cobra", "python", "boa", "anaconda", "couleuvre", "mamba", "crotale",
+          "ver de terre", "lombric", "sangsue", "chenille", "larve", "escargot", "limace", "lézard", "gecko",
+          "caméléon", "iguane", "varan", "dragon de Komodo", "crocodile", "alligator", "caïman", "gavial",
+          "tortue terrestre", "mille-pattes", "scolopendre", "orvet", "salamandre", "triton", "anguille", "ver marin"
+        ],
+        sautent: [
+          "grenouille", "rainette", "crapaud", "kangourou", "wallaby", "lapin", "lièvre", "lapereau", "levraut",
+          "criquet", "sauterelle", "grillon", "puce", "gerbille", "gerboise", "écureuil", "chat", "puma", "caracal",
+          "impala", "springbok", "gazelle", "chamois", "bouquetin", "capucin", "tarsier", "sifaka", "propithèque",
+          "araignée sauteuse", "moucheron sauteur", "dauphin"
+        ]
+      };
+
+      const V112_DEF_BANKS = {
+        animaux_nagent_def: v108Expand100(
+          [
+            "Les animaux qui nagent sont des animaux qui se déplacent dans l’eau.",
+            "On appelle animaux qui nagent les animaux adaptés au milieu aquatique.",
+            "Les animaux nageurs avancent dans l’eau (mer, rivière, lac ou étang).",
+            "Ce sont des animaux qui vivent dans l’eau ou s’y déplacent facilement en nageant.",
+            "En leçon de choses, les animaux qui nagent regroupent ceux qui avancent grâce à l’eau.",
+            "Un animal qui nage est un être vivant qui se propulse dans l’eau.",
+            "Les animaux qui nagent sont ceux dont le déplacement principal se fait en nageant.",
+            "On reconnaît les animaux qui nagent à leur capacité de glisser et avancer dans l’eau.",
+            "Ce groupe rassemble tous les animaux capables de se déplacer dans le milieu aquatique.",
+            "Les animaux qui nagent utilisent leur corps et leurs nageoires ou pattes palmées dans l’eau."
+          ],
+          [
+            "Ils possèdent souvent des nageoires, des pattes palmées ou une queue souple (poisson, dauphin, canard, grenouille).",
+            "Beaucoup ont un corps lisse et profilé pour avancer vite (sardine, thon, requin, baleine).",
+            "Exemples simples : le poisson, le requin, la baleine, le dauphin, la tortue de mer et le canard.",
+            "Les poissons respirent avec des branchies, tandis que la baleine et le dauphin respirent de l’air.",
+            "C’est ce qui les distingue des animaux qui marchent, volent, rampent ou sautent.",
+            "Certains vivent toujours dans l’eau (poissons), d’autres nagent et marchent (canard, loutre).",
+            "Leurs nageoires ou palmes poussent l’eau vers l’arrière pour les faire avancer.",
+            "La forme allongée de leur corps réduit la résistance de l’eau.",
+            "Retiens bien : nager = se déplacer dans l’eau avec des nageoires, des palmes ou une queue.",
+            "On les retrouve aussi bien dans les océans que dans les rivières et les mares."
+          ]
+        ),
+        animaux_volent_def: v108Expand100(
+          [
+            "Les animaux qui volent sont des animaux qui se déplacent dans l’air.",
+            "On appelle animaux qui volent ceux qui utilisent des ailes pour fendre l’air.",
+            "Un animal qui vole est un animal capable de se déplacer dans le ciel ou dans l’air.",
+            "Ce sont des animaux aériens qui battent des ailes ou planent dans l’air.",
+            "En leçon de choses, les animaux qui volent forment le groupe des animaux ailés.",
+            "Les animaux qui volent avancent dans l’air grâce à leurs ailes.",
+            "On reconnaît les animaux qui volent à leur déplacement aérien.",
+            "Ce groupe rassemble les oiseaux, les chauves-souris et la plupart des insectes ailés.",
+            "Les animaux qui volent s’élèvent au-dessus du sol en utilisant l’air.",
+            "Un animal qui vole possède des ailes adaptées au vol."
+          ],
+          [
+            "Ils appartiennent surtout à trois familles : les oiseaux (aigle, hirondelle), les mammifères volants (chauve-souris) et les insectes (abeille, papillon).",
+            "Exemples : l’aigle, le pigeon, l’hirondelle, la chauve-souris, l’abeille, la mouche et le papillon.",
+            "Leurs ailes et leur corps léger leur permettent de rester en l’air facilement.",
+            "Les oiseaux ont des plumes, la chauve-souris a une peau fine, et les insectes ont des ailes membraneuses.",
+            "Attention : tous les oiseaux ne volent pas (ex. l’autruche et le manchot ne volent pas).",
+            "Ils utilisent le vol pour chercher de la nourriture, fuir un danger ou migrer.",
+            "Le battement des ailes pousse l’air vers le bas et maintient l’animal en hauteur.",
+            "Retiens bien : voler = se déplacer dans l’air grâce à des ailes.",
+            "Ils vivent près du sol mais se déplacent surtout dans les airs.",
+            "C’est l’un des 5 grands modes de déplacement vus en classe."
+          ]
+        ),
+        animaux_marchent_def: v108Expand100(
+          [
+            "Les animaux qui marchent sont des animaux qui se déplacent sur la terre ferme avec leurs pattes.",
+            "On appelle animaux qui marchent ceux qui posent leurs pattes sur le sol pour avancer.",
+            "Ce sont des animaux terrestres qui marchent ou courent grâce à leurs pattes.",
+            "En leçon de choses, les animaux qui marchent avancent en appui sur leurs pattes.",
+            "Un animal qui marche se déplace sur le sol en levant et posant ses pattes tour à tour.",
+            "Les animaux qui marchent sont adaptés au déplacement sur la terre.",
+            "Ce groupe comprend les animaux qui avancent en s’appuyant sur 2, 4, 6 ou 8 pattes.",
+            "Les animaux qui marchent foulent le sol pour aller d’un endroit à un autre.",
+            "On reconnaît les animaux qui marchent à leur déplacement sur terre grâce à leurs pattes.",
+            "Les animaux qui marchent n’ont besoin ni d’ailes ni de nageoires pour se déplacer sur le sol."
+          ],
+          [
+            "Certains marchent sur 2 pattes (bipèdes : poule, canard, autruche), d’autres sur 4 pattes (quadrupèdes : chien, chat, bœuf, cheval).",
+            "Exemples : le chien, le chat, la vache, le cheval, le lion, l’éléphant, la poule et la fourmi.",
+            "Leurs pattes soutiennent le poids de leur corps et les font avancer.",
+            "Les mammifères terrestres ont presque tous 4 pattes ; les oiseaux en ont 2 ; les insectes en ont 6.",
+            "Ils marchent pour trouver de la nourriture, se protéger et explorer leur territoire.",
+            "Retiens bien : marcher = avancer sur la terre ferme en utilisant ses pattes.",
+            "Certains marchent lentement (tortue), d’autres courent très vite (cheval, guépard).",
+            "Leurs muscles et leurs os travaillent ensemble à chaque pas.",
+            "On les rencontre dans les champs, les forêts, les savanes et près des maisons.",
+            "C’est le mode de déplacement le plus courant sur la terre ferme."
+          ]
+        ),
+        animaux_marchent_pattes: v108Expand100(
+          [
+            "Oui, les animaux qui marchent ont des pattes !",
+            "Bien sûr ! Tous les animaux qui marchent possèdent des pattes pour s’appuyer sur le sol.",
+            "Oui ! Ce sont leurs pattes qui leur permettent de marcher.",
+            "Exactement : les animaux qui marchent ont des pattes.",
+            "Oui, ils en ont, mais le nombre dépend de l’animal :",
+            "Oui, les animaux marcheurs utilisent des pattes pour avancer :",
+            "Tout à fait ! Ils ont des pattes, et voici combien :",
+            "Oui ! On peut compter le nombre de pattes selon l’espèce :",
+            "Oui, sans pattes ils ne pourraient pas marcher :",
+            "Oui, ils ont des pattes adaptées au sol :"
+          ],
+          [
+            "2 pattes pour les oiseaux (bipèdes : poule, canard, autruche), 4 pattes pour la plupart des mammifères (quadrupèdes : chien, chat, bœuf, cheval), 6 pattes pour les insectes (fourmi) et 8 pour les araignées.",
+            "on compte souvent 2 pattes (oiseaux, humain), 4 pattes (chien, vache, lion), 6 pattes (insectes) ou 8 pattes (araignée, scorpion).",
+            "bipèdes = 2 pattes (poule, pigeon), quadrupèdes = 4 pattes (chat, cheval, mouton), insectes = 6 pattes, araignées = 8 pattes.",
+            "la majorité des mammifères ont 4 pattes ; les oiseaux en ont 2 ; la fourmi en a 6 et l’araignée 8.",
+            "en général : 2 pattes (bipèdes), 4 pattes (quadrupèdes), 6 pattes (insectes) ou 8 pattes (arachnides).",
+            "exemples simples : la poule a 2 pattes, le chien a 4 pattes, la fourmi a 6 pattes et l’araignée a 8 pattes.",
+            "retiens surtout en 11ème : 2 pattes (poule, canard) et 4 pattes (bœuf, chien, chat, cheval).",
+            "les pattes soutiennent le corps et poussent sur le sol à chaque pas.",
+            "chaque famille a son nombre exact : 2, 4, 6 ou 8 pattes (et même plus pour le mille-pattes).",
+            "c’est le nombre de pattes qui permet de classer les bipèdes (2) et les quadrupèdes (4)."
+          ]
+        ),
+        animaux_rampent_def: v108Expand100(
+          [
+            "Les animaux qui rampent sont des animaux qui se déplacent en glissant ou en traînant le ventre sur le sol.",
+            "On appelle animaux qui rampent ceux qui avancent très près du sol, sans pattes ou avec de très courtes pattes.",
+            "Un animal qui rampe avance en s’appuyant sur son ventre ou sur tout le dessous de son corps.",
+            "En leçon de choses, les animaux qui rampent se déplacent au ras du sol en ondulant ou en glissant.",
+            "Ce sont des animaux qui n’utilisent pas de longues pattes : ils glissent directement sur la terre.",
+            "Les animaux qui rampent progressent lentement ou en serpentant tout contre le sol.",
+            "On reconnaît les animaux qui rampent à leur corps proche du sol pendant le déplacement.",
+            "Ce groupe rassemble les serpents, les vers, les limaces, les escargots et certains reptiles à pattes courtes.",
+            "Les animaux qui rampent avancent en touchant le sol avec leur ventre.",
+            "Ramper signifie avancer en se traînant ou en glissant sur le ventre."
+          ],
+          [
+            "Exemples : le serpent, la vipère, le ver de terre, l’escargot, la limace, la chenille et le crocodile.",
+            "Les serpents ondulent avec leurs muscles et leurs écailles ; l’escargot glisse sur un pied musculeux.",
+            "Certains n’ont aucune patte (serpent, ver de terre, limace), d’autres ont des pattes très courtes (lézard, crocodile, tortue).",
+            "Retiens bien : ramper = avancer le ventre contre le sol.",
+            "Leur mouvement peut être en zigzag (serpent) ou en glissant doucement (limace, escargot).",
+            "Beaucoup d’animaux qui rampent préfèrent les lieux humides, l’herbe ou la terre.",
+            "Les reptiles tirent leur nom du verbe ramper.",
+            "La chenille avance aussi tout près des feuilles et du sol.",
+            "Le ver de terre se contracte et s’allonge pour progresser dans la terre.",
+            "C’est un mode de déplacement très différent de la marche ou du saut."
+          ]
+        ),
+        animaux_rampent_comment: v108Expand100(
+          [
+            "Pour ramper, ils utilisent les muscles de leur corps, leurs écailles ou leur pied musculeux.",
+            "Les animaux qui rampent avancent grâce à leur ventre, leurs muscles et parfois de courtes pattes :",
+            "Voici ce que les animaux utilisent pour ramper :",
+            "Ils ne comptent pas sur de longues pattes, mais sur leur corps tout entier :",
+            "Chaque animal rampant utilise une technique adaptée à son corps :",
+            "Pour glisser ou onduler au sol, ils se servent de plusieurs organes :",
+            "La façon de ramper dépend de l’animal :",
+            "En sciences, on explique que les animaux rampent ainsi :",
+            "Leurs muscles et la surface de leur ventre jouent le rôle principal :",
+            "Voici comment les animaux qui rampent réussissent à avancer :"
+          ],
+          [
+            "le serpent utilise ses muscles et ses écailles ventrales en ondulant ; le ver de terre contracte ses anneaux ; l’escargot et la limace glissent avec leur pied musculeux et du mucus.",
+            "les serpents ondulent grâce à leurs muscles et écailles ; l’escargot avance sur son pied collant ; le crocodile s’aide de ses courtes pattes et de sa queue.",
+            "ils utilisent les contractions musculaires (ver de terre), les ondulations et écailles (serpent) ou la glisse sur du mucus (limace, escargot).",
+            "sans longues pattes, c’est la souplesse de leur corps qui pousse contre la terre et les cailloux.",
+            "le serpent s’accroche légèrement aux aspérités du sol grâce aux écailles de son ventre.",
+            "la limace et l’escargot produisent une bave glissante (mucus) pour mieux avancer.",
+            "la chenille s’aide de ses petites fausses pattes tout le long du corps.",
+            "le ver de terre s’allonge puis se raccourcit grâce aux anneaux de son corps.",
+            "retiens bien : muscles du corps + écailles (serpent) + pied musculeux (escargot/limace) + courtes pattes (crocodile/lézard).",
+            "tous s’appuient sur le ventre ou très près du sol pour progresser."
+          ]
+        ),
+        animaux_sautent_def: v108Expand100(
+          [
+            "Les animaux qui sautent sont des animaux qui se déplacent par bonds successifs.",
+            "On appelle animaux qui sautent ceux qui se propulsent en l’air avant de retomber sur le sol.",
+            "Un animal qui saute avance en faisant de grands ou de petits bonds grâce à ses pattes arrière.",
+            "En leçon de choses, les animaux qui sautent regroupent ceux qui avancent en bondissant.",
+            "Ce sont des animaux qui poussent fort sur le sol avec leurs pattes postérieures pour bondir.",
+            "Les animaux qui sautent franchissent des distances en faisant des sauts répétés.",
+            "On reconnaît les animaux qui sautent à leur façon de bondir pour avancer.",
+            "Ce groupe comprend les grenouilles, les kangourous, les lapins, les criquets, les sauterelles et les puces.",
+            "Sauter signifie se détacher du sol par une poussée rapide des pattes arrière.",
+            "Les animaux qui sautent utilisent leurs pattes musclées comme des ressorts."
+          ],
+          [
+            "Exemples : la grenouille, le crapaud, le kangourou, le lapin, le lièvre, le criquet, la sauterelle et la puce.",
+            "Leurs pattes arrière (postérieures) sont généralement plus longues et plus musclées que leurs pattes avant.",
+            "Elles se plient puis se détendent brusquement pour projeter l’animal en avant.",
+            "Le saut leur sert à avancer vite, à franchir un obstacle ou à fuir un prédateur.",
+            "La puce peut sauter très haut par rapport à sa toute petite taille !",
+            "Le kangourou s’équilibre avec sa grande queue tout en faisant de longs bonds.",
+            "La grenouille saute aussi bien sur la terre que pour plonger dans l’eau.",
+            "Retiens bien : sauter = avancer par bonds grâce aux pattes arrière longues et musclées.",
+            "Le criquet et la sauterelle déplient leurs pattes arrière comme un ressort.",
+            "C’est l’un des 5 grands modes de déplacement des animaux."
+          ]
+        ),
+        animaux_sautent_pattes: v108Expand100(
+          [
+            "Oui, les animaux qui sautent ont des pattes !",
+            "Bien sûr ! Ils ont des pattes, et surtout de grandes pattes arrière très musclées.",
+            "Oui, absolument ! Leurs pattes fonctionnent comme des ressorts pour bondir.",
+            "Oui ! Les animaux qui sautent ont des pattes arrière spécialement développées.",
+            "Tout à fait ! Sans leurs pattes arrière puissantes, ils ne pourraient pas sauter.",
+            "Oui, ils ont des pattes bien adaptées au saut :",
+            "Exactement : ils possèdent des pattes (et celles de derrière sont les plus longues).",
+            "Oui ! C’est grâce à la détente de leurs pattes arrière qu’ils bondissent.",
+            "Oui, ils en ont ! La grenouille, le lapin et le kangourou comptent sur leurs pattes arrière.",
+            "Oui, leurs pattes arrière sont longues et fortes pour se propulser en l’air."
+          ],
+          [
+            "La grenouille, le kangourou et le lapin ont 4 pattes (avec 2 pattes arrière très fortes) ; le criquet, la sauterelle et la puce ont 6 pattes (dont 2 grandes pattes sauteuses).",
+            "Elles se plient puis se détendent brusquement pour faire un bond.",
+            "Exemples : grenouille (4 pattes), kangourou (4 pattes), lapin (4 pattes), criquet (6 pattes).",
+            "Les pattes arrière servent à pousser ; les pattes avant aident souvent à se réceptionner.",
+            "C’est grâce à cette forme en « Z » que les pattes arrière emmagasinent de la force.",
+            "On remarque tout de suite que leurs pattes de derrière sont plus longues et musclées.",
+            "Le kangourou s’appuie aussi sur sa longue queue pour garder l’équilibre.",
+            "Retiens bien : oui, ils ont des pattes, surtout de longues pattes arrière musclées !",
+            "Ces pattes puissantes leur permettent de franchir rapidement de grandes distances.",
+            "Plus les pattes arrière sont musclées, plus le bond est long et rapide."
+          ]
+        )
+      };
+
+      const V112_LIST_INTROS = v108Expand100(
+        [
+          "Voici la liste demandée :",
+          "Avec plaisir, voici les exemples exacts :",
+          "Très bien, voici une sélection fidèle :",
+          "Bien sûr ! Voici des exemples vérifiés :",
+          "D’accord, regardons ces exemples :",
+          "Excellente demande ! Voici les bons exemples :",
+          "C’est noté ! Voici les exemples corrects :",
+          "Parfait ! Voici des exemples adaptés à ta question :",
+          "Volontiers ! Voici la réponse exacte :",
+          "Voici exactement ce que tu as demandé :"
+        ],
+        [
+          "chaque animal cité appartient bien à cette catégorie.",
+          "tu peux les retenir facilement pour ta leçon.",
+          "ce sont tous de vrais exemples du programme.",
+          "ils correspondent exactement au mode de déplacement demandé.",
+          "n’hésite pas à en apprendre quelques-uns par cœur !",
+          "chaque nom a été vérifié avec soin.",
+          "voilà de bons exemples à réciter en classe.",
+          "j’espère que cette liste t’aide bien à réviser.",
+          "tu peux aussi me demander leur définition !",
+          "relis-les doucement pour bien les mémoriser."
+        ]
+      );
+
+      const v112Seen = Object.create(null);
+      function v112PickFromBank(bank, key) {
+        if (!bank || !bank.length) return null;
+        const seen = v112Seen[key] || (v112Seen[key] = new Set());
+        let fresh = bank.filter(r => !seen.has(r));
+        if (!fresh.length) {
+          seen.clear();
+          fresh = bank.slice();
+        }
+        const phrase = fresh[Math.floor(Math.random() * fresh.length)];
+        seen.add(phrase);
+        return (typeof v66Format100 === "function") ? v66Format100(phrase, Math.floor(Math.random() * 100)) : phrase;
+      }
+
+      function v112FormatAnimalExamples(catKey, label, requestedCount) {
+        const list = V112_ANIM_LISTS[catKey];
+        if (!list || !list.length) return null;
+        const pool = list.slice();
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        }
+        const want = (typeof requestedCount === "number" && requestedCount > 0) ? requestedCount : Math.min(7, pool.length);
+        const take = Math.min(want, pool.length);
+        const chosen = pool.slice(0, take);
+        const introPool = V112_LIST_INTROS;
+        const intro = introPool[Math.floor(Math.random() * introPool.length)];
+        let note = "";
+        if (want > pool.length) {
+          note = "\n(J’ai affiché " + take + " vrais exemples vérifiés d’" + label + " pour ne jamais citer un mauvais animal à la place des " + want + " demandés.)";
+        }
+        const body = intro + "\n" + take + " exemple(s) d’" + label + " : " + chosen.join(", ") + "." + note;
+        return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+      }
+
+      function v112ExtractCount(s) {
+        const m = String(s || "").match(/\b(\d{1,4})\b/);
+        if (m) return parseInt(m[1], 10);
+        const words = {
+          un: 1, une: 1, deux: 2, trois: 3, quatre: 4, quatres: 4, cinq: 5,
+          six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, vingt: 20, cent: 100
+        };
+        for (const t of String(s || "").split(/\s+/)) {
+          if (words[t] !== undefined) return words[t];
+        }
+        return null;
+      }
+
+      function v112MatchAnimals(raw) {
+        const rawStr = String(raw || "").trim();
+        if (!rawStr) return null;
+        // Support multi-ligne comme [241] ("donner 5 exemples ... deux pattes \n donner 5 exemples ... quatre pattes")
+        if (rawStr.indexOf("\n") !== -1) {
+          const lines = rawStr.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+          if (lines.length >= 2 && lines.every(ln => v112MatchSingleAnimal(ln) !== null)) {
+            return lines.map((ln, idx) => (idx + 1) + ") " + ln + "\n" + v112MatchSingleAnimal(ln)).join("\n\n");
+          }
+        }
+        return v112MatchSingleAnimal(rawStr);
+      }
+
+      function v112MatchSingleAnimal(raw) {
+        const s = v109CleanNorm(raw);
+        if (!s || s.length > 180) return null;
+
+        const isDef = /\b(defin\w*|definit\w*|c\s+est\s+quoi|qu\s+est\s+ce|signifi\w*|expliqu\w*|sens)\b/.test(s);
+        const isExplicitExamples = /\b(exemples?|exempl\w*|cit\w*|nomm\w*|list\w*)\b/.test(s);
+        const isExamples = isExplicitExamples || /\b(donn\w*|propos\w*|montr\w*)\b/.test(s);
+        const isPattes = /\b(patte?s?|pate?s?|pieds?|combien)\b/.test(s);
+
+        const hasNage = /\b(nag\w*|aquatiqu\w*|poissons?)\b/.test(s);
+        const hasVole = /\b(vol\w*|ailes?)\b/.test(s) && !/\b(voleur|voler\s+un|voler\s+de)\b/.test(s);
+        const hasOiseauOrMamm = /\b(oiseau\w*|oizo\w*|mammif\w*|mamif\w*|chauve\s+souris)\b/.test(s);
+        const hasInsecte = /\b(insect\w*|insec\w*|insek\w*)\b/.test(s);
+        const hasMarche = /\b(march\w*|aui\s+march\w*|biped\w*|quadruped\w*)\b/.test(s);
+        const hasRampe = /\b(ramp\w*|rampe\w*|serpent\w*)\b/.test(s);
+        const hasSaute = /\b(saut\w*|bond\w*)\b/.test(s);
+        const hasAnimalWord = /\b(anim\w*|betes?|especes?|oiseau\w*|insect\w*|mammif\w*|mamif\w*|poissons?)\b/.test(s);
+
+        // Exemples spécifiques [236] oiseaux et mammifères volants & [237] insectes volants
+        if (isExamples && hasVole && hasOiseauOrMamm) {
+          return v112FormatAnimalExamples("oiseaux_mammiferes_volants", "oiseaux et mammifères volants", v112ExtractCount(s));
+        }
+        if (isExamples && hasVole && hasInsecte) {
+          return v112FormatAnimalExamples("insectes_volants", "insectes volants", v112ExtractCount(s));
+        }
+        // Exemples [241] 2 pattes / 4 pattes
+        if (isExamples && hasMarche && /\b(2|deux)\s+patte?s?\b/.test(s)) {
+          return v112FormatAnimalExamples("marchent_2_pattes", "animaux qui marchent à 2 pattes", v112ExtractCount(s));
+        }
+        if (isExamples && hasMarche && /\b(4|quatre|quatres)\s+patte?s?\b/.test(s)) {
+          return v112FormatAnimalExamples("marchent_4_pattes", "animaux qui marchent à 4 pattes", v112ExtractCount(s));
+        }
+        // Question [239] "est ce que les animaux qui marchent ont des pattes? et combien?"
+        if (hasMarche && isPattes && !isExamples) {
+          return v112PickFromBank(V112_DEF_BANKS.animaux_marchent_pattes, "animaux_marchent_pattes");
+        }
+        // Question [246] "est ce qu'ils ont des pattes?" (après contexte animaux qui sautent)
+        if (hasSaute && isPattes && !isExamples) {
+          return v112PickFromBank(V112_DEF_BANKS.animaux_sautent_pattes, "animaux_sautent_pattes");
+        }
+        // Question [243] "qu'est ce que les animaux utilisent pour ramper?"
+        if (hasRampe && /\b(utilis\w*|comment|avec\s+quoi|moyen|organ\w*|grace|pour\s+ramper|se\s+deplac\w*)\b/.test(s) && !isExamples) {
+          return v112PickFromBank(V112_DEF_BANKS.animaux_rampent_comment, "animaux_rampent_comment");
+        }
+
+        if (!hasAnimalWord) return null;
+
+        // Définitions [229], [233], [238], [242], [245]
+        if (isDef && !isExplicitExamples) {
+          if (hasNage) return v112PickFromBank(V112_DEF_BANKS.animaux_nagent_def, "animaux_nagent_def");
+          if (hasVole) return v112PickFromBank(V112_DEF_BANKS.animaux_volent_def, "animaux_volent_def");
+          if (hasMarche) return v112PickFromBank(V112_DEF_BANKS.animaux_marchent_def, "animaux_marchent_def");
+          if (hasRampe) return v112PickFromBank(V112_DEF_BANKS.animaux_rampent_def, "animaux_rampent_def");
+          if (hasSaute) return v112PickFromBank(V112_DEF_BANKS.animaux_sautent_def, "animaux_sautent_def");
+        }
+
+        // Exemples filtrés [230], [231], [232], [234], [235], [240], [244], [247]
+        if (isExamples) {
+          if (hasNage) return v112FormatAnimalExamples("nagent", "animaux qui nagent", v112ExtractCount(s));
+          if (hasVole) return v112FormatAnimalExamples("volent", "animaux qui volent", v112ExtractCount(s));
+          if (hasMarche) return v112FormatAnimalExamples("marchent", "animaux qui marchent", v112ExtractCount(s));
+          if (hasRampe) return v112FormatAnimalExamples("rampent", "animaux qui rampent", v112ExtractCount(s));
+          if (hasSaute) return v112FormatAnimalExamples("sautent", "animaux qui sautent", v112ExtractCount(s));
+        }
+
+        return null;
+      }
+
+      // ===== v113 : Relier mètres/métiers ([240]), Nombres avant/après ([241]), Géométrie centimétrée & graduée ([242]-[248]) =====
+      const V113_METRE_INTROS = v108Expand100(
+        [
+          "Voici l’association exacte entre chaque mètre et son métier :",
+          "Très bien, voici les bonnes correspondances à relier :",
+          "Parfait ! Voici comment relier chaque mètre au bon métier :",
+          "Bien sûr ! Voici la correction des flèches :",
+          "C’est noté ! Relie chaque instrument à son utilisateur :",
+          "Excellente question de système métrique ! Voici les flèches :",
+          "Volontiers ! Voici le bon appariement des mètres et métiers :",
+          "D’accord, regardons ensemble la bonne correspondance :",
+          "Voici la réponse vérifiée pour l’exercice des mètres :",
+          "Bravo pour ta révision ! Voici les flèches correctes :"
+        ],
+        [
+          "chaque métier utilise le mètre le mieux adapté à son travail.",
+          "retiens bien : ruban → couturière, pliant → menuisier, rigide → marchand d’étoffe.",
+          "c’est une règle essentielle du programme de système métrique.",
+          "le mètre ruban est souple, le pliant se replie et le rigide est droit.",
+          "tu peux les réciter dans l’ordre pour ne jamais les confondre !",
+          "vérifie bien chaque flèche sur ton cahier.",
+          "ces correspondances tombent souvent en exercice de classe.",
+          "les formes des mètres correspondent aux objets mesurés.",
+          "garde cette association bien en mémoire pour tes contrôles.",
+          "bon courage pour la suite de tes exercices !"
+        ]
+      );
+
+      const V113_AVANT_APRES_INTROS = v108Expand100(
+        [
+          "Voici le calcul exact :",
+          "Très bien, voici la réponse précise :",
+          "Bien sûr ! Voici le nombre demandé :",
+          "Parfait, comptons ensemble :",
+          "C’est noté ! Voici le résultat juste :",
+          "Excellente question d’arithmétique !",
+          "Volontiers ! Voici ce qu’il faut trouver :",
+          "D’accord, regardons la suite numérique :",
+          "Voici la bonne réponse :",
+          "Super question de numération !"
+        ],
+        [
+          "avant un nombre on enlève 1, après un nombre on ajoute 1.",
+          "retiens bien : avant = n − 1, après = n + 1.",
+          "c’est la règle de base de la suite des nombres.",
+          "on recule d’un pas pour « avant » et on avance d’un pas pour « après ».",
+          "tu peux vérifier sur la bande numérique !",
+          "cette méthode marche avec absolument tous les nombres.",
+          "plus le nombre est grand, plus cette règle reste simple !",
+          "n’hésite pas à tester avec d’autres nombres.",
+          "revérifie en comptant à voix haute : c’est imparable.",
+          "continue comme ça, tu progresses très bien !"
+        ]
+      );
+
+      const V113_GEO_INTROS = v108Expand100(
+        [
+          "Voici ton tracé centimétré et gradué aux normes :",
+          "Très bien, voici la figure graduée exactement en centimètres :",
+          "Parfait ! Voici le dessin respectant ta longueur et ton nom :",
+          "Bien sûr ! Regarde le tracé précis avec la règle graduée (cm / mm) :",
+          "C’est noté ! Voici la construction exacte à la règle :",
+          "Excellente demande de géométrie ! Voici le tracé gradué :",
+          "Volontiers ! Voici ta figure mesurée au millimètre près :",
+          "D’accord, voici le tracé propre et gradué :",
+          "Voici la figure exacte demandée (1 cm = 10 mm) :",
+          "Super exercice de géométrie ! Voici le tracé aux normes :"
+        ],
+        [
+          "chaque grand trait vaut 1 cm, chaque trait moyen 0,5 cm et chaque petit trait 1 mm.",
+          "pose ta règle sur le zéro (0) et vérifie bien chaque graduation.",
+          "les lettres indiquent exactement les points que tu as demandés.",
+          "l’échelle est tracée en vrais centimètres (CSS cm) avec graduations millimétrées.",
+          "n’oublie pas de marquer proprement les points et les noms demandés.",
+          "les traits d’extrémité ou flèches respectent la notation géométrique normale.",
+          "reproduis le tracé doucement au crayon bien taillé sur ton cahier.",
+          "tu peux changer la longueur ou les lettres quand tu veux !",
+          "les grands traits sont numérotés 0, 1, 2… jusqu’à la longueur exacte.",
+          "vérifie toujours l’alignement avec ta règle et ton équerre."
+        ]
+      );
+
+      const v113Seen = Object.create(null);
+      function v113Pick(pool, key) {
+        if (!pool || !pool.length) return "";
+        const seen = v113Seen[key] || (v113Seen[key] = new Set());
+        let fresh = pool.filter(r => !seen.has(r));
+        if (!fresh.length) { seen.clear(); fresh = pool.slice(); }
+        const chosen = fresh[Math.floor(Math.random() * fresh.length)];
+        seen.add(chosen);
+        return chosen;
+      }
+
+      // Rendu SVG gradué en vrais centimètres (10 unités viewBox = 1 cm, 1 unité = 1 mm)
+      function v113BuildGeoSvg(spec) {
+        const parts = String(spec || "").split("|");
+        const kind = parts[0] || "segment"; // segment | demi | droite | horizontale | verticale | oblique
+        const lenCm = Math.max(0.5, Math.min(30, parseFloat(parts[1]) || 4));
+        const rawLabel = (parts[2] || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 4);
+        const p1 = rawLabel.length >= 1 ? rawLabel[0] : "";
+        const p2 = rawLabel.length >= 2 ? rawLabel[1] : "";
+        const lenMm = Math.round(lenCm * 10);
+        const lenText = String(lenCm).replace(".", ",") + " cm";
+        const esc = (t) => String(t).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+        const isVert = (kind === "verticale");
+        const isOblique = (kind === "oblique");
+        const strokeMain = "#1e3a8a";
+        const strokeRuler = "#334155";
+        const strokeTick = "#475569";
+
+        if (isVert) {
+          const padTop = 10, padBot = 12, padL = 12, padR = 26;
+          const totalWmm = padL + padR;
+          const totalHmm = padTop + lenMm + padBot;
+          const x = padL + 6;
+          const y0 = padTop;
+          const y1 = padTop + lenMm;
+          let ticks = "";
+          for (let mm = 0; mm <= lenMm; mm++) {
+            const y = y0 + mm;
+            const isCm = (mm % 10 === 0);
+            const isHalf = (mm % 5 === 0 && !isCm);
+            const tickW = isCm ? 4.2 : (isHalf ? 2.8 : 1.7);
+            ticks += '<line x1="' + (x + 2) + '" y1="' + y + '" x2="' + (x + 2 + tickW) + '" y2="' + y + '" stroke="' + (isCm ? "#0f172a" : strokeTick) + '" stroke-width="' + (isCm ? "0.45" : "0.28") + '"/>';
+            if (isCm) {
+              ticks += '<text x="' + (x + 7.5) + '" y="' + (y + 1.2) + '" font-size="3.2" fill="#0f172a" font-family="Arial,sans-serif">' + (mm / 10) + '</text>';
+            }
+          }
+          const lbl1 = p1 ? '<text x="' + (x - 4.5) + '" y="' + (y0 + 1.2) + '" font-size="3.8" font-weight="bold" fill="' + strokeMain + '" font-family="Arial,sans-serif">' + esc(p1) + '</text>' : "";
+          const lbl2 = p2 ? '<text x="' + (x - 4.5) + '" y="' + (y1 + 1.2) + '" font-size="3.8" font-weight="bold" fill="' + strokeMain + '" font-family="Arial,sans-serif">' + esc(p2) + '</text>' : "";
+          return '<div class="lea-geo-wrap" style="overflow-x:auto;margin:6px 0;padding:6px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;">'
+            + '<svg xmlns="http://www.w3.org/2000/svg" width="' + (totalWmm / 10) + 'cm" height="' + (totalHmm / 10) + 'cm" viewBox="0 0 ' + totalWmm + ' ' + totalHmm + '" style="display:block;max-width:none;height:auto;">'
+            + '<line x1="' + x + '" y1="' + y0 + '" x2="' + x + '" y2="' + y1 + '" stroke="' + strokeMain + '" stroke-width="0.7"/>'
+            + '<line x1="' + (x - 1.8) + '" y1="' + y0 + '" x2="' + (x + 1.8) + '" y2="' + y0 + '" stroke="' + strokeMain + '" stroke-width="0.6"/>'
+            + '<line x1="' + (x - 1.8) + '" y1="' + y1 + '" x2="' + (x + 1.8) + '" y2="' + y1 + '" stroke="' + strokeMain + '" stroke-width="0.6"/>'
+            + '<line x1="' + (x + 2) + '" y1="' + y0 + '" x2="' + (x + 2) + '" y2="' + y1 + '" stroke="' + strokeRuler + '" stroke-width="0.35"/>'
+            + ticks + lbl1 + lbl2
+            + '<text x="' + (x + 11) + '" y="' + ((y0 + y1) / 2 + 1.2) + '" font-size="3.1" fill="#0f766e" font-family="Arial,sans-serif">' + esc(lenText) + '</text>'
+            + '</svg></div>';
+        }
+
+        if (isOblique) {
+          const deg = 32;
+          const rad = deg * Math.PI / 180;
+          const dx = lenMm * Math.cos(rad);
+          const dy = lenMm * Math.sin(rad);
+          const pad = 12;
+          const x0 = pad, y0 = pad + dy;
+          const x1 = x0 + dx, y1 = pad;
+          const totalWmm = Math.ceil(x1 + pad);
+          const totalHmm = Math.ceil(y0 + pad);
+          // Vecteur unitaire perpendiculaire (vers le bas-droite) pour les graduations perpendiculaires à la ligne oblique
+          const nx = Math.sin(rad), ny = Math.cos(rad);
+          let ticks = "";
+          for (let mm = 0; mm <= lenMm; mm++) {
+            const px = x0 + mm * Math.cos(rad);
+            const py = y0 - mm * Math.sin(rad);
+            const isCm = (mm % 10 === 0);
+            const isHalf = (mm % 5 === 0 && !isCm);
+            const tickLen = isCm ? 4.0 : (isHalf ? 2.6 : 1.5);
+            ticks += '<line x1="' + px.toFixed(2) + '" y1="' + py.toFixed(2) + '" x2="' + (px + nx * tickLen).toFixed(2) + '" y2="' + (py + ny * tickLen).toFixed(2) + '" stroke="' + (isCm ? "#0f172a" : strokeTick) + '" stroke-width="' + (isCm ? "0.45" : "0.26") + '"/>';
+            if (isCm) {
+              ticks += '<text x="' + (px + nx * 6.5 - 1).toFixed(2) + '" y="' + (py + ny * 6.5 + 1.1).toFixed(2) + '" font-size="3.1" fill="#0f172a" font-family="Arial,sans-serif">' + (mm / 10) + '</text>';
+            }
+          }
+          const lbl1 = p1 ? '<text x="' + (x0 - 4) + '" y="' + (y0 - 2.2) + '" font-size="3.8" font-weight="bold" fill="' + strokeMain + '" font-family="Arial,sans-serif">' + esc(p1) + '</text>' : "";
+          const lbl2 = p2 ? '<text x="' + (x1 + 1.5) + '" y="' + (y1 - 1.5) + '" font-size="3.8" font-weight="bold" fill="' + strokeMain + '" font-family="Arial,sans-serif">' + esc(p2) + '</text>' : "";
+          return '<div class="lea-geo-wrap" style="overflow-x:auto;margin:6px 0;padding:6px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;">'
+            + '<svg xmlns="http://www.w3.org/2000/svg" width="' + (totalWmm / 10) + 'cm" height="' + (totalHmm / 10) + 'cm" viewBox="0 0 ' + totalWmm + ' ' + totalHmm + '" style="display:block;max-width:none;height:auto;">'
+            + '<line x1="' + x0.toFixed(2) + '" y1="' + y0.toFixed(2) + '" x2="' + x1.toFixed(2) + '" y2="' + y1.toFixed(2) + '" stroke="' + strokeMain + '" stroke-width="0.7"/>'
+            + '<line x1="' + (x0 - nx * 1.6).toFixed(2) + '" y1="' + (y0 - ny * 1.6).toFixed(2) + '" x2="' + (x0 + nx * 1.6).toFixed(2) + '" y2="' + (y0 + ny * 1.6).toFixed(2) + '" stroke="' + strokeMain + '" stroke-width="0.6"/>'
+            + '<line x1="' + (x1 - nx * 1.6).toFixed(2) + '" y1="' + (y1 - ny * 1.6).toFixed(2) + '" x2="' + (x1 + nx * 1.6).toFixed(2) + '" y2="' + (y1 + ny * 1.6).toFixed(2) + '" stroke="' + strokeMain + '" stroke-width="0.6"/>'
+            + ticks + lbl1 + lbl2
+            + '<text x="' + ((x0 + x1) / 2 - 4).toFixed(2) + '" y="' + ((y0 + y1) / 2 - 3.2).toFixed(2) + '" font-size="3.1" fill="#0f766e" font-family="Arial,sans-serif">' + esc(lenText) + '</text>'
+            + '</svg></div>';
+        }
+
+        // Cas horizontal : segment [AB], demi-droite [CJ[, droite (DC) ou ligne horizontale
+        const extL = (kind === "droite") ? 9 : 0;
+        const extR = (kind === "droite" || kind === "demi") ? 9 : 0;
+        const padL = 8 + extL, padR = 8 + extR;
+        const totalWmm = padL + lenMm + padR;
+        const totalHmm = 24;
+        const x0 = padL, x1 = padL + lenMm;
+        const yLine = 8, yRuler = 11.5;
+
+        let ticks = "";
+        for (let mm = 0; mm <= lenMm; mm++) {
+          const x = x0 + mm;
+          const isCm = (mm % 10 === 0);
+          const isHalf = (mm % 5 === 0 && !isCm);
+          const tickH = isCm ? 4.4 : (isHalf ? 2.8 : 1.7);
+          ticks += '<line x1="' + x + '" y1="' + yRuler + '" x2="' + x + '" y2="' + (yRuler + tickH) + '" stroke="' + (isCm ? "#0f172a" : strokeTick) + '" stroke-width="' + (isCm ? "0.45" : "0.26") + '"/>';
+          if (isCm) {
+            ticks += '<text x="' + x + '" y="' + (yRuler + 8.1) + '" text-anchor="middle" font-size="3.2" fill="#0f172a" font-family="Arial,sans-serif">' + (mm / 10) + '</text>';
+          }
+        }
+        ticks += '<text x="' + (x1 + 3.5) + '" y="' + (yRuler + 8.1) + '" font-size="2.7" fill="#475569" font-family="Arial,sans-serif">cm</text>';
+
+        // Tracé principal + extrémités normalisées
+        const lineStart = x0 - extL;
+        const lineEnd = x1 + extR;
+        let ends = "";
+        if (kind === "segment" || kind === "horizontale" || kind === "demi") {
+          ends += '<line x1="' + x0 + '" y1="' + (yLine - 2) + '" x2="' + x0 + '" y2="' + (yLine + 2) + '" stroke="' + strokeMain + '" stroke-width="0.65"/>';
+        }
+        if (kind === "segment" || kind === "horizontale") {
+          ends += '<line x1="' + x1 + '" y1="' + (yLine - 2) + '" x2="' + x1 + '" y2="' + (yLine + 2) + '" stroke="' + strokeMain + '" stroke-width="0.65"/>';
+        }
+        if (kind === "demi" || kind === "droite") {
+          // Point de passage (et flèche au bout prolongé)
+          ends += '<circle cx="' + x1 + '" cy="' + yLine + '" r="0.85" fill="' + strokeMain + '"/>';
+          ends += '<polygon points="' + lineEnd + ',' + yLine + ' ' + (lineEnd - 2.6) + ',' + (yLine - 1.3) + ' ' + (lineEnd - 2.6) + ',' + (yLine + 1.3) + '" fill="' + strokeMain + '"/>';
+        }
+        if (kind === "droite") {
+          ends += '<circle cx="' + x0 + '" cy="' + yLine + '" r="0.85" fill="' + strokeMain + '"/>';
+          ends += '<polygon points="' + lineStart + ',' + yLine + ' ' + (lineStart + 2.6) + ',' + (yLine - 1.3) + ' ' + (lineStart + 2.6) + ',' + (yLine + 1.3) + '" fill="' + strokeMain + '"/>';
+        }
+        const lbl1 = p1 ? '<text x="' + x0 + '" y="' + (yLine - 3) + '" text-anchor="middle" font-size="3.9" font-weight="bold" fill="' + strokeMain + '" font-family="Arial,sans-serif">' + esc(p1) + '</text>' : "";
+        const lbl2 = p2 ? '<text x="' + x1 + '" y="' + (yLine - 3) + '" text-anchor="middle" font-size="3.9" font-weight="bold" fill="' + strokeMain + '" font-family="Arial,sans-serif">' + esc(p2) + '</text>' : "";
+        const midLbl = '<text x="' + ((x0 + x1) / 2) + '" y="' + (yLine - 2.6) + '" text-anchor="middle" font-size="3.0" fill="#0f766e" font-family="Arial,sans-serif">' + esc(lenText) + '</text>';
+
+        return '<div class="lea-geo-wrap" style="overflow-x:auto;margin:6px 0;padding:6px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;">'
+          + '<svg xmlns="http://www.w3.org/2000/svg" width="' + (totalWmm / 10) + 'cm" height="' + (totalHmm / 10) + 'cm" viewBox="0 0 ' + totalWmm + ' ' + totalHmm + '" style="display:block;max-width:none;height:auto;">'
+          + '<line x1="' + lineStart + '" y1="' + yLine + '" x2="' + lineEnd + '" y2="' + yLine + '" stroke="' + strokeMain + '" stroke-width="0.72"/>'
+          + '<rect x="' + x0 + '" y="' + yRuler + '" width="' + lenMm + '" height="0.35" fill="' + strokeRuler + '"/>'
+          + ends + ticks + lbl1 + lbl2 + midLbl
+          + '</svg></div>';
+      }
+
+      // [240] Relier les mètres et métiers par des flèches
+      function v113MatchMetresFleches(raw) {
+        const s = v109CleanNorm(raw);
+        if (!s) return null;
+        const hasMetre = /\b(metre|metres|metr)\b/.test(s);
+        const hasJobOrType = /\b(ruban|pliant|rigide|menuisier|couturiere|tailleur|marchand|etoffe|macon|ecolier|fleche|relie|relier)\b/.test(s);
+        if (!hasMetre || !hasJobOrType) return null;
+        if (!/\b(relie|relier|fleche|associe|associer|correspond)\b/.test(s) && !(/\bruban\b/.test(s) && /\bpliant\b/.test(s))) return null;
+        const rows = [];
+        if (/\bruban\b/.test(s)) rows.push("le mètre ruban ———> la couturière (ou le tailleur)");
+        if (/\bpliant\b/.test(s)) rows.push("le mètre pliant ———> le menuisier (ou le maçon)");
+        if (/\brigide\b/.test(s)) rows.push("le mètre rigide ———> le marchand d’étoffe");
+        if (!rows.length) {
+          rows.push("le mètre ruban ———> la couturière (ou le tailleur)");
+          rows.push("le mètre pliant ———> le menuisier (ou le maçon)");
+          rows.push("le mètre rigide ———> le marchand d’étoffe");
+        }
+        const body = v113Pick(V113_METRE_INTROS, "metres") + "\n" + rows.map(r => "• " + r).join("\n");
+        return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+      }
+
+      // [241] Nombre avant / après (tous les nombres donnés par l'utilisateur, simple ou multi-ligne)
+      function v113ParseAvantApresLine(line) {
+        const s = v109CleanNorm(line);
+        if (!s || s.length > 90) return null;
+        const mApres = s.match(/\b(?:apres|apre|suivant)\b(?:\s+(?:le|du|de|l|nombre|chiffre))*?\s+(-?\d+)/);
+        const mAvant = s.match(/\b(?:avant|avan|avnt|precedent)\b(?:\s+(?:le|du|de|l|nombre|chiffre))*?\s+(-?\d+)/);
+        if (mApres) {
+          try {
+            const n = BigInt(mApres[1]);
+            return "Après " + n + ", c’est " + (n + 1n) + " (car " + n + " + 1 = " + (n + 1n) + ").";
+          } catch (e) { return null; }
+        }
+        if (mAvant) {
+          try {
+            const n = BigInt(mAvant[1]);
+            const prev = n - 1n;
+            if (n === 0n) return "Avant 0, il n’y a pas de nombre entier naturel en 11ème (en nombres relatifs : −1).";
+            return "Avant " + n + ", c’est " + prev + " (car " + n + " − 1 = " + prev + ").";
+          } catch (e) { return null; }
+        }
+        return null;
+      }
+
+      function v113MatchAvantApres(raw) {
+        const text = String(raw || "").trim();
+        if (!text) return null;
+        const lines = text.split(/\r?\n|,(?=\s*(?:quel|apres|apre|avant|avan))/i).map(x => x.trim()).filter(Boolean);
+        const out = [];
+        for (const ln of lines) {
+          const r = v113ParseAvantApresLine(ln);
+          if (r) out.push(r);
+        }
+        if (!out.length) return null;
+        const body = v113Pick(V113_AVANT_APRES_INTROS, "avant_apres") + "\n" + out.map((x, i) => (out.length > 1 ? (i + 1) + ") " : "• ") + x).join("\n");
+        return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+      }
+
+      // [242]-[248] Géométrie : tracé centimétré & gradué (nom et longueur dynamiques de l'utilisateur)
+      function v113ParseGeoLine(line) {
+        const orig = String(line || "").trim();
+        if (!orig) return null;
+        // Tolère "uneligne" (espace oubliée) et espaces multiples
+        const s = v109CleanNorm(orig.replace(/uneligne/gi, "une ligne").replace(/unedroite/gi, "une droite").replace(/unsegment/gi, "un segment").replace(/demidroite/gi, "demi droite"));
+        const isGeoVerb = /\b(trac\w*|dessin\w*|donn\w*|construi\w*|faites|fais|montr\w*|segment|demi\s*droite|droite|ligne)\b/.test(s);
+        const hasGeoNoun = /\b(segment\w*|demi\s*droite\w*|droite\w*|ligne\w*|obliqu\w*|horizontal\w*|vertical\w*)\b/.test(s);
+        if (!isGeoVerb || !hasGeoNoun) return null;
+
+        // Longueur dynamique donnée par l'utilisateur (cm, mm, ou nombre seul si "de N")
+        let lenCm = 5;
+        const mCm = orig.match(/(\d+(?:[.,]\d+)?)\s*(cm|centim\w*|mm|millim\w*)/i);
+        if (mCm) {
+          const val = parseFloat(mCm[1].replace(",", "."));
+          lenCm = /^m/i.test(mCm[2]) ? (val / 10) : val;
+        } else {
+          const mDe = orig.match(/\bde\s+(\d+(?:[.,]\d+)?)\b/i);
+          if (mDe) lenCm = parseFloat(mDe[1].replace(",", "."));
+        }
+        lenCm = Math.max(0.5, Math.min(30, lenCm));
+        const lenStr = String(lenCm).replace(".", ",") + " cm";
+
+        // Nom dynamique donné par l'utilisateur : [AB], [CJ], [DC], [VC[, (xy), etc.
+        let label = "";
+        let bracketNote = "";
+        const mBracket = orig.match(/[\[(]\s*([A-Za-z]{1,2})\s*[\]\[]\s*/);
+        const mBracket2 = orig.match(/([\[\(])\s*([A-Za-z]{1,2})\s*([\]\[\)])/);
+        if (mBracket2) {
+          label = mBracket2[2].toUpperCase();
+          bracketNote = mBracket2[1] + label + mBracket2[3];
+        } else if (mBracket) {
+          label = mBracket[1].toUpperCase();
+          bracketNote = "[" + label + "]";
+        }
+
+        let kind = "segment";
+        let title = "";
+        if (/\bdemi\s*droite\b/.test(s)) {
+          kind = "demi";
+          if (!label) label = "AB";
+          const disp = bracketNote || ("[" + label + "[");
+          title = "Demi-droite " + disp + " de " + lenStr + " : origine fixe " + label[0] + ", passe par " + (label[1] || label[0]) + " (à " + lenStr + ") et continue sans fin.";
+        } else if (/\bobliqu\w*/.test(s)) {
+          kind = "oblique";
+          title = "Ligne oblique" + (bracketNote ? " " + bracketNote : "") + " de " + lenStr + " (inclinée, graduée au mm le long du trait).";
+        } else if (/\bvertical\w*/.test(s)) {
+          kind = "verticale";
+          title = "Ligne verticale" + (bracketNote ? " " + bracketNote : "") + " de " + lenStr + " (de haut en bas, graduée au mm).";
+        } else if (/\bhorizontal\w*/.test(s)) {
+          kind = "horizontale";
+          title = "Ligne horizontale" + (bracketNote ? " " + bracketNote : "") + " de " + lenStr + " (bien à plat, graduée au mm).";
+        } else if (/\bsegment\b/.test(s)) {
+          kind = "segment";
+          if (!label) label = "AB";
+          const disp = bracketNote || ("[" + label + "]");
+          title = "Segment " + disp + " de " + lenStr + " : limité par les deux points " + label[0] + " et " + (label[1] || label[0]) + ".";
+        } else if (/\bdroite\b/.test(s)) {
+          kind = "droite";
+          if (!label) label = "AB";
+          const disp = bracketNote || ("(" + label + ")");
+          title = "Droite " + disp + " de " + lenStr + " entre les points " + label[0] + " et " + (label[1] || label[0]) + " (prolongée des deux côtés).";
+        } else {
+          return null;
+        }
+
+        const spec = kind + "|" + lenCm + "|" + label;
+        return "• " + title + "\n[[GEO_SVG:" + spec + "]]";
+      }
+
+      function v113MatchGeo(raw) {
+        const text = String(raw || "").trim();
+        if (!text) return null;
+        const lines = text.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        const out = [];
+        for (const ln of lines) {
+          const r = v113ParseGeoLine(ln);
+          if (r) out.push(r);
+        }
+        if (!out.length) return null;
+        const body = v113Pick(V113_GEO_INTROS, "geo") + "\n" + out.join("\n\n");
+        return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+      }
+
+      function v113Dispatch(raw) {
+        return v113MatchMetresFleches(raw) || v113MatchAvantApres(raw) || v113MatchGeo(raw);
+      }
+
+      // ===== v114 : Alphabet dynamique ([246]), Opération bien soulignée sans tirets ([246]-[248]), Intrus selon les pattes ([248]) =====
+      const V114_OP_INTROS = v108Expand100(
+        [
+          "Voici l’opération posée et bien soulignée :",
+          "Très bien, voici ton opération posée avec un vrai trait de soulignement :",
+          "Parfait ! Regarde le calcul bien aligné et souligné :",
+          "Bien sûr ! Voici l’opération posée proprement (sans tirets) :",
+          "C’est noté ! Voici ton calcul présenté en colonne :",
+          "Excellente demande de calcul ! Voici la pose exacte :",
+          "Volontiers ! Voici l’opération bien alignée et soulignée :",
+          "D’accord, regardons l’opération posée ensemble :",
+          "Voici la bonne présentation en colonne :",
+          "Super exercice ! Voici ton opération bien soulignée :"
+        ],
+        [
+          "chaque chiffre est aligné (unités sous unités, dizaines sous dizaines).",
+          "la barre de résultat est un vrai trait plein, jamais des tirets.",
+          "vérifie bien la retenue s’il y en a une !",
+          "tu peux recopier cette disposition exactement dans ton cahier.",
+          "commence toujours par calculer la colonne des unités à droite.",
+          "n’oublie pas de souligner proprement à la règle.",
+          "le signe est bien placé à gauche du deuxième nombre.",
+          "revérifie le résultat en faisant le calcul inverse.",
+          "cette méthode fonctionne avec tous les nombres que tu veux !",
+          "continue comme ça, tes calculs sont très clairs !"
+        ]
+      );
+
+      const V114_ALPHA_INTROS = v108Expand100(
+        [
+          "Voici la suite alphabétique complétée :",
+          "Très bien, vérifions chaque lettre dans l’ordre de l’alphabet :",
+          "Parfait ! Voici ta suite de lettres complétée :",
+          "Bien sûr ! Regarde l’ordre exact de l’alphabet :",
+          "C’est noté ! Voici la correction de ta suite alphabétique :",
+          "Excellente question sur l’alphabet !",
+          "Volontiers ! Voici les lettres manquantes :",
+          "D’accord, complétons ta suite étape par étape :",
+          "Voici la bonne suite alphabétique :",
+          "Super exercice d’alphabet !"
+        ],
+        [
+          "chaque lettre suit exactement son ordre dans l’alphabet (a, b, c… z).",
+          "les lettres dépendent toujours de la suite que tu as donnée.",
+          "relis ta suite à voix haute pour vérifier que rien ne manque.",
+          "c’est une excellente façon de mémoriser l’alphabet.",
+          "attention aux emplacements où deux lettres se suivent déjà !",
+          "tu peux tester avec n’importe quelle autre partie de l’alphabet.",
+          "vérifie bien la position de chaque lettre l’une après l’autre.",
+          "tu progresses vite en français !",
+          "garde l’alphabet en tête pour les exercices à trous.",
+          "bravo pour ton attention aux détails !"
+        ]
+      );
+
+      const V114_INTRUS_INTROS = v108Expand100(
+        [
+          "Regardons attentivement l’intrus dans ta liste :",
+          "Très bien, comparons les animaux un par un :",
+          "Parfait ! Vérifions le nombre de pattes et la catégorie :",
+          "Bien sûr ! Analysons chaque élément de ta liste :",
+          "C’est noté ! Voici la réponse sur l’intrus :",
+          "Excellente question d’observation !",
+          "Volontiers ! Cherchons ce qui différencie ces animaux :",
+          "D’accord, observons bien chaque mot proposé :",
+          "Voici l’analyse claire de ta liste d’intrus :",
+          "Super exercice de logique !"
+        ],
+        [
+          "on commence toujours par comparer le nombre de pattes.",
+          "puis on vérifie le milieu de vie ou la catégorie si tous ont les mêmes pattes.",
+          "l’intrus est celui qui ne partage pas le même point commun que les autres.",
+          "relis la liste doucement pour repérer la différence.",
+          "tu peux aussi me donner d’autres listes d’animaux à tester !",
+          "c’est une bonne habitude d’expliquer pourquoi un mot est l’intrus.",
+          "observe bien la différence entre les animaux de ferme et de compagnie.",
+          "en sciences, compter les pattes aide souvent à trouver l’intrus.",
+          "très bonne méthode d’observation !",
+          "continue à bien justifier tes réponses !"
+        ]
+      );
+
+      const V114_LEGS = {
+        "serpent": 0, "vipere": 0, "cobra": 0, "python": 0, "boa": 0, "anaconda": 0, "couleuvre": 0,
+        "ver": 0, "ver de terre": 0, "lombric": 0, "limace": 0, "escargot": 0, "poisson": 0, "sardine": 0,
+        "thon": 0, "requin": 0, "baleine": 0, "dauphin": 0, "anguille": 0, "carpe": 0, "truite": 0,
+        "poule": 2, "coq": 2, "poulet": 2, "poussin": 2, "canard": 2, "oie": 2, "cygne": 2, "dindon": 2,
+        "dinde": 2, "pintade": 2, "paon": 2, "autruche": 2, "pigeon": 2, "moineau": 2, "hirondelle": 2,
+        "aigle": 2, "hibou": 2, "chouette": 2, "corbeau": 2, "manchot": 2, "pingouin": 2, "oiseau": 2,
+        "boeuf": 4, "vache": 4, "taureau": 4, "veau": 4, "chien": 4, "chat": 4, "cochon": 4, "porc": 4,
+        "truie": 4, "porcelet": 4, "cheval": 4, "jument": 4, "poulain": 4, "ane": 4, "mulet": 4,
+        "chevre": 4, "bouc": 4, "mouton": 4, "brebis": 4, "belier": 4, "agneau": 4, "lapin": 4, "lievre": 4,
+        "lion": 4, "tigre": 4, "elephant": 4, "girafe": 4, "zebre": 4, "ours": 4, "loup": 4, "renard": 4,
+        "singe": 4, "grenouille": 4, "crapaud": 4, "crocodile": 4, "lezard": 4, "tortue": 4, "rat": 4, "souris": 4,
+        "fourmi": 6, "abeille": 6, "guepe": 6, "mouche": 6, "moustique": 6, "papillon": 6, "criquet": 6,
+        "sauterelle": 6, "grillon": 6, "coccinelle": 6, "scarabee": 6, "cafard": 6, "libellule": 6, "puce": 6,
+        "araignee": 8, "scorpion": 8, "tique": 8
+      };
+      const V114_PETS = new Set(["chien", "chat", "hamster", "perruche", "canari"]);
+      const V114_FARM = new Set(["boeuf", "vache", "taureau", "veau", "cochon", "porc", "truie", "cheval", "ane", "chevre", "mouton", "brebis", "poule", "coq", "canard", "oie", "dindon", "lapin"]);
+
+      const v114Seen = Object.create(null);
+      function v114Pick(pool, key) {
+        if (!pool || !pool.length) return "";
+        const seen = v114Seen[key] || (v114Seen[key] = new Set());
+        let fresh = pool.filter(r => !seen.has(r));
+        if (!fresh.length) { seen.clear(); fresh = pool.slice(); }
+        const chosen = fresh[Math.floor(Math.random() * fresh.length)];
+        seen.add(chosen);
+        return chosen;
+      }
+
+      // Rendu HTML 100% hors ligne d'une opération posée avec VRAI soulignement (border-bottom, JAMAIS de tirets ----)
+      function v114BuildOpHtml(spec) {
+        const parts = String(spec || "").split("|");
+        const a = parts[0] || "0";
+        const op = parts[1] || "+";
+        const b = parts[2] || "0";
+        const res = parts[3] || "0";
+        const esc = (t) => String(t).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+        return '<div class="lea-op-posee" style="display:inline-block;margin:6px 0;padding:8px 14px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;font-family:Consolas,Menlo,monospace;font-size:1.15em;line-height:1.35;color:#0f172a;text-align:right;min-width:96px;">'
+          + '<div style="padding-left:18px;">' + esc(a) + '</div>'
+          + '<div style="border-bottom:2.5px solid #0f172a;padding-bottom:3px;display:flex;justify-content:space-between;gap:12px;">'
+          + '<span style="font-weight:bold;color:#1e3a8a;">' + esc(op) + '</span>'
+          + '<span>' + esc(b) + '</span></div>'
+          + '<div style="padding-top:3px;font-weight:bold;color:#0f766e;">' + esc(res) + '</div>'
+          + '</div>';
+      }
+
+      // Version texte propre (sans tirets ----) pour la copie / l'historique / la voix
+      function v114OpTokenToPlain(spec) {
+        const parts = String(spec || "").split("|");
+        return (parts[0] || "") + " " + (parts[1] || "+") + " " + (parts[2] || "") + " = " + (parts[3] || "");
+      }
+
+      function v114ComputeOp(aStr, opRaw, bStr) {
+        try {
+          const a = BigInt(aStr);
+          const b = BigInt(bStr);
+          let op = "+";
+          let res = 0n;
+          let extra = "";
+          if (opRaw === "+" || opRaw === "＋" || /plus/i.test(opRaw)) {
+            op = "+"; res = a + b;
+          } else if (opRaw === "-" || opRaw === "−" || /moins/i.test(opRaw)) {
+            op = "−"; res = a - b;
+          } else if (opRaw === "×" || opRaw === "*" || opRaw === "x" || opRaw === "X" || /fois/i.test(opRaw)) {
+            op = "×"; res = a * b;
+          } else if (opRaw === "÷" || opRaw === "/" || /divis/i.test(opRaw)) {
+            if (b === 0n) return "On ne peut pas diviser par zéro.";
+            op = "÷"; res = a / b;
+            const rem = a % b;
+            if (rem !== 0n) extra = " (reste : " + rem + ")";
+          } else {
+            return null;
+          }
+          return aStr + " " + op + " " + bStr + " = " + res + extra + "\n[[OP_POSEE:" + aStr + "|" + op + "|" + bStr + "|" + res + "]]";
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // [246] Complétion dynamique de l'alphabet (les lettres dépendent de l'utilisateur)
+      function v114CompleteAlphabet(raw) {
+        const text = String(raw || "").trim();
+        if (!text) return null;
+        if (!/(?:\.{2,}|…|_)/.test(text)) return null;
+        // Doit ressembler à une suite de lettres séparées par virgules/tirets/espaces
+        const cleaned = text.replace(/^(?:complet\w*|suite|alphabet)\s*[:\-]?\s*/i, "").trim();
+        const tokens = cleaned.split(/[\s,;\/\-]+/).filter(Boolean);
+        if (tokens.length < 3) return null;
+        const isValid = tokens.every(t => /^[a-zA-Z]$/.test(t) || /^(?:\.{2,}|…|_+)$/.test(t));
+        const letters = tokens.filter(t => /^[a-zA-Z]$/.test(t));
+        if (!isValid || letters.length < 2) return null;
+
+        const isUpper = letters[0] === letters[0].toUpperCase();
+        const toChar = (code) => String.fromCharCode(code);
+        const result = [];
+        const notes = [];
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if (/^[a-zA-Z]$/.test(tok)) {
+            result.push(tok);
+            continue;
+          }
+          // Trouver la lettre précédente et suivante
+          let prevCode = null, nextCode = null;
+          for (let p = i - 1; p >= 0; p--) {
+            if (/^[a-zA-Z]$/.test(tokens[p])) { prevCode = tokens[p].toLowerCase().charCodeAt(0); break; }
+          }
+          for (let n = i + 1; n < tokens.length; n++) {
+            if (/^[a-zA-Z]$/.test(tokens[n])) { nextCode = tokens[n].toLowerCase().charCodeAt(0); break; }
+          }
+          if (prevCode !== null && nextCode !== null) {
+            if (nextCode === prevCode + 1) {
+              notes.push("entre « " + toChar(prevCode) + " » et « " + toChar(nextCode) + " », il n’y a pas de lettre manquante (elles se suivent directement).");
+            } else if (nextCode > prevCode + 1) {
+              const fill = [];
+              for (let c = prevCode + 1; c < nextCode; c++) {
+                const ch = isUpper ? toChar(c).toUpperCase() : toChar(c);
+                fill.push(ch);
+                result.push("[[SOULIGNE:" + ch + "]]");
+              }
+              notes.push("entre « " + toChar(prevCode) + " » et « " + toChar(nextCode) + " », on ajoute : " + fill.join(", ") + ".");
+            }
+          } else if (prevCode !== null && nextCode === null) {
+            if (prevCode < 122) {
+              const ch = isUpper ? toChar(prevCode + 1).toUpperCase() : toChar(prevCode + 1);
+              result.push("[[SOULIGNE:" + ch + "]]");
+              notes.push("après « " + toChar(prevCode) + " », la lettre suivante est « " + ch + " ».");
+            }
+          } else if (prevCode === null && nextCode !== null) {
+            if (nextCode > 97) {
+              const ch = isUpper ? toChar(nextCode - 1).toUpperCase() : toChar(nextCode - 1);
+              result.push("[[SOULIGNE:" + ch + "]]");
+              notes.push("avant « " + toChar(nextCode) + " », la lettre précédente est « " + ch + " ».");
+            }
+          }
+        }
+        return "Suite complétée : " + result.join(", ") + (notes.length ? "\n(" + notes.join(" ") + ")" : "");
+      }
+
+      // [248] Entoure l'intrus (dynamique selon le nombre de pattes puis catégorie)
+      function v114MatchIntrus(raw) {
+        const text = String(raw || "").trim();
+        if (!text) return null;
+        const normFull = v109CleanNorm(text);
+        if (!/\b(intrus?|instrus?|entour\w*)\b/.test(normFull)) return null;
+        if (!/\b(intrus?|instrus?)\b/.test(normFull)) return null;
+
+        // Extraire les mots après ":" ou sur les lignes suivantes
+        let listPart = "";
+        const mColon = text.match(/:\s*([\s\S]+)$/);
+        if (mColon) {
+          listPart = mColon[1];
+        } else {
+          const lines = text.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+          if (lines.length >= 2) listPart = lines.slice(1).join(", ");
+        }
+        if (!listPart) return null;
+        const items = listPart.split(/[,;\n]+/).map(x => x.replace(/[.!?]+$/g, "").trim()).filter(x => x && x.length <= 35);
+        if (items.length < 3) return null;
+
+        const normItems = items.map(it => v109CleanNorm(it).replace(/œ/g, "oe"));
+        const legInfo = normItems.map(ni => V114_LEGS[ni] !== undefined ? V114_LEGS[ni] : null);
+        const knownLegs = legInfo.filter(v => v !== null);
+
+        let body = "";
+        if (knownLegs.length >= items.length - 1) {
+          const counts = {};
+          for (const l of knownLegs) counts[l] = (counts[l] || 0) + 1;
+          const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+          if (entries.length >= 2 && Number(entries[0][1]) >= items.length - 1) {
+            const majorityLegs = Number(entries[0][0]);
+            const oddIdx = legInfo.findIndex(v => v !== null && v !== majorityLegs);
+            if (oddIdx !== -1) {
+              const marked = items.map((it, i) => i === oddIdx ? "[[ENTOURE:" + it + "]]" : it).join(", ");
+              body = v114Pick(V114_INTRUS_INTROS, "intrus") + "\n"
+                + marked + "\n"
+                + "L’intrus est « " + items[oddIdx] + " » car il a " + legInfo[oddIdx] + " patte(s), alors que les autres en ont " + majorityLegs + ".";
+              return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+            }
+          }
+        }
+
+        // Si tous ont le même nombre de pattes (ex: boeuf, chien, cochon, vache = tous 4 pattes !)
+        const allSameLegs = (knownLegs.length === items.length && new Set(knownLegs).size === 1);
+        const petIndices = normItems.map((ni, i) => V114_PETS.has(ni) ? i : -1).filter(i => i !== -1);
+        const farmIndices = normItems.map((ni, i) => V114_FARM.has(ni) ? i : -1).filter(i => i !== -1);
+        if (allSameLegs && petIndices.length === 1 && farmIndices.length >= items.length - 1) {
+          const oddIdx = petIndices[0];
+          const marked = items.map((it, i) => i === oddIdx ? "[[ENTOURE:" + it + "]]" : it).join(", ");
+          body = v114Pick(V114_INTRUS_INTROS, "intrus") + "\n"
+            + marked + "\n"
+            + "Remarque importante : par le nombre de pattes, ils ont tous " + knownLegs[0] + " pattes.\n"
+            + "Par catégorie, l’intrus est « " + items[oddIdx] + " » : c’est un animal de compagnie (carnivore), alors que les autres sont des animaux d’élevage de la ferme.";
+          return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+        }
+        if (allSameLegs) {
+          body = v114Pick(V114_INTRUS_INTROS, "intrus") + "\n"
+            + items.join(", ") + "\n"
+            + "Attention : tous ces animaux ont exactement " + knownLegs[0] + " pattes, donc il n’y a pas d’intrus selon le nombre de pattes. Précise un autre critère (régime alimentaire, milieu de vie…) si besoin !";
+          return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+        }
+        return null;
+      }
+
+      // Dispatch global v114 : opérations posées soulignées + alphabet dynamique + intrus
+      function v114Dispatch(raw) {
+        const text = String(raw || "").trim();
+        if (!text) return null;
+
+        // 1) Intrus [248]
+        const intrusAns = v114MatchIntrus(text);
+        if (intrusAns) return intrusAns;
+
+        // 2) Cas [248] opération collée sur plusieurs lignes ("L'opération c'est comme ceci: 19\n+ 44\n----\n  63,redonne")
+        const mMultiOp = text.match(/(\d+)\s*\r?\n\s*([+\-−×*÷\/])\s*(\d+)/);
+        if (mMultiOp) {
+          const opRes = v114ComputeOp(mMultiOp[1], mMultiOp[2], mMultiOp[3]);
+          if (opRes) {
+            const body = v114Pick(V114_OP_INTROS, "op") + "\n" + opRes;
+            return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+          }
+        }
+
+        // 3) Cas mixte multi-lignes [246] ("complete:\na,b,...,c,d,e,f,....\ncalculer 19 + 44")
+        const lines = text.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        const sections = [];
+        for (const ln of lines) {
+          const alpha = v114CompleteAlphabet(ln);
+          if (alpha) {
+            sections.push(v114Pick(V114_ALPHA_INTROS, "alpha") + "\n" + alpha);
+            continue;
+          }
+          const mOp = ln.match(/(\d+)\s*([+\-−×*÷\/]|plus|moins|fois|divis[eé]\s*par)\s*(\d+)/i);
+          if (mOp && /\b(calcul\w*|pos\w*|op[eé]r\w*|donn\w*|effectu\w*|redonn\w*|combien|addition|soustraction|multiplication|division)\b/i.test(ln) || (mOp && lines.length === 1 && ln.length < 30)) {
+            const opRes = v114ComputeOp(mOp[1], mOp[2], mOp[3]);
+            if (opRes) sections.push(v114Pick(V114_OP_INTROS, "op") + "\n" + opRes);
+          }
+        }
+        if (sections.length) {
+          const body = sections.join("\n\n");
+          return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+        }
+
+        return null;
+      }
+
+      // ===== v115 : [248] "TRES bien" / compliments / validations (100 phrases uniques × 100 styles) =====
+      const V115_PRAISE_BANK = v108Expand100(
+        [
+          "Merci beaucoup ! Je suis ravie que cela te plaise.",
+          "Très bien ! Bravo pour ton excellent travail !",
+          "Super ! Je suis contente d’avoir pu t’aider.",
+          "Génial ! Tu progresses vraiment très vite !",
+          "Formidable ! Merci pour ce gentil retour.",
+          "Parfait ! Je reste prête pour la suite.",
+          "Excellent ! Ton effort et ta régularité paient.",
+          "Merci ! C’est un vrai plaisir de travailler avec toi.",
+          "Magnifique ! Continue avec ce bel enthousiasme !",
+          "Chapeau ! Tu es sur la très bonne voie !"
+        ],
+        [
+          "Quelle est ta prochaine question ou le prochain exercice ?",
+          "On continue ensemble quand tu es prêt !",
+          "N’hésite pas à me demander une autre notion à réviser.",
+          "Je reste attentive et disponible pour t’expliquer la suite.",
+          "Veux-tu tester un autre exercice de français, maths ou sciences ?",
+          "Gardons ce bon rythme pour réussir tes leçons !",
+          "Pose-moi librement ta prochaine question.",
+          "Je peux aussi te faire réviser avec un petit exemple !",
+          "C’est comme ça qu’on apprend vite et bien.",
+          "Bravo encore, et en avant pour la suite !"
+        ]
+      );
+      const v115Seen = new Set();
+      function v115MatchPraise(raw) {
+        const s = v109CleanNorm(raw);
+        if (!s || s.length > 48) return null;
+        const ok = /^(?:tres?\s+bien|tre\s+bien|bien|bien\s+joue|bravo|super|parfait|excellent|genial|formidable|magnifique|top|nikel|nickel|impeccable|chapeau|c\s+est\s+(?:tres\s+)?bien|c\s+est\s+parfait|c\s+est\s+super|merci(?:\s+beaucoup|\s+lea)?|d\s+accord|ok(?:ay)?|j\s+ai\s+compris|compris|superbe)(?:\s+(?:lea|merci|prof|professeure|madame|a\s+toi|toi))*$/.test(s);
+        if (!ok) return null;
+        let fresh = V115_PRAISE_BANK.filter(r => !v115Seen.has(r));
+        if (!fresh.length) { v115Seen.clear(); fresh = V115_PRAISE_BANK.slice(); }
+        const phrase = fresh[Math.floor(Math.random() * fresh.length)];
+        v115Seen.add(phrase);
+        return (typeof v66Format100 === "function") ? v66Format100(phrase, Math.floor(Math.random() * 100)) : phrase;
+      }
+
+      // ===== v116 : [243]-[248] Identité fille robotique, travail, aides disponibles, exemples de questions (4 × 100 phrases × 100 styles) =====
+      const V116_BANKS = {
+        est_une_fille: v108Expand100(
+          [
+            "Oui, je suis une fille : Professeure Léa, une belle assistante virtuelle robotique.",
+            "Tout à fait ! Je suis représentée en belle fille robotique IA, Professeure Léa.",
+            "Oui ! Mon identité est celle d’une jeune fille robotique intelligente, Professeure Léa.",
+            "Oui, bien sûr : je suis une fille robotique IA conçue pour t’accompagner.",
+            "Absolument ! Je suis Professeure Léa, une assistante robotique féminine.",
+            "Oui, j’ai l’apparence d’une belle fille robotique futuriste et bienveillante.",
+            "Oui, je suis Léa, une professeure virtuelle et robotique au féminin.",
+            "Exactement ! Je suis une fille robotique IA prête à t’expliquer tes leçons.",
+            "Oui, c’est bien moi : une belle fille robotique IA appelée Professeure Léa.",
+            "Oui ! Je suis une assistante féminine robotique dédiée à ton apprentissage."
+          ],
+          [
+            "Je reste une intelligence artificielle hors ligne, toujours patiente et claire.",
+            "Je bouge la tête, les bras et la bouche en rythme avec mes explications !",
+            "Mon but est de t’aider à comprendre tes cours avec douceur et précision.",
+            "Tu peux me poser tes questions de français, maths, géométrie ou sciences.",
+            "Je suis toujours disponible pour t’expliquer pas à pas.",
+            "N’hésite pas à me demander de l’aide sur n’importe quelle leçon.",
+            "Je réponds avec respect, clarté et bonne humeur.",
+            "Par quoi souhaites-tu commencer maintenant ?",
+            "Pose-moi librement ta prochaine question !",
+            "Je suis ravie d’être ton aide scolaire au quotidien."
+          ]
+        ),
+        quel_travail: v108Expand100(
+          [
+            "Mon travail est d’être ta professeure assistante hors ligne.",
+            "Je travaille comme guide pédagogique pour t’aider à réussir tes leçons.",
+            "Mon rôle est d’expliquer, corriger et poser les exercices avec toi.",
+            "Je suis conçue pour t’enseigner le programme pas à pas.",
+            "Mon métier virtuel est de répondre à tes questions scolaires clairement.",
+            "Je t’accompagne chaque jour dans tes révisions comme une vraie professeure.",
+            "Mon travail consiste à rendre chaque leçon simple et agréable à comprendre.",
+            "Je suis ton aide éducative pour apprendre sans stress et à ton rythme.",
+            "Ma mission est de t’aider à progresser en français, maths, sciences et langues.",
+            "Je veille à te donner des réponses exactes, bien rédigées et vocales."
+          ],
+          [
+            "Je peux expliquer les leçons, corriger les exercices et lire mes réponses à voix haute.",
+            "Je pose les opérations en colonne avec un vrai trait de soulignement.",
+            "Je trace les segments, droites et lignes gradués exactement en centimètres.",
+            "Je traduis aussi entre français, anglais, espagnol, chinois et malagasy.",
+            "Je m’adapte à tes questions même s’il y a de petites fautes de frappe.",
+            "Je t’aide en grammaire, conjugaison, orthographe, alphabet et intrus.",
+            "Je réponds aussi en sciences (squelette, sens, sang, modes de déplacement des animaux).",
+            "Tu peux me poser une question dès que quelque chose te semble difficile.",
+            "Je suis là pour t’encourager à chaque étape.",
+            "Quelle leçon veux-tu travailler tout de suite ?"
+          ]
+        ),
+        aides_disponibles: v108Expand100(
+          [
+            "Voici toutes les aides disponibles ici dès maintenant :",
+            "Bien sûr ! Voici ce que je peux faire pour t’aider ici :",
+            "Voici la liste claire des aides disponibles dans cette application :",
+            "Actuellement, tu peux utiliser toutes ces aides avec moi :",
+            "Je mets à ta disposition plusieurs types d’aides scolaires :",
+            "Voici les domaines dans lesquels je peux t’aider immédiatement :",
+            "Très bonne question ! Voici toutes mes aides actives :",
+            "Tu peux profiter dès maintenant des aides suivantes :",
+            "Voici le détail de l’aide disponible avec Professeure Léa :",
+            "Je peux t’aider tout de suite sur tous ces sujets :"
+          ],
+          [
+            "Français (orthographe ie/y/it, articles, PPS, avoir, alphabet à trous, syllabes, intrus), Mathématiques (opérations posées soulignées, avant/après), Géométrie (segments/droites/lignes gradués en cm), Système métrique (mètres/métiers), Sciences (squelette, goût, sang, animaux), Traduction (5 langues) et lecture vocale continue !",
+            "opérations posées sans tirets, nombres avant/après, tracés géométriques en vrais cm/mm, flèches mètres/métiers, sciences du corps et des animaux, français complet et traduction FR/EN/ES/ZH/MG.",
+            "calculs, géométrie graduée, grammaire, conjugaison, orthographe, complétion d’alphabet, exercices d’intrus, leçons de choses, traduction multilingue et voix parlée.",
+            "chaque leçon du programme : mathématiques, géométrie, français, anglais/langues et sciences — le tout 100 % hors ligne !",
+            "des explications claires, des corrections immédiates, des tracés SVG gradués et une synthèse vocale qui t’accompagne.",
+            "pose simplement ta question (même avec une petite faute de frappe) et je t’aide tout de suite !",
+            "tu peux demander une définition, des exemples filtrés, un calcul posé ou un tracé gradué.",
+            "je fonctionne sur tes questions écrites ou parlées, en français et dans 4 autres langues.",
+            "je peux aussi enchaîner sur la suite de la discussion grâce à ma mémoire de conversation.",
+            "dis-moi quel exercice tu veux faire en premier !"
+          ]
+        ),
+        exemples_questions: v108Expand100(
+          [
+            "Voici de vrais exemples de questions que tu peux m’envoyer ici :",
+            "Bien sûr ! Essaie par exemple l’une de ces questions :",
+            "Voici des idées concrètes de questions à me poser tout de suite :",
+            "Tu peux m’envoyer par exemple ces questions :",
+            "Pour tester mes compétences, voici de bons exemples :",
+            "Voici plusieurs exemples prêts à copier ou à dire :",
+            "Bonne idée ! Voici des questions variées que tu peux me poser :",
+            "Regarde ces exemples de questions que je comprends très bien :",
+            "Tu peux me demander par exemple :",
+            "Voici une sélection d’exemples de questions utiles :"
+          ],
+          [
+            "« Calculer 19 + 44 », « Donner l’opération de 56 + 34 », « Tracer un segment [AB] de 6 cm », « Tracer une ligne oblique de 7 cm », « Qu’est-ce que le squelette ? », « Quel est l’organe du goût ? », « Donner 5 exemples d’animaux qui nagent », « Complète : a, b, ..., d, e », « Entoure l’intrus : chien, poule, chat, vache ».",
+            "« Après 10 c’est combien ? », « Avant 25 c’est combien ? », « Trace une droite [DC] de 4 cm », « Trace une demi-droite [VC[ de 4 cm », « Définir les animaux qui rampent », « Donner 6 exemples d’oiseaux et mammifères volants ».",
+            "« Relie par des flèches : le mètre ruban, le mètre pliant, le mètre rigide, menuisier, couturière, marchand d’étoffe », « Quelles sont les 3 parties du squelette ? », « Comment dire bonjour en anglais ? ».",
+            "« Est-ce que les animaux qui marchent ont des pattes ? », « Qu’est-ce que les animaux utilisent pour ramper ? », « Poser l’opération de 10 + 12 », « Veuillez poser l’opération ».",
+            "des questions de calcul, de géométrie graduée, d’alphabet, d’intrus, de français, de sciences ou de traduction en 5 langues.",
+            "choisis n’importe laquelle de ces questions et je te réponds immédiatement avec des exemples exacts !",
+            "tu peux aussi changer les chiffres ou les lettres : je m’adapte à ce que tu écris.",
+            "n’hésite pas à envoyer plusieurs questions à la fois sur plusieurs lignes !",
+            "même avec de petites fautes de frappe, je comprends tes questions.",
+            "essaie-en une maintenant pour voir ma réponse !"
+          ]
+        )
+      };
+
+      const v116Seen = Object.create(null);
+      function v116Pick(cat) {
+        const pool = V116_BANKS[cat];
+        if (!pool || !pool.length) return null;
+        const seen = v116Seen[cat] || (v116Seen[cat] = new Set());
+        let fresh = pool.filter(r => !seen.has(r));
+        if (!fresh.length) { seen.clear(); fresh = pool.slice(); }
+        const phrase = fresh[Math.floor(Math.random() * fresh.length)];
+        seen.add(phrase);
+        return (typeof v66Format100 === "function") ? v66Format100(phrase, Math.floor(Math.random() * 100)) : phrase;
+      }
+
+      function v116Match(raw) {
+        const s = v109CleanNorm(raw);
+        if (!s || s.length > 130) return null;
+        // [243] Est-ce que vous êtes une fille ? (tolère fautes & variantes)
+        if (/\b(fille|femme|feminin\w*|garcon|robot\s+fille|es\s+tu\s+une\s+fille|etes\s+vous\s+une\s+fille)\b/.test(s)
+            && /\b(est\s+ce\s+que|es\s+tu|ete[sz]\s+vous|tu\s+es|vous\s+ete[sz]|t\s+es|quel\s+est\s+ton\s+genre|c\s+est\s+une\s+fille)\b/.test(s)) {
+          return v116Pick("est_une_fille");
+        }
+        // [244] Quel est votre travail ?
+        if (/\b(travail\w*|metier\w*|role\w*|mission\w*|profession\w*|fonction\w*)\b/.test(s)
+            && /\b(quel|quelle|ton|votre|tu\s+fais|vous\s+faites|c\s+est\s+quoi)\b/.test(s)) {
+          return v116Pick("quel_travail");
+        }
+        // [245] & [248] Quels sont les aides disponibles ici / maintenant ? (prioritaire AVANT les articles l'/les !)
+        if (/\b(aides?|aide)\b/.test(s) && /\b(disponibl\w*|ici|maintenant|possible\w*|existant\w*|quels?\s+sont|quelle?s?\s+sont|liste)\b/.test(s)) {
+          return v116Pick("aides_disponibles");
+        }
+        // [246] & [247] Donner moi des exemples / des exemples de questions qu'on peut envoyer ici
+        if (/\b(exemples?|exempl\w*|idees?)\b/.test(s)
+            && (/\b(questions?|envoyer|poser|demander|ici|disponibl\w*|tester)\b/.test(s)
+                || /^(?:donne[zr]?|donner|montre[zr]?|propose[zr]?)(?:\s+moi)?(?:\s+des|\s+quelques|\s+un|\s+une)?\s+exemples?(?:\s+svp|\s+stp|\s+ici|\s+maintenant)?$/.test(s))) {
+          return v116Pick("exemples_questions");
+        }
+        return null;
+      }
+
       function v98PickSmallTalk(cat) {
         const pool = V98_BANKS[cat];
         if (!pool || !pool.length) return null;
@@ -13585,6 +15458,12 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
         }
 
         // 2) Contexte MATHÉMATIQUES (écrire en lettres, décomposer, poser, compter, mètres)
+        // v112 : « est ce qu'ils ont des pattes? » reprend le dernier mode de déplacement (sautent / marchent / rampent)
+        if (/\b(patte?s?|pate?s?)\b/.test(qn) && !/\b(march\w*|saut\w*|ramp\w*|nag\w*|vol\w*)\b/.test(qn)) {
+          if (/\bsaut\w*/.test(pu)) return "est ce que les animaux qui sautent ont des pattes ?";
+          if (/\bmarch\w*/.test(pu)) return "est ce que les animaux qui marchent ont des pattes ?";
+          if (/\bramp\w*/.test(pu)) return "qu'est ce que les animaux utilisent pour ramper ?";
+        }
         if (/\b(ecri\w*\s+en\s+lettr|letr)/.test(pu) && /^(?:et\s+)?[\d\s,;=?]+$/.test(qn)) {
           return "écris en lettres : " + q.replace(/^\s*et\s+/i, "");
         }
@@ -13596,6 +15475,22 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
         }
         if (/\b(pos\w*|effectu\w*|calcul\w*)/.test(pu) && /^(?:et\s+)?\d+\s*[+\-*xX×÷\/]\s*\d+\??$/.test(q.trim())) {
           return "calculer " + q.replace(/^\s*et\s+/i, "");
+        }
+        // v110 : « VEUILLEZ POSER l'opération » (avec fautes/variantes) reprend la dernière opération de l'historique
+        if (typeof v109IsPoserWithoutExpr === "function" && v109IsPoserWithoutExpr(q)) {
+          const histSources = [];
+          if (Array.isArray(history) && history.length) histSources.push(history);
+          if (typeof leaLongHistory !== "undefined" && Array.isArray(leaLongHistory) && leaLongHistory.length) histSources.push(leaLongHistory);
+          for (const histArr of histSources) {
+            for (let hi = histArr.length - 1; hi >= 0; hi--) {
+              const hmsg = histArr[hi];
+              if (!hmsg || typeof hmsg.text !== "string") continue;
+              const hm = hmsg.text.match(/(\d+(?:[.,]\d+)?\s*[+\-*xX×÷\/]\s*\d+(?:[.,]\d+)?)/);
+              if (hm) {
+                return "Poser l'opération de " + hm[1].replace(/\s+/g, " ").trim();
+              }
+            }
+          }
         }
         if (/\bmetr/.test(pu) && /\b(macon|menuisier|tailleur|couturiere|ecole|marchand)\b/.test(qn)) {
           return "souligne la bonne réponse : " + q + " utilise quel mètre ?";
@@ -13774,6 +15669,66 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
         pushContextTurn("user", q);
         const qCtx = isItIeYTask ? q : v78ApplyConversationContext(q, conversationHistory);
         const normQForIntent = LeaBrainEngine.normalizeStr(qCtx);
+        // --- v116 : [243]-[248] Fille robotique, travail, aides disponibles, exemples de questions ---
+        const v116Reply = (!isItIeYTask && typeof v116Match === "function") ? v116Match(qCtx) : null;
+        if (v116Reply) {
+          const localizedV116 = leaTranslateReply(v116Reply, selectedLang);
+          pushContextTurn("assistant", localizedV116);
+          currentReplyText = localizedV116;
+          streamLeaReply(localizedV116);
+          leaPersistentSave();
+          if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Identité & Aides";
+          if (shouldSpeak) speakCurrentReply();
+          return;
+        }
+        // --- v115 : [248] "TRES bien" / compliments / validations (100 phrases × 100 styles) ---
+        const v115Reply = (!isItIeYTask && typeof v115MatchPraise === "function") ? v115MatchPraise(qCtx) : null;
+        if (v115Reply) {
+          const localizedV115 = leaTranslateReply(v115Reply, selectedLang);
+          pushContextTurn("assistant", localizedV115);
+          currentReplyText = localizedV115;
+          streamLeaReply(localizedV115);
+          leaPersistentSave();
+          if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Conversation";
+          if (shouldSpeak) speakCurrentReply();
+          return;
+        }
+        // --- v114 : Opération bien soulignée (sans tirets), Alphabet dynamique, Intrus pattes ([246]-[248]) ---
+        const v114Reply = (!isItIeYTask && typeof v114Dispatch === "function") ? v114Dispatch(qCtx) : null;
+        if (v114Reply) {
+          const localizedV114 = leaTranslateReply(v114Reply, selectedLang);
+          pushContextTurn("assistant", localizedV114);
+          currentReplyText = localizedV114;
+          streamLeaReply(localizedV114);
+          leaPersistentSave();
+          if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Exercice exact";
+          if (shouldSpeak) speakCurrentReply();
+          return;
+        }
+        // --- v113 : Mètres/métiers ([240]), Nombres avant/après ([241]), Géométrie graduée ([242]-[248]) ---
+        const v113Reply = (!isItIeYTask && typeof v113Dispatch === "function") ? v113Dispatch(qCtx) : null;
+        if (v113Reply) {
+          const localizedV113 = leaTranslateReply(v113Reply, selectedLang);
+          pushContextTurn("assistant", localizedV113);
+          currentReplyText = localizedV113;
+          streamLeaReply(localizedV113);
+          leaPersistentSave();
+          if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Exercice exact";
+          if (shouldSpeak) speakCurrentReply();
+          return;
+        }
+        // --- v112 : Animaux par mode de déplacement (prioritaire sur les listes génériques et multi-lignes [241]) ---
+        const v112Reply = (!isItIeYTask && typeof v112MatchAnimals === "function") ? v112MatchAnimals(qCtx) : null;
+        if (v112Reply) {
+          const localizedV112 = leaTranslateReply(v112Reply, selectedLang);
+          pushContextTurn("assistant", localizedV112);
+          currentReplyText = localizedV112;
+          streamLeaReply(localizedV112);
+          leaPersistentSave();
+          if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · Leçons de choses (Animaux)";
+          if (shouldSpeak) speakCurrentReply();
+          return;
+        }
         const v66MixedReply = isItIeYTask ? null : buildV66MixedReply(qCtx);
         const ppsAvoirReply = isItIeYTask ? null : buildPpsAvoirReply(qCtx);
         const v66SingleReply = isItIeYTask ? null : buildV66SingleReply(qCtx);
@@ -14128,6 +16083,9 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
 })();
 </script>
+
+
+
 
 </body>
 </html>
