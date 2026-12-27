@@ -1425,7 +1425,161 @@ BASE_TEMPLATE = r"""
         background: rgba(37, 99, 235, 0.14);
         border-color: rgba(37, 99, 235, 0.45);
       }
-    </style>
+    
+/* === v117 : Bandeau Créateur en haut de page & Sélecteur de mode transparent === */
+.verjo-creator-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+  background: linear-gradient(135deg, rgba(14,165,233,0.12), rgba(99,102,241,0.10));
+  border: 1.5px solid rgba(56,189,248,0.45);
+  border-radius: 12px;
+  padding: 7px 14px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0F172A;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+}
+.verjo-creator-banner span strong {
+  color: #0369A1;
+}
+.lea-composer-box {
+  position: relative;
+}
+.lea-composer-box .lea-msg-form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lea-mode-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.lea-mode-btn {
+  appearance: none;
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1.5px solid rgba(14, 165, 233, 0.45);
+  color: #0369A1;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+.lea-mode-btn:hover,
+.lea-mode-btn[aria-expanded="true"] {
+  background: rgba(224, 242, 254, 0.85);
+  border-color: #0284C7;
+}
+.lea-mode-menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  min-width: 175px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(56, 189, 248, 0.6);
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+.lea-mode-menu.is-open {
+  display: flex;
+}
+.lea-mode-opt {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0F172A;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: background 0.12s ease;
+}
+.lea-mode-opt:hover {
+  background: #E0F2FE;
+  color: #0369A1;
+}
+.lea-mode-opt.is-selected {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369A1;
+}
+.lea-mode-check {
+  font-weight: 900;
+  color: #16A34A;
+  font-size: 13px;
+}
+.lea-mode-lock {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.lea-mode-warning {
+  display: none;
+  margin-top: 6px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: #FFFBEB;
+  border: 1.5px solid #F59E0B;
+  color: #92400E;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lea-mode-warning.is-visible {
+  display: flex;
+}
+.lea-mode-warn-close {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: #92400E;
+  font-weight: 900;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 2px;
+}
+@media (max-width: 560px) {
+  .lea-mode-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  .verjo-creator-banner {
+    font-size: 11.5px;
+    gap: 4px 12px;
+    padding: 6px 10px;
+  }
+}
+
+</style>
 
 <style id="verjo-android-framing">
 /* === V62 : Encadrement Android toutes résolutions (320px → tablettes, portrait & paysage, 100% hors-ligne) === */
@@ -1985,6 +2139,12 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
 </head>
 <body>
     <div class="container">
+  <div class="verjo-creator-banner" id="verjo-creator-banner" role="contentinfo" aria-label="Informations du créateur">
+    <span><strong>Nom du createur :</strong> Robjhon Tanjoniaina Rivo</span>
+    <span><strong>Facebook :</strong> Verjolike You</span>
+    <span><strong>Email :</strong> VerjolikeYou44@gmail.com</span>
+  </div>
+
         <div id="revision-countdown-slot" class="revision-countdown-reserved"></div>
 
         <!-- NARRATEUR GENERAL CONSERVE & INDEPENDANT -->
@@ -2192,9 +2352,29 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
             <div class="lea-composer-box" id="lea-composer-box">
                 <form class="lea-msg-form" id="lea-msg-form">
                     <textarea id="lea-msg-input" class="lea-msg-input" rows="1" aria-label="Message à Léa" placeholder="Parle de tout (Entrée pour une nouvelle ligne, Ctrl + Entrée pour envoyer)"></textarea>
-                    <button type="button" id="lea-mic-btn" class="lea-mic-btn" title="Parler au micro">🎤</button>
+                                        <div class="lea-mode-wrap" id="lea-mode-wrap">
+                      <button type="button" id="lea-mode-btn" class="lea-mode-btn" aria-haspopup="listbox" aria-expanded="false" title="Choisir le mode de Léa">
+                        <span id="lea-mode-label">Basique</span> <span aria-hidden="true">▾</span>
+                      </button>
+                      <div id="lea-mode-menu" class="lea-mode-menu" role="listbox" aria-label="Modes disponibles">
+                        <button type="button" class="lea-mode-opt is-selected" data-lea-mode="Basique" role="option" aria-selected="true">
+                          <span>Basique</span><span class="lea-mode-check" aria-hidden="true">✓</span>
+                        </button>
+                        <button type="button" class="lea-mode-opt" data-lea-mode="Forfaitaire" role="option" aria-selected="false">
+                          <span>Forfaitaire</span><span class="lea-mode-lock" aria-hidden="true">🔒</span>
+                        </button>
+                        <button type="button" class="lea-mode-opt" data-lea-mode="Bombe" role="option" aria-selected="false">
+                          <span>Bombe</span><span class="lea-mode-lock" aria-hidden="true">🔒</span>
+                        </button>
+                      </div>
+                    </div>
+        <button type="button" id="lea-mic-btn" class="lea-mic-btn" title="Parler au micro">🎤</button>
                     <button type="submit" id="lea-send-btn" class="lea-send-btn">Envoyer</button>
                 </form>
+                <div id="lea-mode-warning" class="lea-mode-warning" role="status" aria-live="polite">
+                  <span id="lea-mode-warning-text"></span>
+                  <button type="button" id="lea-mode-warn-close" class="lea-mode-warn-close" aria-label="Fermer">✕</button>
+                </div>
                 <div id="lea-mic-note" style="display:none; font-size:11.5px; font-weight:700; color:#92400E; margin-bottom:6px;"></div>
             </div>
         </section>
@@ -14737,6 +14917,1008 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
         return null;
       }
 
+      // =========================================================================
+      // v117 : Multi-opérations ([[OP_POSEE:...]]), équations à trou, dictées,
+      //        écritures/copies, VerjoOnlyElevenProgram (créateur/APK/lien/2026),
+      //        blagues, nom propre/commun, jardin potager, soleil/lune, anglais
+      //        relier & vrai/faux, organe de la peau, meta-suppression & aides
+      //        (100 phrases distinctes × 100 styles via v66Format100)
+      // =========================================================================
+      const v117Seen = {};
+      function v117Pick(cat, pool) {
+        if (!pool || !pool.length) return null;
+        const seen = v117Seen[cat] || (v117Seen[cat] = new Set());
+        let fresh = pool.filter(r => !seen.has(r));
+        if (!fresh.length) { seen.clear(); fresh = pool.slice(); }
+        const phrase = fresh[Math.floor(Math.random() * fresh.length)];
+        seen.add(phrase);
+        return (typeof v66Format100 === "function") ? v66Format100(phrase, Math.floor(Math.random() * 100)) : phrase;
+      }
+
+      const V117_BANKS = {
+        ou_habite: v108Expand100(
+          [
+            "Je suis une assistante virtuelle : je n’ai pas de maison physique, je vis hors-ligne dans l’application VerjoOnlyElevenProgram sur ton appareil",
+            "En tant qu’IA pédagogique hors-ligne, j’habite directement dans ton téléphone ou ton ordinateur, au cœur de VerjoOnlyElevenProgram",
+            "Je n’ai pas d’adresse postale comme un humain : j’existe localement dans le programme VerjoOnlyElevenProgram, créé à Madagascar",
+            "Mon « adresse », c’est cette application VerjoOnlyElevenProgram qui fonctionne 100% hors-ligne chez toi",
+            "Je réside numériquement dans les fichiers de VerjoOnlyElevenProgram, conçu à Madagascar par Robjhon Tanjoniaina Rivo",
+            "Je ne vis pas dans une rue : je t’accompagne depuis l’application VerjoOnlyElevenProgram installée sur ton appareil",
+            "Mon foyer est 100% numérique : je suis intégrée à VerjoOnlyElevenProgram, une application éducative imaginée à Madagascar",
+            "Je suis toujours près de toi dans VerjoOnlyElevenProgram, sans jamais avoir besoin d’une maison ni d’Internet",
+            "Je n’ai ni village ni immeuble, mais mes racines viennent de Madagascar où VerjoOnlyElevenProgram a été créé",
+            "Tu me retrouves à tout moment dans VerjoOnlyElevenProgram : c’est là que j’habite et que je t’aide à réviser"
+          ],
+          [
+            ", prête à travailler avec toi quand tu veux.",
+            " pour répondre à tes questions de 11ème.",
+            " sans dépendre d’une connexion Internet.",
+            " avec plaisir et patience.",
+            " pour rendre tes révisions plus faciles.",
+            " dès que tu ouvres la page.",
+            ", en français et dans tes leçons du programme.",
+            " pour t’aider à progresser chaque jour.",
+            ", toujours disponible pour t’expliquer.",
+            " avec le sourire de ta professeure virtuelle."
+          ]
+        ),
+        annee_naissance: v108Expand100(
+          [
+            "Je suis une intelligence artificielle créée en 2026 pour VerjoOnlyElevenProgram",
+            "Je n’ai pas de date de naissance humaine, mais ma création dans VerjoOnlyElevenProgram date de 2026",
+            "Ma « naissance » numérique remonte à 2026, année où j’ai été intégrée à VerjoOnlyElevenProgram",
+            "J’ai été conçue en 2026 par Robjhon Tanjoniaina Rivo (Verjolike You) pour accompagner les élèves de 11ème",
+            "Je suis née dans le code en 2026, au service du programme hors-ligne VerjoOnlyElevenProgram",
+            "En tant qu’assistante IA, mon année de création est 2026",
+            "On peut dire que je suis une jeune IA de 2026, pensée spécialement pour VerjoOnlyElevenProgram",
+            "Je ne vieillis pas comme une personne, mais j’ai vu le jour numériquement en 2026",
+            "Mon origine date de 2026, lorsque VerjoOnlyElevenProgram m’a donné vie hors-ligne",
+            "C’est en 2026 que j’ai été programmée pour devenir Professeure Léa dans VerjoOnlyElevenProgram"
+          ],
+          [
+            ".",
+            ", et je continue d’être améliorée à chaque version.",
+            " afin de t’aider en 11ème.",
+            ", 100% hors-ligne sur ton appareil.",
+            " pour répondre clairement aux exercices.",
+            " avec des explications simples et adaptées.",
+            " pour accompagner les élèves de Madagascar et d’ailleurs.",
+            " et je suis ravie d’apprendre avec toi.",
+            ", prête à réviser quand tu le souhaites.",
+            " grâce au travail de mon créateur."
+          ]
+        ),
+        connais_verjo: v108Expand100(
+          [
+            "Oui, je connais très bien VerjoOnlyElevenProgram : c’est l’application éducative hors-ligne dans laquelle je fonctionne",
+            "Bien sûr ! VerjoOnlyElevenProgram est le programme complet de 11ème qui m’héberge et me permet de t’aider",
+            "Oui, absolument : VerjoOnlyElevenProgram a été créé par Robjhon Tanjoniaina Rivo (Verjolike You) pour réviser la 11ème hors-ligne",
+            "Tout à fait ! C’est grâce à VerjoOnlyElevenProgram que nous pouvons discuter et travailler le français, les maths, les leçons de chose et l’anglais",
+            "Oui, je fais partie de VerjoOnlyElevenProgram : c’est mon espace de travail et ta plateforme de cours et d’exercices de 11ème",
+            "Mais oui ! VerjoOnlyElevenProgram réunit les leçons, les exercices, la méthode Boscher, le dessin, la narratrice et Professeure Léa",
+            "Évidemment : VerjoOnlyElevenProgram est notre application d’apprentissage 100% hors-ligne",
+            "Oui, je connais VerjoOnlyElevenProgram par cœur puisque j’y suis directement intégrée",
+            "Oui, c’est l’application de révision 11ème créée par Robjhon Tanjoniaina Rivo (Verjolike You)",
+            "Oui ! VerjoOnlyElevenProgram est là pour t’aider à progresser sans connexion Internet"
+          ],
+          [
+            ".",
+            " Pose-moi n’importe quelle question sur les leçons !",
+            " Tu peux explorer tous les menus ou me demander de l’aide ici.",
+            " Tout est disponible directement hors-ligne.",
+            " Contact du créateur : Facebook Verjolike You · Email VerjolikeYou44@gmail.com.",
+            " C’est un vrai compagnon de révision pour la classe de 11ème.",
+            " Je suis toujours prête à t’expliquer une notion.",
+            " On peut travailler le calcul, la grammaire, la dictée ou l’anglais.",
+            " Tu peux aussi tester tes connaissances avec moi.",
+            " Bonne révision sur VerjoOnlyElevenProgram !"
+          ]
+        ),
+        apk_verjo: v108Expand100(
+          [
+            "Oui, VerjoOnlyElevenProgram est prévu comme une application PWA compatible avec PWABuilder pour générer un APK Android",
+            "Oui ! Grâce à son service worker (sw.js) et son manifeste PWA, VerjoOnlyElevenProgram peut être empaqueté en APK Android via PWABuilder",
+            "Le projet VerjoOnlyElevenProgram est compatible avec le format Android APK (via PWA / PWABuilder) pour fonctionner hors-ligne",
+            "Oui, il existe la prise en charge PWA / PWABuilder permettant d’installer VerjoOnlyElevenProgram en APK sur Android",
+            "Pour obtenir l’APK officiel de VerjoOnlyElevenProgram, tu peux aussi contacter le créateur : Facebook Verjolike You · Email VerjolikeYou44@gmail.com",
+            "VerjoOnlyElevenProgram est conçu pour marcher hors-ligne sur navigateur et en APK Android généré depuis la PWA (PWABuilder)",
+            "Oui, l’application supporte l’installation mobile hors-ligne grâce à sw.js (PWA) et la génération APK via PWABuilder",
+            "Tu peux installer VerjoOnlyElevenProgram comme app mobile (PWA ou APK Android via PWABuilder)",
+            "Oui, la version APK Android s’appuie sur la PWA de VerjoOnlyElevenProgram (sw.js hors-ligne)",
+            "Pour recevoir la dernière version APK de VerjoOnlyElevenProgram, écris à Verjolike You (VerjolikeYou44@gmail.com)"
+          ],
+          [
+            ".",
+            " Cela te permet de réviser partout sans Internet.",
+            " Contact officiel : Facebook Verjolike You · Email VerjolikeYou44@gmail.com.",
+            " Pratique pour ouvrir toutes les leçons sur téléphone.",
+            " N’hésite pas à demander au créateur la version la plus récente.",
+            " Tout est pensé pour rester 100% hors-ligne.",
+            " Tu peux garder Professeure Léa directement dans ta poche.",
+            " Le cache hors-ligne sw.js assure la disponibilité des cours.",
+            " C’est simple et rapide à utiliser en classe ou à la maison.",
+            " Besoin d’aide sur un autre sujet ?"
+          ]
+        ),
+        lien_verjo: v108Expand100(
+          [
+            "Je n’ai pas de lien web externe enregistré hors-ligne, mais tu peux contacter le créateur pour recevoir le lien officiel de VerjoOnlyElevenProgram : Facebook : Verjolike You · Email : VerjolikeYou44@gmail.com",
+            "Pour obtenir le lien officiel ou l’APK de VerjoOnlyElevenProgram, écris directement à Verjolike You (Facebook : Verjolike You · Email : VerjolikeYou44@gmail.com)",
+            "Étant 100% hors-ligne, je ne stocke pas d’URL publique directe : rapproche-toi de Robjhon Tanjoniaina Rivo sur Facebook (Verjolike You) ou par email (VerjolikeYou44@gmail.com)",
+            "Le meilleur moyen d’avoir le bon lien officiel de VerjoOnlyElevenProgram est de contacter Facebook : Verjolike You ou Email : VerjolikeYou44@gmail.com",
+            "Je préfère ne pas inventer de lien : demande le lien officiel au créateur Verjolike You (VerjolikeYou44@gmail.com)",
+            "Tu peux obtenir le lien officiel et la version à jour en contactant Verjolike You sur Facebook ou à l’adresse VerjolikeYou44@gmail.com",
+            "Aucun lien internet n’est intégré en dur ici, mais voici le contact officiel : Facebook Verjolike You · Email VerjolikeYou44@gmail.com",
+            "Contacte directement Robjhon Tanjoniaina Rivo (Verjolike You) par email à VerjolikeYou44@gmail.com pour recevoir le lien officiel",
+            "Pour partager ou télécharger VerjoOnlyElevenProgram via son lien officiel, passe par Verjolike You (Facebook : Verjolike You · VerjolikeYou44@gmail.com)",
+            "Je reste hors-ligne sans inventer d’adresse web ; contacte Verjolike You (Facebook : Verjolike You · Email : VerjolikeYou44@gmail.com) pour le lien exact"
+          ],
+          [
+            ".",
+            " Il pourra te transmettre la dernière version.",
+            " Merci d’utiliser VerjoOnlyElevenProgram !",
+            " C’est la source la plus sûre pour obtenir l’application.",
+            " Tu peux lui envoyer un simple message pour demander le lien ou l’APK.",
+            " En attendant, toutes les leçons ici fonctionnent déjà hors-ligne.",
+            " N’hésite pas si tu veux réviser un exercice.",
+            " Garde bien ces coordonnées de côté.",
+            " Tu pourras aussi demander les modes Forfaitaire ou Bombe.",
+            " Bonne continuation dans tes études !"
+          ]
+        ),
+        createur_verjo: v108Expand100(
+          [
+            "VerjoOnlyElevenProgram a été créé par Robjhon Tanjoniaina Rivo (Facebook : Verjolike You · Email : VerjolikeYou44@gmail.com)",
+            "Le créateur de VerjoOnlyElevenProgram est Robjhon Tanjoniaina Rivo, joignable sur Facebook sous le nom Verjolike You et par email à VerjolikeYou44@gmail.com",
+            "C’est Robjhon Tanjoniaina Rivo (Verjolike You) qui a conçu et développé VerjoOnlyElevenProgram",
+            "L’auteur de cette application est Robjhon Tanjoniaina Rivo — Facebook : Verjolike You · Email : VerjolikeYou44@gmail.com",
+            "Je dois mon existence dans VerjoOnlyElevenProgram à son créateur : Robjhon Tanjoniaina Rivo (Verjolike You)",
+            "VerjoOnlyElevenProgram est l’œuvre de Robjhon Tanjoniaina Rivo, contactable via VerjolikeYou44@gmail.com",
+            "Le développeur et créateur de VerjoOnlyElevenProgram s’appelle Robjhon Tanjoniaina Rivo (Facebook : Verjolike You)",
+            "Tu peux contacter le créateur Robjhon Tanjoniaina Rivo sur Facebook (Verjolike You) ou par email : VerjolikeYou44@gmail.com",
+            "Derrière VerjoOnlyElevenProgram se trouve son créateur : Robjhon Tanjoniaina Rivo (Verjolike You)",
+            "Nom du créateur : Robjhon Tanjoniaina Rivo · Facebook : Verjolike You · Email : VerjolikeYou44@gmail.com"
+          ],
+          [
+            ".",
+            " C’est aussi affiché dans le bandeau en haut de la page.",
+            " Il a conçu ce programme pour aider les élèves de 11ème.",
+            " Tu peux lui écrire pour toute question ou pour débloquer les modes avancés.",
+            " Merci à lui pour cette application hors-ligne !",
+            " N’hésite pas à le contacter si tu souhaites la dernière version.",
+            " Bonne révision avec Professeure Léa !",
+            " Il répond via Verjolike You et VerjolikeYou44@gmail.com.",
+            " Tu peux aussi revoir ce contact à tout moment en haut de l’écran.",
+            " Que veux-tu réviser maintenant ?"
+          ]
+        ),
+        jardin_potager: v108Expand100(
+          [
+            "Dans le jardin potager, il y a des légumes : par exemple la salade, la tomate, les brèdes et la carotte",
+            "On trouve surtout des légumes dans un jardin potager, comme la salade, la tomate, les brèdes, la carotte ou le chou",
+            "Le jardin potager sert à cultiver des légumes frais : salade, tomate, brèdes, carottes, oignons…",
+            "Selon la leçon de 11ème « Le jardin », dans le jardin potager il y a des légumes (la salade, la tomate, les brèdes)",
+            "Dans un jardin potager, on plante et on récolte des légumes : tomates, salades, brèdes, carottes et radis",
+            "Ce qui pousse dans le jardin potager, ce sont des légumes comestibles comme la salade, la tomate et les brèdes",
+            "Un jardin potager contient des légumes nourrissants tels que la salade, la tomate, les brèdes et la carotte",
+            "Retiens bien : dans le jardin potager, on trouve des légumes — par exemple la salade, la tomate, les brèdes",
+            "La réponse attendue en 11ème est simple : dans le jardin potager, il y a des légumes (salade, tomate, brèdes)",
+            "Le jardin potager abrite des légumes de tous les jours comme la salade, la tomate, les brèdes et le poireau"
+          ],
+          [
+            ".",
+            " C’est très bon pour la santé !",
+            " Le jardinier s’en occupe avec soin.",
+            " C’est la leçon « Le jardin » de ton programme de 11ème.",
+            " N’hésite pas si tu veux aussi la liste des outils du jardinier.",
+            " Bien arroser aide les légumes à pousser.",
+            " C’est une question classique d’évaluation.",
+            " Retiens au moins 3 exemples : salade, tomate, brèdes.",
+            " Tu peux relire la page Grammaire → Le jardin.",
+            " Bravo de réviser cette leçon !"
+          ]
+        ),
+        jardinier: v108Expand100(
+          [
+            "La personne qui s’occupe du jardin s’appelle le jardinier (ou la jardinière)",
+            "On appelle le jardinier la personne qui entretient et cultive le jardin (la jardinière au féminin)",
+            "D’après la leçon « Le jardin », la personne qui s’occupe du jardin est le jardinier",
+            "C’est le jardinier (ou la jardinière) qui prend soin des plantes et des légumes du jardin",
+            "La réponse est : le jardinier (au féminin : la jardinière)",
+            "Celui qui arrose, sème et entretient le jardin porte le nom de jardinier",
+            "Les personnes qui s’occupent du jardin s’appellent les jardiniers (un jardinier / une jardinière)",
+            "En 11ème, retiens bien : la personne qui s’occupe du jardin s’appelle le jardinier",
+            "On dit le jardinier pour un homme et la jardinière pour une femme qui travaille au jardin",
+            "C’est le métier du jardinier (ou de la jardinière) de s’occuper du jardin"
+          ],
+          [
+            ".",
+            " Il utilise la bêche, le râteau, l’arrosoir, le sécateur et la brouette.",
+            " C’est une notion de la leçon « Le jardin ».",
+            " Attention à ne pas confondre avec le menuisier ou le maçon.",
+            " Très bonne réponse à retenir pour le contrôle.",
+            " Au pluriel, on écrit : les jardiniers.",
+            " Veux-tu réviser aussi les outils du jardinier ?",
+            " C’est un nom commun, donc il prend une minuscule.",
+            " Bien joué de poser cette question !",
+            " Tu peux passer à la question suivante."
+          ]
+        ),
+        outils_jardinier: v108Expand100(
+          [
+            "Les outils du jardinier sont : la bêche, le râteau, l’arrosoir, le sécateur et la brouette",
+            "D’après la leçon « Le jardin », le jardinier utilise la bêche, le râteau, l’arrosoir, le sécateur et la brouette",
+            "Pour entretenir le jardin, le jardinier se sert de la bêche, du râteau, de l’arrosoir, du sécateur et de la brouette",
+            "Voici les 5 outils à retenir : la bêche, le râteau, l’arrosoir, le sécateur, la brouette",
+            "Le jardinier travaille avec une bêche, un râteau, un arrosoir, un sécateur et une brouette",
+            "Dans son travail quotidien, le jardinier emploie la bêche (creuser), le râteau (égaliser), l’arrosoir (arroser), le sécateur (couper) et la brouette (transporter)",
+            "Les principaux outils utilisés par le jardinier sont : la bêche, le râteau, l’arrosoir, le sécateur et la brouette",
+            "Retiens la liste exacte du programme de 11ème : la bêche, le râteau, l’arrosoir, le sécateur, la brouette",
+            "Pour bien jardiner, on a besoin de la bêche, du râteau, de l’arrosoir, du sécateur et de la brouette",
+            "Les outils du jardinier à connaître sont la bêche, le râteau, l’arrosoir, le sécateur et la brouette"
+          ],
+          [
+            ".",
+            " La brouette sert à transporter la terre et les légumes.",
+            " L’arrosoir permet de donner de l’eau aux plantes.",
+            " Le sécateur sert à couper les petites branches.",
+            " La bêche sert à retourner la terre.",
+            " Le râteau sert à ramasser les feuilles et lisser la terre.",
+            " C’est la leçon « Le jardin » en Grammaire.",
+            " Pense à bien mémoriser ces 5 noms.",
+            " Tu es prêt pour ton exercice !",
+            " Veux-tu que je te pose une question dessus ?"
+          ]
+        ),
+        couleur_soleil: v108Expand100(
+          [
+            "La couleur du soleil est jaune — en anglais : The sun is yellow",
+            "Le soleil est jaune ! Dans la leçon d’anglais de 11ème : The sun is yellow",
+            "On apprend en classe que le soleil est de couleur jaune (yellow en anglais)",
+            "La réponse attendue est : jaune (The sun is yellow)",
+            "Le soleil est jaune, brillant et chaud (en anglais : yellow)",
+            "En français, le soleil est jaune ; en anglais, on dit : The sun is yellow",
+            "Couleur du soleil : jaune (yellow)",
+            "D’après la leçon Greeting de 11ème, le soleil est jaune : « The sun is yellow »",
+            "Pour ton exercice d’anglais et de français, retiens que le soleil est jaune (yellow)",
+            "Le soleil est représenté en jaune — The sun is yellow"
+          ],
+          [
+            ".",
+            " Tu peux le vérifier dans Anglais → Greeting page 1.",
+            " Facile à retenir : sun = soleil, yellow = jaune !",
+            " Et dans la leçon, la lune aussi est jaune (yellow).",
+            " Bien joué de réviser ton vocabulaire d’anglais.",
+            " Attention à l’orthographe de « yellow ».",
+            " C’est souvent demandé aux exercices de couleurs.",
+            " On peut passer à la couleur de la lune si tu veux.",
+            " Super révision !",
+            " Continue comme ça !"
+          ]
+        ),
+        couleur_lune: v108Expand100(
+          [
+            "Dans la leçon d’anglais de 11ème, la lune est jaune : « The moon is yellow » (en réalité dans l’espace, elle reflète une lumière gris pâle / blanche)",
+            "La réponse de ton programme de 11ème est jaune : The moon is yellow ! (Scientifiquement, sa roche paraît blanche ou gris clair)",
+            "Selon Anglais → Greeting page 1, la couleur de la lune est jaune (The moon is yellow), même si dans la réalité elle paraît souvent blanche ou grise",
+            "Retiens pour la classe : la lune est jaune (yellow) — The moon is yellow. Dans la nature, elle réfléchit une lumière blanc-gris",
+            "Couleur apprise en 11ème : jaune (The moon is yellow). En réalité astronomique, la lune est gris clair / blanchâtre",
+            "Dans ton cours d’anglais, on dit « The moon is yellow » (jaune). Pour information, vue de près, sa surface est grise",
+            "La lune est jaune dans le dessin de la leçon (The moon is yellow), et blanc pâle / grise dans le ciel la nuit",
+            "Pour répondre juste au contrôle de 11ème : jaune (The moon is yellow) ; en réalité elle renvoie une lumière blanchâtre",
+            "Anglais 11ème : The moon is yellow (jaune). Dans la réalité, elle reflète la lumière du soleil et paraît grise ou blanche",
+            "Tu dois écrire : jaune (yellow) — The moon is yellow, conformément à la leçon Greeting de 11ème"
+          ],
+          [
+            ".",
+            " Tu peux relire Anglais → Greeting page 1.",
+            " Super réflexe de vérifier les deux : le cours et la réalité !",
+            " Retiens bien : moon = lune, yellow = jaune.",
+            " Pense à entourer « the moon » en jaune dans les exercices.",
+            " C’est un classique du programme de 11ème.",
+            " N’hésite pas si tu veux réviser les salutations en anglais.",
+            " Bravo pour ta curiosité.",
+            " Tu es bien préparé !",
+            " Veux-tu un autre exercice d’anglais ?"
+          ]
+        ),
+        organe_peau: v108Expand100(
+          [
+            "La peau est elle-même l’organe du toucher (l’un des 5 sens !). Grâce à la peau, on sent le chaud, le froid, le doux, le dur et la douleur",
+            "Excellente nuance : ce n’est pas un autre organe qui fait la peau — c’est la peau qui EST l’organe du sens du toucher",
+            "La peau est l’organe du toucher : elle recouvre tout le corps et nous permet de sentir ce que l’on touche",
+            "Retiens bien les 5 sens : la peau est l’organe du toucher (la langue = goût, le nez = odorat, les yeux = vue, les oreilles = ouïe)",
+            "C’est la peau qui joue le rôle d’organe du toucher ! Elle protège le corps et ressent la température et la texture",
+            "On dit justement que la peau est l’organe du toucher — c’est même le plus grand organe du corps humain",
+            "La peau n’a pas un autre organe caché derrière elle : elle est l’organe du sens du toucher",
+            "Pour bien répondre : la peau est l’organe du toucher (elle permet de ressentir le chaud, le froid, le lisse et le rugueux)",
+            "En leçon de chose, retiens : le toucher → la peau ! La peau est donc l’organe du toucher",
+            "Très bonne question de précision : la peau est l’organe du sens du toucher"
+          ],
+          [
+            ".",
+            " N’oublie pas de la protéger et de la laver chaque jour.",
+            " Facile à retenir : toucher = peau !",
+            " Et pour le goût, c’est la langue.",
+            " Bravo de réviser les organes des sens.",
+            " C’est souvent posé dans les évaluations de leçon de chose.",
+            " Tu connais maintenant les 5 organes des sens.",
+            " Veux-tu qu’on révise les 4 autres sens ?",
+            " C’est une explication claire à mémoriser.",
+            " Excellent travail !"
+          ]
+        ),
+        meta_supprime_intro: v108Expand100(
+          [
+            "Compris ! Je ne commencerai plus ma réponse par « Bien sûr, voici la solution : » et je vais varier directement mes introductions",
+            "C’est noté ! Je retire cette formule (« Bien sûr, voici la solution : ») et j’irai droit à la réponse dès maintenant",
+            "Bien reçu : j’évite désormais l’introduction « Bien sûr, voici la solution : » dans mes prochaines réponses",
+            "D’accord, merci pour ta remarque ! Je varie mon style sans utiliser « Bien sûr, voici la solution : »",
+            "Parfait, je supprime cette tournure de mes réponses et je te donne directement la réponse",
+            "Merci de me le signaler : je laisse de côté « Bien sûr, voici la solution : » pour des réponses plus directes",
+            "C’est compris ! Tu n’auras plus « Bien sûr, voici la solution : » — je vais droit au but",
+            "Noté ! Je change de formulation dès la prochaine question et j’évite cette phrase d’intro",
+            "Très bien, j’en tiens compte immédiatement : fini « Bien sûr, voici la solution : »",
+            "Message reçu 5 sur 5 ! Je passe directement à l’essentiel sans cette formule"
+          ],
+          [
+            " Pose ta prochaine question quand tu veux.",
+            " Je reste à ton écoute.",
+            " Merci de m’aider à mieux te répondre.",
+            " Dis-moi ce qu’on travaille maintenant.",
+            " On continue tes révisions ?",
+            " C’est toi qui décides du style.",
+            " Prête pour la suite !",
+            " Tu peux envoyer un exercice tout de suite.",
+            " Quelle matière veux-tu voir ?",
+            " À toi de jouer !"
+          ]
+        ),
+        aide_et_discuter: v108Expand100(
+          [
+            "Voici tout ce que nous pouvons faire et discuter ensemble ici :\n• Mathématiques : poser et effectuer plusieurs opérations (ex : 10 + 23 ; 23 + 12), équations à trou (ex : 10 + .... = 12 ou /3 = 27), décomposition, nombres avant/après\n• Géométrie & Système métrique : tracer un segment gradué en cm/mm (ex : trace [AB] = 6 cm), relier les sortes de mètres\n• Français : nom propre / nom commun, articles le/la/l’/les, conjugaison (avoir, PPS), dictées préparées, écriture/copie, le jardin\n• Leçons de chose : squelette, organes des sens (peau/toucher, langue/goût), animaux qui nagent/volent/marchent/rampent/sautent\n• Anglais : salutations (Good morning, Good afternoon, Good bye), couleurs du soleil et de la lune\n• Détente & infos : blagues pour enfants, infos sur VerjoOnlyElevenProgram et son créateur",
+            "On peut réviser tout ton programme de 11ème et même rire un peu !\nExemples de questions à me poser :\n1. « Posons l'opération 12 + 34 ; 45 - 19 »\n2. « Complète : 10 + .... = 12 » ou « /3 = 27 »\n3. « Donne-moi 1 dictée préparée de 5 phrases avec titre »\n4. « Pourquoi Marius est un nom propre ? »\n5. « Quels sont les outils du jardinier ? »\n6. « Quelle est la couleur du soleil ? »\n7. « Raconte-moi une blague »\n8. « Qui a créé VerjoOnlyElevenProgram ? »",
+            "Je peux t’aider sur le français, les mathématiques, la géométrie, le système métrique, les leçons de chose, l’anglais, les dictées, les écritures/copies et même te raconter des blagues ! Essaie par exemple : « calculer 25 + 17 ; 40 - 12 », « trace [AB] = 5 cm », « quel est l'organe de la peau ? » ou « donne-moi une blague »",
+            "Nous pouvons discuter de toutes tes matières de 11ème : calcul posé, opérations à trou, grammaire (nom propre/commun, le jardin), conjugaison, orthographe (ie/y/it), leçons de chose (squelette, animaux, sens), anglais (Greeting), dictées préparées, blagues et informations sur VerjoOnlyElevenProgram",
+            "Tu peux me poser des questions de cours, me demander de corriger des exercices (plusieurs opérations d’un coup, relier par des flèches, vrai ou faux, intrus), me demander une dictée préparée, une copie ou simplement une blague",
+            "Exemples rapides de ce qu’on peut faire maintenant :\n• Calcul : « 10 + 23 ; 34 - 12 ; 2 × 9 »\n• Trou : « 9 - .... = 4 »\n• Grammaire : « Pourquoi maîtresse est un nom commun ? »\n• Jardin : « Qu'est-ce qu'il y a dans le jardin potager ? »\n• Anglais : « Relie Good morning / Good afternoon / Good bye »\n• Sciences : « Quel est l'organe du toucher ? »\n• Blague : « Donne-moi une blague »",
+            "Je suis là pour t’aider à réviser la 11ème étape par étape : exercices de maths, tracés géométriques gradués hors-ligne, dictées préparées, grammaire, leçons de chose, anglais, blagues et questions sur l’application VerjoOnlyElevenProgram",
+            "Tout le programme 11ème est ouvert à la discussion : pose-moi une opération, un exercice de français, une question d’anglais, une leçon de chose, demande-moi une dictée ou une blague !",
+            "Tu veux tester ? Demande-moi par exemple : « posons 23 + 18 », « donne-moi 3 dictées préparées », « que fait le jardinier ? », « vrai ou faux : bonjour le matin », ou « raconte une blague »",
+            "Je t’accompagne sur : Arithmétique, Géométrie, Système métrique, Français (grammaire, conjugaison, orthographe, dictée, copie), Leçons de chose, Anglais, et petits moments de blagues"
+          ],
+          [
+            ".",
+            "\nDis-moi par quoi tu veux commencer !",
+            "\nEnvoie ta question dès que tu es prêt.",
+            "\nQuelle matière préfères-tu réviser maintenant ?",
+            "\nJe réponds même s’il y a de petites fautes de frappe.",
+            "\nTu peux aussi changer de langue si besoin.",
+            "\nN’hésite pas à demander des exemples plus précis.",
+            "\nOn avance à ton rythme !",
+            "\nC’est parti pour la révision !",
+            "\nÀ toi de choisir le sujet."
+          ]
+        )
+      };
+
+      const V117_JOKES = [
+        "Pourquoi les poissons détestent-ils l’ordinateur ?\nParce qu’ils ont peur de la souris et du filet (du net) !",
+        "Quel est le comble pour un électricien ?\nDe ne pas être au courant !",
+        "Que dit une fraise sur un cheval ?\nTagada !",
+        "Pourquoi les plongeurs plongent-ils toujours en arrière ?\nParce que sinon ils tomberaient dans le bateau !",
+        "Quel est l’animal le plus heureux ?\nLe hibou, parce que sa femme est chouette !",
+        "Que dit un escargot quand il croise une limace ?\n« Oh, un sans-abri ! »",
+        "Pourquoi l’école est-elle comme une île ?\nParce qu’on y a toujours des cours d’eau… non, des cours de récré !",
+        "Quel est le fruit le plus patient ?\nLa poire, parce qu’elle atten-dre (attendre) !",
+        "Que fait un citron qui court très vite ?\nIl se presse !",
+        "Pourquoi le cahier de maths était-il triste ?\nParce qu’il avait trop de problèmes !",
+        "Quel est le comble pour un jardinier ?\nDe raconter des salades !",
+        "Que dit un zéro à un huit ?\n« J’aime bien ta ceinture ! »",
+        "Pourquoi les vaches ont-elles des cloches ?\nParce que leurs cornes ne marchent pas !",
+        "Quel est l’animal qui a le plus de dents ?\nLa petite souris !",
+        "Que demande un canard qui entre dans une librairie ?\n« Vous avez un coin-coin lecture ? »",
+        "Pourquoi la girafe a-t-elle un si long cou ?\nParce qu’elle sent mauvais des pieds !",
+        "Quel est le sport préféré des insectes ?\nLe saut en longueur (surtout pour la sauterelle) !",
+        "Que dit une tomate qui veut traverser la route ?\n« Attention, ketchup ! »",
+        "Pourquoi un crayon est-il toujours joyeux ?\nParce qu’il voit la vie du bon côté… de la pointe !",
+        "Que fait un bébé poule qui révise ?\nIl révise ses « cot-cot-multiplications » !"
+      ];
+
+      const V117_DICTEES = [
+        {
+          titre: "Le jardin potager",
+          phrases: [
+            "Papa travaille dans le jardin potager.",
+            "Il arrose la salade verte.",
+            "La tomate mûrit au soleil.",
+            "Maman cueille de jolies brèdes.",
+            "Le râteau reste près du mur.",
+            "Les légumes sont très bons.",
+            "Nous aimons aider le jardinier.",
+            "Le jardin est toujours propre."
+          ]
+        },
+        {
+          titre: "Une journée à l'école",
+          phrases: [
+            "Le matin, j'arrive à l'école.",
+            "Je salue la maîtresse poliment.",
+            "Nous ouvrons nos cahiers propres.",
+            "La leçon commence dans le calme.",
+            "J'écris avec mon stylo bleu.",
+            "La cloche sonne la récréation.",
+            "Mes amis jouent dans la cour.",
+            "Le soir, je révise mes devoirs."
+          ]
+        },
+        {
+          titre: "La propreté du corps",
+          phrases: [
+            "Chaque matin, je lave mon visage.",
+            "Je brosse mes dents après manger.",
+            "Mes mains sont propres avec savon.",
+            "Je coupe mes ongles régulièrement.",
+            "Une serviette propre essuie ma peau.",
+            "La propreté protège notre santé.",
+            "Je porte un habit bien lavé.",
+            "Un élève propre est toujours heureux."
+          ]
+        },
+        {
+          titre: "Les animaux de la cour",
+          phrases: [
+            "Le petit chat dort au soleil.",
+            "Le chien garde bien la maison.",
+            "Le coq chante tôt le matin.",
+            "La poule appelle ses poussins jaunes.",
+            "Le canard nage dans la mare.",
+            "Un papillon vole sur la fleur.",
+            "La grenouille saute près de l'eau.",
+            "Les animaux vivent autour de nous."
+          ]
+        },
+        {
+          titre: "Au marché du quartier",
+          phrases: [
+            "Maman va au marché le matin.",
+            "Elle achète du riz bien blanc.",
+            "Le panier porte des fruits frais.",
+            "Nous voyons des bananes très mûres.",
+            "Le marchand sourit à chaque client.",
+            "Papa paie le prix exact.",
+            "Le soleil brille sur la place.",
+            "Nous rentrons joyeux à la maison."
+          ]
+        },
+        {
+          titre: "La pluie et le parapluie",
+          phrases: [
+            "Les nuages couvrent le ciel gris.",
+            "La pluie tombe sur le toit.",
+            "J'ouvre vite mon grand parapluie.",
+            "Mes chaussures évitent les flaques d'eau.",
+            "Les plantes boivent cette eau fraîche.",
+            "Un arc-en-ciel apparaît ensuite dehors.",
+            "Le soleil revient doucement briller.",
+            "L'air est frais et très propre."
+          ]
+        },
+        {
+          titre: "Mon cartable bleu",
+          phrases: [
+            "Mon cartable bleu est très solide.",
+            "Il contient mes livres et cahiers.",
+            "Ma trousse garde mes crayons taillés.",
+            "Je range ma règle graduée dedans.",
+            "Ma gomme efface les petites fautes.",
+            "Je ferme bien la fermeture éclair.",
+            "Je prends soin de mes affaires.",
+            "Mon cartable est prêt pour demain."
+          ]
+        },
+        {
+          titre: "La belle nuit étoilée",
+          phrases: [
+            "La nuit tombe sur le village.",
+            "La lune éclaire le ciel sombre.",
+            "De petites étoiles brillent très haut.",
+            "Le vent souffle doucement dehors.",
+            "Les oiseaux dorment dans leur nid.",
+            "Je range mon livre de lecture.",
+            "Je dis bonsoir à ma famille.",
+            "Je vais dormir dans mon lit."
+          ]
+        },
+        {
+          titre: "Le menuisier et le mètre",
+          phrases: [
+            "Le menuisier travaille dans son atelier.",
+            "Il mesure une planche de bois.",
+            "Il utilise son mètre pliant solide.",
+            "Le tailleur préfère le mètre ruban.",
+            "Le maçon porte un mètre roulant.",
+            "Chaque métier choisit son bon outil.",
+            "Mesurer juste évite bien des erreurs.",
+            "Le travail précis est toujours réussi."
+          ]
+        },
+        {
+          titre: "Une promenade au parc",
+          phrases: [
+            "Dimanche, nous marchons dans le parc.",
+            "Les arbres offrent une ombre fraîche.",
+            "Les oiseaux chantent dans les branches.",
+            "Nous jetons les papiers en poubelle.",
+            "Les enfants rient sur le sentier.",
+            "Papa prend une jolie photo souvenir.",
+            "Maman partage un goûter sucré.",
+            "Tout le monde rentre très content."
+          ]
+        },
+        {
+          titre: "Le petit poisson rouge",
+          phrases: [
+            "Le poisson rouge vit dans l'eau.",
+            "Il bouge grâce à ses nageoires.",
+            "Sa queue tourne vite et bien.",
+            "L'eau claire reste toujours bien propre.",
+            "Je regarde le poisson nager doucement.",
+            "Il cherche sa nourriture chaque jour.",
+            "Les poissons ne marchent jamais dehors.",
+            "J'aime observer la nature tranquille."
+          ]
+        },
+        {
+          titre: "Le soleil du matin",
+          phrases: [
+            "Le soleil se lève à l'est.",
+            "Sa lumière jaune réchauffe la terre.",
+            "Les fleurs ouvrent vite leurs pétales.",
+            "Je dis bonjour à mes parents.",
+            "Je prépare mon bol de lait.",
+            "Je pars vers l'école en souriant.",
+            "La matinée s'annonce douce et belle.",
+            "Apprendre chaque jour est un plaisir."
+          ]
+        }
+      ];
+
+      const V117_COPIES = [
+        {
+          titre: "Le petit matin",
+          phrases: [
+            "Le soleil brille très tôt.",
+            "Le coq chante dehors.",
+            "Je me lave le visage.",
+            "Je mets mon habit propre.",
+            "Je bois mon lait chaud.",
+            "Je prends mon cartable bleu.",
+            "Je pars vite à l'école."
+          ]
+        },
+        {
+          titre: "Dans le jardin",
+          phrases: [
+            "Le jardin est bien vert.",
+            "La salade pousse vite.",
+            "La tomate devient rouge.",
+            "Le jardinier prend son arrosoir.",
+            "Il arrose chaque plante.",
+            "Le râteau nettoie la terre.",
+            "Les légumes sont bien frais."
+          ]
+        },
+        {
+          titre: "Ma classe propre",
+          phrases: [
+            "Notre salle est très propre.",
+            "Le tableau est bien noir.",
+            "La maîtresse écrit la date.",
+            "Les élèves écoutent en silence.",
+            "Je range bien mes stylos.",
+            "Je jette tout en poubelle.",
+            "J'aime beaucoup mon école."
+          ]
+        },
+        {
+          titre: "Le petit chat",
+          phrases: [
+            "Le chat est très doux.",
+            "Il marche à pas légers.",
+            "Il boit du lait frais.",
+            "Il dort sur le tapis.",
+            "Il joue avec une balle.",
+            "Il saute sur la chaise.",
+            "Il ronronne près de nous."
+          ]
+        },
+        {
+          titre: "La pluie douce",
+          phrases: [
+            "Le ciel devient tout gris.",
+            "La pluie mouille le sol.",
+            "Je garde mon parapluie.",
+            "Les fleurs boivent de l'eau.",
+            "Le jardin est tout frais.",
+            "Bientôt le soleil revient.",
+            "Un bel arc-en-ciel brille."
+          ]
+        },
+        {
+          titre: "Mes fournitures",
+          phrases: [
+            "J'ai un cahier tout neuf.",
+            "Mon stylo écrit en bleu.",
+            "Ma règle mesure en centimètres.",
+            "Ma gomme est bien propre.",
+            "Mon crayon est bien taillé.",
+            "Ma trousse ferme sans peine.",
+            "Je soigne tout mon matériel."
+          ]
+        }
+      ];
+
+      function v117NormalizeMath(str) {
+        return String(str || "")
+          .replace(/[×xX∗*]/g, "×")
+          .replace(/[÷:]/g, "/")
+          .replace(/[−–—]/g, "-")
+          .replace(/(\d),(\d)/g, "$1.$2");
+      }
+
+      function v117FormatNum(n) {
+        if (!isFinite(n)) return String(n);
+        if (Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+        return String(Number(n.toFixed(4)));
+      }
+
+      function v117ComputeOp(a, op, b) {
+        if (op === "+") return a + b;
+        if (op === "-") return a - b;
+        if (op === "×") return a * b;
+        if (op === "/") return b === 0 ? null : a / b;
+        return null;
+      }
+
+      // Multi-opérations + équations à trou (10 + .... = 12, /3 = 27, 9 - .... = 4, 2 × 9 = 18)
+      function v117TryMathAndMissing(raw) {
+        const text = String(raw || "").trim();
+        if (!text) return null;
+        const norm = v109CleanNorm(text);
+        // Évite d'intercepter les questions de longueur/géométrie en cm/mm/m
+        if (/\b(trace[zr]?|segment|demi\s*droite|ligne\s+droite|ligne\s+horizontale|ligne\s+verticale|ligne\s+oblique)\b/.test(norm)) {
+          return null;
+        }
+        // Normalise les points de suspension / blancs
+        const prepared = v117NormalizeMath(text)
+          .replace(/\.{2,}|…|_{2,}|\?+/g, " ___ ");
+
+        const hasMultiHint = /[;\n]/.test(text)
+          || /\b(posons?|pose[zr]?|calcul(?:er|e|ez)?|effectue[zr]?|complete[zr]?|completer|trouve[zr]?)\b/.test(norm)
+          || /___/.test(prepared)
+          || /^\s*\/\s*\d+/.test(prepared);
+
+        // Sépare par ; ou retour à la ligne
+        const rawLines = prepared.split(/[;\n]+/).map(s => s.trim()).filter(Boolean);
+        const solvedParts = [];
+        let foundMissing = false;
+        let opCount = 0;
+
+        for (const chunk of rawLines) {
+          // Retire préfixes textuels courants
+          const cleaned = chunk
+            .replace(/^(?:posons?\s+l['’]?op[ée]ration|pose[zr]?\s+et\s+effectue[zr]?|pose[zr]?|calcul(?:er|e|ez)?|effectue[zr]?|compl[èe]te[zr]?|compl[èe]ter|trouve[zr]?)\s*:?\s*/i, "")
+            .trim();
+          if (!cleaned) continue;
+
+          // Cas 1 : "/3 = 27" ou "___ / 3 = 27" (dividende manquant)
+          let m = cleaned.match(/^(?:___\s*)?\/\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)$/);
+          if (m) {
+            const b = parseFloat(m[1]), c = parseFloat(m[2]);
+            const x = c * b;
+            solvedParts.push(
+              "• Équation à trou : ___ ÷ " + v117FormatNum(b) + " = " + v117FormatNum(c) +
+              "\n  → Nombre manquant : " + v117FormatNum(c) + " × " + v117FormatNum(b) + " = " + v117FormatNum(x) +
+              "\n  → Vérification : " + v117FormatNum(x) + " ÷ " + v117FormatNum(b) + " = " + v117FormatNum(c) + " ✓"
+            );
+            foundMissing = true;
+            continue;
+          }
+
+          // Cas 2 : "a op ___ = c"
+          m = cleaned.match(/^(\d+(?:\.\d+)?)\s*([+\-×/])\s*___\s*=\s*(-?\d+(?:\.\d+)?)$/);
+          if (m) {
+            const a = parseFloat(m[1]), op = m[2], c = parseFloat(m[3]);
+            let x = null, explain = "";
+            if (op === "+") { x = c - a; explain = v117FormatNum(c) + " - " + v117FormatNum(a) + " = " + v117FormatNum(x); }
+            else if (op === "-") { x = a - c; explain = v117FormatNum(a) + " - " + v117FormatNum(c) + " = " + v117FormatNum(x); }
+            else if (op === "×" && a !== 0) { x = c / a; explain = v117FormatNum(c) + " ÷ " + v117FormatNum(a) + " = " + v117FormatNum(x); }
+            else if (op === "/" && c !== 0) { x = a / c; explain = v117FormatNum(a) + " ÷ " + v117FormatNum(c) + " = " + v117FormatNum(x); }
+            if (x !== null && isFinite(x)) {
+              const xStr = v117FormatNum(x);
+              const sym = op === "/" ? "÷" : op;
+              solvedParts.push(
+                "• " + v117FormatNum(a) + " " + sym + " [[SOULIGNE:" + xStr + "]] = " + v117FormatNum(c) +
+                "\n  (Calcul : " + explain + ")"
+              );
+              foundMissing = true;
+              continue;
+            }
+          }
+
+          // Cas 3 : "___ op b = c"
+          m = cleaned.match(/^___\s*([+\-×/])\s*(\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)$/);
+          if (m) {
+            const op = m[1], b = parseFloat(m[2]), c = parseFloat(m[3]);
+            let x = null, explain = "";
+            if (op === "+") { x = c - b; explain = v117FormatNum(c) + " - " + v117FormatNum(b) + " = " + v117FormatNum(x); }
+            else if (op === "-") { x = c + b; explain = v117FormatNum(c) + " + " + v117FormatNum(b) + " = " + v117FormatNum(x); }
+            else if (op === "×" && b !== 0) { x = c / b; explain = v117FormatNum(c) + " ÷ " + v117FormatNum(b) + " = " + v117FormatNum(x); }
+            else if (op === "/") { x = c * b; explain = v117FormatNum(c) + " × " + v117FormatNum(b) + " = " + v117FormatNum(x); }
+            if (x !== null && isFinite(x)) {
+              const xStr = v117FormatNum(x);
+              const sym = op === "/" ? "÷" : op;
+              solvedParts.push(
+                "• [[SOULIGNE:" + xStr + "]] " + sym + " " + v117FormatNum(b) + " = " + v117FormatNum(c) +
+                "\n  (Calcul : " + explain + ")"
+              );
+              foundMissing = true;
+              continue;
+            }
+          }
+
+          // Cas 4 : opérations standards "a op b" ou "a op b = c" (plusieurs possibles dans la même ligne)
+          const opRe = /(-?\d+(?:\.\d+)?)\s*([+\-×/])\s*(\d+(?:\.\d+)?)(?:\s*=\s*(-?\d+(?:\.\d+)?))?/g;
+          let om;
+          while ((om = opRe.exec(cleaned)) !== null) {
+            const a = parseFloat(om[1]), op = om[2], b = parseFloat(om[3]);
+            const given = om[4] !== undefined ? parseFloat(om[4]) : null;
+            const res = v117ComputeOp(a, op, b);
+            if (res === null) {
+              solvedParts.push("• " + om[1] + " ÷ " + om[3] + " : division par zéro impossible.");
+              opCount++;
+              continue;
+            }
+            const aStr = v117FormatNum(a), bStr = v117FormatNum(b), rStr = v117FormatNum(res);
+            const displayOp = op === "/" ? "÷" : op;
+            const verify = (given !== null)
+              ? (Math.abs(given - res) < 1e-6 ? "  (Vérifié : exact ✓)" : "  (Attention : la vraie réponse est " + rStr + ")")
+              : "";
+            const opBlock = (a >= 0 && b >= 0 && Number.isInteger(a) && Number.isInteger(b) && (op === "+" || op === "-" || op === "×"))
+              ? "\n[[OP_POSEE:" + aStr + "|" + displayOp + "|" + bStr + "|" + rStr + "]]"
+              : "";
+            solvedParts.push("• " + aStr + " " + displayOp + " " + bStr + " = " + rStr + verify + opBlock);
+            opCount++;
+          }
+        }
+
+        if (!solvedParts.length) return null;
+        // On déclenche v117 si : équation à trou, OU >= 2 opérations, OU demande explicite multi-op / "posons" / "=" / négatif
+        if (foundMissing || opCount >= 2 || (opCount === 1 && (hasMultiHint || /=\s*$/.test(text) || /-\s*\d+/.test(text)))) {
+          const header = foundMissing
+            ? "Voici la résolution complète (avec vérifications) :"
+            : "Voici toutes les opérations posées et calculées :";
+          return header + "\n\n" + solvedParts.join("\n\n");
+        }
+        return null;
+      }
+
+      function v117GetLastTopic(hist) {
+        if (!Array.isArray(hist)) return "";
+        for (let i = hist.length - 1; i >= 0; i--) {
+          const turn = hist[i];
+          if (!turn || turn.role !== "user") continue;
+          const t = v109CleanNorm(turn.text || "");
+          if (/\bdicte\w*/.test(t)) return "dictee";
+          if (/\bblague\w*|humour|drole\w*/.test(t)) return "blague";
+          if (/\b(ecriture|copie)\b/.test(t)) return "copie";
+        }
+        return "";
+      }
+
+      function v117BuildDicteesReply(raw, requestedCount, requestedPhrases, withTitle) {
+        const total = V117_DICTEES.length;
+        const count = Math.min(Math.max(requestedCount || 1, 1), total);
+        const startIdx = Math.floor(Math.random() * total);
+        const chosen = [];
+        for (let i = 0; i < count; i++) {
+          chosen.push(V117_DICTEES[(startIdx + i) % total]);
+        }
+        const out = [];
+        if (requestedCount && requestedCount > total) {
+          out.push(
+            "Je dispose actuellement de " + total + " dictées préparées distinctes dans ma bibliothèque hors-ligne " +
+            "(je ne vais pas te mentir ni répéter les mêmes pour faire " + requestedCount + "). Voici déjà " +
+            chosen.length + " dictée(s) préparée(s) différente(s) :"
+          );
+        } else if (count === 1) {
+          out.push("Voici 1 dictée préparée :");
+        } else {
+          out.push("Voici " + count + " dictées préparées distinctes :");
+        }
+        chosen.forEach((d, idx) => {
+          const pCount = requestedPhrases ? Math.min(Math.max(requestedPhrases, 1), d.phrases.length) : Math.min(5, d.phrases.length);
+          const titleLine = withTitle !== false ? ("\nDictée " + (idx + 1) + " — « " + d.titre + " » :") : ("\nDictée " + (idx + 1) + " :");
+          out.push(titleLine);
+          for (let j = 0; j < pCount; j++) {
+            out.push("  " + (j + 1) + ". " + d.phrases[j]);
+          }
+        });
+        out.push("\nTu peux me dire « donne-moi d’autres dictées » si tu veux continuer !");
+        return out.join("\n");
+      }
+
+      function v117BuildCopiesReply(requestedCount, requestedPhrases) {
+        const total = V117_COPIES.length;
+        const count = Math.min(Math.max(requestedCount || 1, 1), total);
+        const out = [];
+        if (requestedCount && requestedCount > total) {
+          out.push(
+            "Je dispose actuellement de " + total + " textes d’écriture et de copie distincts (phrases courtes de 7 mots maximum) " +
+            "dans ma bibliothèque hors-ligne. Voici les " + count + " modèles prêts à copier :"
+          );
+        } else {
+          out.push("Voici " + count + " texte(s) d’écriture et de copie (phrases courtes de 7 mots maximum) :");
+        }
+        for (let i = 0; i < count; i++) {
+          const c = V117_COPIES[i % total];
+          const pCount = requestedPhrases ? Math.min(Math.max(requestedPhrases, 1), c.phrases.length) : c.phrases.length;
+          out.push("\nCopie " + (i + 1) + " — « " + c.titre + " » :");
+          for (let j = 0; j < pCount; j++) {
+            out.push("  " + (j + 1) + ". " + c.phrases[j]);
+          }
+        }
+        return out.join("\n");
+      }
+
+      function v117Match(raw, hist) {
+        const text = String(raw || "").trim();
+        const s = v109CleanNorm(text);
+        if (!s) return null;
+
+        // 1) [238 block 2] Méta-instruction : supprime "Bien sur,voici la solution :"
+        if (/\b(supprime\w*|enleve\w*|retire\w*|arrete\w*)\b/.test(s) && /bien\s+sur|voici\s+la\s+solution/.test(s)) {
+          return v117Pick("meta_supprime_intro", V117_BANKS.meta_supprime_intro);
+        }
+
+        // 2) [247 block 2] Vrai ou faux : bonjour le matin / bonsoir le soir / bonnuit la nuit
+        if (/\b(vrai|faux)\b/.test(s) && /\bbonjour\b/.test(s) && /\b(bonsoir|bonnuit|bonne\s+nuit)\b/.test(s)) {
+          const body =
+            "Vérification de chaque affirmation :\n" +
+            "• bonjour : le matin → [[SOULIGNE:Vrai]] ✓\n" +
+            "• bonsoir : le soir → [[SOULIGNE:Vrai]] ✓\n" +
+            "• bonne nuit (bonnuit) : la nuit → [[SOULIGNE:Vrai]] ✓";
+          return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+        }
+
+        // 3) [246 block 2] Reliez par des flèches anglais (morning / afternoon / good bye)
+        if (/\b(relie\w*|fleche\w*)\b/.test(s) && /\b(good\s*morning|good\s*afternoon|good\s*bye)\b/.test(s)) {
+          const body =
+            "Voici les bonnes correspondances en anglais :\n" +
+            "• Bonjour le matin  ────────▶  [[SOULIGNE:Good morning]]\n" +
+            "• Bonjour l’après-midi  ────▶  [[SOULIGNE:Good afternoon]]\n" +
+            "• Au revoir  ───────────────▶  [[SOULIGNE:Good bye]]";
+          return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+        }
+
+        // 4) [247]-[249 block 1] Pourquoi X est un nom propre / nom commun ?
+        if (/\bpourquoi\b/.test(s) && /\bnom\s+(propre|commun)\b/.test(s)) {
+          const m = text.match(/pourquoi\s+([A-Za-zÀ-ÿ]+)\s+est\s+(?:un|une)\s+nom\s+(propre|commun)/i);
+          const mot = m ? m[1] : (/\bmarius\b/.test(s) ? "Marius" : (/\bmaitresse\b/.test(s) ? "maîtresse" : "ce mot"));
+          const kind = m ? m[2].toLowerCase() : (/\bpropre\b/.test(s) ? "propre" : "commun");
+          if (kind === "propre") {
+            const body =
+              "« " + mot + " » est un [[SOULIGNE:nom propre]] parce qu’il désigne une personne, un animal ou un lieu précis (unique) " +
+              "et il commence toujours par une [[SOULIGNE:lettre majuscule]] (ex : Marius, Claudette, Madagascar, Paris).";
+            return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+          } else {
+            const body =
+              "« " + mot + " » est un [[SOULIGNE:nom commun]] parce qu’il ne désigne pas une seule personne unique : " +
+              "il peut s’appliquer à tout le monde (ou à plusieurs personnes/choses) et commence par une [[SOULIGNE:lettre minuscule]] " +
+              "(ex : maîtresse, papa, cartable, le coq).";
+            return (typeof v66Format100 === "function") ? v66Format100(body, Math.floor(Math.random() * 100)) : body;
+          }
+        }
+
+        // 5) [239]-[241 block 2] Le jardin potager / jardinier / outils du jardinier
+        if (/\bjardins?\s+potagers?\b/.test(s) || (/\bjardins?\b/.test(s) && /\b(qu\s*est\s*ce\s*qu\s*il\s*y\s*a|dedans|trouve\w*|contient)\b/.test(s))) {
+          return v117Pick("jardin_potager", V117_BANKS.jardin_potager);
+        }
+        if (/\boutil\w*/.test(s) && /\bjardin\w*/.test(s)) {
+          return v117Pick("outils_jardinier", V117_BANKS.outils_jardinier);
+        }
+        if (/\bjardins?\b/.test(s) && /\b(personne\w*|s\s*occupe|travaille|comment\s+s\s*appelle|qui\s+entretient)\b/.test(s)) {
+          return v117Pick("jardinier", V117_BANKS.jardinier);
+        }
+
+        // 6) [244]-[245 block 2] Couleur du soleil / couleur de la lune
+        if (/\bcouleur\b/.test(s) && /\bsoleil\b/.test(s)) {
+          return v117Pick("couleur_soleil", V117_BANKS.couleur_soleil);
+        }
+        if (/\bcouleur\b/.test(s) && /\blune\b/.test(s)) {
+          return v117Pick("couleur_lune", V117_BANKS.couleur_lune);
+        }
+
+        // 7) [248 block 2] Organe de la peau
+        if (/\borgane\b/.test(s) && /\bpeau\b/.test(s)) {
+          return v117Pick("organe_peau", V117_BANKS.organe_peau);
+        }
+
+        // 8) [235] Où habitez-vous ?
+        if (/\b(ou\s+(?:vous\s+habitez|habitez\s+vous|tu\s+habites|habites\s+tu)|ou\s+vis\s+tu|votre\s+adresse|ton\s+adresse)\b/.test(s)) {
+          return v117Pick("ou_habite", V117_BANKS.ou_habite);
+        }
+
+        // 9) [236] De quelle année tu es né(e) ?
+        if (/\b(quel\w*\s+annee|en\s+quelle\s+annee|quand\s+es\s+tu\s+ne|date\s+de\s+naissance|tu\s+es\s+nee?)\b/.test(s) && /\b(ne|nee|naissance|annee|cree|creee)\b/.test(s)) {
+          return v117Pick("annee_naissance", V117_BANKS.annee_naissance);
+        }
+
+        // 10) [244] Qui a créé VerjoOnlyElevenProgram ?
+        if (/\b(qui\s+a\s+cree|createur|auteur|developpeur|fait\s+par\s+qui)\b/.test(s) && /\b(verjo\w*|application|app|programme|lea|ce\s+site)\b/.test(s)) {
+          return v117Pick("createur_verjo", V117_BANKS.createur_verjo);
+        }
+
+        // 11) [238] APK de VerjoOnlyElevenProgram
+        if (/\bapk\b/.test(s) && /\b(verjo\w*|app|application|android|existe|y\s+a)\b/.test(s)) {
+          return v117Pick("apk_verjo", V117_BANKS.apk_verjo);
+        }
+
+        // 12) [239]-[240] Lien de VerjoOnlyElevenProgram
+        if (/\blien\b/.test(s) && /\b(verjo\w*|app|application|telecharger|c\s+est\s+quoi|donne\w*|aussi)\b/.test(s)) {
+          return v117Pick("lien_verjo", V117_BANKS.lien_verjo);
+        }
+
+        // 13) [237] Est-ce que tu sais / connais VerjoOnlyElevenProgram ?
+        if (/\bverjoonlyelevenprogram\b|\bverjo\s*only\s*eleven\b/.test(s)) {
+          return v117Pick("connais_verjo", V117_BANKS.connais_verjo);
+        }
+
+        // 14) [241]-[243] Blagues (avec suivi "encore d'autre blague")
+        if (/\b(blague\w*|humour|raconte\s+moi\s+quelque\s+chose\s+de\s+drole)\b/.test(s)) {
+          return v117Pick("blague", V117_JOKES);
+        }
+        if (/\b(d\s*autre\w*|encore|autre\w*)\b/.test(s) && s.split(/\s+/).length <= 6) {
+          const lastTopic = v117GetLastTopic(hist);
+          if (lastTopic === "blague") return v117Pick("blague", V117_JOKES);
+          if (lastTopic === "dictee") return v117BuildDicteesReply(text, 2, 5, true);
+          if (lastTopic === "copie") return v117BuildCopiesReply(2, 7);
+        }
+
+        // 15) [232]-[234], [245] Dictées préparées
+        if (/\bdicte\w*\s+prepar\w*/.test(s) || (/\bdicte\w*/.test(s) && /\b(donne\w*|phrase\w*|titre|montre\w*)\b/.test(s))) {
+          const mCount = s.match(/(\d+)\s*dicte\w*/);
+          const mPhrases = s.match(/(\d+)\s*phrase\w*/);
+          const reqCount = mCount ? parseInt(mCount[1], 10) : 1;
+          const reqPhrases = mPhrases ? parseInt(mPhrases[1], 10) : 5;
+          return v117BuildDicteesReply(text, reqCount, reqPhrases, true);
+        }
+
+        // 16) [246 block 1] Écritures et copies
+        if (/\b(ecriture\w*|copie\w*)\b/.test(s) && /\b(donne\w*|phrase\w*|titre|mots?)\b/.test(s)) {
+          const mCount = s.match(/(\d+)\s*(?:ecriture\w*|copie\w*)/);
+          const mPhrases = s.match(/(\d+)\s*phrase\w*/);
+          const reqCount = mCount ? parseInt(mCount[1], 10) : 1;
+          const reqPhrases = mPhrases ? parseInt(mPhrases[1], 10) : 7;
+          return v117BuildCopiesReply(reqCount, reqPhrases);
+        }
+
+        // 17) [250] Les deux blocs : "qu'est ce que tu peux m'aider / donner moi des exemples" & "qu'est ce qu'on peut discuter avec vous maintenant?"
+        if ((/\bdiscuter\b/.test(s) && /\b(peut|pouvons|avec\s+vous|avec\s+toi|maintenant|quoi)\b/.test(s))
+            || (/\b(peux|pouvez)\s+m\s*aider\b/.test(s) && /\bexemple\w*/.test(s))) {
+          return v117Pick("aide_et_discuter", V117_BANKS.aide_et_discuter);
+        }
+
+        // 18) [220]-[230] Multi-opérations & équations à trou
+        const mathReply = v117TryMathAndMissing(text);
+        if (mathReply) {
+          return mathReply;
+        }
+
+        return null;
+      }
+
       function v98PickSmallTalk(cat) {
         const pool = V98_BANKS[cat];
         if (!pool || !pool.length) return null;
@@ -15041,6 +16223,18 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
         pushContextTurn("user", q);
         const qCtx = isItIeYTask ? q : v78ApplyConversationContext(q, conversationHistory);
         const normQForIntent = LeaBrainEngine.normalizeStr(qCtx);
+        // --- v117 : Multi-opérations, équations à trou, dictées, copies, VerjoOnlyElevenProgram, blagues, jardin, anglais, peau ---
+        const v117Reply = (!isItIeYTask && typeof v117Match === "function") ? v117Match(qCtx, conversationHistory) : null;
+        if (v117Reply) {
+          const localizedV117 = leaTranslateReply(v117Reply, selectedLang);
+          pushContextTurn("assistant", localizedV117);
+          currentReplyText = localizedV117;
+          streamLeaReply(localizedV117);
+          leaPersistentSave();
+          if (spokenStatus) spokenStatus.textContent = LANG_CFG[selectedLang].label + " · v117";
+          if (shouldSpeak) speakCurrentReply();
+          return;
+        }
         // --- v116 : [243]-[248] Fille robotique, travail, aides disponibles, exemples de questions ---
         const v116Reply = (!isItIeYTask && typeof v116Match === "function") ? v116Match(qCtx) : null;
         if (v116Reply) {
@@ -15366,6 +16560,82 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
   setInterval(resumeSpeaker, 10000);
 })();
 </script>
+
+<!-- === v117 : Script sélecteur de mode transparent (Basique / Forfaitaire / Bombe) === -->
+<script id="verjo-lea-mode-script">
+(function () {
+  var btn = document.getElementById("lea-mode-btn");
+  var menu = document.getElementById("lea-mode-menu");
+  var warn = document.getElementById("lea-mode-warning");
+  var warnText = document.getElementById("lea-mode-warning-text");
+  var warnClose = document.getElementById("lea-mode-warn-close");
+  var labelEl = document.getElementById("lea-mode-label");
+  if (!btn || !menu) return;
+
+  function setMenuOpen(open) {
+    if (open) {
+      menu.classList.add("is-open");
+      btn.setAttribute("aria-expanded", "true");
+    } else {
+      menu.classList.remove("is-open");
+      btn.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function keepBasiqueSelected() {
+    if (labelEl) labelEl.textContent = "Basique";
+    var opts = menu.querySelectorAll(".lea-mode-opt");
+    for (var i = 0; i < opts.length; i++) {
+      var isB = opts[i].getAttribute("data-lea-mode") === "Basique";
+      opts[i].classList.toggle("is-selected", isB);
+      opts[i].setAttribute("aria-selected", isB ? "true" : "false");
+    }
+  }
+
+  btn.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    setMenuOpen(!menu.classList.contains("is-open"));
+  });
+
+  menu.addEventListener("click", function (ev) {
+    var opt = ev.target && ev.target.closest ? ev.target.closest(".lea-mode-opt") : null;
+    if (!opt) return;
+    ev.stopPropagation();
+    var mode = opt.getAttribute("data-lea-mode") || "Basique";
+    setMenuOpen(false);
+    keepBasiqueSelected();
+    if (mode === "Basique") {
+      if (warn) warn.classList.remove("is-visible");
+    } else {
+      if (warnText) {
+        warnText.textContent =
+          "⚠️ Le mode « " + mode + " » n'est pas encore activé sur cette version (le mode Basique reste sélectionné ✓). " +
+          "Pour débloquer ce niveau, veuillez contacter Verjolike You : Facebook : Verjolike You · Email : VerjolikeYou44@gmail.com.";
+      }
+      if (warn) warn.classList.add("is-visible");
+    }
+  });
+
+  if (warnClose && warn) {
+    warnClose.addEventListener("click", function () {
+      warn.classList.remove("is-visible");
+    });
+  }
+
+  document.addEventListener("click", function (ev) {
+    if (!menu.classList.contains("is-open")) return;
+    if (btn.contains(ev.target) || menu.contains(ev.target)) return;
+    setMenuOpen(false);
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && menu.classList.contains("is-open")) {
+      setMenuOpen(false);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
 """
