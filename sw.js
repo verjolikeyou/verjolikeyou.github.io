@@ -1,21 +1,21 @@
-// Service Worker 100% Hors-Ligne Ã¢â‚¬â€� Programme en 11ÃƒÂ¨me (VerjoOnlyElevenProgram)
+// Service Worker 100% Hors-Ligne ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ï¿½ Programme en 11ÃƒÆ’Ã‚Â¨me (VerjoOnlyElevenProgram)
 // Compatible GitHub Pages, Serveur Python local, Vite PWA et PWABuilder Android APK
 // Inclut : Cache Hors-Ligne (12 PDF Dessin + PDF.js + Audio PA ./pa-alert.wav) + Migration Offline
-// + Alertes PA sans voix toutes les 15 minutes dÃƒÂ¨s 19h00 Madagascar (2026-12-05) pour l'examen du Lundi 07 dÃƒÂ©cembre 2026
-// SynchronisÃƒÂ© avec Professeure LÃƒÂ©a (IA Hors-Ligne multi-langues) et la Narratrice gÃƒÂ©nÃƒÂ©rale
+// + Alertes PA sans voix toutes les 15 minutes dÃƒÆ’Ã‚Â¨s 19h00 Madagascar (2026-12-05) pour l'examen du Lundi 07 dÃƒÆ’Ã‚Â©cembre 2026
+// SynchronisÃƒÆ’Ã‚Â© avec Professeure LÃƒÆ’Ã‚Â©a (IA Hors-Ligne multi-langues) et la Narratrice gÃƒÆ’Ã‚Â©nÃƒÆ’Ã‚Â©rale
 
-const CACHE_NAME = 'prog-11eme-offline-v108-noel-1300vocab-100styles';
+const CACHE_NAME = 'prog-11eme-offline-v116-belle-fille-robot-fullbody';
 const NOTIF_DB_NAME = 'verjo-eleven-notif-db';
 const NOTIF_STORE_NAME = 'state';
 const REVISION_COUNTDOWN_KEY = 'revisionCountdownV2';
 
 const FIFTEEN_MIN_MS = 15 * 60 * 1000;
-// 19h00m00s heure de Madagascar (UTC+3) le 05 dÃƒÂ©cembre 2026 = 16h00m00s UTC
+// 19h00m00s heure de Madagascar (UTC+3) le 05 dÃƒÆ’Ã‚Â©cembre 2026 = 16h00m00s UTC
 const PA_ANCHOR_UTC_MS = Date.UTC(2026, 11, 5, 16, 0, 0, 0);
 const PA_SCHEDULE_COUNT = 192; // 48 heures d'avance = 1 alerte toutes les 15 minutes
 const MADA_OFFSET_MS = 3 * 60 * 60 * 1000;
 
-// Fichiers essentiels mis en cache dÃƒÂ¨s l'installation (chemins relatifs ./)
+// Fichiers essentiels mis en cache dÃƒÆ’Ã‚Â¨s l'installation (chemins relatifs ./)
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -28,7 +28,7 @@ const CORE_ASSETS = [
   './pa-alert.wav'
 ];
 
-// Uniquement les 12 PDF existants du programme Dessin (les PDF de rÃƒÂ©fÃƒÂ©rence Cours/GÃƒÂ©omÃƒÂ©trie ne sont jamais chargÃƒÂ©s)
+// Uniquement les 12 PDF existants du programme Dessin (les PDF de rÃƒÆ’Ã‚Â©fÃƒÆ’Ã‚Â©rence Cours/GÃƒÆ’Ã‚Â©omÃƒÆ’Ã‚Â©trie ne sont jamais chargÃƒÆ’Ã‚Â©s)
 const PDF_FILENAMES = [
   "carot.pdf",
   "Carot.pdf",
@@ -239,39 +239,39 @@ async function migrateOldOfflineCaches(targetCache) {
   }
 }
 
-// Alertes systÃƒÂ¨me PA (Public Address) toutes les 15 min Ã¢â‚¬â€� VerjoOnlyElevenProgram / Examen Lundi 07 dÃƒÂ©cembre 2026
+// Alertes systÃƒÆ’Ã‚Â¨me PA (Public Address) toutes les 15 min ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ï¿½ VerjoOnlyElevenProgram / Examen Lundi 07 dÃƒÆ’Ã‚Â©cembre 2026
 const PA_SYSTEM_ALERTS = [
   {
-    title: 'ALERTE PA Ã‚Â· VerjoOnlyElevenProgram Ã¢â‚¬â€� Examen 07 DÃƒÂ©cembre 2026',
-    body: "Protocole de rÃƒÂ©vision activÃƒÂ©. L'examen officiel commence Lundi 07 dÃƒÂ©cembre 2026. Ouvre VerjoOnlyElevenProgram maintenant.",
+    title: 'ALERTE PA Ãƒâ€šÃ‚Â· VerjoOnlyElevenProgram ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ï¿½ Examen 07 DÃƒÆ’Ã‚Â©cembre 2026',
+    body: "Protocole de rÃƒÆ’Ã‚Â©vision activÃƒÆ’Ã‚Â©. L'examen officiel commence Lundi 07 dÃƒÆ’Ã‚Â©cembre 2026. Ouvre VerjoOnlyElevenProgram maintenant.",
   },
   {
-    title: 'SYSTÃƒË†ME PA Ã‚Â· VerjoOnlyElevenProgram Ã¢â‚¬â€� Conjugaison & Verbe Avoir',
-    body: "Cycle 15 minutes : rÃƒÂ©vise Ã‚Â« On conjugue le verbe avoir au temps prÃƒÂ©sent Ã‚Â» avant l'examen du Lundi 07 dÃƒÂ©cembre 2026.",
+    title: 'SYSTÃƒÆ’Ã‹â€ ME PA Ãƒâ€šÃ‚Â· VerjoOnlyElevenProgram ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ï¿½ Conjugaison & Verbe Avoir',
+    body: "Cycle 15 minutes : rÃƒÆ’Ã‚Â©vise Ãƒâ€šÃ‚Â« On conjugue le verbe avoir au temps prÃƒÆ’Ã‚Â©sent Ãƒâ€šÃ‚Â» avant l'examen du Lundi 07 dÃƒÆ’Ã‚Â©cembre 2026.",
   },
   {
-    title: 'COMMANDEMENT PA Ã‚Â· VerjoOnlyElevenProgram Ã¢â‚¬â€� GÃƒÂ©omÃƒÂ©trie',
-    body: "ContrÃƒÂ´le des lignes horizontales, verticales, brisÃƒÂ©es, courbes, perpendiculaires et parallÃƒÂ¨les pour Lundi 07 dÃƒÂ©cembre 2026.",
+    title: 'COMMANDEMENT PA Ãƒâ€šÃ‚Â· VerjoOnlyElevenProgram ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ï¿½ GÃƒÆ’Ã‚Â©omÃƒÆ’Ã‚Â©trie',
+    body: "ContrÃƒÆ’Ã‚Â´le des lignes horizontales, verticales, brisÃƒÆ’Ã‚Â©es, courbes, perpendiculaires et parallÃƒÆ’Ã‚Â¨les pour Lundi 07 dÃƒÆ’Ã‚Â©cembre 2026.",
   },
   {
-    title: 'BASE PA Ã‚Â· VerjoOnlyElevenProgram Ã¢â‚¬â€� Calcul & ArithmÃƒÂ©tique',
-    body: "SÃƒÂ©quence soustractions et dÃƒÂ©composition prÃƒÂªte hors-ligne. Ãƒâ€°preuves le Lundi 07 dÃƒÂ©cembre 2026.",
+    title: 'BASE PA Ãƒâ€šÃ‚Â· VerjoOnlyElevenProgram ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ï¿½ Calcul & ArithmÃƒÆ’Ã‚Â©tique',
+    body: "SÃƒÆ’Ã‚Â©quence soustractions et dÃƒÆ’Ã‚Â©composition prÃƒÆ’Ã‚Âªte hors-ligne. ÃƒÆ’Ã¢â‚¬Â°preuves le Lundi 07 dÃƒÆ’Ã‚Â©cembre 2026.",
   },
   {
-    title: 'DÃƒâ€°FENSE EXAMEN Ã‚Â· VerjoOnlyElevenProgram Ã¢â‚¬â€� Rappel 15 min',
-    body: "Compte ÃƒÂ  rebours verrouillÃƒÂ© sur Lundi 07 dÃƒÂ©cembre 2026. Chaque session de 15 minutes renforce ta maÃƒÂ®trise.",
+    title: 'DÃƒÆ’Ã¢â‚¬Â°FENSE EXAMEN Ãƒâ€šÃ‚Â· VerjoOnlyElevenProgram ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ï¿½ Rappel 15 min',
+    body: "Compte ÃƒÆ’Ã‚Â  rebours verrouillÃƒÆ’Ã‚Â© sur Lundi 07 dÃƒÆ’Ã‚Â©cembre 2026. Chaque session de 15 minutes renforce ta maÃƒÆ’Ã‚Â®trise.",
   },
   {
-    title: 'SCAN SYSTÃƒË†ME Ã‚Â· VerjoOnlyElevenProgram Ã¢â‚¬â€� FranÃƒÂ§ais & DictÃƒÂ©e',
-    body: "VÃƒÂ©rifie l'orthographe, les articles dÃƒÂ©finis et la dictÃƒÂ©e prÃƒÂ©parÃƒÂ©e avant Lundi 07 dÃƒÂ©cembre 2026.",
+    title: 'SCAN SYSTÃƒÆ’Ã‹â€ ME Ãƒâ€šÃ‚Â· VerjoOnlyElevenProgram ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ï¿½ FranÃƒÆ’Ã‚Â§ais & DictÃƒÆ’Ã‚Â©e',
+    body: "VÃƒÆ’Ã‚Â©rifie l'orthographe, les articles dÃƒÆ’Ã‚Â©finis et la dictÃƒÆ’Ã‚Â©e prÃƒÆ’Ã‚Â©parÃƒÆ’Ã‚Â©e avant Lundi 07 dÃƒÆ’Ã‚Â©cembre 2026.",
   },
   {
-    title: 'STATION PA Ã‚Â· VerjoOnlyElevenProgram Ã¢â‚¬â€� LeÃƒÂ§ons de Chose & Anglais',
-    body: "Passe en revue les animaux et les salutations en anglais. Examen Lundi 07 dÃƒÂ©cembre 2026.",
+    title: 'STATION PA Ãƒâ€šÃ‚Â· VerjoOnlyElevenProgram ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ï¿½ LeÃƒÆ’Ã‚Â§ons de Chose & Anglais',
+    body: "Passe en revue les animaux et les salutations en anglais. Examen Lundi 07 dÃƒÆ’Ã‚Â©cembre 2026.",
   },
   {
-    title: 'PROTOCOLE OFFLINE Ã‚Â· VerjoOnlyElevenProgram Ã¢â‚¬â€� Alerte Continue',
-    body: "L'application reste prÃƒÂªte sans connexion. RÃƒÂ©vise 10 minutes pour rÃƒÂ©ussir dÃƒÂ¨s Lundi 07 dÃƒÂ©cembre 2026 !",
+    title: 'PROTOCOLE OFFLINE Ãƒâ€šÃ‚Â· VerjoOnlyElevenProgram ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬ï¿½ Alerte Continue',
+    body: "L'application reste prÃƒÆ’Ã‚Âªte sans connexion. RÃƒÆ’Ã‚Â©vise 10 minutes pour rÃƒÆ’Ã‚Â©ussir dÃƒÆ’Ã‚Â¨s Lundi 07 dÃƒÆ’Ã‚Â©cembre 2026 !",
   }
 ];
 
@@ -346,8 +346,8 @@ async function scheduleRevisionEndTrigger(state) {
     const existing = await self.registration.getNotifications({ includeTriggered: true });
     const tag = 'verjo-revision-end-' + state.endMs;
     if (existing.some((n) => n.tag === tag)) return;
-    await self.registration.showNotification('Bonne vacance ! Ã°Å¸Å’Â´', {
-      body: 'La session de rÃƒÂ©vision est arrivÃƒÂ©e ÃƒÂ  son terme (vendredi ÃƒÂ  16 h 00, heure de Madagascar).',
+    await self.registration.showNotification('Bonne vacance ! ÃƒÂ°Ã…Â¸Ã…â€™Ã‚Â´', {
+      body: 'La session de rÃƒÆ’Ã‚Â©vision est arrivÃƒÆ’Ã‚Â©e ÃƒÆ’Ã‚Â  son terme (vendredi ÃƒÆ’Ã‚Â  16 h 00, heure de Madagascar).',
       icon: './pwa-192x192.png',
       badge: './pwa-192x192.png',
       sound: './pa-alert.wav',
@@ -358,7 +358,7 @@ async function scheduleRevisionEndTrigger(state) {
       data: { url: './?pa_alert=1' }
     });
   } catch {
-    // TimestampTrigger non supportÃƒÂ© sur ce navigateur
+    // TimestampTrigger non supportÃƒÆ’Ã‚Â© sur ce navigateur
   }
 }
 
@@ -378,8 +378,8 @@ async function checkAndSendRevisionEndNotification() {
   state.endNotifSent = true;
   await setNotifState(REVISION_COUNTDOWN_KEY, state);
 
-  return self.registration.showNotification('Bonne vacance ! Ã°Å¸Å’Â´', {
-    body: 'La pÃƒÂ©riode de rÃƒÂ©vision programmÃƒÂ©e jusquÃ¢â‚¬â„¢au vendredi ÃƒÂ  16 h 00 (heure de Madagascar) est officiellement achevÃƒÂ©e.',
+  return self.registration.showNotification('Bonne vacance ! ÃƒÂ°Ã…Â¸Ã…â€™Ã‚Â´', {
+    body: 'La pÃƒÆ’Ã‚Â©riode de rÃƒÆ’Ã‚Â©vision programmÃƒÆ’Ã‚Â©e jusquÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢au vendredi ÃƒÆ’Ã‚Â  16 h 00 (heure de Madagascar) est officiellement achevÃƒÆ’Ã‚Â©e.',
     icon: './pwa-192x192.png',
     badge: './pwa-192x192.png',
     sound: './pa-alert.wav',
@@ -398,8 +398,8 @@ async function sendInstantInstallNotification(forceIfNotSent = true) {
   await setNotifState('installedNotifSentV10', true);
   await setNotifState('appInstalled', true);
 
-  return self.registration.showNotification('SYSTÃƒË†ME PA ACTIF Ã‚Â· VerjoOnlyElevenProgram Ã°Å¸Å¡Â¨', {
-    body: "Alertes PA programmÃƒÂ©es dÃƒÂ¨s 19h00 (Madagascar) puis toutes les 15 minutes jusqu'ÃƒÂ  l'examen du Lundi 07 dÃƒÂ©cembre 2026 !",
+  return self.registration.showNotification('SYSTÃƒÆ’Ã‹â€ ME PA ACTIF Ãƒâ€šÃ‚Â· VerjoOnlyElevenProgram ÃƒÂ°Ã…Â¸Ã…Â¡Ã‚Â¨', {
+    body: "Alertes PA programmÃƒÆ’Ã‚Â©es dÃƒÆ’Ã‚Â¨s 19h00 (Madagascar) puis toutes les 15 minutes jusqu'ÃƒÆ’Ã‚Â  l'examen du Lundi 07 dÃƒÆ’Ã‚Â©cembre 2026 !",
     icon: './pwa-192x192.png',
     badge: './pwa-192x192.png',
     sound: './pa-alert.wav',
@@ -411,7 +411,7 @@ async function sendInstantInstallNotification(forceIfNotSent = true) {
   });
 }
 
-// Envoi d'une alerte PA sans voix toutes les 15 minutes ÃƒÂ  partir de 19h00 Madagascar (2026-12-05)
+// Envoi d'une alerte PA sans voix toutes les 15 minutes ÃƒÆ’Ã‚Â  partir de 19h00 Madagascar (2026-12-05)
 async function checkAndSendQuarterHourPaAlert() {
   await checkAndSendRevisionEndNotification();
   if (!(await checkNotificationPermission())) return;
@@ -444,7 +444,7 @@ async function checkAndSendQuarterHourPaAlert() {
   });
 }
 
-// Programmation de 192 dÃƒÂ©clencheurs locaux hors-ligne toutes les 15 minutes (48h d'avance) ÃƒÂ  partir de 19h00 Madagascar
+// Programmation de 192 dÃƒÆ’Ã‚Â©clencheurs locaux hors-ligne toutes les 15 minutes (48h d'avance) ÃƒÆ’Ã‚Â  partir de 19h00 Madagascar
 async function scheduleUpcomingOfflineTriggers() {
   const revState = await getNotifState(REVISION_COUNTDOWN_KEY, null);
   if (revState) {
@@ -687,8 +687,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   const lowPath = url.pathname.toLowerCase();
-  // Les requÃªtes API contiennent des paramÃ¨tres de recherche : ne jamais les
-  // mettre en cache avec ignoreSearch, sinon deux mots diffÃ©rents se mÃ©langent.
+  // Les requÃƒÂªtes API contiennent des paramÃƒÂ¨tres de recherche : ne jamais les
+  // mettre en cache avec ignoreSearch, sinon deux mots diffÃƒÂ©rents se mÃƒÂ©langent.
   if (isSameOrigin && lowPath.startsWith('/api/lexicon/')) {
     event.respondWith(fetch(event.request));
     return;
