@@ -21199,6 +21199,756 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
 })();
 /* ===== FIN v144 ===== */
 
+/* ===== v145 : Fenêtre intégrée de connexion e-mail pour débloquer l'envoi de photos (10/jour par e-mail hors ligne) ===== */
+(function () {
+  if (window.__LEA_V145_LOADED) return;
+  window.__LEA_V145_LOADED = true;
+
+  function findConnectedEmail() {
+    try {
+      const keys = ["verjo_user_email", "user_email", "email", "lea_user_email", "verjo_email", "compte_email"];
+      for (let i = 0; i < keys.length; i++) {
+        const v = localStorage.getItem(keys[i]);
+        if (v && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim())) {
+          return v.trim().toLowerCase();
+        }
+      }
+      const userKeys = ["verjo_user", "currentUser", "user", "compte"];
+      for (let j = 0; j < userKeys.length; j++) {
+        const raw = localStorage.getItem(userKeys[j]);
+        if (!raw) continue;
+        const obj = JSON.parse(raw);
+        const cand = obj && (obj.email || obj.mail);
+        if (cand && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(cand).trim())) {
+          return String(cand).trim().toLowerCase();
+        }
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  window.__LEA_V145_SET_EMAIL = function (email) {
+    const clean = String(email || "").trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) return false;
+    try {
+      localStorage.setItem("verjo_user_email", clean);
+    } catch (e) {}
+    return true;
+  };
+
+  window.__LEA_V145_OPEN_EMAIL_MODAL = function (onSuccess) {
+    if (typeof document === "undefined") return;
+    let modal = document.getElementById("lea-v145-email-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "lea-v145-email-modal";
+      modal.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:16px;";
+      modal.innerHTML =
+        '<div style="background:#ffffff;color:#0f172a;border-radius:18px;max-width:410px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.45);font-family:system-ui,-apple-system,sans-serif;">' +
+          '<div style="font-size:17px;font-weight:800;margin-bottom:6px;">📧 Connexion e-mail requise</div>' +
+          '<div style="font-size:13.5px;line-height:1.45;color:#334155;margin-bottom:14px;">Saisis ton adresse e-mail pour débloquer l’envoi de photos (<b>10 photos/jour</b> par e-mail en Mode Basique, 100 % hors ligne).</div>' +
+          '<input id="lea-v145-email-input" type="email" placeholder="exemple@gmail.com" style="width:100%;box-sizing:border-box;padding:11px 12px;border:2px solid #cbd5e1;border-radius:10px;font-size:14px;outline:none;margin-bottom:8px;" />' +
+          '<div id="lea-v145-email-err" style="display:none;color:#dc2626;font-size:12.5px;margin-bottom:8px;"></div>' +
+          '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">' +
+            '<button id="lea-v145-email-cancel" type="button" style="padding:9px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:600;cursor:pointer;">Annuler</button>' +
+            '<button id="lea-v145-email-ok" type="button" style="padding:9px 16px;border-radius:10px;border:none;background:#2563eb;color:#ffffff;font-weight:700;cursor:pointer;">Connecter &amp; continuer</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+    }
+    const input = document.getElementById("lea-v145-email-input");
+    const err = document.getElementById("lea-v145-email-err");
+    const btnCancel = document.getElementById("lea-v145-email-cancel");
+    const btnOk = document.getElementById("lea-v145-email-ok");
+    if (err) { err.style.display = "none"; err.textContent = ""; }
+    if (input) { input.value = findConnectedEmail() || ""; }
+    modal.style.display = "flex";
+    if (input) setTimeout(function () { input.focus(); }, 30);
+
+    btnCancel.onclick = function () { modal.style.display = "none"; };
+    btnOk.onclick = function () {
+      const val = input ? input.value.trim() : "";
+      if (!window.__LEA_V145_SET_EMAIL(val)) {
+        if (err) {
+          err.textContent = "Merci d’entrer une adresse e-mail valide (ex. : prenom@gmail.com).";
+          err.style.display = "block";
+        }
+        return;
+      }
+      modal.style.display = "none";
+      const statusEl = document.getElementById("lea-spoken-status");
+      if (statusEl) statusEl.textContent = "Connecté : " + val.toLowerCase() + " ✓";
+      if (typeof onSuccess === "function") onSuccess(val.toLowerCase());
+    };
+    if (input) {
+      input.onkeydown = function (e) {
+        if (e.key === "Enter") { e.preventDefault(); btnOk.click(); }
+        if (e.key === "Escape") { e.preventDefault(); btnCancel.click(); }
+      };
+    }
+  };
+
+  function bindModalUpgrade() {
+    if (typeof document === "undefined") return;
+    // Upgrade click interceptor to open the email modal (runs BEFORE v144 toast-only blocker)
+    window.addEventListener("click", function (ev) {
+      const btn = ev.target && ev.target.closest ? ev.target.closest("#lea-opt-photo") : null;
+      if (!btn) return;
+      if (!findConnectedEmail()) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        window.__LEA_V145_OPEN_EMAIL_MODAL(function () {
+          const inp = document.getElementById("lea-photo-input");
+          if (inp) inp.click();
+        });
+      }
+    }, true);
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bindModalUpgrade);
+    } else {
+      bindModalUpgrade();
+    }
+  }
+})();
+/* ===== FIN v145 ===== */
+
+/* ===== v146 : Connexion officielle Google Sign-In (Google Identity Services) pour vérifier le vrai e-mail avant l'envoi de photos ===== */
+(function () {
+  if (window.__LEA_V146_LOADED) return;
+  window.__LEA_V146_LOADED = true;
+
+  // >>> REMPLACE CETTE VALEUR PAR TON VRAI CLIENT ID GOOGLE OAUTH (Google Cloud Console) <<<
+  // Origine JavaScript autorisée à ajouter : https://verjolikeyou.github.io
+  const GOOGLE_CLIENT_ID = ""; // ex: "1234567890-abcdef.apps.googleusercontent.com"
+  const REQUIRE_VERIFIED_GOOGLE = false; // Mets true une fois GOOGLE_CLIENT_ID rempli pour bloquer les faux e-mails
+
+  window.__LEA_V146_GOOGLE_CLIENT_ID = GOOGLE_CLIENT_ID;
+  window.__LEA_V146_REQUIRE_GOOGLE = REQUIRE_VERIFIED_GOOGLE;
+
+  function decodeJwtPayload(token) {
+    try {
+      const part = String(token || "").split(".")[1];
+      if (!part) return null;
+      const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+      const json = decodeURIComponent(atob(b64).split("").map(function (c) {
+        return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(""));
+      return JSON.parse(json);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function handleGoogleCredential(response, onDone) {
+    const payload = decodeJwtPayload(response && response.credential);
+    if (!payload || !payload.email) return;
+    if (payload.email_verified === false) {
+      const err = document.getElementById("lea-v145-email-err");
+      if (err) {
+        err.textContent = "Ce compte Google n’a pas encore vérifié son adresse e-mail.";
+        err.style.display = "block";
+      }
+      return;
+    }
+    const email = String(payload.email).trim().toLowerCase();
+    try {
+      localStorage.setItem("verjo_user_email", email);
+      localStorage.setItem("verjo_google_verified", "1");
+      localStorage.setItem("verjo_user_name", String(payload.name || ""));
+    } catch (e) {}
+    const modal = document.getElementById("lea-v145-email-modal");
+    if (modal) modal.style.display = "none";
+    const statusEl = document.getElementById("lea-spoken-status");
+    if (statusEl) statusEl.textContent = "Compte Google vérifié : " + email + " ✓";
+    if (typeof onDone === "function") onDone(email);
+  }
+
+  function loadGoogleSdkAndRender(container, onDone) {
+    if (!container) return;
+    if (!GOOGLE_CLIENT_ID) {
+      container.innerHTML =
+        '<div style="padding:9px 11px;border-radius:10px;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;font-size:12px;line-height:1.4;margin-bottom:10px;">' +
+        '<b>Google Sign-In prêt à activer :</b> colle ton <code>GOOGLE_CLIENT_ID</code> dans <code>index.html</code> (bloc <b>v146</b>) pour vérifier automatiquement le vrai compte Google.' +
+        '</div>';
+      return;
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      container.innerHTML =
+        '<div style="padding:8px 10px;border-radius:10px;background:#fee2e2;color:#991b1b;font-size:12px;margin-bottom:10px;">' +
+        'Hors ligne : la vérification Google nécessite une connexion Internet.' +
+        '</div>';
+      return;
+    }
+    function initBtn() {
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+      try {
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: function (resp) { handleGoogleCredential(resp, onDone); },
+          auto_select: false,
+          cancel_on_tap_outside: true
+        });
+        container.innerHTML = "";
+        window.google.accounts.id.renderButton(container, {
+          theme: "outline",
+          size: "large",
+          text: "signin_with",
+          shape: "pill",
+          locale: "fr"
+        });
+      } catch (e) {}
+    }
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+      initBtn();
+      return;
+    }
+    const existing = document.getElementById("lea-gis-sdk");
+    if (existing) {
+      existing.addEventListener("load", initBtn);
+      return;
+    }
+    const s = document.createElement("script");
+    s.id = "lea-gis-sdk";
+    s.src = "https://accounts.google.com/gsi/client";
+    s.async = true;
+    s.defer = true;
+    s.onload = initBtn;
+    document.head.appendChild(s);
+  }
+
+  window.__LEA_V146_DECODE_JWT = decodeJwtPayload;
+  window.__LEA_V146_IS_GOOGLE_VERIFIED = function () {
+    try {
+      return localStorage.getItem("verjo_google_verified") === "1" && !!localStorage.getItem("verjo_user_email");
+    } catch (e) {
+      return false;
+    }
+  };
+
+  // Enhance v145 modal with the official Google Sign-In button container
+  const prevOpen = window.__LEA_V145_OPEN_EMAIL_MODAL;
+  if (typeof prevOpen === "function") {
+    window.__LEA_V145_OPEN_EMAIL_MODAL = function (onSuccess) {
+      prevOpen(onSuccess);
+      if (typeof document === "undefined") return;
+      const modal = document.getElementById("lea-v145-email-modal");
+      const input = document.getElementById("lea-v145-email-input");
+      if (!modal || !input) return;
+      let gBox = document.getElementById("lea-v146-google-btn");
+      if (!gBox) {
+        gBox = document.createElement("div");
+        gBox.id = "lea-v146-google-btn";
+        gBox.style.cssText = "display:flex;justify-content:center;margin-bottom:10px;min-height:40px;";
+        input.parentNode.insertBefore(gBox, input);
+      }
+      loadGoogleSdkAndRender(gBox, onSuccess);
+      if (REQUIRE_VERIFIED_GOOGLE) {
+        const okBtn = document.getElementById("lea-v145-email-ok");
+        input.style.display = "none";
+        if (okBtn) okBtn.style.display = "none";
+      }
+    };
+  }
+})();
+/* ===== FIN v146 ===== */
+
+/* ===== v147 : Réinitialisation du quota photo + Minuteur / Compte à rebours jusqu'à 00:00 ===== */
+(function () {
+  if (window.__LEA_V147_LOADED) return;
+  window.__LEA_V147_LOADED = true;
+
+  const QUOTA_KEY = "verjo_lea_photo_quota_v142";
+  const RESET_FLAG = "verjo_lea_photo_quota_reset_v147";
+  const DAILY_LIMIT = 10;
+
+  function pad2(n) {
+    return String(Math.max(0, Math.floor(n))).padStart(2, "0");
+  }
+
+  function getDateKey(d) {
+    const dt = d instanceof Date ? d : new Date();
+    return dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+  }
+
+  function getCountdownInfo(nowOverride) {
+    const now = nowOverride instanceof Date ? nowOverride : new Date();
+    const nextMidnight = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + 1,
+      0, 0, 0, 0
+    );
+    const remainingMs = Math.max(0, nextMidnight.getTime() - now.getTime());
+    const totalSec = Math.floor(remainingMs / 1000);
+    const hours = Math.floor(totalSec / 3600);
+    const minutes = Math.floor((totalSec % 3600) / 60);
+    const seconds = totalSec % 60;
+    return {
+      remainingMs: remainingMs,
+      hours: hours,
+      minutes: minutes,
+      seconds: seconds,
+      formatted: pad2(hours) + ":" + pad2(minutes) + ":" + pad2(seconds),
+      resetTimeLabel: "00:00",
+      dateKey: getDateKey(now),
+      nextDateKey: getDateKey(nextMidnight)
+    };
+  }
+
+  window.__LEA_V147_GET_COUNTDOWN = getCountdownInfo;
+
+  window.__LEA_V147_RESET_PHOTO_QUOTA = function () {
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.removeItem(QUOTA_KEY);
+      }
+      if (typeof window.__LEA_V147_UPDATE_TIMER_UI === "function") {
+        window.__LEA_V147_UPDATE_TIMER_UI();
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  // Réinitialisation automatique UNIQUE lors du chargement de v147
+  try {
+    if (typeof localStorage !== "undefined" && !localStorage.getItem(RESET_FLAG)) {
+      localStorage.removeItem(QUOTA_KEY);
+      localStorage.setItem(RESET_FLAG, "1");
+    }
+  } catch (e) {}
+
+  function getQuotaStatus() {
+    try {
+      if (typeof window.__LEA_V142_CHECK_PHOTO_QUOTA === "function") {
+        const s = window.__LEA_V142_CHECK_PHOTO_QUOTA(null, 0);
+        if (s && typeof s.used === "number") return s;
+      }
+    } catch (e) {}
+    let email = "non connecté";
+    let used = 0;
+    try {
+      const saved = (localStorage.getItem("verjo_user_email") || "").trim().toLowerCase();
+      if (saved) {
+        email = saved;
+        const store = JSON.parse(localStorage.getItem(QUOTA_KEY) || "{}") || {};
+        used = parseInt(store[getDateKey() + "|" + saved] || 0, 10) || 0;
+      }
+    } catch (e) {}
+    return {
+      used: used,
+      limit: DAILY_LIMIT,
+      remaining: Math.max(0, DAILY_LIMIT - used),
+      email: email
+    };
+  }
+
+  function injectStyles() {
+    if (typeof document === "undefined" || document.getElementById("lea-v147-style")) return;
+    const st = document.createElement("style");
+    st.id = "lea-v147-style";
+    st.textContent =
+      ".lea-v147-timer-menu{margin-top:6px;padding:7px 10px;border-radius:10px;background:#0f172a;color:#e2e8f0;font-size:11.5px;line-height:1.35;border:1px solid rgba(56,189,248,0.35);white-space:nowrap;font-family:system-ui,-apple-system,sans-serif;}" +
+      ".lea-v147-timer-menu .lea-v147-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}" +
+      ".lea-v147-timer-menu .lea-v147-clock{font-weight:700;color:#38bdf8;font-variant-numeric:tabular-nums;}" +
+      ".lea-v147-timer-menu .lea-v147-quota{font-weight:700;}" +
+      ".lea-v147-pill{display:inline-flex;align-items:center;gap:6px;margin:6px auto 0;padding:3px 10px;border-radius:999px;background:rgba(15,23,42,0.9);color:#e2e8f0;border:1px solid rgba(56,189,248,0.45);font-size:11px;line-height:1.25;font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,0.2);}" +
+      ".lea-v147-pill b{color:#38bdf8;}" +
+      ".lea-v147-low{color:#fbbf24 !important;}" +
+      ".lea-v147-empty{color:#f87171 !important;}" +
+      ".lea-v147-ok{color:#4ade80 !important;}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function ensureMenuTimer() {
+    if (typeof document === "undefined") return null;
+    const menu = document.getElementById("lea-plus-menu");
+    if (!menu) return null;
+    let el = document.getElementById("lea-v147-quota-timer");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "lea-v147-quota-timer";
+      el.className = "lea-v147-timer-menu";
+      el.innerHTML =
+        '<div class="lea-v147-row"><span>📷 Quota du jour</span><span class="lea-v147-quota" id="lea-v147-menu-quota">0/10</span></div>' +
+        '<div class="lea-v147-row" style="margin-top:2px;"><span>⏳ Reset à 00:00</span><span class="lea-v147-clock" id="lea-v147-menu-clock">--:--:--</span></div>';
+      menu.appendChild(el);
+    }
+    return el;
+  }
+
+  function ensureBarPill() {
+    if (typeof document === "undefined") return null;
+    let pill = document.getElementById("lea-v147-quota-bar-pill");
+    if (pill) return pill;
+    const plusBtn = document.getElementById("lea-plus-btn") || document.querySelector(".lea-plus-btn");
+    const composer = plusBtn ? (plusBtn.closest("form, .lea-input-row, .chat-input-bar, div") && plusBtn.parentElement && plusBtn.parentElement.parentElement) : null;
+    if (!composer || !composer.parentElement) return null;
+    const wrap = document.createElement("div");
+    wrap.id = "lea-v147-quota-bar-wrap";
+    wrap.style.cssText = "text-align:center;width:100%;";
+    pill = document.createElement("span");
+    pill.id = "lea-v147-quota-bar-pill";
+    pill.className = "lea-v147-pill";
+    pill.title = "Quota photo quotidien en Mode Basique et compte à rebours jusqu’à la réinitialisation à minuit (00:00)";
+    pill.innerHTML = '<span>📷 <strong id="lea-v147-bar-quota">0/10</strong> photos</span><span>·</span><span>⏳ Prochain reset dans <b id="lea-v147-bar-clock">--:--:--</b> (00:00)</span>';
+    wrap.appendChild(pill);
+    composer.parentElement.insertBefore(wrap, composer.nextSibling);
+    return pill;
+  }
+
+  let lastDateKey = getDateKey();
+
+  function updateTimerUI() {
+    if (typeof document === "undefined") return;
+    injectStyles();
+    ensureMenuTimer();
+    ensureBarPill();
+
+    const cd = getCountdownInfo();
+    if (cd.dateKey !== lastDateKey) {
+      lastDateKey = cd.dateKey;
+    }
+
+    const q = getQuotaStatus();
+    const used = q.used || 0;
+    const limit = q.limit || DAILY_LIMIT;
+    const remaining = Math.max(0, limit - used);
+    const stateClass = remaining === 0 ? "lea-v147-empty" : (remaining <= 3 ? "lea-v147-low" : "lea-v147-ok");
+
+    const menuQuota = document.getElementById("lea-v147-menu-quota");
+    const menuClock = document.getElementById("lea-v147-menu-clock");
+    if (menuQuota) {
+      menuQuota.textContent = used + "/" + limit + " (" + remaining + " rest.)";
+      menuQuota.className = "lea-v147-quota " + stateClass;
+    }
+    if (menuClock) {
+      menuClock.textContent = cd.formatted;
+    }
+
+    const barQuota = document.getElementById("lea-v147-bar-quota");
+    const barClock = document.getElementById("lea-v147-bar-clock");
+    if (barQuota) {
+      barQuota.textContent = used + "/" + limit;
+      barQuota.className = stateClass;
+    }
+    if (barClock) {
+      barClock.textContent = cd.formatted;
+    }
+  }
+
+  window.__LEA_V147_UPDATE_TIMER_UI = updateTimerUI;
+
+  function boot() {
+    updateTimerUI();
+    if (!window.__LEA_V147_INTERVAL) {
+      window.__LEA_V147_INTERVAL = setInterval(updateTimerUI, 1000);
+    }
+    const photoInput = document.getElementById("lea-photo-input");
+    if (photoInput && !photoInput.__v147Bound) {
+      photoInput.__v147Bound = true;
+      photoInput.addEventListener("change", function () {
+        setTimeout(updateTimerUI, 250);
+      });
+    }
+    const plusBtn = document.getElementById("lea-plus-btn");
+    if (plusBtn && !plusBtn.__v147Bound) {
+      plusBtn.__v147Bound = true;
+      plusBtn.addEventListener("click", function () {
+        setTimeout(updateTimerUI, 50);
+      });
+    }
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+    window.addEventListener("storage", function (ev) {
+      if (!ev || ev.key === QUOTA_KEY || ev.key === "verjo_user_email") {
+        updateTimerUI();
+      }
+    });
+  }
+})();
+/* ===== FIN v147 ===== */
+
+/* ===== v148 : Compte à rebours strict de 24 heures déclenché dès la 10e photo envoyée (par e-mail) ===== */
+(function () {
+  if (window.__LEA_V148_LOADED) return;
+  window.__LEA_V148_LOADED = true;
+
+  const QUOTA_KEY_OLD = "verjo_lea_photo_quota_v142";
+  const QUOTA_KEY = "verjo_lea_photo_quota_v148";
+  const RESET_FLAG = "verjo_lea_photo_quota_reset_v148";
+  const DAILY_LIMIT = 10;
+  const COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 heures exactes
+
+  function pad2(n) {
+    return String(Math.max(0, Math.floor(n))).padStart(2, "0");
+  }
+
+  function formatDuration(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const hours = Math.floor(totalSec / 3600);
+    const minutes = Math.floor((totalSec % 3600) / 60);
+    const seconds = totalSec % 60;
+    return pad2(hours) + ":" + pad2(minutes) + ":" + pad2(seconds);
+  }
+
+  function formatUnlockDate(ts) {
+    if (!ts) return "";
+    const d = new Date(ts);
+    return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + " à " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+
+  function getUserEmail(emailOverride) {
+    if (emailOverride && String(emailOverride).trim()) {
+      return String(emailOverride).trim().toLowerCase();
+    }
+    try {
+      const candidates = ["verjo_user_email", "user_email", "email", "lea_user_email"];
+      for (let i = 0; i < candidates.length; i++) {
+        const v = localStorage.getItem(candidates[i]);
+        if (v && v.trim()) return v.trim().toLowerCase();
+      }
+      const userJson = localStorage.getItem("verjo_user") || localStorage.getItem("currentUser");
+      if (userJson) {
+        const obj = JSON.parse(userJson);
+        if (obj && obj.email) return String(obj.email).trim().toLowerCase();
+      }
+    } catch (e) {}
+    return "utilisateur_hors_ligne";
+  }
+
+  function readStore() {
+    try {
+      return JSON.parse(localStorage.getItem(QUOTA_KEY) || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeStore(obj) {
+    try {
+      localStorage.setItem(QUOTA_KEY, JSON.stringify(obj));
+    } catch (e) {}
+  }
+
+  function getOrNormalizeEntry(store, email, nowMs) {
+    const raw = store[email];
+    let entry = (raw && typeof raw === "object") ? { count: parseInt(raw.count || 0, 10) || 0, unlockAt: parseInt(raw.unlockAt || 0, 10) || 0 } : { count: 0, unlockAt: 0 };
+    // Si le compte à rebours de 24h est terminé, remise à zéro automatique !
+    if (entry.unlockAt > 0 && nowMs >= entry.unlockAt) {
+      entry = { count: 0, unlockAt: 0 };
+      store[email] = entry;
+      writeStore(store);
+    }
+    return entry;
+  }
+
+  window.__LEA_V148_RESET_PHOTO_QUOTA = function () {
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.removeItem(QUOTA_KEY_OLD);
+        localStorage.removeItem(QUOTA_KEY);
+      }
+      if (typeof window.__LEA_V148_UPDATE_TIMER_UI === "function") {
+        window.__LEA_V148_UPDATE_TIMER_UI();
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  // Alias rétro-compatibles
+  window.__LEA_V147_RESET_PHOTO_QUOTA = window.__LEA_V148_RESET_PHOTO_QUOTA;
+  window.__LEA_V143_RESET_PHOTO_QUOTA = window.__LEA_V148_RESET_PHOTO_QUOTA;
+
+  // Réinitialisation unique lors du passage à v148
+  try {
+    if (typeof localStorage !== "undefined" && !localStorage.getItem(RESET_FLAG)) {
+      localStorage.removeItem(QUOTA_KEY_OLD);
+      localStorage.removeItem(QUOTA_KEY);
+      localStorage.setItem(RESET_FLAG, "1");
+    }
+  } catch (e) {}
+
+  window.__LEA_V148_GET_STATUS = function (emailOverride, nowOverride) {
+    const nowMs = typeof nowOverride === "number" ? nowOverride : Date.now();
+    const email = getUserEmail(emailOverride);
+    const store = readStore();
+    const entry = getOrNormalizeEntry(store, email, nowMs);
+    const isCoolingDown = entry.unlockAt > 0 && nowMs < entry.unlockAt;
+    const remainingMs = isCoolingDown ? Math.max(0, entry.unlockAt - nowMs) : 0;
+    const remainingPhotos = isCoolingDown ? 0 : Math.max(0, DAILY_LIMIT - entry.count);
+    return {
+      email: email,
+      used: entry.count,
+      limit: DAILY_LIMIT,
+      remaining: remainingPhotos,
+      unlockAt: entry.unlockAt,
+      isCoolingDown: isCoolingDown,
+      remainingMs: remainingMs,
+      formatted: isCoolingDown ? formatDuration(remainingMs) : "",
+      unlockLabel: isCoolingDown ? formatUnlockDate(entry.unlockAt) : ""
+    };
+  };
+
+  // Remplace les fonctions de quota v142 pour appliquer le blocage strict de 24h après la 10e photo
+  window.__LEA_V142_CHECK_PHOTO_QUOTA = function (emailOverride, addCount, nowOverride) {
+    const nowMs = typeof nowOverride === "number" ? nowOverride : Date.now();
+    const email = getUserEmail(emailOverride);
+    const st = window.__LEA_V148_GET_STATUS(email, nowMs);
+    const add = Math.max(0, parseInt(addCount == null ? 1 : addCount, 10) || 0);
+
+    if (st.isCoolingDown) {
+      return {
+        allowed: false,
+        used: st.used,
+        limit: DAILY_LIMIT,
+        remaining: 0,
+        email: email,
+        isCoolingDown: true,
+        remainingMs: st.remainingMs,
+        formatted: st.formatted,
+        unlockAt: st.unlockAt,
+        unlockLabel: st.unlockLabel,
+        message: "⏳ Quota atteint (" + DAILY_LIMIT + "/" + DAILY_LIMIT + " photos) pour " + email + ".\nCompte à rebours de 24 h actif : prochain envoi dans " + st.formatted + " (le " + st.unlockLabel + ").\nPasse au Mode Forfaitaire ou au Mode Bombe pour envoyer sans attendre !"
+      };
+    }
+
+    const allowed = (st.used + add) <= DAILY_LIMIT;
+    return {
+      allowed: allowed,
+      used: st.used,
+      limit: DAILY_LIMIT,
+      remaining: st.remaining,
+      email: email,
+      isCoolingDown: false,
+      remainingMs: 0,
+      formatted: "",
+      unlockAt: 0,
+      unlockLabel: "",
+      message: allowed
+        ? ("Photo autorisée (" + (st.used + add) + "/" + DAILY_LIMIT + ").")
+        : ("Il ne te reste que " + st.remaining + " photo(s) avant le délai de 24 h (tu essaies d’en envoyer " + add + ").")
+    };
+  };
+
+  window.__LEA_V142_INCREMENT_PHOTO_QUOTA = function (emailOverride, count, nowOverride) {
+    const nowMs = typeof nowOverride === "number" ? nowOverride : Date.now();
+    const email = getUserEmail(emailOverride);
+    const store = readStore();
+    const entry = getOrNormalizeEntry(store, email, nowMs);
+    const n = Math.max(1, parseInt(count || 1, 10) || 1);
+    entry.count = Math.min(DAILY_LIMIT, entry.count + n);
+    // Déclenchement du compte à rebours EXACT de 24 h dès que les 10 photos sont atteintes !
+    if (entry.count >= DAILY_LIMIT && !entry.unlockAt) {
+      entry.unlockAt = nowMs + COOLDOWN_MS;
+    }
+    store[email] = entry;
+    writeStore(store);
+    if (typeof window.__LEA_V148_UPDATE_TIMER_UI === "function") {
+      window.__LEA_V148_UPDATE_TIMER_UI();
+    }
+    return entry.count;
+  };
+
+  function updateTimerUI() {
+    if (typeof document === "undefined") return;
+    const st = window.__LEA_V148_GET_STATUS();
+    const stateClass = st.isCoolingDown ? "lea-v147-empty" : (st.remaining <= 3 ? "lea-v147-low" : "lea-v147-ok");
+
+    const menuQuota = document.getElementById("lea-v147-menu-quota");
+    const menuClock = document.getElementById("lea-v147-menu-clock");
+    const menuTimerBox = document.getElementById("lea-v147-quota-timer");
+
+    if (menuQuota) {
+      menuQuota.textContent = st.used + "/" + st.limit + " (" + st.remaining + " rest.)";
+      menuQuota.className = "lea-v147-quota " + stateClass;
+    }
+    if (menuClock) {
+      if (st.isCoolingDown) {
+        menuClock.textContent = st.formatted + " (débloc. " + st.unlockLabel + ")";
+        menuClock.style.color = "#f87171";
+      } else {
+        menuClock.textContent = "Actif après 10 photos";
+        menuClock.style.color = "#38bdf8";
+      }
+    }
+    if (menuTimerBox) {
+      const rows = menuTimerBox.querySelectorAll(".lea-v147-row");
+      if (rows[1]) {
+        const labelSpan = rows[1].querySelector("span");
+        if (labelSpan) labelSpan.textContent = st.isCoolingDown ? "⏳ Attente 24 h" : "⏱️ Délai 24 h";
+      }
+    }
+
+    const barPill = document.getElementById("lea-v147-quota-bar-pill");
+    if (barPill) {
+      if (st.isCoolingDown) {
+        barPill.innerHTML = '<span>📷 <strong class="lea-v147-empty">' + st.used + '/' + st.limit + '</strong> photos</span><span>·</span><span>⏳ Prochain envoi dans <b style="color:#f87171">' + st.formatted + '</b> (' + st.unlockLabel + ')</span>';
+        barPill.title = "Limite de 10 photos atteinte : compte à rebours de 24 h en cours jusqu’au " + st.unlockLabel;
+      } else {
+        barPill.innerHTML = '<span>📷 <strong class="' + stateClass + '">' + st.used + '/' + st.limit + '</strong> photos</span><span>·</span><span>⏱️ Pause 24 h déclenchée après la 10e photo</span>';
+        barPill.title = "Tu peux envoyer jusqu’à 10 photos ; dès la 10e envoyée, un compte à rebours de 24 h démarre.";
+      }
+    }
+  }
+
+  window.__LEA_V148_UPDATE_TIMER_UI = updateTimerUI;
+  // Remplace aussi la fonction de mise à jour v147 pour éviter le retour à l'affichage "Reset à 00:00"
+  window.__LEA_V147_UPDATE_TIMER_UI = updateTimerUI;
+
+  function boot() {
+    updateTimerUI();
+    if (!window.__LEA_V148_INTERVAL) {
+      window.__LEA_V148_INTERVAL = setInterval(updateTimerUI, 1000);
+    }
+    const photoInput = document.getElementById("lea-photo-input");
+    if (photoInput && !photoInput.__v148Bound) {
+      photoInput.__v148Bound = true;
+      photoInput.addEventListener("change", function () {
+        setTimeout(updateTimerUI, 150);
+      });
+    }
+    const plusBtn = document.getElementById("lea-plus-btn");
+    if (plusBtn && !plusBtn.__v148Bound) {
+      plusBtn.__v148Bound = true;
+      plusBtn.addEventListener("click", function () {
+        setTimeout(updateTimerUI, 50);
+      });
+    }
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+    window.addEventListener("storage", function (ev) {
+      if (!ev || ev.key === QUOTA_KEY || ev.key === "verjo_user_email") {
+        updateTimerUI();
+      }
+    });
+  }
+})();
+/* ===== FIN v148 ===== */
+
+
+
+
+
 
 
 
