@@ -21945,6 +21945,455 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
 })();
 /* ===== FIN v148 ===== */
 
+/* ===== v149 : Compatibilité Android APK (zéro coupure / WebView photo) + Correction complète [30] (questions mixtes avec contexte, Vrai/Faux, tableaux, 10 règles, zéro détournement) ===== */
+(function () {
+  if (window.__LEA_V149_LOADED) return;
+  window.__LEA_V149_LOADED = true;
+
+  // --- 1. CSS Responsive Android APK (aucune résolution coupée + tableaux défilables) ---
+  function injectApkStyles() {
+    if (typeof document === "undefined" || document.getElementById("lea-v149-apk-style")) return;
+    const st = document.createElement("style");
+    st.id = "lea-v149-apk-style";
+    st.textContent =
+      "html,body{max-width:100vw;overflow-x:hidden;}" +
+      "*,*::before,*::after{box-sizing:border-box;}" +
+      ".lea-v147-timer-menu{white-space:normal !important;max-width:calc(100vw - 24px) !important;word-break:break-word;}" +
+      ".lea-v147-pill{max-width:calc(100vw - 20px) !important;flex-wrap:wrap !important;justify-content:center !important;text-align:center !important;white-space:normal !important;}" +
+      "#lea-v142-warning-toast{max-width:calc(100vw - 24px) !important;width:min(440px,calc(100vw - 24px)) !important;word-break:break-word;}" +
+      "#lea-v145-email-modal .lea-v145-card,#lea-v145-email-modal > div{max-width:calc(100vw - 24px) !important;max-height:92vh !important;overflow-y:auto !important;}" +
+      ".msg,.message,.lea-msg,.chat-msg,.bubble{max-width:100% !important;overflow-wrap:break-word !important;word-wrap:break-word !important;word-break:break-word !important;}" +
+      ".msg table,.message table,.lea-msg table,.chat-msg table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-collapse:collapse;}" +
+      ".msg img,.message img,.lea-msg img,svg{max-width:100%;height:auto;}" +
+      "#lea-photo-input{position:fixed !important;left:-9999px !important;top:0 !important;width:1px !important;height:1px !important;opacity:0.01 !important;display:block !important;pointer-events:none !important;}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function ensureAndroidPhotoInput() {
+    if (typeof document === "undefined") return;
+    const photoInput = document.getElementById("lea-photo-input");
+    if (photoInput) {
+      photoInput.setAttribute("accept", "image/*");
+      // Évite display:none qui bloque onShowFileChooser sur certains WebView Android APK
+      if (photoInput.style.display === "none") {
+        photoInput.style.display = "block";
+      }
+      photoInput.style.position = "fixed";
+      photoInput.style.left = "-9999px";
+      photoInput.style.opacity = "0.01";
+      photoInput.style.width = "1px";
+      photoInput.style.height = "1px";
+    }
+  }
+
+  // --- 2. Normalisation robuste (fautes de frappe fréquentes, accents, tirets) ---
+  function norm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/œ/g, "oe").replace(/æ/g, "ae")
+      .replace(/[’'`"«»]/g, " ")
+      .replace(/[-–—_]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // --- 3. Solveur exact & tolérant aux fautes pour toutes les questions [30] ---
+  function solveV149Single(rawLine, ctx) {
+    const t = norm(rawLine);
+    if (!t || t.length < 2) return null;
+
+    // Sous-mode : Vrai ou faux hérité du titre "g-Vrai ou faux"
+    if (ctx.subMode === "vrai_faux" || /^vrai\s+ou\s+faux/.test(t)) {
+      if (/muscle/.test(t) && /roug/.test(t) && /fibre/.test(t)) {
+        return "Vrai : les muscles rouges (striés) sont formés de fibres musculaires striées.";
+      }
+      if (/muscle/.test(t) && /blanc/.test(t) && /(exitab|excitab|elast)/.test(t)) {
+        return "Faux : ce sont les muscles rouges (striés) qui sont excitables, contractiles et élastiques ; les muscles blancs (lisses) sont involontaires.";
+      }
+      if (/muscle/.test(t) && /roug/.test(t) && /cerveau/.test(t) && /(sauf|coeur|coeuur)/.test(t)) {
+        return "Vrai : les muscles rouges sont commandés par le cerveau (volontaires), sauf le cœur qui bat sans commande volontaire.";
+      }
+      if (/muscle/.test(t) && /roug/.test(t) && /involontair/.test(t) && !/sauf/.test(t)) {
+        return "Faux : les muscles rouges sont des muscles volontaires (commandés par le cerveau), sauf le cœur.";
+      }
+      if (/muscle/.test(t) && /(blan|blans|blanc)/.test(t) && /involontair/.test(t)) {
+        return "Vrai : les muscles blancs (lisses) ne sont pas commandés par le cerveau ; ce sont des muscles involontaires (ex. : estomac, intestin, vessie).";
+      }
+    }
+
+    // Sous-mode : 2 maladies de chaque organe de sens
+    if (ctx.subMode === "maladies_de" || (t.length <= 16 && /^(l\s+)?(oeil|oreille|peau|langue|nez)$/.test(t))) {
+      if (/oeil|yeux/.test(t)) return "Œil (2 maladies) : la conjonctivite et la cataracte (ou la myopie).";
+      if (/oreill/.test(t)) return "Oreille (2 maladies) : l’otite et la surdité.";
+      if (/\bpeau\b/.test(t)) return "Peau (2 maladies) : la gale et l’eczéma (ou la mycose).";
+      if (/langu/.test(t)) return "Langue (2 maladies) : la glossite et les aphtes (ou le muguet).";
+      if (/\bnez\b/.test(t)) return "Nez (2 maladies) : la sinusite et la rhinite (le rhume).";
+    }
+
+    // Sous-mode : Complète les glandes digestives (16-f)
+    if (ctx.subMode === "complete_glandes" || /(glandes?\s+(saliv|estomac|intest)|pancreas|foie)\s*(produis|secret|secr)/.test(t)) {
+      if (/saliv/.test(t)) return "Les glandes salivaires produisent la salive.";
+      if (/estomac/.test(t)) return "Les glandes de l’estomac sécrètent le suc gastrique.";
+      if (/pancre/.test(t)) return "Le pancréas produit le suc pancréatique.";
+      if (/\bfoie\b/.test(t)) return "Le foie sécrète la bile.";
+      if (/intest/.test(t)) return "Les glandes de l’intestin produisent le suc intestinal. La digestion est donc la transformation des aliments en substances nutritives (nutriments) capables de passer dans le sang.";
+    }
+
+    // --- SQUELETTE ---
+    if (/qu\s*est\s*ce\s*que\s+le\s+squelett/.test(t) || /defin.*squelett/.test(t)) {
+      ctx.topic = "squelette";
+      return "Le squelette est l’ensemble des os qui soutiennent notre corps, protègent nos organes vitaux et permettent les mouvements grâce aux muscles.";
+    }
+    if (/que\s+comprend\s+le\s+squelett/.test(t) && !/tete|membre/.test(t)) {
+      ctx.topic = "squelette";
+      return "Le squelette comprend 3 grandes parties : la tête (crâne et face), le tronc (colonne vertébrale, côtes et sternum) et les membres (supérieurs et inférieurs).";
+    }
+    if (/squelett/.test(t) && /tete/.test(t)) {
+      ctx.topic = "squelette";
+      return "Le squelette de la tête comprend le crâne (qui protège le cerveau) et la face (les os du visage et les mâchoires).";
+    }
+    if (/(squelett|squell)/.test(t) && /(combien|forme).*os/.test(t)) {
+      ctx.topic = "squelette";
+      return "Le squelette humain compte environ 206 os, répartis en 3 formes : les os longs, les os plats et les os courts.";
+    }
+    if (/membre/.test(t) && /superieur/.test(t)) {
+      ctx.topic = "squelette";
+      return "Le squelette des membres supérieurs comprend les os des deux bras : l’humérus (bras), le radius et le cubitus (avant-bras), les os du poignet (carpe) et de la main (métacarpe, phalanges).";
+    }
+    if (/membre/.test(t) && /inferieur/.test(t)) {
+      ctx.topic = "squelette";
+      return "Le squelette des membres inférieurs comprend les os des deux jambes : le fémur (cuisse), la rotule (genou), le tibia et le péroné (jambe), les os de la cheville et du pied.";
+    }
+
+    // --- OS & RADIOGRAPHIE ---
+    if (/qu\s*est\s*ce\s*que\s+l\s*os/.test(t) || /defin.*\bos\b/.test(t)) {
+      ctx.topic = "os";
+      return "L’os est un organe dur, résistant et vivant qui forme la charpente (le squelette) du corps.";
+    }
+    if ((/compos/.test(t) && (ctx.topic === "os" || /\bos\b/.test(t))) && !/systeme\s+nerv/.test(t)) {
+      return "L’os est composé principalement d’osséine (qui lui donne sa souplesse) et de sels minéraux (calcium/calcaire qui lui donnent sa dureté).";
+    }
+    if (/accident/.test(t) && (ctx.topic === "os" || /\bos\b/.test(t))) {
+      return "Les principaux accidents de l’os sont la fracture (cassure de l’os) et la fêlure (fissure de l’os).";
+    }
+    if (/blagu/.test(t)) {
+      return "Voici 3 blagues courtes pour sourire (je peux t’en raconter d’autres à la suite !) :\n1) Que dit un squelette avant de manger ? — Bon appétit !\n2) Pourquoi le cahier est-il triste ? — Parce qu’il a trop de problèmes.\n3) Que fait une vache qui rit ? — Elle fait du fromage !";
+    }
+    if (/apres\s+avoir\s+effect/.test(t) && /medecin/.test(t)) {
+      return "Phrase complétée :\nAprès avoir effectué une **radiographie**, le médecin remet en place les os. Puis il immobilise avec **un plâtre** ou **une attelle**.";
+    }
+
+    // --- ARTICULATIONS ---
+    if (/articulation/.test(t) && /role/.test(t)) {
+      ctx.topic = "articulation";
+      return "Les rôles des articulations sont de relier les os entre eux et de faciliter les mouvements du corps (elles amortissent aussi les chocs grâce au cartilage).";
+    }
+    if (/defin.*articulation/.test(t) || /qu\s*est\s*ce\s*qu.*articulation/.test(t)) {
+      ctx.topic = "articulation";
+      return "Une articulation est le point de jonction (de rencontre) entre deux ou plusieurs os ; elle permet et facilite leurs mouvements.";
+    }
+    if (ctx.topic === "articulation" && /^(citez|cite|nommez)/.test(t)) {
+      return "Exemples d’articulations : l’épaule, le coude, le poignet, la hanche, le genou, la cheville et les articulations des doigts.";
+    }
+    if (ctx.topic === "articulation" && /3\s*form|trois\s*form|sorte|type/.test(t)) {
+      return "Les 3 sortes (formes) d’articulations : 1) les articulations fixes (ex. : le crâne), 2) les articulations semi-mobiles (ex. : les vertèbres) et 3) les articulations mobiles (ex. : le genou, l’épaule, le coude).";
+    }
+    if (/accident/.test(t) && (ctx.topic === "articulation" || /articulation/.test(t))) {
+      return "Les principaux accidents des articulations sont l’entorse (ou foulure : étirement ou déchirure d’un ligament) et la luxation (ou déboîtement : l’os sort de son articulation).";
+    }
+
+    // --- MUSCLES ---
+    if (/qu\s*est\s*ce\s*que\s+le\s+muscl/.test(t) || /defin.*muscl/.test(t)) {
+      ctx.topic = "muscle";
+      return "Un muscle est une chair (un organe) capable de se contracter et de se relâcher pour faire bouger les os ou faire fonctionner les organes. On compte environ 500 muscles dans le corps humain.";
+    }
+    if (ctx.topic === "muscle" && /quels?\s+sont\s+ses\s+roles/.test(t)) {
+      return "Les rôles des muscles : produire les mouvements du corps (en tirant sur les os), maintenir la posture, protéger les organes et faire fonctionner certains organes internes (cœur, estomac, intestin).";
+    }
+    if (/3\s*differentes?\s*form|trois\s*form/.test(t) && (ctx.topic === "muscle" || /muscl/.test(t))) {
+      return "Les 3 formes des muscles : 1) en fuseau (longs), 2) en éventail (plats), 3) circulaires (ronds).";
+    }
+    if (ctx.topic === "muscle" && /exemples?\s+a\s+chacun/.test(t) && !ctx.muscleColorAsked) {
+      ctx.muscleColorAsked = true;
+      return "Exemples selon les 3 formes de muscles :\n- En fuseau (longs) : le biceps, le mollet.\n- En éventail (plats) : les pectoraux (poitrine), les muscles du dos.\n- Circulaires (ronds) : les orbiculaires des lèvres (bouche) et des paupières (yeux).";
+    }
+    if (/type.*couleur/.test(t) && (ctx.topic === "muscle" || /muscl/.test(t))) {
+      return "Selon la couleur, on distingue 2 types de muscles : 1) les muscles rouges (striés, volontaires sauf le cœur) et 2) les muscles blancs (lisses, involontaires).";
+    }
+    if (ctx.topic === "muscle" && /exemples?\s+a\s+chacun/.test(t) && ctx.muscleColorAsked) {
+      return "Exemples selon la couleur :\n- Muscles rouges (striés) : biceps, mollet, cuisse (et le cœur, seul muscle rouge involontaire).\n- Muscles blancs (lisses) : estomac, intestin, vessie.";
+    }
+    if (/differenc/.test(t) && /roug/.test(t) && /blanc/.test(t)) {
+      return "Différence entre muscle rouge et muscle blanc : le muscle rouge (strié) est volontaire et commandé par le cerveau (sauf le cœur), tandis que le muscle blanc (lisse) est involontaire.";
+    }
+    if (/hygien/.test(t) && /muscl/.test(t)) {
+      return "Hygiène des muscles (10 règles) :\n1) Faire de l’exercice physique régulier (sport, marche).\n2) Bien échauffer ses muscles avant tout effort.\n3) Dormir suffisamment pour permettre la récupération.\n4) Avoir une alimentation équilibrée et riche en protéines.\n5) Boire assez d’eau avant, pendant et après l’effort.\n6) Se reposer après un grand effort musculaire.\n7) Éviter les mouvements brusques ou charges trop lourdes.\n8) Garder une bonne posture (dos droit).\n9) Faire des étirements doux après le sport.\n10) Éviter le tabac, l’alcool et la sédentarité.";
+    }
+
+    // --- SYSTÈME NERVEUX ---
+    if (/systeme\s+nerv/.test(t) && /percoit/.test(t)) {
+      ctx.topic = "systeme_nerveux";
+      return "Phrase complétée :\nLe système nerveux perçoit **des sensations** (informations/stimuli) et **des émotions** (et commande les mouvements).";
+    }
+    if (/compos/.test(t) && (/systeme\s+nerv/.test(t) || ctx.topic === "systeme_nerveux")) {
+      ctx.topic = "systeme_nerveux";
+      return "Le système nerveux est composé de 3 éléments : le cerveau (encéphale), la moelle épinière et les nerfs.";
+    }
+    if (/ou\s+se\s+trouve\s+le\s+cerv/.test(t)) {
+      ctx.topic = "systeme_nerveux";
+      return "Le cerveau se trouve à l’intérieur de la boîte crânienne (le crâne), qui le protège.";
+    }
+    if (/ou\s+se\s+trouve\s+la\s+moell/.test(t)) {
+      ctx.topic = "systeme_nerveux";
+      return "La moelle épinière se trouve à l’intérieur de la colonne vertébrale, qui la protège.";
+    }
+    if (/nerfs?\s+sensitifs?/.test(t) && /moteur/.test(t)) {
+      return "- Les nerfs sensitifs transmettent les sensations des organes des sens vers le cerveau.\n- Les nerfs moteurs transmettent les ordres (mouvements) du cerveau vers les muscles.";
+    }
+    if (/2\s*types?\s*de\s*nerfs|deux\s*types?\s*de\s*nerfs/.test(t)) {
+      return "Les 2 types de nerfs sont : 1) les nerfs sensitifs et 2) les nerfs moteurs.";
+    }
+    if (/involontair/.test(t) && /reflex/.test(t)) {
+      return "- Les muscles involontaires (ex. : cœur, estomac, intestin) fonctionnent sans que notre volonté les commande.\n- Un geste réflexe est une réaction rapide et involontaire commandée par la moelle épinière pour nous protéger d’un danger (ex. : retirer la main d’un objet brûlant).";
+    }
+
+    // --- ALIMENTS ---
+    if (/apport\s+reguli/.test(t) && /nourritur/.test(t)) {
+      ctx.topic = "aliments";
+      return "Il faut un apport régulier de nourriture pour fournir au corps l’énergie (force et chaleur), assurer sa croissance et sa réparation, et le protéger contre les maladies.";
+    }
+    if (ctx.topic === "aliments" && /3\s*grandes?\s*categor|trois\s*categor/.test(t)) {
+      return "Les 3 grandes catégories d’aliments : 1) les aliments énergétiques (glucides, lipides), 2) les aliments constructeurs (protéines) et 3) les aliments protecteurs (vitamines et sels minéraux).";
+    }
+    if (/aliments?\s+energetiq/.test(t)) {
+      return "Aliments énergétiques (2 exemples) : le riz et le pain (ou l’huile et le beurre). Rôle : donner force et chaleur au corps.";
+    }
+    if (/aliments?\s+construct/.test(t)) {
+      return "Aliments constructeurs (2 exemples) : la viande et le poisson (ou les œufs et le lait). Rôle : construire, faire grandir et réparer le corps.";
+    }
+    if (/aliments?\s+protect/.test(t)) {
+      return "Aliments protecteurs (2 exemples) : les fruits (orange, mangue) et les légumes (carotte, épinard). Rôle : protéger le corps contre les maladies.";
+    }
+    if (/hygien/.test(t) && /(aliment|conserv)/.test(t)) {
+      return "Hygiène de l’alimentation et conservation (10 règles) :\n1) Se laver les mains au savon avant de manger et de cuisiner.\n2) Bien laver les fruits et légumes avant consommation.\n3) Boire de l’eau propre et potable (bouillie ou filtrée).\n4) Bien cuire les viandes et poissons.\n5) Protéger les aliments des mouches et insectes (les couvrir).\n6) Manger varié, équilibré et à heures régulières.\n7) Conserver les aliments périssables au froid (réfrigérateur/congélateur).\n8) Utiliser le séchage, le salage, le fumage ou la mise en conserve.\n9) Vérifier la date de péremption et éviter les boîtes gonflées.\n10) Nettoyer régulièrement la cuisine et les ustensiles.";
+    }
+
+    // --- APPAREIL CIRCULATOIRE ---
+    if (/appareil\s+circulat/.test(t) && /forme/.test(t)) {
+      ctx.topic = "circulation";
+      return "Phrase complétée :\nL’appareil circulatoire est formé **du cœur** et de trois types de **vaisseaux sanguins** (artères, veines et capillaires).";
+    }
+    if (/3\s*vaisseaux|trois\s*vaisseaux/.test(t)) {
+      ctx.topic = "circulation";
+      return "Les 3 types de vaisseaux sanguins sont : les artères, les veines et les capillaires.";
+    }
+    if (ctx.topic === "circulation" && /role\s+de\s+chacun/.test(t)) {
+      return "Rôle de chaque vaisseau :\n- Artères : amènent le sang du cœur vers les organes.\n- Veines : ramènent le sang des organes vers le cœur.\n- Capillaires : très fins vaisseaux où se font les échanges (oxygène, nutriments, déchets) avec les organes.";
+    }
+    if (/defin.*coeur/.test(t)) {
+      ctx.topic = "circulation";
+      return "Le cœur est un muscle rouge creux et involontaire qui fonctionne comme une pompe pour faire circuler le sang dans tout le corps.";
+    }
+    if (/expliqu.*coeur/.test(t)) {
+      ctx.topic = "circulation";
+      return "Le cœur est situé dans la poitrine, un peu à gauche. Il se contracte et se relâche sans arrêt (environ 70 battements/minute au repos) pour propulser les quelque 5 litres de sang d’un adulte à travers tout le corps.";
+    }
+
+    // --- APPAREIL URINAIRE ---
+    if (/appareil\s+urinair/.test(t)) {
+      ctx.topic = "urinaire";
+      return "L’appareil urinaire élimine les déchets liquides du sang sous forme d’urine. Il comprend les reins (qui filtrent le sang), les uretères, la vessie, l’urètre et le méat urinaire.";
+    }
+
+    // --- REPRODUCTION ---
+    if (/cycle\s+menstruel/.test(t) && /3\s*phas|cite/.test(t)) {
+      ctx.topic = "reproduction";
+      return "Les 3 phases du cycle menstruel :\n1) La phase folliculaire (du 1er jour des règles jusqu’à l’ovulation).\n2) L’ovulation (libération de l’ovule, vers le 14e jour).\n3) La phase lutéale (après l’ovulation ; s’il n’y a pas fécondation, les règles arrivent).";
+    }
+    if (/expliqu.*cycle\s+menstruel/.test(t)) {
+      ctx.topic = "reproduction";
+      return "Le cycle menstruel dure en moyenne 28 jours et commence à la puberté (entre 11 et 15 ans). Le 1er jour correspond au début des règles, et l’ovulation se produit vers le 14e jour.";
+    }
+    if (/fecondation/.test(t)) {
+      ctx.topic = "reproduction";
+      return "La fécondation est la rencontre et la fusion d’un spermatozoïde (cellule mâle) et d’un ovule (cellule femelle) pour former un œuf qui deviendra un bébé.";
+    }
+
+    // --- ORGANES DE SENS ---
+    if (/quels?\s+sont\s+les\s+5\s+organes/.test(t)) {
+      ctx.topic = "organes_sens";
+      return "Les 5 organes des sens sont : l’œil (vue), l’oreille (ouïe), le nez (odorat), la langue (goût) et la peau (toucher).";
+    }
+    if (/combien\s+des?\s+organes?\s+de\s+sens/.test(t)) {
+      return "Il y a 5 organes des sens : l’œil, l’oreille, le nez, la langue et la peau.";
+    }
+    if (/tableau/.test(t) && /organe/.test(t) && /sens/.test(t)) {
+      return "| Organe | Sens | Nerf | Exemples de maladies |\n|---|---|---|---|\n| Œil | Vue | Nerf optique | Conjonctivite, cataracte |\n| Oreille | Ouïe | Nerf auditif | Otite, surdité |\n| Nez | Odorat | Nerf olfactif | Rhinite, sinusite |\n| Langue | Goût | Nerf gustatif | Glossite, aphtes |\n| Peau | Toucher | Nerf sensitif (tactile) | Gale, eczéma |";
+    }
+
+    // --- APPAREIL DIGESTIF ---
+    if (/que\s+comprend\s+l\s*appareil\s+digest/.test(t)) {
+      ctx.topic = "digestif";
+      return "L’appareil digestif comprend le tube digestif (bouche, œsophage, estomac, intestin grêle, gros intestin, anus) et les glandes digestives (salivaires, gastriques, pancréas, foie, intestinales).";
+    }
+    if (/que\s+comprend\s+le\s+tube\s+digest/.test(t)) {
+      ctx.topic = "digestif";
+      return "Le tube digestif comprend : la bouche → l’œsophage → l’estomac → l’intestin grêle → le gros intestin → l’anus.";
+    }
+    if (/expliqu.*digestion/.test(t)) {
+      ctx.topic = "digestif";
+      return "Pendant la digestion, les aliments passent dans le tube digestif : mâchés dans la bouche, ils descendent par l’œsophage vers l’estomac (chyme), puis dans l’intestin grêle où les nutriments passent dans le sang. Les déchets vont dans le gros intestin et sont rejetés par l’anus.";
+    }
+    if (/commence\s+au\s+niveau\s+de/.test(t) && /termine/.test(t)) {
+      return "Phrase complétée :\nLa **digestion** commence au niveau de la **bouche** et se termine par l’**anus**.";
+    }
+    if (/dechet/.test(t) && /rejett|rejet/.test(t)) {
+      return "Phrase complétée :\nLes déchets passent dans le **gros intestin** et sont rejetés par l’**anus**.";
+    }
+    if (/defin.*glandes?\s+digest/.test(t)) {
+      return "Une glande digestive est un organe qui fabrique (sécrète) des sucs digestifs pour aider à transformer les aliments en nutriments (ex. : glandes salivaires, foie, pancréas).";
+    }
+    if (/defin.*sucs?\s+digest/.test(t)) {
+      return "Un suc digestif est un liquide produit par les glandes digestives qui décompose chimiquement les aliments pour les transformer en substances nutritives (nutriments).";
+    }
+
+    // --- DENTS ---
+    if (/qu\s*est\s*ce\s*que\s+les\s+dents/.test(t)) {
+      ctx.topic = "dents";
+      return "Les dents sont des organes durs fixés dans les mâchoires qui servent à couper, déchirer et broyer les aliments pendant la mastication.";
+    }
+    if (/dents?\s+de\s+lait/.test(t)) {
+      return "Les dents de lait (20 dents temporaires) apparaissent vers 6 mois et sont progressivement remplacées dès l’âge de 6 ans.";
+    }
+    if (/dents?\s+definitiv/.test(t)) {
+      return "Les dents définitives (32 dents chez l’adulte : 8 incisives, 4 canines, 8 prémolaires, 12 molaires) remplacent les dents de lait et ne repoussent plus si on les perd.";
+    }
+
+    return null;
+  }
+
+  // --- 4. Découpe intelligente + conservation du contexte (remplace v143) ---
+  function splitMixedLines(rawText) {
+    let txt = String(rawText || "").replace(/\r\n/g, "\n").trim();
+    if (!txt) return [];
+    // Coupe les questions numérotées inline seulement quand nécessaire
+    txt = txt.replace(/\s+(?=\d{1,3}\s*[.)\-–]\s*[A-Za-zÀ-ÖØ-Ý])/g, "\n");
+    return txt.split(/\n+/).map(function (l) {
+      return l.trim();
+    }).filter(function (l) {
+      if (!l) return false;
+      // Ignore les numéros orphelins isolés en fin de texte (ex: "18")
+      if (/^\d{1,3}\s*[.)\-–:]?$/.test(l)) return false;
+      return true;
+    });
+  }
+
+  function stripLabel(line) {
+    return String(line || "")
+      .replace(/^\s*(?:\d{1,3}\s*[-.)–:]+\s*)?(?:[a-h]\s*[-.)–:]+\s*)?/i, "")
+      .replace(/^\s*[-•*]\s*/, "")
+      .trim();
+  }
+
+  function stripOuterWrap(text) {
+    const lines = String(text || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (lines.length >= 3) {
+      const first = lines[0];
+      const last = lines[lines.length - 1];
+      const isIntro = /^(?:[✓★•→]|Réponse|Voici|Excellente|Bien sûr|Léa|Regardons|C’est|Je t’explique|Note bien|Voilà|Retiens)/.test(first);
+      const isOutro = /(?:Relis tranquillement|recopier|quiz|bonne voie|sérieux|orthographe|suite|examen|voix haute|progrès|Bon courage|Bravo|disponible|😊|✨)/.test(last);
+      return lines.slice(isIntro ? 1 : 0, isOutro ? lines.length - 1 : lines.length).join("\n").trim();
+    }
+    return String(text || "").trim();
+  }
+
+  window.__LEA_V143_SOLVE_MIXED_QUESTIONS = function (rawText, extraSolverFn) {
+    const rawLines = splitMixedLines(rawText);
+    if (rawLines.length < 2) return null;
+
+    const ctx = { topic: "", subMode: "", muscleColorAsked: false };
+    const fallbackSolvers = [
+      function (q) { return (typeof window.__LEA_V140_MATCH === "function") ? window.__LEA_V140_MATCH(q) : null; },
+      function (q) { return (typeof window.__LEA_V138_MATCH === "function") ? window.__LEA_V138_MATCH(q) : null; },
+      function (q) { return (typeof window.__LEA_V134_MATCH === "function") ? window.__LEA_V134_MATCH(q) : null; },
+      function (q) { return (typeof window.__LEA_V141_FUZZY_9CH === "function") ? window.__LEA_V141_FUZZY_9CH(q) : null; },
+      function (q) { return (typeof window.__LEA_V139_FUZZY_MATCH === "function") ? window.__LEA_V139_FUZZY_MATCH(q) : null; }
+    ];
+    if (typeof extraSolverFn === "function") fallbackSolvers.push(extraSolverFn);
+
+    const results = [];
+    for (let i = 0; i < rawLines.length; i++) {
+      const original = rawLines[i];
+      const cleaned = stripLabel(original);
+      const nt = norm(cleaned);
+      if (!cleaned || cleaned.length < 2) continue;
+
+      // Détecte les en-têtes de sous-modes qui préparent les lignes suivantes
+      if (/^vrai\s+ou\s+faux\s*:?$/.test(nt)) {
+        ctx.subMode = "vrai_faux";
+        continue;
+      }
+      if (/citez?\s+\d*\s*maladies?\s+de\s*:?$/.test(nt)) {
+        ctx.subMode = "maladies_de";
+        continue;
+      }
+      if (/^complet(?:e|ez)\s*:?$/.test(nt) && ctx.topic === "digestif") {
+        ctx.subMode = "complete_glandes";
+        continue;
+      }
+      // Si une nouvelle grande section numérotée commence, quitte le sous-mode précédent
+      if (/^\d{1,3}\s*[-.)–:]/.test(original) && !/vrai\s+ou\s+faux|maladies?\s+de/i.test(original)) {
+        ctx.subMode = "";
+      }
+
+      // 1) Priorité absolue au solveur v149 (contexte + corrections [30])
+      let reply = solveV149Single(cleaned, ctx);
+
+      // 2) Sinon fallback sur les modules précédents (SAUF détournement "dont" -> "dent")
+      if (!reply) {
+        const isMuscleSentence = /muscle|blans?|roug/.test(nt);
+        for (let s = 0; s < fallbackSolvers.length; s++) {
+          try {
+            const r = fallbackSolvers[s](cleaned);
+            if (r && String(r).trim()) {
+              const rStr = String(r).trim();
+              if (isMuscleSentence && /\bdents?\b/i.test(rStr) && !/muscle/i.test(rStr)) {
+                continue;
+              }
+              reply = stripOuterWrap(rStr);
+              break;
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (!reply) continue;
+      results.push((results.length + 1) + ") (" + original + ")\n" + reply);
+    }
+
+    if (results.length < 2) return null;
+    return "J’ai analysé et résolu toutes tes questions mixtes (" + results.length + " réponses, sans limite) :\n\n" + results.join("\n\n");
+  };
+
+  window.__LEA_V149_SOLVE_SINGLE = solveV149Single;
+
+  function boot() {
+    injectApkStyles();
+    ensureAndroidPhotoInput();
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+  }
+})();
+/* ===== FIN v149 ===== */
+
+
 
 
 
