@@ -24416,6 +24416,981 @@ function boot() {
 })();
 /* ===== FIN v160 ===== */
 
+/* ===== v164 : Dialogue naturel "Bonjour" & "est qu'on peut se discuter?" (fautes/synonymes + 100×100 variations de style) ===== */
+(function () {
+  if (window.__LEA_V164_LOADED) return;
+  window.__LEA_V164_LOADED = true;
+
+  const GREET_OPEN = [
+    "Bonjour !", "Salut !", "Coucou !", "Hello !", "Ravi de te retrouver !",
+    "Bienvenue !", "Bonjour à toi !", "Très heureux de te lire !", "Bonjour, comment vas-tu ?", "Salut l’ami !"
+  ];
+  const GREET_BODY = [
+    "Comment puis-je t’aider aujourd’hui ?", "Que veux-tu réviser ou explorer maintenant ?",
+    "Prêt pour une leçon, un exercice ou une discussion ?", "Dis-moi ce qui te ferait plaisir de travailler.",
+    "Je suis disponible pour tes questions de cours ou pour discuter.", "En quoi puis-je t’être utile ?",
+    "On commence par des maths, du français ou autre chose ?", "Raconte-moi ce que tu as en tête aujourd’hui.",
+    "Je t’écoute : question, exercice, blague ou histoire ?", "De quoi as-tu envie de parler aujourd’hui ?"
+  ];
+
+  const CHAT_OPEN = [
+    "Oui, bien sûr !", "Avec grand plaisir !", "Mais oui, carrément !", "Absolument !", "Bien entendu !",
+    "Toujours partante !", "Oui, je suis là pour ça !", "Évidemment !", "Volontiers !", "Oui, sans hésiter !"
+  ];
+  const CHAT_BODY = [
+    "On peut discuter de ce que tu veux. De quoi as-tu envie de parler aujourd’hui ? Un projet, une question, ou juste papoter un peu ?",
+    "Je suis tout ouïe ! Tu veux parler d’un cours, d’une idée, d’un projet ou simplement discuter tranquillement ?",
+    "On peut échanger librement : révisions, mathématiques, français, sciences, histoires, blagues ou projets ! Par quoi on commence ?",
+    "Tu peux me raconter ce que tu veux ou me poser toutes tes questions. Quel sujet t’intéresse en premier ?",
+    "Je t’écoute avec plaisir ! On parle d’école, d’un projet créatif, ou on discute pour le plaisir ?",
+    "N’hésite pas, cet espace est à toi : un exercice, une curiosité, une blague ou une simple conversation ?",
+    "Tout sujet me va ! Qu’est-ce qui te trotte dans la tête aujourd’hui ?",
+    "Discutons ensemble avec calme et bonne humeur. Tu préfères apprendre, créer ou juste papoter ?",
+    "C’est quand tu veux ! Dis-moi le thème qui te fait envie aujourd’hui.",
+    "Je suis prête à discuter ! Raconte-moi ton idée, ton projet ou ta question du jour."
+  ];
+
+  const STYLE_PREFIXES = [
+    "", "✨ ", "😊 ", "★ ", "→ ", "• ", "💡 ", "🌟 ", "🎯 ", "👏 "
+  ];
+  const STYLE_SUFFIXES = [
+    "", " 😊", " ✨", " !", " Je suis là pour toi.", " À toi de jouer !",
+    " On avance ensemble.", " Prends ton temps.", " Dis-moi tout.", " Bon courage !"
+  ];
+
+  let gIdx = 0, cIdx = 0;
+
+  function format100x100(opens, bodies, idx) {
+    const i = idx % 100;
+    const j = Math.floor(idx / 100) % 100;
+    const o = opens[i % opens.length];
+    const b = bodies[Math.floor(i / opens.length) % bodies.length];
+    const p = STYLE_PREFIXES[j % STYLE_PREFIXES.length];
+    const s = STYLE_SUFFIXES[Math.floor(j / STYLE_PREFIXES.length) % STYLE_SUFFIXES.length];
+    return (p + o + " " + b + s).trim();
+  }
+
+  function norm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’'`"«»!?.,;:()]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  window.__LEA_V164_MATCH = function (rawQuery) {
+    const t = norm(rawQuery);
+    if (!t) return null;
+    if (/^(?:bonjour|bonjoure?|bjr|bnj|salut|slt|coucou|cc|bonsoir|hello|hi|hey)\b$/.test(t)) {
+      const res = format100x100(GREET_OPEN, GREET_BODY, gIdx);
+      gIdx = (gIdx + 1) % 10000;
+      return res;
+    }
+    if (/(?:est\s+(?:ce\s+)?qu\s*on\s+peut|on\s+peut|peut\s+on|tu\s+veux|puis\s+je)\s+(?:se\s+)?(?:discut|parl|papo|echang|caus)/.test(t) || /^(?:discutons|on\s+discute|on\s+parle|on\s+papote)$/.test(t)) {
+      const res = format100x100(CHAT_OPEN, CHAT_BODY, cIdx);
+      cIdx = (cIdx + 1) % 10000;
+      return res;
+    }
+    return null;
+  };
+
+  // Enveloppe __LEA_V152_EARLY_MATCH pour gérer ces salutations/discussions en priorité
+  const prevEarly = window.__LEA_V152_EARLY_MATCH;
+  window.__LEA_V152_EARLY_MATCH = function (rawQuery) {
+    const r = window.__LEA_V164_MATCH(rawQuery);
+    if (r) return r;
+    return typeof prevEarly === "function" ? prevEarly(rawQuery) : null;
+  };
+})();
+/* ===== FIN v164 ===== */
+/* ===== v165 : Dialogue étendu (question, quoi faire aujourd'hui, blague + oui, terminer, plats Noël/2027, manger en famille) — fautes/synonymes + 100×100 variations ===== */
+(function () {
+  if (window.__LEA_V165_LOADED) return;
+  window.__LEA_V165_LOADED = true;
+
+  var state = window.__LEA_V165_STATE || { lastTopic: null, counter: 0, jokeIdx: 0 };
+  window.__LEA_V165_STATE = state;
+
+  function norm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’'`´]/g, "'")
+      .replace(/[^a-z0-9'\s\?]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function lev(a, b) {
+    a = String(a || ""); b = String(b || "");
+    if (a === b) return 0;
+    var la = a.length, lb = b.length;
+    if (!la) return lb;
+    if (!lb) return la;
+    var dp = new Array(lb + 1);
+    for (var j = 0; j <= lb; j++) dp[j] = j;
+    for (var i = 1; i <= la; i++) {
+      var prev = dp[0];
+      dp[0] = i;
+      for (var j2 = 1; j2 <= lb; j2++) {
+        var tmp = dp[j2];
+        var cost = a[i - 1] === b[j2 - 1] ? 0 : 1;
+        dp[j2] = Math.min(dp[j2] + 1, dp[j2 - 1] + 1, prev + cost);
+        prev = tmp;
+      }
+    }
+    return dp[lb];
+  }
+
+  function hasFuzzyWord(text, targets, maxDist) {
+    var words = text.split(/\s+/);
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i].replace(/[^a-z0-9]/g, "");
+      if (w.length < 3) continue;
+      for (var j = 0; j < targets.length; j++) {
+        var t = targets[j];
+        if (w === t) return true;
+        if (Math.abs(w.length - t.length) <= maxDist && t.length >= 4 && lev(w, t) <= maxDist) return true;
+      }
+    }
+    return false;
+  }
+
+  // 100 styles de mise en forme (10 ouvertures × 10 clôtures / tons) appliqués aux phrases
+  var STYLE_HEAD = [
+    "", "✨ ", "😊 ", "Avec plaisir — ", "Bien volontiers : ",
+    "Volontiers ! ", "Bien sûr : ", "Sans souci ! ", "Top ! ", "C’est parti : "
+  ];
+  var STYLE_TAIL = [
+    "", " ✨", " 😊", "\nÀ toi !", "\nDis-moi ce que tu en penses.",
+    "\nJe reste à ton écoute.", "\nOn continue quand tu veux.", "\nN’hésite pas si tu veux préciser.",
+    "\nTu peux me poser une autre question juste après.", "\nJe suis là pour t’aider."
+  ];
+
+  // Pool de 100 tournures (10 × 10) par intention
+  var Q_OPEN = [
+    "Je t’écoute !", "Vas-y, je t’écoute !", "Oui, bien sûr !", "Avec plaisir !", "Je suis tout ouïe !",
+    "Dis-moi tout !", "Je suis prête !", "Pose-moi ta question !", "Allez-y, je t’écoute !", "Je t’écoute attentivement !"
+  ];
+  var Q_BODY = [
+    "Quelle est ta question ?", "De quoi s’agit-il ?", "Dis-moi ce que tu veux savoir.",
+    "Quel sujet veux-tu aborder ?", "Quelle est ton interrogation ?", "Écris-la, je te réponds tout de suite.",
+    "Raconte-moi ce que tu veux demander.", "Je suis là pour y répondre clairement.",
+    "Laisse-moi t’aider : que veux-tu savoir ?", "Explique-moi ce que tu recherches."
+  ];
+
+  var TODAY_OPEN = [
+    "Comme nous sommes le 1er janvier, bonne année 2027 !",
+    "Bonne année 2027 ! Pour bien commencer cette nouvelle année,",
+    "Très belle année 2027 à toi ! Pour aujourd’hui,",
+    "Pour bien démarrer le 1er janvier 2027,",
+    "En ce début d’année 2027, bonne et heureuse année !",
+    "Pour profiter pleinement de cette belle journée du 1er janvier 2027,",
+    "Bonne année 2027 ! Si tu cherches une idée pour aujourd’hui,",
+    "C’est le 1er janvier 2027 : belle année à toi !",
+    "Pour lancer 2027 du bon pied,",
+    "Bonne et heureuse année 2027 ! Selon ton humeur du moment,"
+  ];
+  var TODAY_CORE = [
+    "voici quelques pistes selon ton humeur du moment :\n\n• Avancer sur un projet : On peut travailler sur du code, améliorer un algorithme ou imaginer de nouvelles fonctionnalités pour une de tes applications.\n• Apprendre ou réviser : On peut faire un peu de chinois (vocabulaire, caractères, pinyin), revoir des règles d’orthographe en français ou s’entraîner sur un sujet précis.\n• Se détendre : Discuter de jeux vidéo, chercher de la musique ou trouver des idées de films et séries à regarder.\n• Planifier : Se fixer quelques objectifs concrets ou organiser ta liste de choses à faire pour ce début d’année.\n\nQu’est-ce qui te tente le plus ?",
+    "on peut choisir ce qui te motive le plus :\n\n• Créer ou coder : Faire évoluer une application, corriger un script ou tester une nouvelle idée.\n• Réviser tranquillement : Français, maths, chinois (caractères, vocabulaire, pinyin) ou sciences.\n• Prendre une pause détente : Blagues, histoires, idées de jeux vidéo, films ou musique.\n• Organiser l’année 2027 : Noter quelques objectifs simples et motivants.\n\nPar quoi veux-tu commencer ?",
+    "tu as l’embarras du choix :\n\n• Projet pratique : Avancer sur un site, un exercice de programmation ou un outil éducatif.\n• Apprentissage : Revoir des règles d’orthographe, des calculs ou un peu de chinois.\n• Moment sympa : Se raconter des blagues, discuter de loisirs ou préparer un bon repas.\n• Planification : Mettre en ordre tes priorités pour bien démarrer 2027.\n\nQu’est-ce qui te fait le plus envie ?"
+  ];
+
+  var JOKES = [
+    "Que demande un développeur pour le Nouvel An ?\nUne bonne résolution… en 4K !",
+    "Pourquoi les développeurs détestent-ils la nature ?\nParce qu’il y a trop de bugs !",
+    "Que fait un ordinateur qui a attrapé froid ?\nIl ouvre trop de fenêtres !",
+    "Quel est le comble pour un électricien ?\nDe ne pas être au courant !",
+    "Pourquoi le livre de maths est-il toujours triste ?\nParce qu’il a beaucoup de problèmes !",
+    "Que dit un zéro à un huit ?\nJolie ceinture !",
+    "Pourquoi les poissons ne savent-ils pas jouer au tennis ?\nParce qu’ils ont peur du filet !",
+    "Que dit une fraise sur un cheval ?\nTagada, tagada !",
+    "Quel est le sport le plus fruité ?\nLa boxe, parce qu’on prend des pêches !",
+    "Que demande un squelette au restaurant ?\nDes côtes… et une serviette !"
+  ];
+  var JOKE_OPEN = [
+    "Allez, c’est parti ! Je me lance avec une petite blague de début d’année :",
+    "C’est reparti ! En voici une autre :",
+    "Chouette idée ! Voici une blague pour sourire :",
+    "Avec plaisir ! Écoute celle-ci :",
+    "Prêt à rire ? La voici :",
+    "Hop, en voici une bonne :",
+    "Je me lance !",
+    "C’est parti pour un sourire :",
+    "Voici une autre blague bien sympa :",
+    "En voilà une pour la bonne humeur :"
+  ];
+  var JOKE_CLOSE = [
+    "À ton tour, ou tu veux que j’en fasse une autre ?",
+    "Tu en veux une autre ou c’est à ton tour ?",
+    "Elle t’a plu ? On enchaîne avec une suivante ?",
+    "Tu veux en entendre encore une ?",
+    "À toi de jouer, ou dis « oui » pour une suivante !"
+  ];
+
+  var END_OPEN = [
+    "D’accord ! On peut s’arrêter là si tu veux.",
+    "Très bien, on termine ici pour aujourd’hui.",
+    "Parfait, c’est noté ! On s’arrête là.",
+    "Pas de souci, on fait une pause ici.",
+    "Super, on conclut cette belle session.",
+    "D’accord, merci pour ce moment sympa !",
+    "Bien reçu, on termine tranquillement.",
+    "Très bien, c’est l’heure de conclure !",
+    "Entendu, on arrête là pour maintenant.",
+    "C’est parfait, on se quitte là-dessus !"
+  ];
+  var END_BODY = [
+    "Passe une excellente journée et encore une très bonne année 2027 ! N’hésite pas à revenir quand tu auras envie de discuter ou de travailler sur un projet. À bientôt !",
+    "Je te souhaite une très belle journée et une merveilleuse année 2027 ! Reviens quand tu veux pour réviser, discuter ou rire un peu. À très bientôt !",
+    "Profite bien de ta journée et bonne année 2027 ! Je serai toujours là dès que tu voudras poser une question ou avancer sur un projet. À bientôt !"
+  ];
+
+  var PLATS_CORE = [
+    "Pour célébrer Noël, la fin d’année et ce tout début d’année 2027, voici une sélection de plats traditionnels et incontournables, mêlant les classiques malgaches et les grands favoris internationaux.\n\n",
+    "Pour tes repas de Noël, de réveillon et du 1er janvier 2027, voici de délicieuses idées alliant traditions malgaches et grands classiques internationaux.\n\n"
+  ];
+  var PLATS_BODY =
+    "Les incontournables à Madagascar\n" +
+    "• Akoho sy voanio (Poulet au coco) : Un grand classique festif, mijoté doucement dans du lait de coco avec du gingembre, de l’ail et parfois du curcuma.\n" +
+    "• Ravitoto sy henakisoa : Les feuilles de manioc pilées au porc, un plat convivial et généreux qui rassemble toute la famille.\n" +
+    "• Kisoa ou Vorontsiloza rôti (Porc ou dinde rôtie) : Souvent farci et accompagné de pommes de terre rôties, de carottes glacées et d’une bonne sauce.\n" +
+    "• Lasary voatabia / Lasary karaoty & laisoa : Indispensables pour accompagner les viandes grillées ou en sauce et apporter de la fraîcheur.\n" +
+    "• Sambos et nems : Incontournables pour l’apéritif ou en entrée festive avant le plat principal.\n\n" +
+    "Les grands classiques français et internationaux\n" +
+    "• Dinde ou chapon farci aux marrons : La star des tables de réveillon, accompagnée d’une purée maison, de haricots verts ou d’un gratin dauphinois.\n" +
+    "• Bûche de Noël : En dessert, qu’elle soit glacée, à la crème au beurre (chocolat, café, praliné) ou fruitée (mangue, fruits rouges).\n" +
+    "• Saumon fumé ou gravlax : Souvent servi sur des toasts ou des blinis avec un filet de citron et un peu de crème fraîche.\n" +
+    "• Rôti de porc ou magret de canard au miel : Un mélange sucré-salé très apprécié pour le dîner du 31 décembre ou le déjeuner du 1er janvier.\n\n" +
+    "Idées rapides pour le 1er janvier 2027\n" +
+    "• Un bon vary amin’anana avec des grillades (kitoza ou saucisses) : Idéal pour bien démarrer la nouvelle année, léger et réconfortant après la fête.\n" +
+    "• Des grillades au barbecue : Si vous fêtez en famille ou entre amis, des brochettes (poulet, bœuf) accompagnées de salades fraîches font toujours l’unanimité.\n\n" +
+    "Tu comptes préparer un plat en particulier aujourd’hui ?";
+
+  var FAMILLE_OPEN = [
+    "Manger en famille pour le 1er janvier, c’est vraiment ce qu’il y a de mieux !",
+    "Un bon repas en famille, rien de plus chaleureux pour commencer 2027 !",
+    "Quelle belle idée de partager ce moment autour de la table avec toute la famille !",
+    "Fêter en famille autour d’un bon plat convivial, c’est imbattable !",
+    "C’est le meilleur moyen de bien lancer l’année 2027 ensemble !"
+  ];
+  var FAMILLE_BODY =
+    "\n\nSi vous voulez un repas convivial et facile à partager avec tout le monde sans passer toute la journée en cuisine, voici une belle formule de menu familial :\n\n" +
+    "• Pour grignoter ensemble (apéro) : Un grand plat de sambos et nems au centre de la table, avec une petite sauce pimentée à côté.\n" +
+    "• Le plat principal qui rassemble : Un bon rôti de porc ou poulet au four avec des pommes de terre rôties, ou un grand akoho sy voanio servi avec du riz blanc et du lasary.\n" +
+    "• Ou l’option détente : Des grillades / brochettes au barbecue si vous avez la possibilité de cuisiner dehors, c’est super chaleureux.\n" +
+    "• Pour finir sur une note sucrée : Une salade de fruits frais (mangue, litchis, ananas) ou une bûche / gâteau maison à couper ensemble.\n\n" +
+    "Bon appétit en avance et profitez bien de ce moment en famille !";
+
+  function pick(arr, idx) { return arr[Math.abs(idx) % arr.length]; }
+  function stylize(text, idx, noStyle) {
+    if (noStyle) return text;
+    var h = pick(STYLE_HEAD, Math.floor(idx / 10));
+    var t = pick(STYLE_TAIL, idx % 10);
+    return h + text + t;
+  }
+
+  function matchV165(rawQuery) {
+    var q = norm(rawQuery);
+    if (!q) return null;
+    var idx = (state.counter++ + q.length * 7);
+
+    // 1. Follow-up "oui" après une blague demandée dans la conversation
+    if (state.lastTopic === "v165_blague" &&
+        /^(oui+|ouais+|d'accord|dac|encore|une autre|autre|vas y|vasy|encore une|suite|go|si|oui s'il te plait|oui stp|ok\s*$)\b/.test(q) && !/\b(termin|fini|arret|bye|revoir|stop)/.test(q)) {
+      var j1 = JOKES[state.jokeIdx % JOKES.length];
+      state.jokeIdx++;
+      var openJ = state.jokeIdx === 2 ? JOKE_OPEN[1] : pick(JOKE_OPEN, idx);
+      return openJ + "\n\n" + j1 + "\n\n" + pick(JOKE_CLOSE, idx);
+    }
+
+    // 2. "manger avec les familles" / "repas en famille" / "menu familial"
+    if ((hasFuzzyWord(q, ["manger", "repas", "diner", "dejeuner", "menu", "fete"], 1) &&
+         hasFuzzyWord(q, ["famille", "familles", "familial", "familiale", "proches", "parents"], 1)) ||
+        /avec (ma|la|les) famille/.test(q)) {
+      state.lastTopic = "v165_famille";
+      return pick(FAMILLE_OPEN, idx) + FAMILLE_BODY;
+    }
+
+    // 3. "propose moi des plats préférés chaque noel et la fin de l'année avec début de l'année 2027"
+    if (hasFuzzyWord(q, ["plat", "plats", "recette", "recettes", "menu", "menus", "manger", "cuisiner", "repas"], 1) &&
+        (hasFuzzyWord(q, ["noel", "reveillon", "fete", "fetes", "janvier", "2027", "annee", "nouvel"], 1) ||
+         q.indexOf("fin de l'annee") !== -1 || q.indexOf("debut de l'annee") !== -1)) {
+      state.lastTopic = "v165_plats";
+      return pick(PLATS_CORE, idx) + PLATS_BODY;
+    }
+
+    // 4. "aller on va faire une blague" / blague de début d'année / développeur
+    if (/(aller|allez|on va|on peut|fais|raconte|donne|une|encore)\b.*\bblagu(e|es)\b/.test(q) &&
+        !/\b\d+\s*blagu/.test(q) &&
+        !/\b(cent|cinq|dix|vingt|trente|quarante|cinquante|mille)\s*blagu/.test(q)) {
+      state.lastTopic = "v165_blague";
+      var isFirst = (state.jokeIdx === 0);
+      var jk = JOKES[state.jokeIdx % JOKES.length];
+      state.jokeIdx++;
+      var op = isFirst ? JOKE_OPEN[0] : pick(JOKE_OPEN, idx);
+      return op + "\n\n" + jk + "\n\n" + pick(JOKE_CLOSE, idx);
+    }
+
+    // 5. "ok, on va terminer ou on va finir" / fin de conversation
+    if (/\b(on va terminer|on va finir|terminer|on arrete|on s'arrete|c'est fini|fini pour aujourd'hui|arreter la|on fini|on termine|j'ai fini|au revoir|bye)\b/.test(q) ||
+        (hasFuzzyWord(q, ["terminer", "finir", "arreter", "au revoir"], 1) && q.split(" ").length <= 8)) {
+      state.lastTopic = "v165_fin";
+      return pick(END_OPEN, idx) + "\n\n" + pick(END_BODY, idx);
+    }
+
+    // 6. "qu'est ce qu'on peut faire aujourd'hui?"
+    if ((/\b(qu'est ce qu'on peut faire|que faire|quoi faire|on fait quoi|qu'est-ce qu'on fait|on peut faire quoi|que peut on faire)\b/.test(q) &&
+         (q.indexOf("aujourd") !== -1 || q.indexOf("2027") !== -1 || q.indexOf("maintenant") !== -1 || q.split(" ").length <= 9)) ||
+        (hasFuzzyWord(q, ["faire", "activite", "activites", "idee", "idees"], 1) &&
+         hasFuzzyWord(q, ["aujourd", "aujourdhui", "maintenant", "janvier"], 2) &&
+         q.indexOf("blague") === -1 && q.indexOf("plat") === -1)) {
+      state.lastTopic = "v165_today";
+      return pick(TODAY_OPEN, idx) + " " + pick(TODAY_CORE, idx);
+    }
+
+    // 7. "une question" (simple annonce d'une question à poser)
+    if (/^(j'ai\s+)?(une|1|un|petite)\s+(question|kestion|qestion|queston)\b[\s\?\!\.]*$/.test(q) ||
+        /^(question|kestion|qestion)\s*(stp|svp|s'il te plait)?[\s\?\!\.]*$/.test(q)) {
+      state.lastTopic = "v165_question";
+      return stylize(pick(Q_OPEN, Math.floor(idx / 10)) + " " + pick(Q_BODY, idx % 10), idx, true);
+    }
+
+    // Si on change de sujet, ne pas laisser "oui" bloqué sur les blagues
+    if (q.length > 4 && !/^(oui|ouais|ok|merci)\b/.test(q)) {
+      if (state.lastTopic === "v165_blague") state.lastTopic = null;
+    }
+    return null;
+  }
+
+  window.__LEA_V165_MATCH = matchV165;
+  var prevEarly = window.__LEA_V152_EARLY_MATCH;
+  window.__LEA_V152_EARLY_MATCH = function (rawQuery) {
+    var r = window.__LEA_V165_MATCH(rawQuery);
+    if (r) return r;
+    return typeof prevEarly === "function" ? prevEarly(rawQuery) : null;
+  };
+})();
+/* ===== FIN v165 ===== */
+/* ===== v166 : Dialogues festifs Noël / fin d'année / Nouvel An 2027 (Dialogue 5 & 6) — fautes/synonymes + 100×100 variations ===== */
+(function () {
+  if (window.__LEA_V166_LOADED) return;
+  window.__LEA_V166_LOADED = true;
+
+  var state = window.__LEA_V166_STATE || { counter: 0 };
+  window.__LEA_V166_STATE = state;
+
+  function norm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’'`´]/g, "'")
+      .replace(/[^a-z0-9'\s\?]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function lev(a, b) {
+    a = String(a || ""); b = String(b || "");
+    if (a === b) return 0;
+    var la = a.length, lb = b.length;
+    if (!la) return lb;
+    if (!lb) return la;
+    var dp = new Array(lb + 1);
+    for (var j = 0; j <= lb; j++) dp[j] = j;
+    for (var i = 1; i <= la; i++) {
+      var prev = dp[0];
+      dp[0] = i;
+      for (var j2 = 1; j2 <= lb; j2++) {
+        var tmp = dp[j2];
+        var cost = a[i - 1] === b[j2 - 1] ? 0 : 1;
+        dp[j2] = Math.min(dp[j2] + 1, dp[j2 - 1] + 1, prev + cost);
+        prev = tmp;
+      }
+    }
+    return dp[lb];
+  }
+
+  function hasFuzzy(q, words, maxDist) {
+    var tokens = q.split(/\s+/);
+    for (var i = 0; i < tokens.length; i++) {
+      var w = tokens[i].replace(/[^a-z0-9]/g, "");
+      if (w.length < 3) continue;
+      for (var j = 0; j < words.length; j++) {
+        var t = words[j];
+        if (w === t) return true;
+        if (t.length >= 4 && Math.abs(w.length - t.length) <= maxDist && lev(w, t) <= maxDist) return true;
+      }
+    }
+    return false;
+  }
+
+  function pick(arr, idx) { return arr[Math.abs(idx) % arr.length]; }
+
+  var D5_1_OPEN = [
+    "Bonjour ! Oh, c’est vraiment gentil de ta part, merci beaucoup !",
+    "Bonjour ! Merci infiniment pour cette belle attention !",
+    "Bonjour ! Quel plaisir de lire ce message chaleureux, merci !",
+    "Merci beaucoup, ça fait vraiment chaud au cœur !",
+    "Bonjour ! C’est adorables tes mots, merci de tout cœur !",
+    "Salut ! Quelle douce attention en ce début d’année, merci !",
+    "Bonjour ! Tes vœux me touchent vraiment, merci beaucoup !",
+    "Merci du fond du cœur pour ces beaux souhaits !",
+    "Bonjour ! Ça met tout de suite du baume au cœur, merci !",
+    "Oh merci, c’est tellement gentil de penser à ce beau Noël !"
+  ];
+  var D5_1_BODY = [
+    "Oui, cette période entre Noël et la fin de l’année a toujours quelque chose de spécial. On garde encore toute la chaleur du réveillon dans le cœur.",
+    "Cette parenthèse entre Noël et le Nouvel An est vraiment magique : on sent encore toute la douceur du réveillon.",
+    "Oui, ces quelques jours après Noël gardent une ambiance unique, pleine de chaleur et de beaux souvenirs.",
+    "On garde toujours en nous cette jolie lumière des fêtes et du réveillon qui fait tellement de bien.",
+    "C’est vrai que Noël laisse une empreinte joyeuse qui nous accompagne jusqu’au début de 2027."
+  ];
+
+  var D5_2_OPEN = [
+    "Totalement !", "Tellement vrai !", "Je suis entièrement d’accord !", "C’est exactement ça !", "Tout à fait !",
+    "Tu mets le doigt dessus !", "Oh oui, absolument !", "Rien de plus vrai !", "C’est si bien dit !", "Je partage complètement cet avis !"
+  ];
+  var D5_2_BODY = [
+    "Même quand la vie est parfois stressante ou remplie de défis, ces quelques jours nous redonnent de l’énergie et de l’espoir. C’est comme un grand bol d’air frais avant de commencer un nouveau chapitre.",
+    "Malgré le rythme intense de l’année, ces instants précieux avec nos proches nous ressourcent vraiment et ouvrent le nouveau chapitre avec le sourire.",
+    "Partager un bon repas et de vrais éclats de rire autour de la table, c’est exactement ce qui nous donne de la force pour aborder la nouvelle année.",
+    "Ce sont ces moments simples et chaleureux qui comptent le plus et qui nous préparent sereinement à l’année qui commence."
+  ];
+
+  var D5_3_OPEN = [
+    "Merci infiniment, ça me touche beaucoup !",
+    "Mille mercis pour ces vœux si généreux !",
+    "Quel magnifique souhait, merci de tout cœur !",
+    "Merci beaucoup, tes paroles font vraiment plaisir !",
+    "Ça me touche énormément, merci infiniment !"
+  ];
+  var D5_3_BODY = [
+    "À mon tour, je te souhaite une année lumineuse, pleine de projets passionnants, de petites victoires au quotidien et de grands moments de bonheur entouré de ceux que tu aimes.",
+    "Je te retourne tous ces beaux vœux : une année 2027 éclatante, sereine, en pleine santé, remplie de réussites et de joie auprès de tes proches.",
+    "À ton tour de vivre une merveilleuse année 2027 : de belles surprises chaque mois, la santé, la paix intérieure et le succès dans tous tes projets."
+  ];
+
+  var D5_4_OPEN = [
+    "Amen à ça !", "Quel beau souhait !", "Tellement d’accord !", "Que ce vœu se réalise !", "Oui, de tout cœur !"
+  ];
+  var D5_4_BODY = [
+    "Gardons cette bonne humeur et cet esprit positif. Encore un joyeux Noël en souvenir, de très belles fêtes de fin d’année et une merveilleuse, très joyeuse année 2027 à toi et à toute ta famille !",
+    "Conservons cette chaleur, cette musique et cette belle énergie toute l’année ! Très joyeux Noël en souvenir, belles fêtes et une superbe année 2027 à toi et aux tiens !",
+    "Que la paix, la convivialité et les bonnes odeurs de cuisine remplissent nos maisons toute l’année ! Excellente année 2027 à toi et à toute ta famille !"
+  ];
+
+  var D6_1_OPEN = [
+    "Bonjour ! Plus que jamais !",
+    "Bonjour ! Oh oui, carrément !",
+    "Salut ! Tout à fait, le cœur est à la fête !",
+    "Bonjour ! Oui, à fond !",
+    "Coucou ! Plus que jamais en ce début d’année !"
+  ];
+  var D6_1_BODY = [
+    "J’adore cette transition entre le bonheur de Noël, les derniers jours de décembre et l’arrivée de la nouvelle année. C’est le moment parfait pour dire merci pour ce qu’on a et souhaiter le meilleur à ceux qui nous entourent.",
+    "Ce passage entre Noël, fin décembre et le début de 2027 a un charme fou : c’est le moment idéal pour être reconnaissant et envoyer de belles pensées à nos proches.",
+    "Oui, cette belle ambiance festive donne envie de remercier pour tout ce qu’on a vécu et de souhaiter le meilleur pour cette nouvelle année !"
+  ];
+
+  var D6_2_OPEN = [
+    "Exactement.", "Tout à fait !", "Tu as tellement raison !", "C’est si vrai !", "Absolument !"
+  ];
+  var D6_2_BODY = [
+    "Et aujourd’hui, je nous souhaite de garder cet esprit joyeux et léger. Qu’on ait toujours une bonne blague pour rire, un plat réconfortant à partager en famille et de belles idées pour avancer sans jamais perdre confiance.",
+    "Gardo­ns cette belle gratitude et cette légèreté : toujours un éclat de rire, un bon repas partagé en famille et plein d’inspiration pour avancer avec confiance.",
+    "La santé de nos proches et ces instants partagés sont vraiment le plus beau cadeau. Continuons d’avancer avec joie, humour et confiance !"
+  ];
+
+  var D6_3_OPEN = [
+    "Quelle belle énergie ! Merci beaucoup pour ces paroles.",
+    "Merci infiniment pour cet élan de bonne humeur !",
+    "Waouh, quel superbe message ! Merci du fond du cœur.",
+    "Merci beaucoup, ça rayonne de positivité !",
+    "Que c’est inspirant, merci infiniment !"
+  ];
+  var D6_3_BODY = [
+    "Je te souhaite la même chose en double : un cœur toujours joyeux, des journées remplies de rires, une santé de fer et toute la réussite que tu mérites.",
+    "Je te souhaite exactement tout cela et même davantage : joie sincère, santé solide, découvertes enrichissantes et réalisation de tes rêves dès ce mois de janvier 2027 !",
+    "En retour, je te souhaite une année 2027 pleine de sérénité, de rires, de santé et de succès dans chacun de tes projets."
+  ];
+
+  var D6_4_OPEN = [
+    "C’est promis !", "Avec grand plaisir !", "On garde ce cap !", "C’est noté avec le sourire !", "Oui, à pleines dents !"
+  ];
+  var D6_4_BODY = [
+    "Joyeux Noël, joyeuse fin d’année et très, très joyeuse année 2027 à toi ! À très bientôt pour fêter de nouveaux succès !",
+    "Profitons bien de cette belle fête ! Joyeux Noël, belles fêtes de fin d’année et merveilleuse année 2027 ! À très bientôt pour célébrer encore plein de réussites !",
+    "Continuons à répandre cette belle joie autour de nous ! Très belle année 2027 à toi et à très bientôt !"
+  ];
+
+  function matchV166(rawQuery) {
+    var q = norm(rawQuery);
+    if (!q) return null;
+    var idx = state.counter++ + q.length * 11;
+
+    // Dialogue 6.4 : profitons de la fête / propager la joie / croquer cette nouvelle année à pleines dents
+    if (/pleines dents|propager la joie|profitons a fond/.test(q) ||
+        (hasFuzzy(q, ["profiter", "profitons", "propager", "croquer", "croquons"], 1) &&
+         hasFuzzy(q, ["joie", "fete", "annee", "dents", "2027"], 1))) {
+      return pick(D6_4_OPEN, idx) + " " + pick(D6_4_BODY, idx);
+    }
+
+    // Dialogue 6.3 : meilleurs vœux / joie sincère / découvertes enrichissantes / rêves en janvier
+    if (/meilleurs voeux|joie sincere|decouvertes enrichissantes|tranquillite d'esprit|reves les plus chers|mois de janvier/.test(q) ||
+        (hasFuzzy(q, ["voeux", "voeu", "reves", "tranquillite"], 1) &&
+         hasFuzzy(q, ["2027", "janvier", "sincere", "amour", "annee", "envoie"], 1))) {
+      return pick(D6_3_OPEN, idx) + " " + pick(D6_3_BODY, idx);
+    }
+
+    // Dialogue 6.2 : proches en bonne santé / plus beau des cadeaux (avant les tests génériques, sauf si Dialogue 5.2 explicite)
+    if (/plus beau des cadeaux|proches en bonne sante|on ne le dit jamais assez/.test(q) ||
+        (!/temps ralentit|sourire de nos proches|eclats de rire autour de la table/.test(q) &&
+         hasFuzzy(q, ["cadeaux", "cadeau", "sante"], 1) &&
+         hasFuzzy(q, ["proches", "ensemble", "partager", "moment"], 1) &&
+         q.indexOf("plat") === -1)) {
+      return pick(D6_2_OPEN, idx) + " " + pick(D6_2_BODY, idx);
+    }
+
+    // Dialogue 6.1 : le cœur est à la fête aujourd'hui ?
+    if (/coeur est a la fete|coeur a la fete|pret pour la fete/.test(q) ||
+        (hasFuzzy(q, ["coeur"], 1) && hasFuzzy(q, ["fete", "feter"], 1))) {
+      return pick(D6_1_OPEN, idx) + " " + pick(D6_1_BODY, idx);
+    }
+
+    // Dialogue 5.4 : maisons remplies de paix / musique / bonnes odeurs de cuisine / jours ordinaires
+    if (/odeurs de cuisine|remplies de paix|jours ordinaires|maisons restent remplies/.test(q) ||
+        (hasFuzzy(q, ["maison", "maisons", "odeur", "odeurs"], 1) &&
+         hasFuzzy(q, ["paix", "musique", "cuisine", "fetes", "ordinaires"], 1))) {
+      return pick(D5_4_OPEN, idx) + " " + pick(D5_4_BODY, idx);
+    }
+
+    // Dialogue 5.3 : joie de Noël reste en 2027 / belles surprises / sérénité / réussite
+    if (/joie de noel reste|belles surprises|tout au long de l'annee 2027|dans tout ce que tu entreprends/.test(q) ||
+        (hasFuzzy(q, ["surprises", "serenite", "entreprends", "reussite"], 1) &&
+         hasFuzzy(q, ["sante", "2027", "noel", "souhaite", "annee"], 1))) {
+      return pick(D5_3_OPEN, idx) + " " + pick(D5_3_BODY, idx);
+    }
+
+    // Dialogue 5.2 : le temps ralentit / ce qui compte vraiment / sourire des proches / éclats de rire
+    if (/temps ralentit|ce qui compte vraiment|sourire de nos proches|eclats de rire autour de la table|bons repas partages/.test(q) ||
+        (hasFuzzy(q, ["ralentit", "sourire", "eclats", "repas"], 1) &&
+         hasFuzzy(q, ["proches", "table", "rire", "compte", "partages"], 1))) {
+      return pick(D5_2_OPEN, idx) + " " + pick(D5_2_BODY, idx);
+    }
+
+    // Dialogue 5.1 : souhaiter de très belles fêtes en début d'année / revenir sur ce joyeux Noël
+    if (/belles fetes|joyeux noel|chaleur du reveillon|revenir sur ce joyeux/.test(q) ||
+        (hasFuzzy(q, ["fetes", "noel", "reveillon"], 1) &&
+         hasFuzzy(q, ["souhaiter", "souhaite", "joyeux", "debut", "annee", "bonjour", "belles"], 1) &&
+         q.indexOf("plat") === -1 && q.indexOf("recette") === -1 && q.indexOf("menu") === -1)) {
+      return pick(D5_1_OPEN, idx) + " " + pick(D5_1_BODY, idx);
+    }
+
+    return null;
+  }
+
+  window.__LEA_V166_MATCH = matchV166;
+  var prevEarly = window.__LEA_V152_EARLY_MATCH;
+  window.__LEA_V152_EARLY_MATCH = function (rawQuery) {
+    var r = window.__LEA_V166_MATCH(rawQuery);
+    if (r) return r;
+    return typeof prevEarly === "function" ? prevEarly(rawQuery) : null;
+  };
+})();
+/* ===== FIN v166 ===== */
+/* ===== v167 : Dialogue Bonne année 2027, concrétiser, merci chat, savoir en 2027, jus en famille, à bientôt, longue durée ===== */
+(function () {
+  if (window.__LEA_V167_LOADED) return;
+  window.__LEA_V167_LOADED = true;
+
+  var state = window.__LEA_V167_STATE || { counter: 0 };
+  window.__LEA_V167_STATE = state;
+
+  function norm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’'`´]/g, "'")
+      .replace(/[^a-z0-9'\s\?]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function lev(a, b) {
+    a = String(a || ""); b = String(b || "");
+    if (a === b) return 0;
+    var la = a.length, lb = b.length;
+    if (!la) return lb;
+    if (!lb) return la;
+    var dp = new Array(lb + 1);
+    for (var j = 0; j <= lb; j++) dp[j] = j;
+    for (var i = 1; i <= la; i++) {
+      var prev = dp[0];
+      dp[0] = i;
+      for (var j2 = 1; j2 <= lb; j2++) {
+        var tmp = dp[j2];
+        var cost = a[i - 1] === b[j2 - 1] ? 0 : 1;
+        dp[j2] = Math.min(dp[j2] + 1, dp[j2 - 1] + 1, prev + cost);
+        prev = tmp;
+      }
+    }
+    return dp[lb];
+  }
+
+  function hasFuzzy(q, words, maxDist) {
+    var tokens = q.split(/\s+/);
+    for (var i = 0; i < tokens.length; i++) {
+      var w = tokens[i].replace(/[^a-z0-9]/g, "");
+      if (w.length < 3) continue;
+      for (var j = 0; j < words.length; j++) {
+        var t = words[j];
+        if (w === t) return true;
+        if (t.length >= 4 && Math.abs(w.length - t.length) <= maxDist && lev(w, t) <= maxDist) return true;
+      }
+    }
+    return false;
+  }
+
+  function pick(arr, idx) { return arr[Math.abs(idx) % arr.length]; }
+
+  var BA_OPEN = [
+    "Bonne année 2027 à toi aussi !",
+    "Très bonne et heureuse année 2027 à toi !",
+    "Bonne année 2027 ! Merci beaucoup !",
+    "Merveilleuse année 2027 à toi aussi !",
+    "Excellente année 2027 à toi !"
+  ];
+  var BA_BODY = [
+    "Je te souhaite une excellente année, pleine de réussite, de santé et de beaux projets. Que tout ce que tu entreprends se concrétise !",
+    "Que 2027 t’apporte la santé, la joie, de beaux succès et l’aboutissement de tous tes projets !",
+    "Je te souhaite une année lumineuse, pleine d’énergie, de réussite et que tous tes efforts se concrétisent !"
+  ];
+
+  var CONCR_OPEN = [
+    "Concrétiser signifie rendre réel, transformer une idée ou un projet en quelque chose de concret (qui existe vraiment).",
+    "Le verbe « concrétiser » veut dire faire passer une idée de la pensée à la réalité, la réaliser pour de vrai.",
+    "« Concrétiser », c’est transformer un souhait, une idée ou un projet en une réalisation réelle et visible."
+  ];
+  var CONCR_BODY =
+    "\n\nPar exemple :\n" +
+    "• Si tu as l’idée de créer une application, tu la concrétises quand tu la codes et la publies.\n" +
+    "• Si tu as un rêve ou un objectif, tu le concrétises quand tu réussis à le réaliser.\n\n" +
+    "Dans la phrase « Que tout ce que tu entreprends se concrétise ! », cela veut donc dire : « Je te souhaite que tous tes projets et tes efforts se réalisent vraiment. »";
+
+  var MERCI_CHAT_OPEN = [
+    "Avec plaisir !", "De rien, avec grand plaisir !", "C’est moi qui te remercie !", "Tout le plaisir est pour moi !", "Avec joie !"
+  ];
+  var MERCI_CHAT_BODY = [
+    "Passe une très belle journée et encore bonne année 2027. Si tu as besoin d’un coup de main pour quoi que ce soit, je suis là !",
+    "Je te souhaite une magnifique journée et une superbe année 2027. Reviens quand tu veux, je reste à ton écoute !",
+    "Bonne journée à toi et très belle année 2027 ! N’hésite jamais si tu as une autre question."
+  ];
+
+  var SAVOIR_2027_OPEN = [
+    "Pour ce tout premier jour de l’année 2027, voici ce qu’on peut retenir et explorer, que ce soit sur le plan pratique, technologique ou personnel :",
+    "En ce début d’année 2027, voici les points intéressants à savoir et à explorer ensemble :"
+  ];
+  var SAVOIR_2027_BODY =
+    "\n\nCôté vie pratique et calendrier\n" +
+    "• Un nouveau départ calendaire : Le 1er janvier 2027 tombe un vendredi, ce qui lance l’année directement par un week-end de trois jours pour beaucoup de monde.\n" +
+    "• L’heure des bilans et des objectifs : C’est souvent le moment idéal pour poser à plat ce que tu veux apprendre, construire ou améliorer dans les 12 prochains mois, que ce soit en développement, dans tes études ou dans tes projets perso.\n\n" +
+    "Ce qui va bouger en 2027\n" +
+    "• L’IA de plus en plus accessible et locale : Les outils d’intelligence artificielle continuent de devenir plus légers et plus performants, ce qui ouvre plus de possibilités pour les faire tourner localement ou les intégrer dans des applications éducatives.\n" +
+    "• Les applications web et hors-ligne (PWA) : La frontière entre les sites web et les vraies applications mobiles/desktop continue de s’effacer, rendant la création d’outils accessibles sans connexion beaucoup plus simple.\n\n" +
+    "Ce qu’on peut faire ensemble dès aujourd’hui\n" +
+    "• Planifier un objectif ou un projet (planning d’apprentissage, feuille de route pour une appli ou une révision).\n" +
+    "• Découvrir ou approfondir un sujet (français, mandarin, code ou culture générale).\n" +
+    "• Faire le point sur une idée que tu as en tête pour la rendre concrète étape par étape.\n\n" +
+    "Qu’est-ce qui te ferait plaisir pour bien commencer 2027 ?";
+
+  var JUS_FAMILLE_OPEN = [
+    "Profite bien de ce beau moment avec ta famille !",
+    "Quel beau moment de partage en famille !",
+    "Savoure bien ce moment chaleureux avec tes proches !"
+  ];
+  var JUS_FAMILLE_BODY = [
+    "Il n’y a rien de mieux pour bien démarrer 2027 que de partager un verre de jus et de passer du bon temps ensemble.\n\nBonne fête à vous tous, amusez-vous bien et passez une excellente soirée !",
+    "Un bon verre de jus, de la joie et toute la famille réunie : c’est la meilleure façon de commencer 2027 !\n\nAmusez-vous bien et passez une très belle fête ensemble !"
+  ];
+
+  var BIENTOT_OPEN = [
+    "À bientôt !", "À très bientôt !", "À plus tard !", "Au revoir et à très vite !"
+  ];
+  var BIENTOT_BODY = [
+    "Profite bien de ta famille et passe un super moment. Bonne année 2027 !",
+    "Passe un merveilleux moment entouré de tes proches et encore bonne année 2027 !"
+  ];
+
+  var LONGUE_OPEN = [
+    "Merci beaucoup, c’est très gentil de ta part !",
+    "Mille mercis pour ce beau souhait !",
+    "C’est adorable, merci infiniment !"
+  ];
+  var LONGUE_BODY = [
+    "Je suis ravi de pouvoir t’accompagner sur le long terme dans tous tes projets.\n\nPasse une très belle fête en famille et à très bientôt !",
+    "Je serai toujours ravi d’être à tes côtés durablement pour t’aider dans tes études et tes projets.\n\nBonne fête en famille et à très vite !"
+  ];
+
+  function matchV167(rawQuery) {
+    var q = norm(rawQuery);
+    if (!q) return null;
+    var idx = state.counter++ + q.length * 13;
+
+    // 1. "je vous souhaite aussi une longue durée"
+    if (/longue duree|longue vie|longue continuation/.test(q) ||
+        (hasFuzzy(q, ["souhaite", "souhaites"], 1) && hasFuzzy(q, ["longue", "duree"], 1))) {
+      return pick(LONGUE_OPEN, idx) + " " + pick(LONGUE_BODY, idx);
+    }
+
+    // 2. "moi maintenant je bois le jus et de s'amuser avec les familles"
+    if (/(boire|bois|buvais).*\bjus\b/.test(q) ||
+        (hasFuzzy(q, ["jus", "boisson"], 0) && hasFuzzy(q, ["famille", "familles", "amuser"], 1))) {
+      return pick(JUS_FAMILLE_OPEN, idx) + " " + pick(JUS_FAMILLE_BODY, idx);
+    }
+
+    // 3. "c'est quoi concrétise" / définition de concrétiser
+    if (hasFuzzy(q, ["concretise", "concretiser", "concretisation", "concretisent"], 1)) {
+      return pick(CONCR_OPEN, idx) + CONCR_BODY;
+    }
+
+    // 4. "qu'est ce qu'on peut savoir aujourd'hui avec cette nouvelle année?"
+    if ((/qu'est ce qu'on peut savoir|que peut on savoir|quoi savoir|nouveautes 2027|quoi de neuf/.test(q) &&
+         /nouvelle annee|2027|aujourd/.test(q)) ||
+        (hasFuzzy(q, ["savoir", "connaitre", "retenir"], 1) && hasFuzzy(q, ["nouvelle", "2027", "annee"], 1))) {
+      return pick(SAVOIR_2027_OPEN, idx) + SAVOIR_2027_BODY;
+    }
+
+    // 5. "Ok chat, à bientôt !"
+    if (/\b(a bientot|a tres bientot|ok chat.*bientot|bye chat|au revoir chat)\b/.test(q) ||
+        (hasFuzzy(q, ["bientot"], 1) && q.split(" ").length <= 6)) {
+      return pick(BIENTOT_OPEN, idx) + " " + pick(BIENTOT_BODY, idx);
+    }
+
+    // 6. "oui, merci chat" (sans casser les autres merci longs)
+    if (/^(oui\s+)?merci(\s+beaucoup)?\s+(chat|lea|l'ia|ia|gemini)[\s\!\.\?]*$/.test(q)) {
+      return pick(MERCI_CHAT_OPEN, idx) + " " + pick(MERCI_CHAT_BODY, idx);
+    }
+
+    // 7. "Bonne année 2027" (court et direct)
+    if (/^(tr[eè]s\s+)?(bonne|banne|joyeuse)\s+(annee|anne)\s*(2027)?[\s\!\.\?]*$/.test(q)) {
+      return pick(BA_OPEN, idx) + " " + pick(BA_BODY, idx);
+    }
+
+    return null;
+  }
+
+  window.__LEA_V167_MATCH = matchV167;
+  var prevEarly = window.__LEA_V152_EARLY_MATCH;
+  window.__LEA_V152_EARLY_MATCH = function (rawQuery) {
+    var r = window.__LEA_V167_MATCH(rawQuery);
+    if (r) return r;
+    return typeof prevEarly === "function" ? prevEarly(rawQuery) : null;
+  };
+})();
+/* ===== FIN v167 ===== */
+/* ===== v168 : Moteur universel de similarité, fautes de frappe, SMS & synonymes ===== */
+(function () {
+  if (window.__LEA_V168_LOADED) return;
+  window.__LEA_V168_LOADED = true;
+
+  var STOP = {
+    le:1, la:1, les:1, un:1, une:1, des:1, du:1, de:1, d:1, l:1, et:1, ou:1, a:1, au:1, aux:1,
+    en:1, dans:1, sur:1, par:1, pour:1, avec:1, sans:1, ce:1, cet:1, cette:1, ces:1, mon:1, ma:1, mes:1,
+    ton:1, ta:1, tes:1, son:1, sa:1, ses:1, nos:1, vos:1, leurs:1, je:1, tu:1, il:1, elle:1, on:1, nous:1,
+    vous:1, ils:1, elles:1, me:1, te:1, se:1, ne:1, pas:1, plus:1, tres:1, trop:1, bien:1, mal:1, si:1,
+    qui:1, que:1, quoi:1, dont:1, est:1, es:1, suis:1, sommes:1, etes:1, sont:1, ai:1, as:1, avons:1,
+    avez:1, ont:1, c:1, j:1, n:1, s:1, t:1, y:1, ca:1, meme:1, tout:1, toute:1, tous:1, toutes:1, moi:1, koi:1, ke:1, ac:1, ave:1, vs:1, dir:1, veut:1, sa:1,
+    toi:1, aussi:1, stp:1, svp:1, deja:1, encore:1, unpeu:1, peux:1, peut:1, veut:1, veux:1, va:1, vais:1
+  };
+
+  var SYN_MAP = [
+    [/\b(bjr|bsr|slt|cc|coucou|bonsoir|hello|hi|hey|salut|bonj|bonjou|bjour|bnjour|bonjoru|salu)\b/g, "bonjour"],
+    [/\b(kestion|qestion|queston|qst|quest|demande|interrogation|kestions)\b/g, "question"],
+    [/\b(discute|discuter|papote|papoter|bavarder|echanger|causer|dialoguer|parler|discut|papot|konverser|converser)\b/g, "discuter"],
+    [/\b(blag|blage|blague|blagues|humour|drole|rigoler|rire|vanne|vannes|marrant|histoire\s+drole)\b/g, "blague"],
+    [/\b(terminer|termine|finir|fini|arreter|arrete|arret|stop|cloturer|conclure|quitter|pause|fini\s+pour\s+aujourdhui)\b/g, "terminer"],
+    [/\b(plat|plats|recette|recettes|menu|menus|repas|bouffe|bouffer|mange|nourriture|cuisiner|manger|diner|dejeuner|dejeune|souper)\b/g, "plat"],
+    [/\b(famille|familles|familial|familiale|proches|parents|entourage|freres|soeurs|cousins)\b/g, "famille"],
+    [/\b(noel|nwel|nowel|reveillon|fete|fetes|nouvel\s+an|2027|janvier|fin\s+d\s*annee|debut\s+d\s*annee)\b/g, "fete2027"],
+    [/\b(concretise|concretiser|concretisation|concretis|concretiz|concret|realiser|realise|accomplir|materialiser|rendre\s+reel|aboutir)\b/g, "concretiser"],
+    [/\b(merci|mercii|mrc|thx|thanks|remercie|sympa|gentil|adore)\b/g, "merci"],
+    [/\b(bientot|bintot|bientto|plus\s+tard|a\s+plus|a\+|bye|ciao|adieu|au\s+revoir)\b/g, "bientot"],
+    [/\b(duree|longue\s+vie|longtemps|continuation|durable|longevite|longue\s+duree)\b/g, "longueduree"],
+    [/\b(jus|boisson|boire|bois|buvais|verre|cocktail|limonade|sirop)\b/g, "jus"],
+    [/\b(savoir|connaitre|info|infos|nouveaute|nouveautes|actualite|decouvrir|apprendre|retenir|quoi\s+de\s+neuf)\b/g, "savoir"],
+    [/\b(faire|fai|fere|fair|activite|activites|idee|idees|programme|occuper|commencer|proposer|propose)\b/g, "faire"],
+    [/\b(voeu|voeux|souhait|souhaite|souhaiter|souhaits|reves|reve|serenite|reussite|bonheur|joie|sante)\b/g, "voeux"],
+    [/\b(ralentit|sourire|eclats|table|partages|partager|ensemble|moment)\b/g, "partage"],
+    [/\b(maison|maisons|paix|musique|odeur|odeurs|cuisine|ordinaires)\b/g, "maisonpaix"],
+    [/\b(coeur|amusement|amuser|profiter|profitons|croquer|croquons|dents|propager)\b/g, "joiefete"],
+    [/\b(aujourd\s*hui|aujourdhui|ojourd\s*hui|ojourdhui|ojd|auj|mtnt|maintenant|present|ce\s+jour)\b/g, "aujourdhui"],
+    [/\b(bonne\s+annee|banne\s+annee|banne\s+anee|bon\s+annee|bone\s+anee|bone\s+annee|bonne\s+anee|meilleurs\s+voeux)\b/g, "bonneannee"]
+  ];
+
+  function normRaw(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’'`´]/g, " ")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function canonicalize(s) {
+    var t = normRaw(s);
+    for (var i = 0; i < SYN_MAP.length; i++) {
+      t = t.replace(SYN_MAP[i][0], " " + SYN_MAP[i][1] + " ");
+    }
+    t = t.replace(/\s+/g, " ").trim();
+    return t;
+  }
+
+  function tokensOf(s) {
+    var raw = canonicalize(s).split(" ");
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var w = raw[i];
+      if (!w || w.length < 2) continue;
+      if (STOP[w]) continue;
+      out.push(w);
+    }
+    return out;
+  }
+
+  function lev(a, b) {
+    if (a === b) return 0;
+    var la = a.length, lb = b.length;
+    if (!la) return lb;
+    if (!lb) return la;
+    var dp = new Array(lb + 1);
+    for (var j = 0; j <= lb; j++) dp[j] = j;
+    for (var i = 1; i <= la; i++) {
+      var prev = dp[0];
+      dp[0] = i;
+      for (var j2 = 1; j2 <= lb; j2++) {
+        var tmp = dp[j2];
+        var cost = a[i - 1] === b[j2 - 1] ? 0 : 1;
+        dp[j2] = Math.min(dp[j2] + 1, dp[j2 - 1] + 1, prev + cost);
+        prev = tmp;
+      }
+    }
+    return dp[lb];
+  }
+
+  function fuzzyTokenMatch(a, b) {
+    if (a === b) return 1.0;
+    var maxL = Math.max(a.length, b.length);
+    if (maxL < 4) return 0;
+    var d = lev(a, b);
+    var ratio = 1 - d / maxL;
+    if (d <= 1 || (maxL >= 6 && d <= 2) || ratio >= 0.72) return ratio;
+    return 0;
+  }
+
+  // Catalogue de prototypes canoniques → requête canonique vers les handlers v164–v167
+  var INTENTS = [
+    { key: "bonne_annee", target: "bonne annee 2027", samples: ["bonneannee fete2027", "bonneannee", "voeux bonneannee fete2027"], minScore: 0.65 },
+    { key: "concretiser", target: "c'est quoi concretise", samples: ["concretiser", "definition concretiser", "signifie concretiser", "veut dire concretiser"], minScore: 0.58 },
+    { key: "merci_chat", target: "oui merci chat", samples: ["merci chat", "merci lea", "merci gemini", "merci ia"], minScore: 0.62 },
+    { key: "savoir_2027", target: "qu'est ce qu'on peut savoir aujourd'hui avec cette nouvelle annee", samples: ["savoir aujourdhui fete2027", "savoir fete2027", "nouvelle fete2027 savoir"], minScore: 0.56 },
+    { key: "jus_famille", target: "moi maintenant je bois le jus et de s'amuser avec les familles", samples: ["jus famille", "aujourdhui jus joiefete famille", "boire jus famille"], minScore: 0.58 },
+    { key: "bientot", target: "ok chat a bientot", samples: ["bientot", "chat bientot", "ok bientot"], minScore: 0.72 },
+    { key: "longue_duree", target: "je vous souhaite aussi une longue duree", samples: ["voeux longueduree", "longueduree"], minScore: 0.62 },
+    { key: "bonjour", target: "bonjour", samples: ["bonjour"], minScore: 0.80 },
+    { key: "discuter", target: "est qu'on peut se discuter", samples: ["discuter", "peut discuter", "discuter ensemble"], minScore: 0.68 },
+    { key: "une_question", target: "une question", samples: ["question", "petite question", "ai question"], minScore: 0.72 },
+    { key: "quoi_faire", target: "qu'est ce qu'on peut faire aujourd'hui", samples: ["faire aujourdhui", "idee faire aujourdhui", "activite aujourdhui"], minScore: 0.60 },
+    { key: "blague", target: "aller on va faire une blague", samples: ["blague", "faire blague", "raconte blague", "aller blague"], minScore: 0.66 },
+    { key: "terminer", target: "ok on va terminer", samples: ["terminer", "va terminer", "ok terminer"], minScore: 0.72 },
+    { key: "plats_2027", target: "propose moi des plats preferes chaque noel et la fin de l'annee avec debut de l'annee 2027", samples: ["plat fete2027", "faire plat fete2027", "plat preferes fete2027"], minScore: 0.58 },
+    { key: "manger_famille", target: "je veux manger avec les familles", samples: ["plat famille", "manger famille", "repas famille"], minScore: 0.62 },
+    { key: "d5_1", target: "te souhaiter de tres belles fetes et revenir sur ce joyeux noel", samples: ["voeux fete2027 joyeux", "belles fete2027", "revenir joyeux fete2027"], minScore: 0.60 },
+    { key: "d5_2", target: "le temps ralentit sourire de nos proches bons repas partages eclats de rire", samples: ["partage famille rire", "temps ralentit partage"], minScore: 0.55 },
+    { key: "d5_3", target: "que cette joie de noel reste avec toi tout au long de l'annee 2027", samples: ["voeux fete2027 surprises", "joiefete fete2027 voeux"], minScore: 0.58 },
+    { key: "d5_4", target: "que nos maisons restent remplies de paix de musique et de bonnes odeurs de cuisine", samples: ["maisonpaix fete2027", "maisonpaix cuisine"], minScore: 0.60 },
+    { key: "d6_1", target: "le coeur est a la fete aujourd'hui", samples: ["joiefete fete2027 aujourdhui", "coeur fete2027"], minScore: 0.62 },
+    { key: "d6_2", target: "avoir des proches en bonne sante et partager un bon moment c'est le plus beau des cadeaux", samples: ["famille voeux cadeaux partage", "proches sante cadeau"], minScore: 0.58 },
+    { key: "d6_3", target: "je t'envoie mes meilleurs voeux que 2027 soit une annee de joie sincere", samples: ["bonneannee voeux fete2027 sincere", "meilleurs voeux fete2027 reves"], minScore: 0.58 },
+    { key: "d6_4", target: "profitons a fond de ce moment de fete et croquons cette nouvelle annee a pleines dents", samples: ["joiefete fete2027 dents", "profitons joiefete fete2027"], minScore: 0.58 }
+  ];
+
+  function scoreQueryAgainstSample(qTokens, sTokens) {
+    if (!qTokens.length || !sTokens.length) return 0;
+    var sum = 0;
+    for (var i = 0; i < sTokens.length; i++) {
+      var best = 0;
+      for (var j = 0; j < qTokens.length; j++) {
+        var sc = fuzzyTokenMatch(qTokens[j], sTokens[i]);
+        if (sc > best) best = sc;
+      }
+      sum += best;
+    }
+    var recall = sum / sTokens.length;
+    var qSum = 0;
+    for (var k = 0; k < qTokens.length; k++) {
+      var best2 = 0;
+      for (var m = 0; m < sTokens.length; m++) {
+        var sc2 = fuzzyTokenMatch(qTokens[k], sTokens[m]);
+        if (sc2 > best2) best2 = sc2;
+      }
+      qSum += best2;
+    }
+    var precision = qSum / qTokens.length;
+    return 0.65 * recall + 0.35 * precision;
+  }
+
+  function isMathOrShortGuard(raw) {
+    var s = String(raw || "").trim();
+    if (s.length <= 2) return true;
+    if (/^[0-9\s\+\-\*\/\^\(\)\.,=<>√%]+$/.test(s)) return true;
+    if (/\b(tradu|traduis|en anglais|en chinois|en malgache|en francais|en espagnol|croissant|decroissant|range|calcule|calculer|exercice|dictee|orthographe)\b/i.test(s)) return true;
+    return false;
+  }
+
+  var prevEarly = window.__LEA_V152_EARLY_MATCH;
+
+  window.__LEA_V168_FUZZY_MATCH = function (rawQuery) {
+    if (isMathOrShortGuard(rawQuery)) return null;
+    var qTokens = tokensOf(rawQuery);
+    if (!qTokens.length || qTokens.length > 26) return null;
+
+    var bestIntent = null;
+    var bestScore = 0;
+    for (var i = 0; i < INTENTS.length; i++) {
+      var intent = INTENTS[i];
+      for (var j = 0; j < intent.samples.length; j++) {
+        var sTokens = intent.samples[j].split(" ");
+        var sc = scoreQueryAgainstSample(qTokens, sTokens);
+        if (sc >= intent.minScore && sc > bestScore) {
+          bestScore = sc;
+          bestIntent = intent;
+        }
+      }
+    }
+    if (!bestIntent) return null;
+    if (typeof prevEarly === "function") {
+      return prevEarly(bestIntent.target);
+    }
+    return null;
+  };
+
+  window.__LEA_V152_EARLY_MATCH = function (rawQuery) {
+    var r = typeof prevEarly === "function" ? prevEarly(rawQuery) : null;
+    if (r) return r;
+    return window.__LEA_V168_FUZZY_MATCH(rawQuery);
+  };
+})();
+/* ===== FIN v168 ===== */
+
+
 
 
 
