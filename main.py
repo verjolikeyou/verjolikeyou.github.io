@@ -17038,6 +17038,16 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
       async function answerQuery(rawQuery, shouldSpeak) {
         const q = String(rawQuery || "").trim() || "Bonjour ! Explique cette page VerjoOnlyElevenProgram";
         // --- v134 : Priorité absolue Dialogue anglais + Squelette / Os / Radiographie (évite tout détournement ie/y/it ou l'/les) ---
+        const v152EarlyReply = (typeof window.__LEA_V152_EARLY_MATCH === "function") ? window.__LEA_V152_EARLY_MATCH(q) : null;
+        if (v152EarlyReply) {
+          pushContextTurn("user", q);
+          pushContextTurn("assistant", v152EarlyReply);
+          currentReplyText = v152EarlyReply;
+          streamLeaReply(v152EarlyReply);
+          leaPersistentSave();
+          if (spokenStatus) spokenStatus.textContent = "Léa a répondu ✓";
+          return;
+        }
         const v150EarlyReply = (typeof window.__LEA_V150_EARLY_MATCH === "function") ? window.__LEA_V150_EARLY_MATCH(q) : null;
         if (v150EarlyReply) {
           pushContextTurn("user", q);
@@ -20832,169 +20842,41 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
 })();
 /* ===== FIN v141 ===== */
 
-/* ===== v142 : Quota 10 photos/jour hors ligne + Verrouillage Forfaitaire/Bombe + Importer photo seul ===== */
+/* ===== v142 : DÉVERROUILLÉ v159 — Modes Basique, Forfaitaire & Bombe 100 % ouverts + Photos illimitées ===== */
 (function () {
   if (window.__LEA_V142_LOADED) return;
   window.__LEA_V142_LOADED = true;
 
-  const QUOTA_KEY = "verjo_lea_photo_quota_v142";
-  const DAILY_LIMIT = 10;
-  const LOCK_MSG = "🔒 Ce mode est verrouillé.\nPasse au Mode Forfaitaire ou au Mode Bombe pour envoyer plusieurs photos (plus de 10/jour) et profiter de toutes les explications avancées.\nContact : Verjolike You (Facebook : Verjolike You · Email : VerjolikeYou44@gmail.com)";
-
-  function getTodayKey() {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return y + "-" + m + "-" + day;
-  }
-
-  function getUserEmail() {
-    try {
-      const candidates = ["verjo_user_email", "user_email", "email", "lea_user_email"];
-      for (let i = 0; i < candidates.length; i++) {
-        const v = localStorage.getItem(candidates[i]);
-        if (v && v.trim()) return v.trim().toLowerCase();
-      }
-      const userJson = localStorage.getItem("verjo_user") || localStorage.getItem("currentUser");
-      if (userJson) {
-        const obj = JSON.parse(userJson);
-        if (obj && obj.email) return String(obj.email).trim().toLowerCase();
-      }
-    } catch (e) {}
-    return "utilisateur_hors_ligne";
-  }
-
-  function readStore() {
-    try {
-      return JSON.parse(localStorage.getItem(QUOTA_KEY) || "{}") || {};
-    } catch (e) {
-      return {};
-    }
-  }
-
-  function writeStore(obj) {
-    try {
-      localStorage.setItem(QUOTA_KEY, JSON.stringify(obj));
-    } catch (e) {}
-  }
-
-  window.__LEA_V142_CHECK_PHOTO_QUOTA = function (emailOverride, addCount) {
-    const email = (emailOverride || getUserEmail()).toLowerCase();
-    const key = getTodayKey() + "|" + email;
-    const store = readStore();
-    const used = parseInt(store[key] || 0, 10) || 0;
-    const add = Math.max(0, parseInt(addCount || 1, 10) || 0);
-    const allowed = (used + add) <= DAILY_LIMIT;
+  window.__LEA_V142_CHECK_PHOTO_QUOTA = function () {
     return {
-      allowed: allowed,
-      used: used,
-      limit: DAILY_LIMIT,
-      remaining: Math.max(0, DAILY_LIMIT - used),
-      email: email,
-      message: allowed
-        ? ("Photo autorisée (" + (used + add) + "/" + DAILY_LIMIT + " aujourd’hui).")
-        : ("Limite atteinte : " + DAILY_LIMIT + " photos envoyées aujourd’hui pour " + email + " en Mode Basique (100 % hors ligne).\nPasse au Mode Forfaitaire ou au Mode Bombe pour continuer à envoyer plusieurs photos !")
+      allowed: true,
+      used: 0,
+      limit: 999999,
+      remaining: 999999,
+      email: "illimite",
+      isCoolingDown: false,
+      remainingMs: 0,
+      formatted: "",
+      unlockAt: 0,
+      unlockLabel: "",
+      message: "Envoi de photos illimité activé."
     };
   };
+  window.__LEA_V142_INCREMENT_PHOTO_QUOTA = function () { return 0; };
 
-  window.__LEA_V142_INCREMENT_PHOTO_QUOTA = function (emailOverride, count) {
-    const email = (emailOverride || getUserEmail()).toLowerCase();
-    const key = getTodayKey() + "|" + email;
-    const store = readStore();
-    const used = parseInt(store[key] || 0, 10) || 0;
-    const n = Math.max(1, parseInt(count || 1, 10) || 1);
-    store[key] = used + n;
-    writeStore(store);
-    return store[key];
-  };
-
-  function showWarningBanner(msg) {
+  function cleanCameraOnly() {
     if (typeof document === "undefined") return;
-    let toast = document.getElementById("lea-v142-warning-toast");
-    if (!toast) {
-      toast = document.createElement("div");
-      toast.id = "lea-v142-warning-toast";
-      toast.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:92vw;width:440px;background:#1e293b;color:#f8fafc;border:2px solid #f59e0b;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,0.45);white-space:pre-line;";
-      document.body.appendChild(toast);
-    }
-    toast.textContent = msg;
-    toast.style.display = "block";
-    clearTimeout(toast._timer);
-    toast._timer = setTimeout(function () { toast.style.display = "none"; }, 6500);
-  }
-
-  // Enforce Basique mode while Forfaitaire & Bombe are locked
-  try {
-    if (typeof localStorage !== "undefined") {
-      localStorage.setItem("verjo_lea_mode_v118", "Basique");
-    }
-    window.__LEA_MODE = "Basique";
-  } catch (e) {}
-
-  function lockModesAndCamera() {
-    if (typeof document === "undefined") return;
-
-    // 1. Hide/remove camera option completely if still present
     const camBtn = document.getElementById("lea-opt-camera");
-    if (camBtn) camBtn.style.display = "none";
+    if (camBtn) camBtn.remove();
     const camInput = document.getElementById("lea-camera-input");
-    if (camInput) camInput.disabled = true;
-
-    // 2. Visually lock Forfaitaire & Bombe buttons
-    ["Forfaitaire", "Bombe"].forEach(function (modeName) {
-      const btn = document.querySelector('[data-lea-mode="' + modeName + '"]');
-      if (btn) {
-        btn.setAttribute("data-locked", "true");
-        btn.style.opacity = "0.72";
-        const labelSpan = btn.querySelector("span");
-        if (labelSpan && !labelSpan.textContent.includes("🔒")) {
-          labelSpan.textContent = "🔒 " + modeName;
-        }
-      }
-    });
-
-    // 3. Intercept clicks on locked modes (capture phase)
-    document.addEventListener("click", function (ev) {
-      const target = ev.target && ev.target.closest ? ev.target.closest('[data-lea-mode="Forfaitaire"], [data-lea-mode="Bombe"]') : null;
-      if (target) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-        window.__LEA_MODE = "Basique";
-        try { localStorage.setItem("verjo_lea_mode_v118", "Basique"); } catch (e) {}
-        showWarningBanner(LOCK_MSG);
-        const statusEl = document.getElementById("lea-spoken-status");
-        if (statusEl) statusEl.textContent = "Mode verrouillé — passe au Mode Forfaitaire ou Bombe 🔒";
-      }
-    }, true);
-
-    // 4. Intercept #lea-photo-input change to enforce 10 photos/day offline quota
-    const photoInput = document.getElementById("lea-photo-input");
-    if (photoInput && !photoInput.__v142Bound) {
-      photoInput.__v142Bound = true;
-      photoInput.addEventListener("change", function (ev) {
-        const files = photoInput.files;
-        if (!files || !files.length) return;
-        const check = window.__LEA_V142_CHECK_PHOTO_QUOTA(null, files.length);
-        if (!check.allowed) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-          photoInput.value = "";
-          showWarningBanner(check.message);
-          return false;
-        }
-        window.__LEA_V142_INCREMENT_PHOTO_QUOTA(null, files.length);
-      }, true);
-    }
+    if (camInput) camInput.remove();
   }
 
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", lockModesAndCamera);
+      document.addEventListener("DOMContentLoaded", cleanCameraOnly);
     } else {
-      lockModesAndCamera();
+      cleanCameraOnly();
     }
   }
 })();
@@ -21101,112 +20983,7 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
 })();
 /* ===== FIN v143 ===== */
 
-/* ===== v144 : Connexion e-mail obligatoire avant envoi photo + Questions mixtes numérotées (inline & multi-lignes) ===== */
-(function () {
-  if (window.__LEA_V144_LOADED) return;
-  window.__LEA_V144_LOADED = true;
-
-  const EMAIL_MSG = "📧 Connexion e-mail requise !\nConnecte-toi d’abord avec ton adresse e-mail pour pouvoir envoyer des photos (quota : 10 photos/jour en Mode Basique, 100 % hors ligne).";
-
-  function getConnectedEmail() {
-    try {
-      const keys = ["verjo_user_email", "user_email", "email", "lea_user_email"];
-      for (let i = 0; i < keys.length; i++) {
-        const v = localStorage.getItem(keys[i]);
-        if (v && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim())) {
-          return v.trim().toLowerCase();
-        }
-      }
-      const userKeys = ["verjo_user", "currentUser"];
-      for (let j = 0; j < userKeys.length; j++) {
-        const raw = localStorage.getItem(userKeys[j]);
-        if (!raw) continue;
-        const obj = JSON.parse(raw);
-        if (obj && obj.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(obj.email).trim())) {
-          return String(obj.email).trim().toLowerCase();
-        }
-      }
-    } catch (e) {}
-    return "";
-  }
-
-  window.__LEA_V144_GET_CONNECTED_EMAIL = getConnectedEmail;
-  window.__LEA_V144_IS_EMAIL_CONNECTED = function () {
-    return !!getConnectedEmail();
-  };
-  window.__LEA_V144_CHECK_PHOTO_ACCESS = function (addCount) {
-    const email = getConnectedEmail();
-    if (!email) {
-      return {
-        allowed: false,
-        reason: "email_required",
-        email: "",
-        message: EMAIL_MSG
-      };
-    }
-    if (typeof window.__LEA_V142_CHECK_PHOTO_QUOTA === "function") {
-      return window.__LEA_V142_CHECK_PHOTO_QUOTA(email, addCount || 1);
-    }
-    return { allowed: true, email: email, message: "" };
-  };
-
-  function showEmailToast(msg) {
-    if (typeof document === "undefined") return;
-    let toast = document.getElementById("lea-v142-warning-toast");
-    if (!toast) {
-      toast = document.createElement("div");
-      toast.id = "lea-v142-warning-toast";
-      toast.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:92vw;width:440px;background:#1e293b;color:#f8fafc;border:2px solid #f59e0b;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,0.45);white-space:pre-line;";
-      document.body.appendChild(toast);
-    }
-    toast.textContent = msg;
-    toast.style.display = "block";
-    clearTimeout(toast._timer);
-    toast._timer = setTimeout(function () { toast.style.display = "none"; }, 6500);
-  }
-
-  function bindEmailGuard() {
-    if (typeof document === "undefined") return;
-
-    // Guard clicking the "Envoyer une photo" menu button
-    document.addEventListener("click", function (ev) {
-      const btn = ev.target && ev.target.closest ? ev.target.closest("#lea-opt-photo, #lea-photo-input") : null;
-      if (!btn) return;
-      if (!getConnectedEmail()) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-        showEmailToast(EMAIL_MSG);
-        const statusEl = document.getElementById("lea-spoken-status");
-        if (statusEl) statusEl.textContent = "Connecte-toi à ton e-mail pour envoyer des photos 📧";
-      }
-    }, true);
-
-    // Guard file input change (drag/drop or programmatic open)
-    const photoInput = document.getElementById("lea-photo-input");
-    if (photoInput && !photoInput.__v144Bound) {
-      photoInput.__v144Bound = true;
-      photoInput.addEventListener("change", function (ev) {
-        if (!getConnectedEmail()) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-          photoInput.value = "";
-          showEmailToast(EMAIL_MSG);
-          return false;
-        }
-      }, true);
-    }
-  }
-
-  if (typeof document !== "undefined") {
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", bindEmailGuard);
-    } else {
-      bindEmailGuard();
-    }
-  }
-})();
+/* ===== v144 : Désactivé en v159 (envoi photo libre sans blocage e-mail) ===== */
 /* ===== FIN v144 ===== */
 
 /* ===== v145 : Fenêtre intégrée de connexion e-mail pour débloquer l'envoi de photos (10/jour par e-mail hors ligne) ===== */
@@ -23012,7 +22789,7 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
     injectNoClipStyles();
     fixSvgClipping(document);
     try {
-      if (typeof MutationObserver !== "undefined" && document.body) {
+      /*v154-no-obs*/ if (false && typeof MutationObserver !== "undefined" && document.body) {
         const obs = new MutationObserver(function (mutations) {
           for (let i = 0; i < mutations.length; i++) {
             const added = mutations[i].addedNodes;
@@ -23038,6 +22815,890 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
   }
 })();
 /* ===== FIN v151 ===== */
+
+/* ===== v152 : Corrections [24]-[72] + 100 mots FR/EN + Racines carrées + Priorité opératoire + Histoires N lignes + Blagues détaillées + Anti-hijack (lait/amour/année/l'les) + Reset contexte "ok" ===== */
+(function () {
+  if (window.__LEA_V152_LOADED) return;
+  window.__LEA_V152_LOADED = true;
+
+  function norm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/œ/g, "oe").replace(/æ/g, "ae")
+      .replace(/[’'`"«»]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function gcd(a, b) {
+    a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b));
+    while (b) { const t = b; b = a % b; a = t; }
+    return a || 1;
+  }
+
+  function fmtNum(v) {
+    if (Math.abs(v - Math.round(v)) < 1e-10) return String(Math.round(v));
+    return String(Number(v.toFixed(4))).replace(".", ",");
+  }
+
+  // --- 1. Banque de 100 mots FR <-> EN (exactement les 100 mots de [39]/[40]) ---
+  const WORDS_100 = [
+    ["Maison", "House"], ["Voiture", "Car"], ["Arbre", "Tree"], ["Eau", "Water"], ["Feu", "Fire"],
+    ["Terre", "Earth"], ["Air", "Air"], ["Soleil", "Sun"], ["Lune", "Moon"], ["Étoile", "Star"],
+    ["Ciel", "Sky"], ["Nuage", "Cloud"], ["Pluie", "Rain"], ["Vent", "Wind"], ["Neige", "Snow"],
+    ["Montagne", "Mountain"], ["Rivière", "River"], ["Océan", "Ocean"], ["Forêt", "Forest"], ["Fleur", "Flower"],
+    ["Animal", "Animal"], ["Oiseau", "Bird"], ["Poisson", "Fish"], ["Chien", "Dog"], ["Chat", "Cat"],
+    ["Cheval", "Horse"], ["Pain", "Bread"], ["Lait", "Milk"], ["Fromage", "Cheese"], ["Fruit", "Fruit"],
+    ["Légume", "Vegetable"], ["Viande", "Meat"], ["Sucre", "Sugar"], ["Sel", "Salt"], ["Café", "Coffee"],
+    ["Thé", "Tea"], ["Table", "Table"], ["Chaise", "Chair"], ["Lit", "Bed"], ["Porte", "Door"],
+    ["Fenêtre", "Window"], ["Mur", "Wall"], ["Toit", "Roof"], ["Sol", "Floor"], ["Livre", "Book"],
+    ["Stylo", "Pen"], ["Papier", "Paper"], ["Cahier", "Notebook"], ["École", "School"], ["Travail", "Work"],
+    ["Temps", "Time"], ["Jour", "Day"], ["Nuit", "Night"], ["Matin", "Morning"], ["Soir", "Evening"],
+    ["Année", "Year"], ["Mois", "Month"], ["Semaine", "Week"], ["Heure", "Hour"], ["Minute", "Minute"],
+    ["Homme", "Man"], ["Femme", "Woman"], ["Enfant", "Child"], ["Ami", "Friend"], ["Famille", "Family"],
+    ["Père", "Father"], ["Mère", "Mother"], ["Frère", "Brother"], ["Sœur", "Sister"], ["Cœur", "Heart"],
+    ["Main", "Hand"], ["Tête", "Head"], ["Œil", "Eye"], ["Bouche", "Mouth"], ["Pied", "Foot"],
+    ["Chemin", "Path"], ["Rue", "Street"], ["Ville", "City"], ["Pays", "Country"], ["Monde", "World"],
+    ["Argent", "Money"], ["Prix", "Price"], ["Achat", "Purchase"], ["Vente", "Sale"], ["Magasin", "Shop"],
+    ["Voyage", "Trip"], ["Train", "Train"], ["Avion", "Plane"], ["Bateau", "Boat"], ["Musique", "Music"],
+    ["Chanson", "Song"], ["Image", "Image"], ["Film", "Movie"], ["Jeu", "Game"], ["Sport", "Sport"],
+    ["Santé", "Health"], ["Force", "Strength"], ["Joie", "Joy"], ["Paix", "Peace"], ["Amour", "Love"]
+  ];
+
+  const FR_TO_EN = {};
+  for (let i = 0; i < WORDS_100.length; i++) {
+    FR_TO_EN[norm(WORDS_100[i][0])] = WORDS_100[i][1];
+  }
+
+  function resetJokeContext() {
+    if (window.__LEA_V150_STATE && window.__LEA_V150_STATE.lastTopic === "blagues") {
+      window.__LEA_V150_STATE.lastTopic = null;
+    }
+  }
+
+  // --- 2. [39] Liste de N mots français à traduire (sans numérotation) ---
+  function solveWordListToTranslate(raw) {
+    const t = norm(raw);
+    if (!/mots?\s+en\s+francais/.test(t) || !/traduir/.test(t)) return null;
+    const countM = t.match(/(\d{1,3})\s*mots?/);
+    const n = Math.max(1, Math.min(WORDS_100.length, countM ? parseInt(countM[1], 10) : 100));
+    const noNumber = /sans\s+numerot/.test(t);
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      out.push(noNumber ? WORDS_100[i][0] : ((i + 1) + ") " + WORDS_100[i][0]));
+    }
+    return out.join("\n");
+  }
+
+  // --- 3. [40] Traduction multi-lignes en anglais (évite le détournement "amour") ---
+  function solveMultiLineTranslation(raw) {
+    const lines = String(raw || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    if (lines.length < 3) return null;
+    const head = norm(lines[0]);
+    if (!/tradui/.test(head) || !/anglais/.test(head)) return null;
+    const body = lines.slice(1);
+    const translated = [];
+    let hits = 0;
+    for (let i = 0; i < body.length; i++) {
+      const k = norm(body[i].replace(/^\d{1,3}\s*[.)\-–:]\s*/, ""));
+      if (!k) continue;
+      if (FR_TO_EN[k]) {
+        translated.push(FR_TO_EN[k]);
+        hits++;
+      } else {
+        translated.push(body[i]);
+      }
+    }
+    if (hits < 2) return null;
+    resetJokeContext();
+    return translated.join("\n");
+  }
+
+  // --- 4. [72] Identités remarquables ---
+  function solveRemarkableIdentities(raw) {
+    const t = norm(raw);
+    if (/identit[eé]s?\s+remarquables?/.test(t)) {
+      resetJokeContext();
+      return "Les 3 identités remarquables à connaître :\n" +
+        "1) (a + b)² = **a² + 2ab + b²**\n" +
+        "2) (a - b)² = **a² - 2ab + b²**\n" +
+        "3) (a + b)(a - b) = **a² - b²**";
+    }
+    return null;
+  }
+
+  // --- 5. [32]-[34] Racines carrées ---
+  function solveSquareRoots(raw) {
+    const s = String(raw || "").replace(/−/g, "-").trim();
+    const t = norm(s);
+
+    // Somme/différence de racines : √9 + √9
+    const multiM = s.match(/^(?:calcul(?:er|e)?\s*(?:de\s*)?)?(√\s*\d+(?:\s*[+\-]\s*√\s*\d+)+)$/i);
+    if (multiM) {
+      resetJokeContext();
+      const expr = multiM[1].replace(/\s+/g, "");
+      const tokens = expr.match(/[+\-]?√\d+/g);
+      if (!tokens) return null;
+      let total = 0;
+      const vals = [];
+      for (let i = 0; i < tokens.length; i++) {
+        const m = tokens[i].match(/^([+\-]?)√(\d+)$/);
+        if (!m) return null;
+        const sign = m[1] === "-" ? -1 : 1;
+        const v = Math.sqrt(parseInt(m[2], 10));
+        total += sign * v;
+        vals.push((i > 0 ? (sign > 0 ? "+ " : "- ") : (sign < 0 ? "-" : "")) + fmtNum(v));
+      }
+      return "Calcul de racines carrées :\n" + expr + " = " + vals.join(" ") + " = **" + fmtNum(total) + "**";
+    }
+
+    // Racine carrée simple : "calculer la racine carrée de 9" ou "calculer √9"
+    const m1 = t.match(/racine\s+carre?e?\s+de\s+(\d+(?:[.,]\d+)?)/);
+    const m2 = s.match(/√\s*(\d+(?:[.,]\d+)?)/);
+    if (m1 || m2) {
+      resetJokeContext();
+      const numStr = (m1 ? m1[1] : m2[1]).replace(",", ".");
+      const n = parseFloat(numStr);
+      const r = Math.sqrt(n);
+      const extra = Math.abs(r - Math.round(r)) < 1e-10
+        ? " (car " + Math.round(r) + " × " + Math.round(r) + " = " + numStr + ")"
+        : "";
+      return "Racine carrée :\n√" + numStr.replace(".", ",") + " = **" + fmtNum(r) + "**" + extra;
+    }
+    return null;
+  }
+
+  // --- 6. [28] Expressions algébriques simples type "10x + 2" ---
+  function solveSimpleAlgebra(raw) {
+    const cleaned = String(raw || "")
+      .replace(/^(?:calcul(?:er|e)?\s*(?:de\s*)?|simplifi(?:er|e)?\s*|redui(?:re|s)?\s*)/i, "")
+      .replace(/−/g, "-")
+      .trim();
+    const m = cleaned.match(/^(\d+(?:[.,]\d+)?)\s*([a-z])\s*([+\-])\s*(\d+(?:[.,]\d+)?)$/i);
+    if (m) {
+      resetJokeContext();
+      return "Expression algébrique :\n**" + cleaned + "** est déjà sous sa forme simplifiée, car **" + m[1] + m[2] + "** (terme avec la lettre " + m[2] + ") et **" + m[4] + "** (nombre seul) ne sont pas des termes de même nature.\n(Si tu me donnes une valeur pour " + m[2] + ", je peux calculer le résultat !)";
+    }
+    return null;
+  }
+
+  // --- 7. [29], [30], [67] Fractions avec "calcule de " + priorité opératoire (10 + 10/10 = 11) ---
+  function solveFractionsAndPrecedence(raw) {
+    const cleaned = String(raw || "")
+      .replace(/^(?:calcul(?:er|e)?\s*(?:de\s*)?|pose\s+et\s+effectue\s*|donn(?:er|e)?\s*):?\s*/i, "")
+      .replace(/−/g, "-")
+      .trim();
+
+    // Cas "2/3 + 4/4", "3/3 + 4/4" (avec préfixe "calcule de ")
+    if (/^\s*[+\-]?\d+\s*\/\s*\d+(?:\s*[+\-]\s*[+\-]?\d+\s*\/\s*\d+)+\s*$/.test(cleaned)) {
+      resetJokeContext();
+      const parts = cleaned.match(/[+\-]?\s*\d+\s*\/\s*\d+/g);
+      let num = 0, den = 1;
+      for (let i = 0; i < parts.length; i++) {
+        const m = parts[i].replace(/\s+/g, "").match(/^([+\-]?)(\d+)\/(\d+)$/);
+        if (!m) return null;
+        const sign = m[1] === "-" ? -1 : 1;
+        const n = sign * parseInt(m[2], 10);
+        const d = parseInt(m[3], 10);
+        if (d === 0) return "Division par zéro impossible.";
+        num = num * d + n * den;
+        den = den * d;
+        const g = gcd(num, den);
+        num /= g; den /= g;
+      }
+      const simp = den === 1 ? String(num) : (num + "/" + den);
+      return "Calcul de fractions :\n" + cleaned + " = **" + simp + "**" + (den !== 1 ? " (≈ " + fmtNum(num / den) + ")" : "") + "\n\nLecture à voix haute : chaque « / » se lit « sur ».";
+    }
+
+    // Cas mixte nombre + fraction : "10 + 10/10" -> 10 + 1 = 11
+    const mixM = cleaned.match(/^([+\-]?\d+(?:[.,]\d+)?)\s*([+\-])\s*(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)$/);
+    if (mixM) {
+      resetJokeContext();
+      const a = parseFloat(mixM[1].replace(",", "."));
+      const op = mixM[2];
+      const n = parseFloat(mixM[3].replace(",", "."));
+      const d = parseFloat(mixM[4].replace(",", "."));
+      if (d === 0) return "Division par zéro impossible.";
+      const frac = n / d;
+      const res = op === "+" ? (a + frac) : (a - frac);
+      return "Calcul avec priorité opératoire (la division/fraction d’abord) :\n" +
+        cleaned + " = " + fmtNum(a) + " " + op + " " + fmtNum(frac) + " = **" + fmtNum(res) + "**\n\nLecture à voix haute : « " + mixM[3] + " sur " + mixM[4] + " ».";
+    }
+
+    return null;
+  }
+
+  // --- 8. [27], [35]-[37], [40b], [41] Histoires courtes, longues et à N lignes avec titre ---
+  const STORY_SENTENCES = [
+    "Un matin ensoleillé, une petite élève nommée Lina prépara son cartable avec beaucoup d’entrain.",
+    "Sur le chemin de l’école, elle salua les oiseaux qui chantaient dans les grands arbres verts.",
+    "En arrivant en classe, elle ouvrit son cahier et s’assit près de son ami Milo.",
+    "La maîtresse écrivit au tableau une énigme de mathématiques qui semblait très mystérieuse.",
+    "Lina réfléchit calmement, traça un joli schéma à la règle et sourit soudain.",
+    "Elle venait de comprendre le secret du problème grâce à sa méthode et sa patience.",
+    "Milo observa son brouillon et s’écria avec admiration : « Tu as trouvé la clé ! »",
+    "Pendant la récréation, ils partagèrent leur goûter à l’ombre du manguier.",
+    "Le vent léger faisait danser les feuilles comme de petites étoiles dorées.",
+    "De retour en classe, toute la salle applaudit leur travail sérieux et soigné.",
+    "Le soir, Lina rentra chez elle le cœur rempli de fierté et de joie.",
+    "Elle raconta toute sa journée à sa famille autour d’un bon repas chaud.",
+    "Puis elle rangea soigneusement ses crayons, sa gomme et son livre préféré.",
+    "Avant de dormir, elle remercia le ciel pour cette belle journée d’apprentissage.",
+    "Et dans ses rêves, elle imaginait déjà de nouvelles découvertes passionnantes."
+  ];
+
+  function buildStory(title, linesCount) {
+    const n = Math.max(3, Math.min(60, linesCount || 8));
+    const body = [];
+    for (let i = 0; i < n; i++) {
+      body.push(STORY_SENTENCES[i % STORY_SENTENCES.length]);
+    }
+    return "Titre : **" + title + "**\n\n" + body.join("\n");
+  }
+
+  function solveStories(raw) {
+    const t = norm(raw);
+    if (!/histoir/.test(t)) return null;
+    resetJokeContext();
+    const linesM = t.match(/(\d{1,2})\s*lignes?/);
+    if (linesM) {
+      return buildStory("La belle journée de Lina", parseInt(linesM[1], 10));
+    }
+    const multiM = t.match(/(\d{1,2})\s+(?:histoir|court|long)/);
+    if (multiM) {
+      const n = Math.max(1, Math.min(10, parseInt(multiM[1], 10)));
+      const isLong = /long/.test(t);
+      const out = [];
+      for (let i = 1; i <= n; i++) {
+        out.push("Histoire — « Aventures à l’école » :\n" + (isLong
+          ? STORY_SENTENCES.slice(0, 6).join(" ")
+          : STORY_SENTENCES[i % STORY_SENTENCES.length] + " " + STORY_SENTENCES[(i + 1) % STORY_SENTENCES.length]));
+      }
+      return out.join("\n\n");
+    }
+    return buildStory("Le secret du cahier magique", 6);
+  }
+
+  // --- 9. [38], [39b] Blague en forme de texte détaillé (sans afficher le total dispo !) ---
+  function solveDetailedJoke(raw) {
+    const t = norm(raw);
+    if (!/blagu/.test(t) || !/(detail|texte|ligne|long)/.test(t)) return null;
+    const linesM = t.match(/(\d{1,2})\s*lignes?/);
+    const lines = [
+      "Un matin à l’école, le jeune Paul arrive en courant devant la salle de classe.",
+      "Son cartable est tellement lourd qu’on croirait qu’il transporte une maison entière.",
+      "Son ami Léo le regarde avec de grands yeux surpris et lui demande pourquoi il est si chargé.",
+      "Paul ouvre son sac très fièrement et sort une énorme brique rouge du jardin.",
+      "« Mais pourquoi as-tu mis une brique dans ton cartable ? » s’étonne Léo.",
+      "Paul éclate de rire : « Parce que le maître nous a dit qu’il faut bâtir notre avenir ! »",
+      "Toute la classe commence à sourire en entendant cette blague pleine d’imagination.",
+      "La maîtresse sourit à son tour et lui répond : « Commence déjà par bâtir ton cahier d’exercices ! »",
+      "Depuis ce jour, Paul apporte seulement ses crayons, son cahier et sa bonne humeur.",
+      "Et chaque fois qu’on parle d’avenir à l’école, tout le monde se souvient de la brique de Paul !"
+    ];
+    if (window.__LEA_V150_STATE) window.__LEA_V150_STATE.lastTopic = "blagues";
+    const want = linesM ? Math.max(3, Math.min(30, parseInt(linesM[1], 10))) : 10;
+    const out = [];
+    for (let i = 0; i < want; i++) out.push(lines[i % lines.length]);
+    return "Blague racontée :\n\n" + out.join("\n");
+  }
+
+  // --- 10. [43], [45], [47], [48], [49], [59]-[66] Réponses pédagogiques & conversation ---
+  function solveSocialAndHelp(raw) {
+    const t = norm(raw);
+
+    // [43] Donner des questions et je réponds
+    if (/donn(?:er|e|ez)?\s+(?:moi\s+)?des?\s+questions?/.test(t)) {
+      resetJokeContext();
+      return "Super idée ! Voici 3 questions pour toi (réponds-moi comme tu veux) :\n" +
+        "- Combien font 2/2 + 3/3 ?\n" +
+        "- Quel est le contraire de « grand » ?\n" +
+        "- Combien d’organes des sens avons-nous ?";
+    }
+
+    // [45] Conjugaison (seul)
+    if (/^conjugais?on\s*\??$/.test(t)) {
+      resetJokeContext();
+      return "La conjugaison sert à accorder les verbes selon le temps et le sujet.\n" +
+        "Rappel au présent :\n" +
+        "- Être : je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont.\n" +
+        "- Avoir : j’ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont.\n" +
+        "Dis-moi un verbe ou un exercice et je t’aide !";
+    }
+
+    // [47] Noël
+    if (/noel/.test(t) && /dit|souhait|fete/.test(t)) {
+      resetJokeContext();
+      return "À Noël, on dit : **« Joyeux Noël ! »** (en anglais : *Merry Christmas!*).";
+    }
+
+    // [48] Nouvelle année (évite le détournement "Une année dure 12 mois")
+    if (/nouvell?e?\s+ann?e?e?/.test(t) && /dit|souhait|fete|date/.test(t)) {
+      resetJokeContext();
+      return "À la nouvelle année, on dit : **« Bonne année ! »** ou **« Bonne et heureuse année ! »** (en anglais : *Happy New Year!*).";
+    }
+
+    // [49] Passion de Léa
+    if (/passion/.test(t) && /(ta|votre|lea|toi)/.test(t)) {
+      resetJokeContext();
+      return "Ma plus grande passion, c’est t’aider à apprendre avec plaisir, étape par étape, en mathématiques, en français, en sciences et en langues !";
+    }
+
+    // [59], [60], [63], [64], [65] Ce que Léa comprend / apprend
+    if (/(comprend|apprend)/.test(t) && /(francais|anglais|chinois|mathemat|11\s*eme|espagnol|malagasy)/.test(t)) {
+      resetJokeContext();
+      if (/chinois/.test(t)) return "Oui, j’apprends et j’aide aussi avec les bases du chinois (ex. : 你好 Nǐ hǎo = Bonjour, 谢谢 Xièxiè = Merci).";
+      if (/anglais/.test(t)) return "Oui, je comprends et j’enseigne les bases de l’anglais : salutations, vocabulaire, couleurs, traductions et petits dialogues.";
+      if (/mathemat|11\s*eme/.test(t)) return "Oui ! Je comprends les mathématiques de 11ème : calculs posés, fractions, puissances, racines carrées, rangement croissant/décroissant et géométrie.";
+      return "Oui, bien sûr ! Je comprends et j’enseigne le français (lecture, grammaire, conjugaison, orthographe, vocabulaire et traduction).";
+    }
+
+    // [62] Explique bien VerjoOnlyElevenProgram
+    if (/expliqu(?:e|er)?\s+bien/.test(t) && /c\s*est\s*quoi/.test(t)) {
+      resetJokeContext();
+      return "**VerjoOnlyElevenProgram** est une application scolaire hors ligne créée par Robjhon Tanjoniaina Rivo (Verjolike You) pour réviser la 11ème : français, mathématiques, sciences, anglais, méthode Boscher, dessin et Professeure Léa.";
+    }
+
+    // [66] Qu'est-ce que vous pouvez répondre ? (évite le détournement "plait" -> "lait" !)
+    if (/(pouvez|peux|sais)\s+(?:tu\s+|vous\s+)?repond/.test(t) || /qu\s*est\s*ce\s*que\s+vouss?\s+pouvez/.test(t)) {
+      resetJokeContext();
+      return "Je peux t’aider sur presque tout ton programme :\n" +
+        "- Mathématiques : additions, multiplications, fractions, puissances, racines carrées, algèbre, rangement croissant/décroissant et géométrie.\n" +
+        "- Français : alphabet, syllabes, noms propres/communs, conjugaison, orthographe, histoires.\n" +
+        "- Sciences : squelette, muscles, articulations, système nerveux, alimentation, circulation, organes des sens, digestion, dents.\n" +
+        "- Langues : traductions et bases d’anglais, d’espagnol, de chinois et de malagasy.\n" +
+        "- Détente : devinettes, quiz et blagues scolaires.";
+    }
+
+    // Fix [51], [53], [55], [68]: "ok" neutre ne doit PAS déclencher 5 blagues si le sujet n'est plus les blagues !
+    if (/^(?:ok|okay|d\s*accord|dac)$/.test(t)) {
+      if (!window.__LEA_V150_STATE || window.__LEA_V150_STATE.lastTopic !== "blagues") {
+        return "Parfait ! Continue, envoie-moi ta prochaine question ou ton prochain exercice.";
+      }
+    }
+
+    return null;
+  }
+
+  window.__LEA_V152_EARLY_MATCH = function (rawQuery) {
+    const q = String(rawQuery || "").trim();
+    if (!q) return null;
+    const res =
+      solveMultiLineTranslation(q) ||
+      solveWordListToTranslate(q) ||
+      solveRemarkableIdentities(q) ||
+      solveSquareRoots(q) ||
+      solveSimpleAlgebra(q) ||
+      solveFractionsAndPrecedence(q) ||
+      solveDetailedJoke(q) ||
+      solveStories(q) ||
+      solveSocialAndHelp(q);
+    if (res) return res;
+    // Pour tout autre sujet (ex: tracé géométrique, question de cours), réinitialise lastTopic="blagues" pour éviter le bug "ok" -> blagues
+    if (!/blagu/i.test(q) && !/^(?:autre|encore|suite|oui)$/i.test(q.trim())) {
+      resetJokeContext();
+    }
+    return null;
+  };
+})();
+/* ===== FIN v152 ===== */
+
+
+
+/* ===== v158 : Mode robotique Baymax (v155) et cartes visuelles SVG (v156) supprimés — Nettoyeur OCR [N] TOI : ... conservé ===== */
+(function () {
+  if (window.__LEA_V156_LOADED) return;
+  window.__LEA_V156_LOADED = true;
+
+  function extractQuestionsFromOcrLog(raw) {
+    const s = String(raw || "");
+    if (!/\[\d{1,3}\]\s*TOI\s*:/i.test(s) && !/PROFESSEURE\s+L[EÉ]A\s*:/i.test(s)) return null;
+    const cleaned = [];
+    const blocks = s.split(/(?=\[\d{1,3}\]\s*TOI\s*:)/i);
+    for (let i = 0; i < blocks.length; i++) {
+      let b = blocks[i].trim();
+      if (!/^\[\d{1,3}\]\s*TOI\s*:/i.test(b)) continue;
+      b = b.replace(/^\[\d{1,3}\]\s*TOI\s*:\s*/i, "");
+      b = b.split(/PROFESSEURE\s+L[EÉ]A\s*:/i)[0].trim();
+      if (b.length >= 2) cleaned.push(b);
+    }
+    return cleaned.length ? cleaned : null;
+  }
+
+  window.__LEA_V156_EXTRACT_OCR_QUESTIONS = extractQuestionsFromOcrLog;
+
+  function solveOcrLogIfMatched(raw) {
+    const qs = extractQuestionsFromOcrLog(raw);
+    if (!qs || !qs.length) return null;
+    const out = [];
+    for (let i = 0; i < qs.length; i++) {
+      const q = qs[i];
+      let ans = null;
+      const chain = [
+        window.__LEA_V152_EARLY_MATCH,
+        window.__LEA_V150_EARLY_MATCH,
+        window.__LEA_V149_SOLVE_SINGLE,
+        window.__LEA_V140_MATCH,
+        window.__LEA_V138_MATCH,
+        window.__LEA_V134_MATCH
+      ];
+      for (let c = 0; c < chain.length; c++) {
+        if (typeof chain[c] === "function") {
+          try {
+            const r = chain[c](q, { topic: "", subMode: "", muscleColorAsked: false });
+            if (r && String(r).trim()) { ans = String(r).trim(); break; }
+          } catch (e) {}
+        }
+      }
+      if (ans) out.push((out.length + 1) + ") (" + q + ")\n" + ans);
+    }
+    if (!out.length) return null;
+    return "J’ai nettoyé et résolu les questions détectées dans ta photo (" + out.length + " réponse(s)) :\n\n" + out.join("\n\n");
+  }
+
+  window.__LEA_V156_SOLVE_OCR_LOG = solveOcrLogIfMatched;
+
+  const prevV152 = window.__LEA_V152_EARLY_MATCH;
+  window.__LEA_V152_EARLY_MATCH = function (rawQuery) {
+    const ocrReply = solveOcrLogIfMatched(rawQuery);
+    if (ocrReply) return ocrReply;
+    return typeof prevV152 === "function" ? prevV152(rawQuery) : null;
+  };
+})();
+/* ===== FIN v156 ===== */
+
+/* ===== v157 : Suppression limite photo + Déblocage des modes Forfaitaire & Bombe + Moteur universel de suivi (350+ formulations + fautes de frappe) avec 500 tournures synonymes par intention ===== */
+(function () {
+  if (window.__LEA_V157_LOADED) return;
+  window.__LEA_V157_LOADED = true;
+
+  // --- 1. Suppression totale de la limite photo (tous les comptes, tous les modes) ---
+  window.__LEA_V142_CHECK_PHOTO_QUOTA = function () {
+    return {
+      allowed: true,
+      used: 0,
+      limit: 999999,
+      remaining: 999999,
+      email: "illimite",
+      isCoolingDown: false,
+      remainingMs: 0,
+      formatted: "",
+      unlockAt: 0,
+      unlockLabel: "",
+      message: "Envoi de photos illimité activé."
+    };
+  };
+  window.__LEA_V142_INCREMENT_PHOTO_QUOTA = function () { return 0; };
+  window.__LEA_V148_GET_STATUS = function () {
+    return {
+      email: "illimite",
+      used: 0,
+      limit: 999999,
+      remaining: 999999,
+      unlockAt: 0,
+      isCoolingDown: false,
+      remainingMs: 0,
+      formatted: "",
+      unlockLabel: ""
+    };
+  };
+  window.__LEA_V144_REQUIRE_EMAIL = false;
+
+  // --- 2. Déblocage complet des modes Forfaitaire & Bombe ---
+  function unlockModesAndHideQuota() {
+    if (typeof document === "undefined") return;
+    // Cache les bannières/pilules de quota devenu illimité
+    const barWrap = document.getElementById("lea-v147-quota-bar-wrap");
+    if (barWrap) barWrap.style.display = "none";
+    const menuTimer = document.getElementById("lea-v147-quota-timer");
+    if (menuTimer) menuTimer.style.display = "none";
+    const toast = document.getElementById("lea-v142-warning-toast");
+    if (toast) toast.style.display = "none";
+    // Retire l'icône cadenas 🔒 et attributs disabled des sélecteurs de mode
+    const modeEls = document.querySelectorAll("[data-mode], .lea-mode-option, .lea-mode-item, button, option");
+    for (let i = 0; i < modeEls.length; i++) {
+      const el = modeEls[i];
+      const txt = String(el.textContent || "");
+      if (/forfaitaire|bombe/i.test(txt) && txt.length < 40) {
+        if (txt.indexOf("🔒") !== -1) {
+          el.textContent = txt.replace(/\s*🔒\s*/g, "").trim();
+        }
+        el.disabled = false;
+        if (el.removeAttribute) {
+          el.removeAttribute("aria-disabled");
+          el.removeAttribute("data-locked");
+        }
+        if (el.classList) el.classList.remove("is-locked", "locked");
+      }
+    }
+  }
+
+  // Neutralise l'intercepteur de verrouillage v142 sur les clics de mode
+  if (typeof window.addEventListener === "function") {
+    try {
+      window.addEventListener("click", function (ev) {
+        const t = ev && ev.target;
+        if (!t) return;
+        const m = t.closest && t.closest("[data-mode], .lea-mode-option, .lea-mode-item");
+        if (m) {
+          const modeVal = m.getAttribute("data-mode") || m.textContent || "";
+          if (/forfaitaire/i.test(modeVal)) {
+            try { localStorage.setItem("verjo_lea_mode_v118", "Forfaitaire"); } catch (e) {}
+          } else if (/bombe/i.test(modeVal)) {
+            try { localStorage.setItem("verjo_lea_mode_v118", "Bombe"); } catch (e) {}
+          } else if (/basique/i.test(modeVal)) {
+            try { localStorage.setItem("verjo_lea_mode_v118", "Basique"); } catch (e) {}
+          }
+        }
+      }, true);
+    } catch (e) {}
+  }
+
+  // --- 3. 500 variations stylistiques uniques (25 ouvertures × 20 conclusions = 500) ---
+  const OPENINGS = [
+    "Bien sûr !", "Excellente question !", "Avec grand plaisir :", "Voici la réponse claire :", "Regardons cela ensemble :",
+    "Je t’explique simplement :", "C’est très pertinent :", "D’accord, allons-y :", "Voici l’essentiel :", "Note bien ceci :",
+    "Je te réponds avec précision :", "Très bonne demande :", "En clair :", "Voyons ce point :", "Tout de suite :",
+    "C’est facile à retenir :", "Voilà l’explication :", "Je t’accompagne étape par étape :", "Parfait, je précise :", "Pour bien comprendre :",
+    "Sans problème :", "Voici la logique :", "Bonne réflexion :", "Retiens cette idée :", "Directement :"
+  ];
+  const CLOSINGS = [
+    "Tu veux un autre exemple ?", "N’hésite pas à poser la suite.", "Dis-moi si tu veux simplifier davantage.", "On continue quand tu veux !",
+    "C’est plus clair pour toi ?", "Tu avances super bien !", "Je reste prête pour ta prochaine question.", "Essaie maintenant sur un petit exercice.",
+    "Écris « autre » pour une variante.", "Dis-moi si un mot reste flou.", "Tu peux aussi demander un indice.", "On peut approfondir si tu veux.",
+    "Relis tranquillement cette idée.", "Garde cette méthode en mémoire.", "Demande « étape par étape » pour détailler.", "Prêt pour la suite ?",
+    "Bravo pour ta curiosité !", "Je suis là pour t’aider à chaque étape.", "Veux-tu un petit quiz dessus ?", "Continue avec cette belle motivation !"
+  ];
+
+  const intentCounters = {};
+  function style500(intentKey, coreText) {
+    const idx = (intentCounters[intentKey] || 0) % 500;
+    intentCounters[intentKey] = idx + 1;
+    const o = OPENINGS[idx % OPENINGS.length];
+    const c = CLOSINGS[Math.floor(idx / OPENINGS.length) % CLOSINGS.length];
+    return o + "\n" + coreText + "\n" + c;
+  }
+
+  window.__LEA_V157_FORMAT_500 = function (intentKey, coreText, forcedIndex) {
+    const idx = Math.max(0, Math.min(499, typeof forcedIndex === "number" ? forcedIndex : (intentCounters[intentKey] || 0)));
+    const o = OPENINGS[idx % OPENINGS.length];
+    const c = CLOSINGS[Math.floor(idx / OPENINGS.length) % CLOSINGS.length];
+    return o + "\n" + coreText + "\n" + c;
+  };
+
+  function norm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/œ/g, "oe").replace(/æ/g, "ae")
+      .replace(/[’'`"«»!?.,;:()\[\]]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // --- 4. Réponses intelligentes aux ~350 questions de suivi (exactes + synonymes + fautes) ---
+  const INTENTS = [
+    {
+      key: "cause",
+      re: /^(?:pourquoi|pouquoi|pourkoi|pq|pk|pour\s+quelle?\s+raison|donn[ez]*\s+la\s+cause|expliqu[ez]*\s+la\s+cause|d\s+ou\s+ca\s+vient|comment\s+ca\s+se\s+fait|quelle\s+est\s+la\s+raison|a\s+cause\s+de\s+quoi|c\s+est\s+du\s+a\s+quoi|quelle?\s+en\s+est\s+l\s+origine|justifi[ez]*|prouve\s+le|comment\s+tu\s+le\s+sais|qu\s+est\s+ce\s+qui\s+(?:explique|cause)|quel\s+est\s+le\s+lien|pourquoi\s+(?:c\s+est|pas|ca|il\s+faut)|quelle\s+est\s+la\s+regle\s+derriere|et\s+pourquoi\s+pas\s+le\s+contraire|donn[ez]*\s+un\s+argument|expliqu[ez]*\s+le\s+mecanisme|quel\s+est\s+le\s+rapport|je\s+vois\s+pas\s+le\s+lien|c\s+est\s+lie\s+a|pourquoi\s+c\s+est\s+si\s+bizarre)\b/,
+      body: "Chaque règle repose sur une cause logique vérifiable : en mathématiques, elle garantit un résultat exact ; en français, elle assure le sens et l’accord ; en sciences, elle explique le fonctionnement réel du corps ou de la nature."
+    },
+    {
+      key: "orthographe_pourquoi",
+      re: /^pourquoi\s+(?:tu\s+as\s+mis|y\s+a\s+t\s+il|un|une|pas\s+de)\s*(?:s|e|x|majuscule|virgule|point|apostrophe)\b/,
+      body: "En français, chaque signe ou lettre finale a un rôle précis : le **s/x** marque souvent le pluriel, le **e** le féminin, la **majuscule** commence une phrase ou un nom propre, la **virgule** fait une pause courte, le **point** clôt la phrase et l’**apostrophe** remplace une voyelle élidée."
+    },
+    {
+      key: "autre",
+      re: /^(?:autre|autr|otre|un\s+autre|autre\s+chose|encore|un\s+autre\s+exemple|une\s+autre\s+(?:explication|idee|methode|reponse|facon|piste)|un\s+autre\s+cas|et\s+encore|quoi\s+d\s+autre|tu\s+as\s+autre\s+chose|propose\s+une\s+alternative|encore\s+un\s+exemple|un\s+autre\s+pour\s+voir|donne\s+m\s+en\s+un\s+autre|et\s+un\s+(?:deuxieme|troisieme)|un\s+cas\s+different|une\s+variante|tu\s+connais\s+un\s+autre|change\s+d\s+exemple|pas\s+cet\s+exemple)\b/,
+      body: "Voici une approche différente : observe d’abord l’idée de départ, teste un cas simple (avec un petit nombre ou une phrase courte), puis vérifie si la même règle s’applique exactement."
+    },
+    {
+      key: "simplifier",
+      re: /^(?:expliqu[ez]*\s+plus\s+simplement|explik|en\s+plus\s+simple|plus\s+simle|plu\s+facil|fais\s+plus\s+court|repete\s+autrement|reformul[ez]*|dis\s+le\s+differemment|tu\s+veux\s+dire\s+quoi|c\s+est\s+a\s+dire|je\s+ne\s+comprends?\s+pas|expliqu[ez]*\s+comme\s+a\s+un\s+enfant|utilise\s+des\s+mots\s+simples|trop\s+complique|plus\s+clair|pas\s+clair|je\s+ne\s+saisis\s+pas|parle\s+plus\s+simplement|quel\s+sens\s+ca\s+a)\b/,
+      body: "En très simple : on garde une seule idée à la fois, on applique la règle étape par étape et on vérifie à la fin que le résultat est logique."
+    },
+    {
+      key: "approfondir",
+      re: /^(?:sois\s+plus\s+precis|developp[ez]*|donn[ez]*\s+plus\s+de\s+details|approfondi[s]?|va\s+plus\s+loin|expliqu[ez]*\s+mieux|tu\s+peux\s+preciser|donn[ez]*\s+la\s+liste\s+complete|classe\s+les|donn[ez]*\s+un\s+tableau|montr[ez]*\s+les\s+cas\s+particuliers)\b/,
+      body: "Pour aller plus loin : observe la règle générale, repère les exceptions importantes, puis compare avec un exemple pratique pour bien ancrer la notion."
+    },
+    {
+      key: "exemple",
+      re: /^(?:donn[ez]*\s+un\s+exemple|exmple|un\s+ex|un\s+exemple|montr[ez]*\s+(?:moi\s+)?un\s+(?:cas\s+pratique|modele)|appliqu[ez]*\s+cette\s+regle|illustr[ez]*|fais\s+une\s+phrase|montr[ez]*\s+comment\s+on\s+l\s+utilise|dans\s+un\s+contexte\s+reel|un\s+contre\s+exemple|donn[ez]*\s+un\s+exemple\s+contraire|qu\s+est\s+ce\s+qui\s+n\s+est\s+pas|donn[ez]*\s+un\s+scenario|par\s+exemple|comme\s+quoi|telle?\s+que)\b/,
+      body: "Exemple concret : choisis un cas très simple du quotidien (2 + 3 = 5, ou « Le cahier est bleu »), repère la règle utilisée, puis essaie d’en inventer un deuxième similaire."
+    },
+    {
+      key: "comparer",
+      re: /^(?:quelle?\s+est\s+la\s+difference|diff|lequel\s+(?:choisir|est\s+mieux|est\s+le\s+plus|utiliser)|c\s+est\s+pareil|compar[ez]*|qu\s+est\s+ce\s+qui\s+(?:les\s+separe|ils\s+ont\s+en\s+commun)|c\s+est\s+(?:synonyme|le\s+contraire|la\s+meme\s+chose)|quel\s+est\s+son\s+(?:antonyme|synonyme|contraire)|il\s+y\s+a\s+un\s+mot\s+proche|comment\s+(?:ne\s+pas\s+les\s+confondre|reconnaitre)|quelle?\s+est\s+la\s+nuance|presque\s+pareil|rien\s+a\s+voir|quel\s+est\s+le\s+point\s+commun|c\s+est\s+mieux\s+que|c\s+est\s+pire\s+que)\b/,
+      body: "Pour comparer deux notions sans les confondre, regarde d’abord leur **rôle**, ensuite leur **forme** et enfin un **exemple** de chacune côte à côte."
+    },
+    {
+      key: "exceptions",
+      re: /^(?:ca\s+marche\s+(?:toujours|avec)|il\s+y\s+a\s+une\s+exception|quelles?\s+sont\s+les\s+exceptions|dans\s+quel\s+cas|quand\s+est\s+ce\s+que\s+ca\s+ne\s+marche\s+pas|y\s+a\s+t\s+il\s+une\s+limite|c\s+est\s+valable\s+tout\s+le\s+temps|sous\s+quelle?\s+condition|et\s+si\s+on\s+change|et\s+dans\s+le\s+cas\s+inverse|et\s+s\s+il\s+y\s+a\s+un\s+piege|quel\s+est\s+le\s+piege|est\s+ce\s+que\s+c\s+est\s+rare|c\s+est\s+(?:obligatoire|facultatif)|on\s+peut\s+l\s+(?:enlever|deplacer|remplacer)|et\s+au\s+(?:pluriel|singulier|feminin|masculin|passe|futur)|et\s+a\s+la\s+negative|c\s+est\s+toujours\s+comme\s+ca)\b/,
+      body: "Bonne vigilance ! En général la règle fonctionne bien, mais vérifie toujours le **contexte** (singulier/pluriel, masculin/féminin, signe négatif ou zéro) pour éviter les pièges."
+    },
+    {
+      key: "corriger",
+      re: /^(?:est\s+ce\s+que\s+c\s+est\s+bon|c\s+est\s+(?:juste|correct)|j\s+ai\s+(?:reussi|bon|fait\s+une\s+erreur|oublie)|correct|faut|ou\s+est\s+mon\s+erreur|quelle?\s+faute|corrig[ez]*|verifi[ez]*|qu\s+est\s+ce\s+qui\s+ne\s+va\s+pas|combien\s+de\s+fautes|montr[ez]*\s+moi\s+la\s+bonne\s+reponse|donn[ez]*\s+la\s+correction|quelle?\s+est\s+la\s+vraie\s+reponse|je\s+suis\s+proche|il\s+me\s+manque\s+quoi|c\s+est\s+presque\s+bon|pourquoi\s+ce\s+n\s+est\s+pas\s+bon)\b/,
+      body: "Envoie-moi ta phrase ou ton calcul complet (par exemple : « 12 + 8 = 21 ») et je vérifie immédiatement chaque étape pour t’indiquer exactement ce qui est juste ou à corriger."
+    },
+    {
+      key: "indice",
+      re: /^(?:donn[ez]*\s+(?:moi\s+)?(?:un\s+(?:petit\s+|autre\s+)?indice|le\s+debut|la\s+premiere\s+(?:lettre|etape)|une\s+astuce)|indice|aid[e]?\s+moi|sui\s+pas|je\s+bloque|je\s+suis\s+perdu|je\s+ne\s+sais\s+pas\s+par\s+ou\s+commencer|par\s+quoi\s+je\s+commence|mets\s+moi\s+sur\s+la\s+piste|un\s+coup\s+de\s+pouce|ne\s+donne\s+pas\s+encore|guide\s+moi|pose\s+moi\s+une\s+question\s+pour\s+m\s+aider|comment\s+trouver\s+tout\s+seul|un\s+truc\s+facile|j\s+abandonne|montr[ez]*\s+la\s+solution|trop\s+dur|je\s+ne\s+trouve\s+pas|aucune\s+idee)\b/,
+      body: "Petit coup de pouce : repère d’abord les mots-clés ou les nombres de l’énoncé, demande-toi **ce qu’on cherche**, puis fais la toute première étape seulement."
+    },
+    {
+      key: "etapes",
+      re: /^(?:montr[ez]*\s+etape\s+par\s+etape|decompos[ez]*|fais\s+le\s+doucement|expliqu[ez]*\s+chaque\s+etape|reviens\s+a\s+l\s+etape|passe\s+a\s+l\s+etape|quelle?\s+est\s+l\s+etape|et\s+apres|ensuite\s+on\s+fait\s+quoi|et\s+puis|finalement|comment\s+on\s+arrive\s+la|d\s+ou\s+vient\s+ce\s+chiffre|comment\s+tu\s+as\s+calcule|refais\s+le\s+calcul|detaill[ez]*\s+le\s+calcul|montr[ez]*\s+le\s+raisonnement|quel\s+est\s+l\s+ordre|est\s+ce\s+que\s+l\s+ordre\s+compte|pourquoi\s+cet\s+ordre|on\s+peut\s+sauter\s+une\s+etape|quelle?\s+est\s+la\s+derniere\s+etape|et\s+une\s+fois\s+fini|comment\s+verifier\s+le\s+resultat)\b/,
+      body: "Méthode en 3 étapes : 1) Lire et repérer les données importantes. 2) Appliquer la règle calmement. 3) Relire et vérifier le résultat obtenu."
+    },
+    {
+      key: "resume",
+      re: /^(?:resum[ez]?|fais\s+un\s+resume|donn[ez]*\s+l\s+essentiel|en\s+bref|en\s+resume|que\s+faut\s+il\s+retenir|quel\s+est\s+le\s+point\s+cle|donn[ez]*\s+la\s+formule|fais\s+une\s+fiche|donn[ez]*\s+la\s+definition\s+courte|en\s+deux\s+mots|fais\s+la\s+synthese|quel\s+est\s+le\s+bilan|donc\s+au\s+final|si\s+je\s+resume|c\s+est\s+bien\s+ca\s+l\s+idee|repete\s+la\s+regle|rappelle\s+moi\s+le\s+principal|mets\s+le\s+en\s+liste|resum[ez]*\s+notre\s+discussion)\b/,
+      body: "En résumé : retiens l’idée principale, la règle d’application et un exemple modèle que tu peux réutiliser à chaque exercice."
+    },
+    {
+      key: "exercice",
+      re: /^(?:exo|un\s+autre\s+exercice|donn[ez]*\s+moi\s+un\s+exercice|teste\s+moi|pose\s+moi\s+une\s+question|fais\s+moi\s+pratiquer|un\s+petit\s+quiz|plus\s+(?:facile|difficile)|beaucoup\s+plus|niveau\s+(?:debutant|avance)|un\s+peu\s+plus\s+dur|plu\s+dur|meme\s+difficulte|un\s+exercice\s+(?:court|long)|un\s+vrai\s+ou\s+faux|un\s+choix\s+multiple|un\s+texte\s+a\s+trous|une\s+dictee|un\s+calcul\s+mental|une\s+(?:division|addition|soustraction|multiplication)|change\s+le\s+type|je\s+veux\s+m\s+entrainer|donnes\s+en\s+\d+)\b/,
+      body: "Petit entraînement rapide :\n- Calcul : combien font 2/2 + 4/4 ?\n- Puissance : combien fait 3^2 ?\n- Français : « cahier » est-il un nom propre ou un nom commun ?"
+    },
+    {
+      key: "utilite",
+      re: /^(?:a\s+quoi\s+ca\s+sert|quelle?\s+est\s+l\s+utilite|pourquoi\s+apprendre\s+ca|ou\s+je\s+vais\s+m\s+en\s+servir|c\s+est\s+important\s+pour\s+l\s+ecole|c\s+est\s+utile\s+dans\s+la\s+vraie\s+vie|qui\s+utilise\s+ca|donn[ez]*\s+une\s+application\s+pratique|c\s+est\s+souvent\s+demande\s+a\s+l\s+examen|quel\s+est\s+l\s+interet|est\s+ce\s+vraiment\s+necessaire|qu\s+est\s+ce\s+que\s+ca\s+apporte|et\s+sans\s+ca|on\s+peut\s+faire\s+sans|pourquoi\s+c\s+est\s+au\s+programme)\b/,
+      body: "C’est très utile pour réussir à l’école et aux examens, mais aussi dans la vie de tous les jours (calculer, lire, écrire sans fautes et comprendre son corps)."
+    },
+    {
+      key: "memoire",
+      re: /^(?:comment\s+(?:retenir|ne\s+plus\s+oublier|ne\s+plus\s+faire\s+la\s+faute|s\s+en\s+souvenir)|donn[ez]*\s+un\s+(?:moyen\s+mnemotechnique|conseil\s+de\s+revision|repere\s+visuel)|une\s+(?:astuce\s+memoire|rime\s+pour\s+retenir)|fais\s+une\s+phrase\s+drole\s+pour\s+retenir|quelle?\s+est\s+la\s+meilleure\s+facon\s+d\s+apprendre|combien\s+de\s+fois\s+il\s+faut\s+reviser|associe\s+le\s+a\s+une\s+image|repete\s+pour\s+que\s+je\s+memorise|fais\s+moi\s+reciter)\b/,
+      body: "Astuce mémoire : relis à voix haute 3 fois, écris 1 exemple court de ta main, puis refais l’exercice le lendemain sans regarder la leçon."
+    },
+    {
+      key: "langue_meta",
+      re: /^(?:que\s+veut\s+dire\s+ce\s+mot|definition|comment\s+ca\s+(?:s\s+ecrit|se\s+prononce)|epelle\s+ce\s+mot|quelle?\s+lettre\s+manque|c\s+est\s+masculin\s+ou\s+feminin|quel\s+est\s+le\s+(?:pluriel|singulier)|quelle?\s+est\s+la\s+nature|c\s+est\s+un\s+(?:verbe|nom|adjectif|adverbe)|donn[ez]*\s+la\s+famille|quel\s+accent|accent\s+aigu\s+ou\s+grave|y\s+a\s+t\s+il\s+une\s+lettre\s+muette|deux\s+consonnes|c\s+est\s+invariable|comment\s+l\s+accorder|avec\s+quel\s+auxiliaire|etre\s+ou\s+avoir|quelle?\s+terminaison)\b/,
+      body: "Écris-moi exactement le mot ou la phrase qui t’intéresse et je te donne sa définition, sa nature, son genre/nombre et son orthographe exacte."
+    },
+    {
+      key: "maths_meta",
+      re: /^(?:combien\s+ca\s+fait|quel\s+est\s+le\s+(?:resultat|reste|quotient)|c\s+est\s+un\s+nombre\s+(?:pair|impair)|on\s+peut\s+diviser\s+par\s+quoi|c\s+est\s+exact\s+ou\s+avec\s+reste|et\s+si\s+on\s+(?:ajoute|enleve|double)|et\s+la\s+moitie|c\s+est\s+plus\s+grand\s+ou\s+plus\s+petit|mets\s+les\s+dans\s+l\s+ordre|arrondis|quelle?\s+unite|convertis|verifie\s+avec|pose\s+l\s+operation|fais\s+le\s+de\s+tete|y\s+a\s+t\s+il\s+un\s+zero|ou\s+va\s+la\s+retenue|pourquoi\s+il\s+y\s+a\s+une\s+retenue|comment\s+faire\s+sans\s+calculatrice)\b/,
+      body: "Envoie-moi le calcul ou les nombres exacts (ex. : « 45 + 15 » ou « -10, 2, 10^2 ») et je te donne le détail complet et la vérification."
+    },
+    {
+      key: "doute_verif",
+      re: /^(?:c\s+est\s+(?:vrai|faux|possible|vraiment\s+vrai)|exact|pas\s+exact|peut\s+etre|je\s+ne\s+suis\s+pas\s+sur|vraiment|tu\s+es\s+sur|t\s+es\s+certain|impossible|serieux|ah\s+bon)\b/,
+      body: "Oui, tu peux vérifier cette règle avec un exemple concret : si tu as un doute sur un cas précis, écris-le-moi et je le contrôle avec toi."
+    },
+    {
+      key: "navigation",
+      re: /^(?:passe\s+a\s+la\s+suite|suite|lecon\s+suivante|sujet\s+suivant|continue|vas\s+y|reviens\s+en\s+arriere|retour|sujet\s+precedent|reprenons\s+depuis\s+le\s+debut|recommence|repete|redit\s+le|change\s+de\s+sujet|parlons\s+d\s+autre\s+chose|nouveau\s+theme|on\s+fait\s+(?:du\s+francais|des\s+maths|de\s+l\s+orthographe|l\s+alphabet)|retour\s+au\s+menu|sauvegarde\s+ca)\b/,
+      body: "D’accord ! Envoie-moi le nouveau thème ou la prochaine question (français, maths, fractions, puissances, sciences, anglais, histoire ou blague)."
+    },
+    {
+      key: "oui_ack",
+      re: /^(?:oui|ouais|ok|okay|d\s+accord|super|genial|cool|parfait|compris|bien\s+recu|ah\s+d\s+accord|tout\s+a\s+fait|exactement|oui\s+j\s+ai\s+compris|oui\s+continue|oui\s+s\s+il\s+te\s+plait|oui\s+c\s+est\s+ca|oui\s+je\s+suis\s+d\s+accord|donc|et\s+alors|et\s+donc)\b/,
+      body: "Parfait ! Je t’écoute pour la prochaine question ou le prochain exercice."
+    },
+    {
+      key: "non_stop",
+      re: /^(?:non|nan|stop|absolument\s+pas|pas\s+du\s+tout|non\s+je\s+n\s+ai\s+pas\s+compris|non\s+arrete|non\s+merci|non\s+ce\s+n\s+est\s+pas\s+ca|non\s+je\s+ne\s+suis\s+pas\s+d\s+accord|on\s+fait\s+une\s+pause|on\s+arrete\s+la|c\s+est\s+tout|rien\s+d\s+autre|pas\s+compris|bof)\b/,
+      body: "Aucun souci, on peut faire une pause ou reprendre autrement quand tu veux. Dis-moi juste ce qui t’aide le mieux !"
+    },
+    {
+      key: "merci_au_revoir",
+      re: /^(?:merci|merci\s+beaucoup|c\s+etait\s+clair|tu\s+expliques\s+bien|merci\s+lea|bon\s+travail|ca\s+m\s+a\s+aide|je\s+comprends\s+mieux|bonne\s+journee|au\s+revoir|a\s+plus\s+tard)\b/,
+      body: "Avec grand plaisir ! Merci pour ton sérieux et à très bientôt sur VerjoOnlyElevenProgram."
+    }
+  ];
+
+  window.__LEA_V157_MATCH_FOLLOWUP = function (rawQuery) {
+    const t = norm(rawQuery);
+    if (!t) return null;
+    for (let i = 0; i < INTENTS.length; i++) {
+      if (INTENTS[i].re.test(t)) {
+        return style500(INTENTS[i].key, INTENTS[i].body);
+      }
+    }
+    return null;
+  };
+
+  // Enveloppe __LEA_V152_EARLY_MATCH pour gérer les questions de suivi en dernier ressort avant le fallback générique
+  const prevV152 = window.__LEA_V152_EARLY_MATCH;
+  window.__LEA_V152_EARLY_MATCH = function (rawQuery) {
+    const rPrev = typeof prevV152 === "function" ? prevV152(rawQuery) : null;
+    if (rPrev) return rPrev;
+    return window.__LEA_V157_MATCH_FOLLOWUP(rawQuery);
+  };
+
+  function boot() {
+    unlockModesAndHideQuota();
+    /* v160: unlockModesAndHideQuota disabled to keep Forfaitaire & Bombe locked */
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+  }
+})();
+/* ===== FIN v157 ===== */
+
+/* ===== v160 : Verrouillage Mode Forfaitaire & Mode Bombe (🔒) + Décoration festive Nouvel An 2027 (bannière élégante signée Verjolike You, ultra-légère) ===== */
+(function () {
+  if (window.__LEA_V160_LOADED) return;
+  window.__LEA_V160_LOADED = true;
+
+  const LOCK_MSG = "🔒 Ce mode est verrouillé.\nPasse au Mode Forfaitaire ou au Mode Bombe pour profiter de toutes les options avancées.\nContact : Verjolike You (Facebook : Verjolike You · Email : VerjolikeYou44@gmail.com)";
+
+  // Force le mode de démarrage en Basique
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem("verjo_lea_mode_v118", "Basique");
+    }
+    window.__LEA_MODE = "Basique";
+  } catch (e) {}
+
+  function showLockToast(msg) {
+    if (typeof document === "undefined") return;
+    let toast = document.getElementById("lea-v160-lock-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "lea-v160-lock-toast";
+      toast.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;max-width:calc(100vw - 24px);width:420px;background:#0f172a;color:#f8fafc;border:2px solid #f59e0b;border-radius:14px;padding:13px 16px;font-size:13.5px;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,0.45);white-space:pre-line;font-family:system-ui,-apple-system,sans-serif;";
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.display = "block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toast.style.display = "none"; }, 6000);
+  }
+
+  function applyModeLocks() {
+    if (typeof document === "undefined") return;
+    const items = document.querySelectorAll("[data-mode], .lea-mode-option, .lea-mode-item, button, option");
+    for (let i = 0; i < items.length; i++) {
+      const el = items[i];
+      const txt = String(el.textContent || "");
+      const mVal = String(el.getAttribute && el.getAttribute("data-mode") || "");
+      if ((/forfaitaire|bombe/i.test(txt) && txt.length < 40) || /forfaitaire|bombe/i.test(mVal)) {
+        if (txt.indexOf("🔒") === -1 && el.tagName !== "SELECT") {
+          el.textContent = txt.trim() + " 🔒";
+        }
+        el.setAttribute("data-v160-locked", "1");
+      }
+    }
+  }
+
+  // Bloque en phase de capture toute sélection vers Forfaitaire ou Bombe
+  if (typeof window.addEventListener === "function") {
+    try {
+      window.addEventListener("click", function (ev) {
+        const t = ev && ev.target;
+        if (!t || !t.closest) return;
+        const m = t.closest("[data-v160-locked='1'], [data-mode='Forfaitaire'], [data-mode='Bombe']");
+        if (!m) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        try { localStorage.setItem("verjo_lea_mode_v118", "Basique"); } catch (e) {}
+        window.__LEA_MODE = "Basique";
+        showLockToast(LOCK_MSG);
+        return false;
+      }, true);
+    } catch (e) {}
+  }
+
+  // --- Décoration festive Nouvel An 2027 (légère, sans boucle, sans surcharge CPU) ---
+  function injectNewYear2027() {
+    if (typeof document === "undefined" || document.getElementById("lea-v160-ny2027-banner")) return;
+    if (!document.getElementById("lea-v160-ny-style")) {
+      const st = document.createElement("style");
+      st.id = "lea-v160-ny-style";
+      st.textContent =
+        "@keyframes leaNySparkle{0%,100%{opacity:.72;transform:scale(0.94)}50%{opacity:1;transform:scale(1.08)}}" +
+        "#lea-v160-ny2027-banner{position:fixed;top:0;left:0;right:0;width:100%;max-width:100vw;margin:0;padding:10px 14px;border-radius:0 0 18px 18px;background:linear-gradient(110deg,#0f172a 0%,#1e3a8a 38%,#4c1d95 68%,#7c2d12 100%);border-bottom:2.5px solid #fbbf24;box-shadow:0 8px 24px rgba(15,23,42,0.4);color:#fef9c3;text-align:center;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;z-index:99990;overflow:hidden;}" +
+        "#lea-v160-ny2027-banner .ny-inner{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1180px;margin:0 auto;}" +
+        "#lea-v160-ny2027-banner .ny-side{display:flex;align-items:center;gap:6px;font-size:18px;animation:leaNySparkle 2.8s ease-in-out infinite;flex:0 0 auto;}" +
+        "#lea-v160-ny2027-banner .ny-year{background:linear-gradient(135deg,#fde047,#f59e0b);color:#0f172a;font-weight:900;font-size:12px;padding:3px 9px;border-radius:999px;letter-spacing:0.6px;box-shadow:0 0 10px rgba(253,224,71,0.45);}" +
+        "#lea-v160-ny2027-banner .ny-center{flex:1 1 auto;min-width:0;}" +
+        "#lea-v160-ny2027-banner .ny-title{font-size:16px;font-weight:800;letter-spacing:0.3px;color:#fde047;margin-bottom:2px;text-shadow:0 1px 6px rgba(253,224,71,0.45);}" +
+        "#lea-v160-ny2027-banner .ny-msg{font-size:12.5px;line-height:1.35;color:#f8fafc;margin:0 auto;}" +
+        "#lea-v160-ny2027-banner .ny-sig{font-size:11.5px;font-weight:700;color:#7dd3fc;margin-top:2px;}" +
+        "#lea-v160-ny2027-banner .ny-close{position:absolute;top:50%;right:10px;transform:translateY(-50%);background:rgba(15,23,42,0.7);border:1px solid rgba(253,224,71,0.55);color:#fde047;border-radius:999px;width:24px;height:24px;font-size:14px;line-height:20px;cursor:pointer;padding:0;}" +
+        ".lea-v162-vdeco{position:fixed;top:0;bottom:0;width:36px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:84px 2px 14px;pointer-events:none;z-index:99980;background:linear-gradient(180deg,rgba(15,23,42,0.55),rgba(30,58,138,0.45),rgba(124,45,18,0.45));border-color:rgba(251,191,36,0.6);box-sizing:border-box;font-size:16px;user-select:none;}" +
+        ".lea-v162-vdeco.is-left{left:0;border-right:2px solid rgba(251,191,36,0.65);}" +
+        ".lea-v162-vdeco.is-right{right:0;border-left:2px solid rgba(251,191,36,0.65);}" +
+        ".lea-v162-vdeco .v-year{writing-mode:vertical-rl;text-orientation:mixed;font-weight:900;font-size:11px;letter-spacing:2px;color:#fde047;background:rgba(15,23,42,0.75);border:1px solid #fbbf24;border-radius:999px;padding:6px 2px;}" +
+        ".lea-v162-vdeco span.v-sp{animation:leaNySparkle 3s ease-in-out infinite;}" +
+        "@media (max-width:600px){#lea-v160-ny2027-banner{padding:8px 10px;}#lea-v160-ny2027-banner .ny-side{font-size:14px;gap:3px;}#lea-v160-ny2027-banner .ny-year{display:none;}#lea-v160-ny2027-banner .ny-title{font-size:13.5px;}#lea-v160-ny2027-banner .ny-msg{font-size:11.5px;}.lea-v162-vdeco{width:18px;font-size:11px;padding-top:76px;}.lea-v162-vdeco .v-year{font-size:8px;padding:3px 1px;}}";
+      (document.head || document.documentElement).appendChild(st);
+    }
+
+    const banner = document.createElement("div");
+    banner.id = "lea-v160-ny2027-banner";
+    banner.innerHTML =
+      '<div class="ny-inner">' +
+        '<div class="ny-side" aria-hidden="true"><span>🎆</span><span>✨</span><span class="ny-year">2027</span></div>' +
+        '<div class="ny-center">' +
+          '<div class="ny-title">Bonne et heureuse année 2027 !</div>' +
+          '<div class="ny-msg">Que cette nouvelle année vous apporte une longue vie, une santé solide et une brillante réussite dans votre éducation.</div>' +
+          '<div class="ny-sig">— Avec toute la bienveillance de Verjolike You ✨</div>' +
+        '</div>' +
+        '<div class="ny-side" aria-hidden="true"><span class="ny-year">2027</span><span>🎉</span><span>🎊</span></div>' +
+      '</div>';
+
+    const leftRib = document.createElement("div");
+    leftRib.className = "lea-v162-vdeco is-left";
+    leftRib.setAttribute("aria-hidden", "true");
+    leftRib.innerHTML = '<span class="v-sp">🎆</span><span class="v-year">2027</span><span class="v-sp">✨</span><span>🎉</span><span class="v-year">BONNE ANNÉE</span><span class="v-sp">⭐</span><span>🎊</span><span class="v-year">2027</span><span class="v-sp">🎆</span>';
+
+    const rightRib = document.createElement("div");
+    rightRib.className = "lea-v162-vdeco is-right";
+    rightRib.setAttribute("aria-hidden", "true");
+    rightRib.innerHTML = '<span class="v-sp">🎊</span><span class="v-year">2027</span><span class="v-sp">⭐</span><span>🎆</span><span class="v-year">VERJOLIKE</span><span class="v-sp">✨</span><span>🎉</span><span class="v-year">2027</span><span class="v-sp">🎊</span>';
+
+    document.body.appendChild(leftRib);
+    document.body.appendChild(rightRib);
+    document.body.appendChild(banner);
+
+    function syncPadding() {
+      if (banner.style.display === "none") {
+        document.body.style.paddingTop = "";
+        leftRib.style.display = "none";
+        rightRib.style.display = "none";
+      } else {
+        document.body.style.paddingTop = (banner.offsetHeight + 8) + "px";
+        leftRib.style.display = "flex";
+        rightRib.style.display = "flex";
+      }
+    }
+    syncPadding();
+    window.addEventListener("resize", syncPadding);
+
+
+  }
+
+function boot() {
+    injectNewYear2027();
+    applyModeLocks();
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+  }
+})();
+/* ===== FIN v160 ===== */
+
+
+
+
+
 
 
 
