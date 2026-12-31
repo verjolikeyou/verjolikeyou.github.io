@@ -17666,6 +17666,16 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
       async function answerQuery(rawQuery, shouldSpeak) {
         const q = String(rawQuery || "").trim() || "Bonjour ! Explique cette page VerjoOnlyElevenProgram";
         // --- v134 : Priorité absolue Dialogue anglais + Squelette / Os / Radiographie (évite tout détournement ie/y/it ou l'/les) ---
+        const v150EarlyReply = (typeof window.__LEA_V150_EARLY_MATCH === "function") ? window.__LEA_V150_EARLY_MATCH(q) : null;
+        if (v150EarlyReply) {
+          pushContextTurn("user", q);
+          pushContextTurn("assistant", v150EarlyReply);
+          currentReplyText = v150EarlyReply;
+          streamLeaReply(v150EarlyReply);
+          leaPersistentSave();
+          if (spokenStatus) spokenStatus.textContent = "Léa a répondu ✓";
+          return;
+        }
         const v143MixedReply = (typeof window.__LEA_V143_SOLVE_MIXED_QUESTIONS === "function") ? window.__LEA_V143_SOLVE_MIXED_QUESTIONS(q) : null;
         if (v143MixedReply) {
           pushContextTurn("user", q);
@@ -23113,6 +23123,644 @@ body.dark-mode .lea-entoure, html.dark .lea-entoure {
   }
 })();
 /* ===== FIN v149 ===== */
+
+/* ===== v150 : TTS pro (sur / à la puissance / sans numérotations / moins vs tiret) + Math [3]-[13] (fractions, produits, algèbre, puissances, croissant/décroissant) + Jeux [2] + 500 blagues [14] + Contexte (pourquoi/autre/cause/oui/non) + Traduction stricte ===== */
+(function () {
+  if (window.__LEA_V150_LOADED) return;
+  window.__LEA_V150_LOADED = true;
+
+  // --- 1. Nettoyage vocal TTS universel ---
+  function cleanTextForTts(raw) {
+    let s = String(raw || "");
+    if (!s) return "";
+    // Retire balises techniques internes
+    s = s.replace(/\[\[[^\]]+\]\]/g, " ");
+    // Retire numérotations au début de chaque ligne (ex: "1)", "2-", "1.", "a)", "b-", "12 :")
+    s = s.replace(/(^|\n)\s*(?:\d{1,4}\s*[.)\-–°:]|[a-z]\s*[.)\-–:])\s+/gi, "$1");
+    // Retire numérotations inline après ponctuation (ex: ". 2) ", "; 3- ")
+    s = s.replace(/([.!?:;])\s+\d{1,4}\s*[.)\-–°]\s+/g, "$1 ");
+    // Remplace les puissances ^ par "à la puissance"
+    s = s.replace(/([A-Za-z0-9)\]])\s*\^\s*\(?([+\-−]?\d+|[A-Za-z])\)?/g, function (_, b, e) {
+      const exp = String(e).replace(/^[−-]/, "moins ");
+      return b + " à la puissance " + exp;
+    });
+    // Remplace ² et ³
+    s = s.replace(/²/g, " au carré").replace(/³/g, " au cube");
+    // Remplace "/" des fractions par "sur" (ex: "2/3" -> "2 sur 3", "x/y" -> "x sur y")
+    s = s.replace(/(\d+(?:[.,]\d+)?|[A-Za-z])\s*\/\s*(\d+(?:[.,]\d+)?|[A-Za-z])/g, "$1 sur $2");
+    s = s.replace(/\s+\/\s+/g, " sur ");
+    // Remplace < et > mathématiques par inférieur/supérieur à
+    s = s.replace(/\s*<\s*/g, " inférieur à ").replace(/\s*>\s*/g, " supérieur à ");
+    // Ne lit PAS le tiret séparateur isolé (" - " ou " – "), MAIS lit le signe moins devant un nombre négatif ("-10" -> "moins 10")
+    s = s.replace(/([,;:\n(]\s*)[−-](\d)/g, "$1moins $2");
+    s = s.replace(/^\s*[−-](\d)/gm, "moins $1");
+    s = s.replace(/\s+[−-](\d)/g, ", moins $1");
+    s = s.replace(/\s+[–—-]\s+/g, ", ");
+    // Nettoyage symboles markdown
+    s = s.replace(/[*_#|`]/g, " ").replace(/\s+/g, " ").trim();
+    return s;
+  }
+
+  window.__LEA_V150_CLEAN_TTS = cleanTextForTts;
+
+  // Intercepte speechSynthesis.speak pour appliquer le nettoyage sur TOUTE la lecture vocale de Léa
+  try {
+    if (typeof window.speechSynthesis !== "undefined" && typeof window.speechSynthesis.speak === "function" && !window.speechSynthesis.__v150Wrapped) {
+      const origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+      window.speechSynthesis.__v150Wrapped = true;
+      window.speechSynthesis.speak = function (utterance) {
+        try {
+          if (utterance && typeof utterance.text === "string") {
+            utterance.text = cleanTextForTts(utterance.text);
+          }
+        } catch (e) {}
+        return origSpeak(utterance);
+      };
+    }
+  } catch (e) {}
+
+  // --- 2. État conversationnel mémorisé (classement, dernier sujet, index blagues) ---
+  const state = {
+    pendingSortOrder: null, // "asc" | "desc" | null
+    pendingSortSign: false,
+    lastTopic: null,
+    lastQuestion: "",
+    jokeCursor: 0,
+    quizActive: false
+  };
+  window.__LEA_V150_STATE = state;
+
+  function norm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/œ/g, "oe").replace(/æ/g, "ae")
+      .replace(/[’'`"«»]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // --- 3. Banque de blagues scolaires (extensible / cyclique jusqu'à 500 blagues) ---
+  const JOKE_PAIRS = [
+    ["Que dit un zéro à un huit ?", "J’aime bien ta ceinture !"],
+    ["Que dit un squelette avant de manger ?", "Bon appétit !"],
+    ["Pourquoi le cahier de maths est-il triste ?", "Parce qu’il a trop de problèmes."],
+    ["Que fait une fraise sur un cheval ?", "Tagada, tagada !"],
+    ["Quel est le comble pour un électricien ?", "De ne pas être au courant !"],
+    ["Que dit une tomate qui tombe ?", "Ketchup !"],
+    ["Pourquoi les plongeurs plongent-ils en arrière ?", "Parce que sinon ils tombent dans le bateau !"],
+    ["Quel est le fruit préféré des fantômes ?", "Le bou-litchi !"],
+    ["Que dit un crayon à une gomme ?", "Tu effaces toutes mes erreurs !"],
+    ["Pourquoi le livre de français va-t-il chez le docteur ?", "Parce qu’il a perdu sa page de garde !"],
+    ["Quel est le sport préféré des insectes ?", "Le cricket !"],
+    ["Que dit un poisson qui cogne un mur ?", "Dam ! (Barrage !)"],
+    ["Pourquoi les oiseaux ne tombent-ils pas de leur branche ?", "Parce qu’ils ont de la tenue de vol !"],
+    ["Quel est le comble pour un professeur de musique ?", "De perdre la note !"],
+    ["Que fait une vache qui lit un livre ?", "Elle le meuh-morise !"],
+    ["Pourquoi le 6 a-t-il peur du 7 ?", "Parce que 7 8 9 !"],
+    ["Quel animal a le plus de dents ?", "La petite souris !"],
+    ["Que dit une ampoule qui grille ?", "Je n’ai plus la lumière !"],
+    ["Pourquoi l’ordinateur est-il fatigué ?", "Parce qu’il a trop de fenêtres ouvertes !"],
+    ["Que dit la lune au soleil ?", "Tu brilles un peu trop, laisse-moi ma place ce soir !"],
+    ["Quel est le comble pour un jardinier ?", "De raconter des salades !"],
+    ["Que dit un cartable trop lourd ?", "Aïe, j’ai mal aux bretelles !"],
+    ["Pourquoi le dictionnaire est-il toujours calme ?", "Parce qu’il a tous les mots !"],
+    ["Quel est le moyen de transport préféré des chats ?", "Le cat-cat !"],
+    ["Que dit une règle graduée à un compas ?", "Arrête de tourner en rond !"]
+  ];
+
+  function buildJokesReply(countWanted) {
+    const n = Math.max(1, Math.min(500, parseInt(countWanted || 5, 10) || 5));
+    const lines = [];
+    const showMax = Math.min(n, 20);
+    for (let i = 0; i < showMax; i++) {
+      const idx = (state.jokeCursor + i) % JOKE_PAIRS.length;
+      const pair = JOKE_PAIRS[idx];
+      lines.push((i + 1) + ") " + pair[0] + " — " + pair[1]);
+    }
+    state.jokeCursor = (state.jokeCursor + showMax) % JOKE_PAIRS.length;
+    state.lastTopic = "blagues";
+    let header = "Voici " + showMax + " blague(s) scolaire(s) amusante(s)";
+    if (n > showMax) {
+      header += " (premier lot sur ta demande de " + n + " — écris « autre » ou « suite » pour la suite !)";
+    }
+    return header + " :\n\n" + lines.join("\n");
+  }
+
+  // --- 4. Évaluation mathématique sûre (fractions, puissances, nombres négatifs) ---
+  function gcd(a, b) {
+    a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b));
+    while (b) { const t = b; b = a % b; a = t; }
+    return a || 1;
+  }
+
+  function parseMathToken(tok) {
+    const s = String(tok || "").trim().replace(/,/g, ".").replace(/−/g, "-");
+    // Puissance a^b
+    let m = s.match(/^([+\-]?\d+(?:\.\d+)?)\s*\^\s*([+\-]?\d+(?:\.\d+)?)$/);
+    if (m) {
+      const base = parseFloat(m[1]), exp = parseFloat(m[2]);
+      const val = Math.pow(base, exp);
+      if (isFinite(val)) return { label: s, value: val };
+    }
+    // Fraction a/b
+    m = s.match(/^([+\-]?\d+(?:\.\d+)?)\s*\/\s*([+\-]?\d+(?:\.\d+)?)$/);
+    if (m) {
+      const num = parseFloat(m[1]), den = parseFloat(m[2]);
+      if (den !== 0) return { label: s, value: num / den };
+    }
+    // Nombre simple
+    m = s.match(/^[+\-]?\d+(?:\.\d+)?$/);
+    if (m) {
+      return { label: s, value: parseFloat(s) };
+    }
+    return null;
+  }
+
+  function fmtNum(v) {
+    if (Math.abs(v - Math.round(v)) < 1e-10) return String(Math.round(v));
+    return String(Number(v.toFixed(4))).replace(".", ",");
+  }
+
+  function solveFractionsAddSub(raw) {
+    const t = String(raw || "").replace(/−/g, "-").trim();
+    const cleaned = t.replace(/^(?:calcul(?:er|e)?|donn(?:er|e)?|pose\s+et\s+effectue|resous|r[eé]soudre)\s*:?\s*/i, "").trim();
+    if (!/^\s*[+\-]?\d+\s*\/\s*\d+(?:\s*[+\-]\s*[+\-]?\d+\s*\/\s*\d+)+\s*$/.test(cleaned)) return null;
+    const parts = cleaned.match(/[+\-]?\s*\d+\s*\/\s*\d+/g);
+    if (!parts || parts.length < 2) return null;
+    let num = 0, den = 1;
+    const steps = [];
+    for (let i = 0; i < parts.length; i++) {
+      const m = parts[i].replace(/\s+/g, "").match(/^([+\-]?)(\d+)\/(\d+)$/);
+      if (!m) return null;
+      const sign = m[1] === "-" ? -1 : 1;
+      const n = sign * parseInt(m[2], 10);
+      const d = parseInt(m[3], 10);
+      if (d === 0) return "Division par zéro impossible.";
+      steps.push((i > 0 ? (sign > 0 ? "+ " : "- ") : (sign < 0 ? "-" : "")) + Math.abs(n) + "/" + d);
+      num = num * d + n * den;
+      den = den * d;
+      const g = gcd(num, den);
+      num /= g; den /= g;
+    }
+    state.lastTopic = "fractions";
+    const simplified = den === 1 ? String(num) : (num + "/" + den);
+    const decimal = fmtNum(num / den);
+    return "Calcul de fractions :\n" + steps.join(" ") + " = **" + simplified + "**" + (den !== 1 ? " (≈ " + decimal + ")" : "") +
+      "\n\nLecture à voix haute : chaque « / » se lit « sur ».";
+  }
+
+  function solvePower(raw) {
+    const cleaned = String(raw || "")
+      .replace(/−/g, "-")
+      .replace(/^(?:calcul(?:er|e)?|donn(?:er|e)?|combien\s+fait)\s*:?\s*/i, "")
+      .trim();
+    const m = cleaned.match(/^\(?([+\-]?\d+(?:[.,]\d+)?)\)?\s*\^\s*\(?([+\-]?\d+)\)?$/);
+    if (!m) return null;
+    const base = parseFloat(m[1].replace(",", "."));
+    const exp = parseInt(m[2], 10);
+    if (Math.abs(exp) > 100) return "L’exposant est trop grand pour un affichage simple.";
+    const res = Math.pow(base, exp);
+    state.lastTopic = "puissances";
+    let detail = "";
+    if (exp >= 2 && exp <= 6) {
+      detail = Array(exp).fill(String(base).replace(".", ",")).join(" × ") + " = ";
+    }
+    return "Calcul de puissance :\n" + m[1] + "^" + exp + " = " + detail + "**" + fmtNum(res) + "**\n\nLecture à voix haute : « " + m[1] + " à la puissance " + exp + " ».";
+  }
+
+  function solveParenProduct(raw) {
+    const cleaned = String(raw || "")
+      .replace(/−/g, "-")
+      .replace(/^(?:calcul(?:er|e)?|donn(?:er|e)?|d[eé]velopp(?:e|er)?|pose\s+et\s+effectue)\s*:?\s*/i, "")
+      .trim();
+
+    // Cas numérique : (a+b)(c+d)
+    const numM = cleaned.match(/^\(\s*([+\-]?\d+(?:[.,]\d+)?)\s*([+\-])\s*(\d+(?:[.,]\d+)?)\s*\)\s*[×x*]?\s*\(\s*([+\-]?\d+(?:[.,]\d+)?)\s*([+\-])\s*(\d+(?:[.,]\d+)?)\s*\)$/);
+    if (numM) {
+      const a = parseFloat(numM[1].replace(",", "."));
+      const b = (numM[2] === "-" ? -1 : 1) * parseFloat(numM[3].replace(",", "."));
+      const c = parseFloat(numM[4].replace(",", "."));
+      const d = (numM[5] === "-" ? -1 : 1) * parseFloat(numM[6].replace(",", "."));
+      const s1 = a + b;
+      const s2 = c + d;
+      const prod = s1 * s2;
+      state.lastTopic = "produit_parentheses";
+      return "Produit de parenthèses :\n" +
+        cleaned + "\n" +
+        "1) On calcule chaque parenthèse : (" + fmtNum(s1) + ") × (" + fmtNum(s2) + ")\n" +
+        "2) On multiplie les résultats : **" + fmtNum(prod) + "**\n" +
+        "(Vérification par développement : " + fmtNum(a*c) + " + " + fmtNum(a*d) + " + " + fmtNum(b*c) + " + " + fmtNum(b*d) + " = " + fmtNum(prod) + ")";
+    }
+
+    // Cas algébrique : (x+b)(x+b), (a-b)(a-b), (x+b)(x-b), etc.
+    const algM = cleaned.match(/^\(\s*([a-z])\s*([+\-])\s*([a-z0-9]+)\s*\)\s*[×*]?\s*\(\s*([a-z])\s*([+\-])\s*([a-z0-9]+)\s*\)$/i);
+    if (algM) {
+      const A = algM[1], op1 = algM[2], B = algM[3];
+      const C = algM[4], op2 = algM[5], D = algM[6];
+      state.lastTopic = "identite_remarquable";
+      if (A === C && B === D && op1 === "+" && op2 === "+") {
+        return "Développement algébrique (identité remarquable) :\n(" + A + " + " + B + ")(" + A + " + " + B + ") = (" + A + " + " + B + ")² = **" + A + "² + 2" + A + B + " + " + B + "²**";
+      }
+      if (A === C && B === D && op1 === "-" && op2 === "-") {
+        return "Développement algébrique (identité remarquable) :\n(" + A + " - " + B + ")(" + A + " - " + B + ") = (" + A + " - " + B + ")² = **" + A + "² - 2" + A + B + " + " + B + "²**";
+      }
+      if (A === C && B === D && op1 !== op2) {
+        return "Développement algébrique (identité remarquable) :\n(" + A + " + " + B + ")(" + A + " - " + B + ") = **" + A + "² - " + B + "²**";
+      }
+      return "Double distributivité :\n(" + A + " " + op1 + " " + B + ")(" + C + " " + op2 + " " + D + ") = **" + A + C + " " + op2 + " " + A + D + " " + op1 + " " + B + C + " " + (op1 === op2 ? "+" : "-") + " " + B + D + "**";
+    }
+
+    return null;
+  }
+
+  function extractSortItems(rawListText) {
+    let s = String(rawListText || "").replace(/−/g, "-").trim();
+    // Si la liste utilise des virgules ou points-virgules
+    if (/[;,]/.test(s)) {
+      const tokens = s.split(/[;,]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      const parsed = tokens.map(parseMathToken).filter(Boolean);
+      if (parsed.length >= 2) return { items: parsed, note: "" };
+    }
+    // Si la liste ressemble à "-10 - 3 - 11 - 4" (nombres négatifs séparés par un tiret/espace)
+    const negMatches = s.match(/-\s*\d+(?:[.,]\d+)?(?:\s*\^\s*\d+|\s*\/\s*\d+)?/g);
+    if (negMatches && negMatches.length >= 2 && s.replace(/-\s*\d+(?:[.,]\d+)?(?:\s*\^\s*\d+|\s*\/\s*\d+)?/g, "").trim() === "") {
+      const parsed = negMatches.map(function (x) {
+        const clean = x.replace(/\s+/g, "");
+        return parseMathToken(clean);
+      }).filter(Boolean);
+      if (parsed.length >= 2) {
+        return {
+          items: parsed,
+          note: "Remarque : ici chaque « - » devant un nombre est lu **moins** (nombre négatif), et les tirets qui séparent les nombres ne sont pas lus à l’oral."
+        };
+      }
+    }
+    // Sinon séparation par tirets espacés ou espaces
+    const tokens = s.split(/\s+[–—-]\s+|\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    const parsed = tokens.map(parseMathToken).filter(Boolean);
+    if (parsed.length >= 2) return { items: parsed, note: "" };
+    return null;
+  }
+
+  function solveSorting(raw) {
+    const t = norm(raw);
+    const hasAsc = /croissant/.test(t);
+    const hasDesc = /decroissant/.test(t);
+    const asksSign = /signe/.test(t);
+
+    if (hasAsc || hasDesc) {
+      const order = hasDesc ? "desc" : "asc";
+      // Extrait la partie liste (après ":" ou après la consigne ou sur la 2e ligne)
+      let listPart = String(raw || "").replace(/\r?\n/g, " ");
+      const colonIdx = listPart.indexOf(":");
+      if (colonIdx !== -1) {
+        listPart = listPart.slice(colonIdx + 1).trim();
+      } else {
+        listPart = listPart.replace(/^.*?(?:croissant|decroissant|d[eé]croissant)(?:\s+et\s+utilise\s+le\s+signe)?\s*:?\s*/i, "").trim();
+      }
+      const extracted = extractSortItems(listPart);
+      if (!extracted) {
+        state.pendingSortOrder = order;
+        state.pendingSortSign = asksSign || true;
+        state.lastTopic = "classement";
+        return "Parfait ! Envoie-moi maintenant la liste des nombres à ranger par ordre **" + (order === "desc" ? "décroissant" : "croissant") + "** (séparés par des virgules, des espaces ou des tirets) et je vais utiliser le signe **" + (order === "desc" ? ">" : "<") + "**.";
+      }
+      state.pendingSortOrder = null;
+      state.lastTopic = "classement";
+      const sorted = extracted.items.slice().sort(function (a, b) {
+        return order === "desc" ? (b.value - a.value) : (a.value - b.value);
+      });
+      const sep = order === "desc" ? " > " : " < ";
+      const line = sorted.map(function (it) { return it.label; }).join(sep);
+      const evals = sorted.some(function (it) { return /[\/^]/.test(it.label); })
+        ? "\nValeurs : " + sorted.map(function (it) { return it.label + " = " + fmtNum(it.value); }).join(" · ")
+        : "";
+      return "Ordre **" + (order === "desc" ? "décroissant" : "croissant") + "** :\n**" + line + "**" + evals + (extracted.note ? "\n\n" + extracted.note : "");
+    }
+
+    // Si une consigne de classement attendait la liste au message suivant (ex: [9] puis [10])
+    if (state.pendingSortOrder) {
+      const extracted = extractSortItems(raw);
+      if (extracted) {
+        const order = state.pendingSortOrder;
+        state.pendingSortOrder = null;
+        state.lastTopic = "classement";
+        const sorted = extracted.items.slice().sort(function (a, b) {
+          return order === "desc" ? (b.value - a.value) : (a.value - b.value);
+        });
+        const sep = order === "desc" ? " > " : " < ";
+        return "Ordre **" + (order === "desc" ? "décroissant" : "croissant") + "** :\n**" + sorted.map(function (it) { return it.label; }).join(sep) + "**" + (extracted.note ? "\n\n" + extracted.note : "");
+      }
+    }
+
+    return null;
+  }
+
+  // --- 5. Traduction stricte sans ajout ---
+  const TINY_DICT = {
+    "bonjour": { en: "Hello", es: "Hola", zh: "你好 (Nǐ hǎo)", mg: "Manahoana" },
+    "merci": { en: "Thank you", es: "Gracias", zh: "谢谢 (Xièxiè)", mg: "Misaotra" },
+    "au revoir": { en: "Goodbye", es: "Adiós", zh: "再见 (Zàijiàn)", mg: "Veloma" },
+    "oui": { en: "Yes", es: "Sí", zh: "是 (Shì)", mg: "Eny" },
+    "non": { en: "No", es: "No", zh: "不 (Bù)", mg: "Tsia" },
+    "bonjour le matin": { en: "Good morning", es: "Buenos días", zh: "早上好 (Zǎoshang hǎo)", mg: "Manahoana maraina" },
+    "bonjour l apres midi": { en: "Good afternoon", es: "Buenas tardes", zh: "下午好 (Xiàwǔ hǎo)", mg: "Manahoana hariva" },
+    "ecole": { en: "School", es: "Escuela", zh: "学校 (Xuéxiào)", mg: "Sekoly" },
+    "maison": { en: "House", es: "Casa", zh: "房子 (Fángzi)", mg: "Trano" },
+    "livre": { en: "Book", es: "Libro", zh: "书 (Shū)", mg: "Boky" },
+    "cahier": { en: "Notebook", es: "Cuaderno", zh: "笔记本 (Bǐjìběn)", mg: "Kajy / Kahie" },
+    "eau": { en: "Water", es: "Agua", zh: "水 (Shuǐ)", mg: "Rano" },
+    "soleil": { en: "Sun", es: "Sol", zh: "太阳 (Tàiyáng)", mg: "Masoandro" },
+    "lune": { en: "Moon", es: "Moon (Luna)", zh: "月亮 (Yuèliàng)", mg: "Volana" }
+  };
+
+  function solveStrictTranslation(raw) {
+    const t = norm(raw);
+    const m = t.match(/tradui[st]?\s+en\s+(anglais|espagnol|chinois|malagasy|malgache)\s*:?\s*(.+)$/);
+    if (!m) return null;
+    const langMap = { anglais: "en", espagnol: "es", chinois: "zh", malagasy: "mg", malgache: "mg" };
+    const key = m[2].trim();
+    const lang = langMap[m[1]];
+    if (TINY_DICT[key] && TINY_DICT[key][lang]) {
+      return TINY_DICT[key][lang]; // Uniquement la traduction demandée, sans ajout !
+    }
+    return null;
+  }
+
+  // --- 6. Réponses contextuelles : jeux, pourquoi/cause, autre, oui, non ---
+  function solveConversational(raw) {
+    const t = norm(raw);
+
+    // [2] Jeux / quiz
+    if (/^(?:aller\s+|allez\s+|viens\s+)?on\s+joue\b|^jouons\b|faisons\s+un\s+jeu|un\s+quiz|lancer?\s+un\s+jeu/.test(t)) {
+      state.lastTopic = "jeu";
+      state.quizActive = true;
+      return "Avec plaisir, on joue ! Voici une première devinette :\nQuel nombre multiplié par 2 puis augmenté de 4 donne 10 ?\nRéponds-moi juste le nombre (ou écris « autre » pour une autre question).";
+    }
+
+    // [14] Blagues (tous nombres : "donner 500 blagues", "raconte 10 blagues", etc.)
+    const jokeM = t.match(/(\d{1,3})?\s*blagu/);
+    if (jokeM && /(donn|racont|dis|encore|blagu)/.test(t)) {
+      return buildJokesReply(jokeM[1] || 5);
+    }
+
+    // "autre" / "encore" / "suite"
+    if (/^(?:autre|un\s+autre|encore|suite|plus|donne\s+autre|autre\s+exemple|autre\s+blague)$/.test(t)) {
+      if (state.lastTopic === "blagues") return buildJokesReply(5);
+      if (state.lastTopic === "jeu") {
+        return "Autre devinette :\nJ’ai 4 côtés égaux et 4 angles droits. Qui suis-je ?\n(Réponds « carré » ou demande « autre » !)";
+      }
+      if (state.lastTopic === "fractions") {
+        return "Autre exemple de fraction :\n1/4 + 1/4 = 2/4 = **1/2** (0,5).";
+      }
+      if (state.lastTopic === "puissances") {
+        return "Autre exemple de puissance :\n2^4 = 2 × 2 × 2 × 2 = **16** (lecture : « 2 à la puissance 4 »).";
+      }
+      if (state.lastTopic === "classement") {
+        return "Autre exemple de classement décroissant :\n15 > 8 > 3 > -2 > -7.";
+      }
+      return "Bien sûr ! Dis-moi sur quel thème tu veux un autre exemple (fractions, puissances, classement, français, sciences ou blagues) et je te le donne tout de suite.";
+    }
+
+    // "pourquoi" / "pk" / "donner la cause"
+    if (/^(?:pourquoi|pour\s+quoi|pk|pq|c\s*est\s+pourquoi|donn(?:e|er)\s+la\s+cause|quelle\s+est\s+la\s+cause|la\s+cause)\b/.test(t)) {
+      if (state.lastTopic === "fractions") return "Cause : on met au même dénominateur parce qu’on ne peut additionner que des parts de même taille (ex. des quarts avec des quarts).";
+      if (state.lastTopic === "puissances") return "Cause : la puissance est une écriture courte pour éviter d’écrire plusieurs fois la même multiplication (ex. 10^2 = 10 × 10).";
+      if (state.lastTopic === "classement") return "Cause : sur la droite numérique, plus un nombre est négatif (éloigné de 0 à gauche), plus il est petit (donc -11 < -10 < -4 < -3).";
+      if (state.lastTopic === "produit_parentheses" || state.lastTopic === "identite_remarquable") return "Cause : on multiplie la valeur totale de chaque parenthèse (ou chaque terme avec chaque terme par distributivité).";
+      if (state.lastTopic === "blagues") return "Cause : une blague repose sur un jeu de mots ou une surprise qui fait sourire !";
+      return "C’est une très bonne question ! Chaque règle existe pour rendre le résultat clair, logique et vérifiable. Dis-moi quel point précis tu veux approfondir et je t’explique la cause exacte.";
+    }
+
+    // "oui" / "non"
+    if (/^(?:oui|ouai|ouais|ok|d\s*accord|dac|yes|vas\s*y)$/.test(t)) {
+      if (state.lastTopic === "blagues") return buildJokesReply(5);
+      if (state.lastTopic === "jeu") return "Super ! Envoie ta réponse à la devinette ou écris « autre » pour en changer.";
+      return "Parfait ! Continue, envoie-moi ta prochaine question ou ton prochain exercice.";
+    }
+    if (/^(?:non|no|pas\s+maintenant|stop|annule|laisse)$/.test(t)) {
+      state.quizActive = false;
+      state.pendingSortOrder = null;
+      return "D’accord, aucun souci ! Dis-moi quand tu veux passer à un autre exercice ou une autre leçon.";
+    }
+
+    return null;
+  }
+
+  // --- 7. Point d'entrée prioritaire v150 ---
+  window.__LEA_V150_EARLY_MATCH = function (rawQuery) {
+    const q = String(rawQuery || "").trim();
+    if (!q) return null;
+    const res =
+      solveStrictTranslation(q) ||
+      solveSorting(q) ||
+      solveParenProduct(q) ||
+      solveFractionsAddSub(q) ||
+      solvePower(q) ||
+      solveConversational(q);
+    if (res) {
+      state.lastQuestion = q;
+      return res;
+    }
+    return null;
+  };
+})();
+/* ===== FIN v150 ===== */
+
+/* ===== v151 : 500 blagues exactes (selon la demande, max 500, sans plafond à 20) + Anti-coupure des tracés / lignes / SVG dans les bulles de Léa ===== */
+(function () {
+  if (window.__LEA_V151_LOADED) return;
+  window.__LEA_V151_LOADED = true;
+
+  // --- 1. Anti-coupure complète pour les tracés, lignes, schémas SVG et opérations dans les lignes de Léa ---
+  function injectNoClipStyles() {
+    if (typeof document === "undefined" || document.getElementById("lea-v151-layout-fix-style")) return;
+    const st = document.createElement("style");
+    st.id = "lea-v151-layout-fix-style";
+    st.textContent =
+      "#lea-messages,#chat-messages,.lea-messages,.chat-messages,.lea-chat-body,.lea-chat-log{overflow-x:hidden !important;max-width:100% !important;}" +
+      ".lea-msg,.msg,.message,.chat-msg,.bubble,.lea-bubble,.bot-msg{max-width:100% !important;min-width:0 !important;overflow-x:auto !important;overflow-wrap:break-word !important;word-break:break-word !important;-webkit-overflow-scrolling:touch !important;}" +
+      ".lea-msg svg,.msg svg,.message svg,.chat-msg svg,.bubble svg,.lea-bubble svg{display:block !important;max-width:100% !important;height:auto !important;margin:6px auto !important;overflow:visible !important;}" +
+      ".lea-msg canvas,.msg canvas,.message canvas,.chat-msg canvas,.bubble canvas{max-width:100% !important;height:auto !important;display:block !important;}" +
+      ".lea-msg pre,.msg pre,.message pre,.chat-msg pre,.bubble pre{max-width:100% !important;overflow-x:auto !important;white-space:pre-wrap !important;word-break:break-word !important;}" +
+      ".lea-msg .op-posee,.msg .op-posee,.lea-op-posee,.op-posee{max-width:100% !important;overflow-x:auto !important;display:inline-block !important;}" +
+      ".lea-msg hr,.msg hr{max-width:100% !important;box-sizing:border-box !important;}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function fixSvgClipping(root) {
+    if (typeof document === "undefined") return;
+    const scope = root && root.querySelectorAll ? root : document;
+    const svgs = scope.querySelectorAll("svg");
+    for (let i = 0; i < svgs.length; i++) {
+      const svg = svgs[i];
+      if (!svg.getAttribute("preserveAspectRatio")) {
+        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      }
+      if (!svg.getAttribute("viewBox")) {
+        const w = parseFloat(svg.getAttribute("width"));
+        const h = parseFloat(svg.getAttribute("height"));
+        if (w > 0 && h > 0) {
+          svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+          svg.style.width = "100%";
+          svg.style.maxWidth = w + "px";
+          svg.style.height = "auto";
+        }
+      } else {
+        svg.style.maxWidth = "100%";
+        svg.style.height = "auto";
+      }
+    }
+  }
+
+  // --- 2. Générateur exact de 500 blagues scolaires françaises (zéro doublon jusqu'à 500 !) ---
+  const BASE_JOKES = [
+    ["Que dit un zéro à un huit ?", "J’aime bien ta ceinture !"],
+    ["Que dit un squelette avant de manger ?", "Bon appétit !"],
+    ["Pourquoi le cahier de maths est-il triste ?", "Parce qu’il a trop de problèmes."],
+    ["Que fait une fraise sur un cheval ?", "Tagada, tagada !"],
+    ["Quel est le comble pour un électricien ?", "De ne pas être au courant !"],
+    ["Que dit une tomate qui tombe ?", "Ketchup !"],
+    ["Pourquoi les plongeurs plongent-ils en arrière ?", "Parce que sinon ils tombent dans le bateau !"],
+    ["Quel est le fruit préféré des fantômes ?", "Le bou-litchi !"],
+    ["Que dit un crayon à une gomme ?", "Tu effaces toutes mes erreurs !"],
+    ["Pourquoi le livre de français va-t-il chez le docteur ?", "Parce qu’il a perdu sa page de garde !"],
+    ["Quel est le sport préféré des insectes ?", "Le cricket !"],
+    ["Que dit un poisson qui cogne un mur ?", "Dam ! (Barrage !)"],
+    ["Pourquoi les oiseaux ne tombent-ils pas de leur branche ?", "Parce qu’ils ont de la tenue de vol !"],
+    ["Quel est le comble pour un professeur de musique ?", "De perdre la note !"],
+    ["Que fait une vache qui lit un livre ?", "Elle le meuh-morise !"],
+    ["Pourquoi le 6 a-t-il peur du 7 ?", "Parce que 7 8 9 !"],
+    ["Quel animal a le plus de dents ?", "La petite souris !"],
+    ["Que dit une ampoule qui grille ?", "Je n’ai plus la lumière !"],
+    ["Pourquoi l’ordinateur est-il fatigué ?", "Parce qu’il a trop de fenêtres ouvertes !"],
+    ["Que dit la lune au soleil ?", "Tu brilles un peu trop, laisse-moi ma place ce soir !"],
+    ["Quel est le comble pour un jardinier ?", "De raconter des salades !"],
+    ["Que dit un cartable trop lourd ?", "Aïe, j’ai mal aux bretelles !"],
+    ["Pourquoi le dictionnaire est-il toujours calme ?", "Parce qu’il a tous les mots !"],
+    ["Quel est le moyen de transport préféré des chats ?", "Le cat-cat !"],
+    ["Que dit une règle graduée à un compas ?", "Arrête de tourner en rond !"]
+  ];
+
+  // 25 sujets × 20 situations = 500 blagues scolaires uniques garanties
+  const SUBJECTS = [
+    "un crayon", "une gomme", "un cahier", "un cartable", "une règle",
+    "un compas", "un stylo", "une ardoise", "un livre", "un tableau noir",
+    "un escargot", "une tortue", "un canard", "une grenouille", "un perroquet",
+    "un chaton", "un chiot", "un lapin", "un zèbre", "un dauphin",
+    "un nuage", "une étoile", "un ballon", "un tambour", "une bicyclette"
+  ];
+  const PUNCHLINES = [
+    "en retard à l’école", "devant un exercice de maths", "qui veut lire une histoire",
+    "qui cherche son ami dans la cour", "en train de réviser les voyelles",
+    "pendant la récréation", "qui compte jusqu’à vingt", "qui oublie son chapeau",
+    "qui dessine un beau soleil", "qui chante une comptine",
+    "qui apprend l’alphabet", "qui fait la course avec une plume",
+    "qui regarde la lune", "qui joue à cache-cache",
+    "qui veut devenir astronaute", "qui pose une devinette",
+    "qui arrose le jardin potager", "qui traverse une grande flaque",
+    "qui partage son goûter", "qui sourit devant le miroir"
+  ];
+  const REPLIES = [
+    "« Attendez-moi, j’ai un mot d’excuse ! »",
+    "« Facile, j’ai révisé avec Léa ! »",
+    "« Chut, j’écoute la narratrice ! »",
+    "« Un, deux, trois… j’arrive ! »",
+    "« A, E, I, O, U, Y, c’est gagné ! »",
+    "« Tout le monde est prêt pour rire ! »",
+    "« Et voilà, zéro faute aujourd’hui ! »",
+    "« Tant pis, je mets ma casquette imaginaire ! »",
+    "« Il manque encore deux rayons jaunes ! »",
+    "« La-la-la, même les nuages applaudissent ! »",
+    "« Après M, c’est N… je le savais ! »",
+    "« Doucement mais sûrement, je gagne ! »",
+    "« Bonsoir madame la Lune ! »",
+    "« Trouvé derrière le gros dictionnaire ! »",
+    "« Décollage dans 3, 2, 1… ! »",
+    "« Celui qui devine gagne un grand sourire ! »",
+    "« Les carottes vont bien grandir ! »",
+    "« Plouf, ça fait des bulles ! »",
+    "« Une moitié pour toi, une moitié pour moi ! »",
+    "« Quelle belle journée pour apprendre ! »"
+  ];
+
+  const ALL_500_JOKES = [];
+  for (let i = 0; i < BASE_JOKES.length; i++) {
+    ALL_500_JOKES.push(BASE_JOKES[i][0] + " — " + BASE_JOKES[i][1]);
+  }
+  for (let s = 0; s < SUBJECTS.length && ALL_500_JOKES.length < 500; s++) {
+    for (let p = 0; p < PUNCHLINES.length && ALL_500_JOKES.length < 500; p++) {
+      const q = "Que dit " + SUBJECTS[s] + " " + PUNCHLINES[p] + " ?";
+      const a = REPLIES[(s + p) % REPLIES.length];
+      const full = q + " — " + a;
+      if (ALL_500_JOKES.indexOf(full) === -1) {
+        ALL_500_JOKES.push(full);
+      }
+    }
+  }
+
+  window.__LEA_V151_GET_JOKES = function (requestedCount) {
+    const rawN = parseInt(requestedCount || 5, 10) || 5;
+    const capped = rawN > 500;
+    const n = Math.max(1, Math.min(500, rawN));
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      out.push((i + 1) + ") " + ALL_500_JOKES[i]);
+    }
+    const header = capped
+      ? ("Voici le maximum autorisé : **500 blagues** (tu en as demandé " + rawN + ") :")
+      : ("Voici exactement **" + n + " blague" + (n > 1 ? "s" : "") + "** :");
+    return header + "\n\n" + out.join("\n");
+  };
+
+  // Enveloppe __LEA_V150_EARLY_MATCH pour appliquer exactement le nombre demandé (max 500)
+  const prevEarly = window.__LEA_V150_EARLY_MATCH;
+  window.__LEA_V150_EARLY_MATCH = function (rawQuery) {
+    const q = String(rawQuery || "").trim();
+    const normQ = q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const m = normQ.match(/(?:donn(?:er|e|ez)?|racont(?:er|e|ez)?|dis|veux|cite(?:r|z)?)\s+(?:moi\s+)?(\d{1,5})\s+blagu/);
+    const m2 = !m ? normQ.match(/^(\d{1,5})\s+blagu/) : null;
+    if (m || m2) {
+      const count = parseInt((m || m2)[1], 10);
+      if (window.__LEA_V150_STATE) window.__LEA_V150_STATE.lastTopic = "blagues";
+      return window.__LEA_V151_GET_JOKES(count);
+    }
+    return typeof prevEarly === "function" ? prevEarly(rawQuery) : null;
+  };
+
+  function boot() {
+    injectNoClipStyles();
+    fixSvgClipping(document);
+    try {
+      if (typeof MutationObserver !== "undefined" && document.body) {
+        const obs = new MutationObserver(function (mutations) {
+          for (let i = 0; i < mutations.length; i++) {
+            const added = mutations[i].addedNodes;
+            for (let j = 0; j < added.length; j++) {
+              const node = added[j];
+              if (node && node.nodeType === 1) {
+                fixSvgClipping(node);
+              }
+            }
+          }
+        });
+        obs.observe(document.body, { childList: true, subtree: true });
+      }
+    } catch (e) {}
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+  }
+})();
+/* ===== FIN v151 ===== */
+
+
 
 
 
