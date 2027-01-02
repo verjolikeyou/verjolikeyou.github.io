@@ -25389,6 +25389,761 @@ function boot() {
   };
 })();
 /* ===== FIN v168 ===== */
+/* ===== v169 : 500 mots quotidiens + Traduction dynamique 5 langues (FR/EN/ES/ZH/MG) — mot & langue remplaçables ===== */
+(function () {
+  if (window.__LEA_V169_LOADED) return;
+  window.__LEA_V169_LOADED = true;
+
+  var DICT = {"fr": ["bonjour", "salut", "bonsoir", "merci", "pardon", "excuse", "oui", "non", "peut-être", "demain", "aujourd'hui", "hier", "matin", "midi", "soir", "nuit", "semaine", "mois", "année", "heure", "minute", "seconde", "temps", "jour", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche", "maison", "chambre", "cuisine", "salon", "salle", "bain", "porte", "fenêtre", "mur", "toit", "sol", "table", "chaise", "lit", "canapé", "armoire", "lampe", "miroir", "téléphone", "ordinateur", "écran", "clavier", "souris", "télécommande", "télévision", "radio", "livre", "cahier", "stylo", "crayon", "papier", "sac", "clé", "portefeuille", "argent", "pièce", "billet", "carte", "montre", "lunettes", "vêtement", "chemise", "pantalon", "robe", "jupe", "pull", "manteau", "chaussure", "chaussette", "chapeau", "eau", "pain", "lait", "café", "thé", "sucre", "sel", "beurre", "fromage", "œuf", "viande", "poisson", "poulet", "riz", "pâtes", "fruit", "pomme", "banane", "orange", "légume", "tomate", "pomme de terre", "carotte", "soupe", "repas", "petit-déjeuner", "déjeuner", "dîner", "goûter", "assiette", "verre", "tasse", "cuillère", "fourchette", "couteau", "bouteille", "famille", "père", "mère", "parent", "frère", "sœur", "enfant", "fils", "fille", "bébé", "grand-père", "grand-mère", "oncle", "tante", "cousin", "cousine", "ami", "amie", "voisin", "voisine", "collègue", "professeur", "élève", "médecin", "infirmier", "policier", "boulanger", "vendeur", "chauffeur", "travail", "bureau", "école", "classe", "cours", "devoir", "examen", "métier", "entreprise", "magasin", "marché", "banque", "poste", "hôpital", "pharmacie", "rue", "avenue", "route", "chemin", "trottoir", "place", "parc", "jardin", "arbre", "fleur", "herbe", "feuille", "forêt", "montagne", "rivière", "mer", "plage", "soleil", "lune", "étoile", "ciel", "nuage", "pluie", "vent", "neige", "froid", "chaud", "air", "feu", "terre", "pierre", "animal", "chien", "chat", "oiseau", "poisson", "cheval", "vache", "voiture", "bus", "train", "vélo", "moto", "avion", "bateau", "billet", "voyage", "gare", "aéroport", "arrêt", "ticket", "corps", "tête", "visage", "œil", "yeux", "oreille", "nez", "bouche", "dent", "langue", "cou", "épaule", "bras", "main", "doigt", "ventre", "dos", "jambe", "pied", "cœur", "santé", "maladie", "douleur", "fièvre", "médicament", "sommeil", "rêve", "fatigue", "force", "vie", "mort", "âge", "naissance", "amour", "joie", "tristesse", "peur", "colère", "surprise", "paix", "guerre", "idée", "pensée", "parole", "voix", "mot", "phrase", "question", "réponse", "histoire", "vérité", "mensonge", "secret", "problème", "solution", "aide", "chance", "hasard", "liberté", "droit", "loi", "règle", "travailleur", "patron", "client", "prix", "achat", "vente", "cadeau", "fête", "anniversaire", "mariage", "vacances", "repos", "jeu", "sport", "ballon", "musique", "chanson", "danse", "film", "photo", "couleur", "rouge", "bleu", "vert", "jaune", "noir", "blanc", "gris", "rose", "orange", "violet", "marron", "grand", "petit", "haut", "bas", "long", "court", "large", "étroit", "gros", "mince", "jeune", "vieux", "neuf", "ancien", "propre", "sale", "plein", "vide", "ouvert", "fermé", "facile", "difficile", "rapide", "lent", "fort", "faible", "bon", "mauvais", "beau", "laid", "vrai", "faux", "riche", "pauvre", "seul", "ensemble", "proche", "loin", "ici", "là", "dedans", "dehors", "dessus", "dessous", "devant", "derrière", "gauche", "droite", "nord", "sud", "est", "ouest", "avant", "après", "pendant", "toujours", "jamais", "souvent", "parfois", "déjà", "encore", "trop", "peu", "beaucoup", "assez", "tout", "rien", "quelque", "chaque", "autre", "même", "plus", "moins", "très", "bien", "mal", "vite", "doucement", "aller", "venir", "partir", "arriver", "entrer", "sortir", "monter", "descendre", "rester", "passer", "tourner", "marcher", "courir", "sauter", "voler", "nager", "conduire", "prendre", "donner", "mettre", "poser", "lever", "tenir", "garder", "ouvrir", "fermer", "casser", "réparer", "pousser", "tirer", "jeter", "attraper", "chercher", "trouver", "perdre", "gagner", "acheter", "vendre", "payer", "compter", "mesurer", "peser", "voir", "regarder", "observer", "écouter", "entendre", "sentir", "toucher", "goûter", "manger", "boire", "dormir", "réveiller", "lever", "asseoir", "coucher", "parler", "dire", "demander", "répondre", "crier", "chuchoter", "appeler", "lire", "écrire", "dessiner", "chanter", "jouer", "travailler", "étudier", "apprendre", "comprendre", "savoir", "connaître", "penser", "croire", "espérer", "vouloir", "pouvoir", "devoir", "falloir", "aimer", "détester", "préférer", "choisir", "décider", "essayer", "réussir", "rater", "commencer", "finir", "continuer", "arrêter", "changer", "aider", "protéger", "sauver", "vivre", "mourir", "naître", "grandir", "vieillir", "payer", "coûter", "valoir", "manquer", "rester", "devenir", "sembler", "paraître", "montrer", "cacher", "montrer", "ouvrir", "fermer", "nettoyer", "laver", "ranger", "cuisiner", "préparer", "couper", "mélanger", "chauffer", "refroidir", "envoyer", "recevoir", "apporter", "emporter", "prêter", "emprunter", "louer", "réserver", "payer", "commander", "choisir", "payer", "inviter", "visiter", "rencontrer", "remercier", "pardonner", "promettre", "expliquer", "raconter", "traduire", "vérifier", "contrôler", "tester", "charger", "brancher", "allumer", "éteindre", "cliquer", "glisser", "copier", "coller", "enregistrer", "supprimer", "partager", "publier", "connecter", "déconnecter"], "en": ["hello", "hi", "good evening", "thank you", "sorry", "excuse", "yes", "no", "maybe", "tomorrow", "today", "yesterday", "morning", "noon", "evening", "night", "week", "month", "year", "hour", "minute", "second", "time", "day", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "house", "bedroom", "kitchen", "living room", "room", "bath", "door", "window", "wall", "roof", "floor", "table", "chair", "bed", "sofa", "wardrobe", "lamp", "mirror", "phone", "computer", "screen", "keyboard", "mouse", "remote control", "television", "radio", "book", "notebook", "pen", "pencil", "paper", "bag", "key", "wallet", "money", "coin", "bill", "card", "watch", "glasses", "clothing", "shirt", "pants", "dress", "skirt", "sweater", "coat", "shoe", "sock", "hat", "water", "bread", "milk", "coffee", "tea", "sugar", "salt", "butter", "cheese", "egg", "meat", "fish", "chicken", "rice", "pasta", "fruit", "apple", "banana", "orange", "vegetable", "tomato", "potato", "carrot", "soup", "meal", "breakfast", "lunch", "dinner", "snack", "plate", "glass", "cup", "spoon", "fork", "knife", "bottle", "family", "father", "mother", "parent", "brother", "sister", "child", "son", "daughter", "baby", "grandfather", "grandmother", "uncle", "aunt", "cousin", "cousin", "friend", "friend", "neighbor", "neighbor", "colleague", "teacher", "student", "doctor", "nurse", "police officer", "baker", "seller", "driver", "work", "office", "school", "class", "lesson", "homework", "exam", "job", "company", "shop", "market", "bank", "post office", "hospital", "pharmacy", "street", "avenue", "road", "path", "sidewalk", "square", "park", "garden", "tree", "flower", "grass", "leaf", "forest", "mountain", "river", "sea", "beach", "sun", "moon", "star", "sky", "cloud", "rain", "wind", "snow", "cold", "hot", "air", "fire", "earth", "stone", "animal", "dog", "cat", "bird", "fish", "horse", "cow", "car", "bus", "train", "bike", "motorcycle", "plane", "boat", "ticket", "trip", "train station", "airport", "stop", "ticket", "body", "head", "face", "eye", "eyes", "ear", "nose", "mouth", "tooth", "tongue", "neck", "shoulder", "arm", "hand", "finger", "belly", "back", "leg", "foot", "heart", "health", "illness", "pain", "fever", "medicine", "sleep", "dream", "fatigue", "strength", "life", "death", "age", "birth", "love", "joy", "sadness", "fear", "anger", "surprise", "peace", "war", "idea", "thought", "speech", "voice", "word", "sentence", "question", "answer", "story", "truth", "lie", "secret", "problem", "solution", "help", "luck", "chance", "freedom", "right", "law", "rule", "worker", "boss", "client", "price", "purchase", "sale", "gift", "party", "birthday", "wedding", "vacation", "rest", "game", "sport", "ball", "music", "song", "dance", "movie", "photo", "color", "red", "blue", "green", "yellow", "black", "white", "gray", "pink", "orange", "purple", "brown", "big", "small", "high", "low", "long", "short", "wide", "narrow", "fat", "thin", "young", "old", "new", "ancient", "clean", "dirty", "full", "empty", "open", "closed", "easy", "difficult", "fast", "slow", "strong", "weak", "good", "bad", "beautiful", "ugly", "true", "false", "rich", "poor", "alone", "together", "near", "far", "here", "there", "inside", "outside", "above", "below", "in front of", "behind", "left", "right", "north", "south", "east", "west", "before", "after", "during", "always", "never", "often", "sometimes", "already", "still", "too much", "little", "a lot", "enough", "everything", "nothing", "some", "each", "other", "same", "more", "less", "very", "well", "badly", "quickly", "slowly", "to go", "to come", "to leave", "to arrive", "to enter", "to go out", "to go up", "to go down", "to stay", "to pass", "to turn", "to walk", "to run", "to jump", "to fly", "to swim", "to drive", "to take", "to give", "to put", "to place", "to lift", "to hold", "to keep", "to open", "to close", "to break", "to repair", "to push", "to pull", "to throw", "to catch", "to search", "to find", "to lose", "to win", "to buy", "to sell", "to pay", "to count", "to measure", "to weigh", "to see", "to look", "to observe", "to listen", "to hear", "to smell", "to touch", "to taste", "to eat", "to drink", "to sleep", "to wake up", "to stand up", "to sit down", "to lie down", "to speak", "to say", "to ask", "to answer", "to shout", "to whisper", "to call", "to read", "to write", "to draw", "to sing", "to play", "to work", "to study", "to learn", "to understand", "to know", "to know", "to think", "to believe", "to hope", "to want", "to be able to", "to have to", "to be necessary", "to love", "to hate", "to prefer", "to choose", "to decide", "to try", "to succeed", "to fail", "to start", "to finish", "to continue", "to stop", "to change", "to help", "to protect", "to save", "to live", "to die", "to be born", "to grow", "to age", "to pay", "to cost", "to be worth", "to miss", "to stay", "to become", "to seem", "to appear", "to show", "to hide", "to show", "to open", "to close", "to clean", "to wash", "to tidy", "to cook", "to prepare", "to cut", "to mix", "to heat", "to cool", "to send", "to receive", "to bring", "to take away", "to lend", "to borrow", "to rent", "to book", "to pay", "to order", "to choose", "to pay", "to invite", "to visit", "to meet", "to thank", "to forgive", "to promise", "to explain", "to tell", "to translate", "to check", "to control", "to test", "to charge", "to plug in", "to turn on", "to turn off", "to click", "to drag", "to copy", "to paste", "to save", "to delete", "to share", "to publish", "to connect", "to disconnect"], "es": ["hola", "hola", "buenas noches", "gracias", "perdón", "disculpa", "sí", "no", "quizás", "mañana", "hoy", "ayer", "mañana", "mediodía", "tarde", "noche", "semana", "mes", "año", "hora", "minuto", "segundo", "tiempo", "día", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo", "casa", "habitación", "cocina", "salón", "sala", "baño", "puerta", "ventana", "pared", "techo", "suelo", "mesa", "silla", "cama", "sofá", "armario", "lámpara", "espejo", "teléfono", "ordenador", "pantalla", "teclado", "ratón", "mando a distancia", "televisión", "radio", "libro", "cuaderno", "bolígrafo", "lápiz", "papel", "bolso", "llave", "cartera", "dinero", "moneda", "billete", "tarjeta", "reloj", "gafas", "ropa", "camisa", "pantalón", "vestido", "falda", "jersey", "abrigo", "zapato", "calcetín", "sombrero", "agua", "pan", "leche", "café", "té", "azúcar", "sal", "mantequilla", "queso", "huevo", "carne", "pescado", "pollo", "arroz", "pasta", "fruta", "manzana", "plátano", "naranja", "verdura", "tomate", "patata", "zanahoria", "sopa", "comida", "desayuno", "almuerzo", "cena", "merienda", "plato", "vaso", "taza", "cuchara", "tenedor", "cuchillo", "botella", "familia", "padre", "madre", "padre/madre", "hermano", "hermana", "niño", "hijo", "hija", "bebé", "abuelo", "abuela", "tío", "tía", "primo", "prima", "amigo", "amiga", "vecino", "vecina", "colega", "profesor", "alumno", "médico", "enfermero", "policía", "panadero", "vendedor", "conductor", "trabajo", "oficina", "escuela", "clase", "curso", "deberes", "examen", "profesión", "empresa", "tienda", "mercado", "banco", "correos", "hospital", "farmacia", "calle", "avenida", "carretera", "camino", "acera", "plaza", "parque", "jardín", "árbol", "flor", "hierba", "hoja", "bosque", "montaña", "río", "mar", "playa", "sol", "luna", "estrella", "cielo", "nube", "lluvia", "viento", "nieve", "frío", "caliente", "aire", "fuego", "tierra", "piedra", "animal", "perro", "gato", "pájaro", "pez", "caballo", "vaca", "coche", "autobús", "tren", "bicicleta", "moto", "avión", "barco", "billete", "viaje", "estación", "aeropuerto", "parada", "entrada", "cuerpo", "cabeza", "cara", "ojo", "ojos", "oreja", "nariz", "boca", "diente", "lengua", "cuello", "hombro", "brazo", "mano", "dedo", "vientre", "espalda", "pierna", "pie", "corazón", "salud", "enfermedad", "dolor", "fiebre", "medicamento", "sueño", "sueño", "cansancio", "fuerza", "vida", "muerte", "edad", "nacimiento", "amor", "alegría", "tristeza", "miedo", "ira", "sorpresa", "paz", "guerra", "idea", "pensamiento", "palabra", "voz", "palabra", "frase", "pregunta", "respuesta", "historia", "verdad", "mentira", "secreto", "problema", "solución", "ayuda", "suerte", "azar", "libertad", "derecho", "ley", "regla", "trabajador", "jefe", "cliente", "precio", "compra", "venta", "regalo", "fiesta", "cumpleaños", "boda", "vacaciones", "descanso", "juego", "deporte", "balón", "música", "canción", "baile", "película", "foto", "color", "rojo", "azul", "verde", "amarillo", "negro", "blanco", "gris", "rosa", "naranja", "violeta", "marrón", "grande", "pequeño", "alto", "bajo", "largo", "corto", "ancho", "estrecho", "gordo", "delgado", "joven", "viejo", "nuevo", "antiguo", "limpio", "sucio", "lleno", "vacío", "abierto", "cerrado", "fácil", "difícil", "rápido", "lento", "fuerte", "débil", "bueno", "malo", "hermoso", "feo", "verdadero", "falso", "rico", "pobre", "solo", "juntos", "cerca", "lejos", "aquí", "allí", "dentro", "fuera", "encima", "debajo", "delante", "detrás", "izquierda", "derecha", "norte", "sur", "este", "oeste", "antes", "después", "durante", "siempre", "nunca", "a menudo", "a veces", "ya", "todavía", "demasiado", "poco", "mucho", "bastante", "todo", "nada", "alguno", "cada", "otro", "mismo", "más", "menos", "muy", "bien", "mal", "rápido", "despacio", "ir", "venir", "salir", "llegar", "entrar", "salir", "subir", "bajar", "quedarse", "pasar", "girar", "caminar", "correr", "saltar", "volar", "nadar", "conducir", "tomar", "dar", "poner", "colocar", "levantar", "sostener", "guardar", "abrir", "cerrar", "romper", "reparar", "empujar", "tirar", "lanzar", "atrapar", "buscar", "encontrar", "perder", "ganar", "comprar", "vender", "pagar", "contar", "medir", "pesar", "ver", "mirar", "observar", "escuchar", "oír", "oler", "tocar", "probar", "comer", "beber", "dormir", "despertar", "levantarse", "sentarse", "acostarse", "hablar", "decir", "preguntar", "responder", "gritar", "susurrar", "llamar", "leer", "escribir", "dibujar", "cantar", "jugar", "trabajar", "estudiar", "aprender", "comprender", "saber", "conocer", "pensar", "creer", "esperar", "querer", "poder", "deber", "hacer falta", "amar", "odiar", "preferir", "elegir", "decidir", "intentar", "tener éxito", "fallar", "empezar", "terminar", "continuar", "parar", "cambiar", "ayudar", "proteger", "salvar", "vivir", "morir", "nacer", "crecer", "envejecer", "pagar", "costar", "valer", "faltar", "quedar", "convertirse", "parecer", "aparecer", "mostrar", "esconder", "mostrar", "abrir", "cerrar", "limpiar", "lavar", "ordenar", "cocinar", "preparar", "cortar", "mezclar", "calentar", "enfriar", "enviar", "recibir", "traer", "llevar", "prestar", "pedir prestado", "alquilar", "reservar", "pagar", "pedir", "elegir", "pagar", "invitar", "visitar", "encontrar", "agradecer", "perdonar", "prometer", "explicar", "contar", "traducir", "verificar", "controlar", "probar", "cargar", "enchufar", "encender", "apagar", "hacer clic", "arrastrar", "copiar", "pegar", "guardar", "borrar", "compartir", "publicar", "conectar", "desconectar"], "zh": ["你好 (nǐ hǎo)", "嗨 (hāi)", "晚上好 (wǎnshàng hǎo)", "谢谢 (xièxie)", "对不起 (duìbuqǐ)", "抱歉 (bàoqiàn)", "是 (shì)", "不 (bù)", "也许 (yěxǔ)", "明天 (míngtiān)", "今天 (jīntiān)", "昨天 (zuótiān)", "早上 (zǎoshàng)", "中午 (zhōngwǔ)", "晚上 (wǎnshàng)", "夜晚 (yèwǎn)", "星期 (xīngqī)", "月 (yuè)", "年 (nián)", "小时 (xiǎoshí)", "分钟 (fēnzhōng)", "秒 (miǎo)", "时间 (shíjiān)", "天 (tiān)", "星期一 (xīngqīyī)", "星期二 (xīngqī'èr)", "星期三 (xīngqīsān)", "星期四 (xīngqīsì)", "星期五 (xīngqīwǔ)", "星期六 (xīngqīliù)", "星期日 (xīngqīrì)", "房子 (fángzi)", "卧室 (wòshì)", "厨房 (chúfáng)", "客厅 (kètīng)", "房间 (fángjiān)", "浴室 (yùshì)", "门 (mén)", "窗户 (chuānghu)", "墙 (qiáng)", "屋顶 (wūdǐng)", "地板 (dìbǎn)", "桌子 (zhuōzi)", "椅子 (yǐzi)", "床 (chuáng)", "沙发 (shāfā)", "衣柜 (yīguì)", "灯 (dēng)", "镜子 (jìngzi)", "电话 (diànhuà)", "电脑 (diànnǎo)", "屏幕 (píngmù)", "键盘 (jiànpán)", "鼠标 (shǔbiāo)", "遥控器 (yáokòngqì)", "电视 (diànshì)", "收音机 (shōuyīnjī)", "书 (shū)", "笔记本 (bǐjìběn)", "钢笔 (gāngbǐ)", "铅笔 (qiānbǐ)", "纸 (zhǐ)", "包 (bāo)", "钥匙 (yàoshi)", "钱包 (qiánbāo)", "钱 (qián)", "硬币 (yìngbì)", "纸币 (zhǐbì)", "卡 (kǎ)", "手表 (shǒubiǎo)", "眼镜 (yǎnjìng)", "衣服 (yīfu)", "衬衫 (chènshān)", "裤子 (kùzi)", "连衣裙 (liányīqún)", "裙子 (qúnzi)", "毛衣 (máoyī)", "外套 (wàitào)", "鞋子 (xiézi)", "袜子 (wàzi)", "帽子 (màozi)", "水 (shuǐ)", "面包 (miànbāo)", "牛奶 (niúnǎi)", "咖啡 (kāfēi)", "茶 (chá)", "糖 (táng)", "盐 (yán)", "黄油 (huángyóu)", "奶酪 (nǎilào)", "鸡蛋 (jīdàn)", "肉 (ròu)", "鱼 (yú)", "鸡肉 (jīròu)", "米饭 (mǐfàn)", "面条 (miàntiáo)", "水果 (shuǐguǒ)", "苹果 (píngguǒ)", "香蕉 (xiāngjiāo)", "橙子 (chéngzi)", "蔬菜 (shūcài)", "西红柿 (xīhóngshì)", "土豆 (tǔdòu)", "胡萝卜 (húluóbo)", "汤 (tāng)", "餐 (cān)", "早餐 (zǎocān)", "午餐 (wǔcān)", "晚餐 (wǎncān)", "点心 (diǎnxīn)", "盘子 (pánzi)", "玻璃杯 (bōlibēi)", "杯子 (bēizi)", "勺子 (sháozi)", "叉子 (chāzi)", "刀 (dāo)", "瓶子 (píngzi)", "家庭 (jiātíng)", "父亲 (fùqīn)", "母亲 (mǔqīn)", "父母 (fùmǔ)", "兄弟 (xiōngdì)", "姐妹 (jiěmèi)", "孩子 (háizi)", "儿子 (érzi)", "女儿 (nǚ'ér)", "婴儿 (yīng'ér)", "爷爷 (yéye)", "奶奶 (nǎinai)", "叔叔 (shūshu)", "阿姨 (āyí)", "堂兄弟 (tángxiōngdì)", "堂姐妹 (tángjiěmèi)", "朋友 (péngyou)", "朋友 (péngyou)", "邻居 (línjū)", "邻居 (línjū)", "同事 (tóngshì)", "老师 (lǎoshī)", "学生 (xuésheng)", "医生 (yīshēng)", "护士 (hùshi)", "警察 (jǐngchá)", "面包师 (miànbāoshī)", "售货员 (shòuhuòyuán)", "司机 (sījī)", "工作 (gōngzuò)", "办公室 (bàngōngshì)", "学校 (xuéxiào)", "班级 (bānjí)", "课程 (kèchéng)", "作业 (zuòyè)", "考试 (kǎoshì)", "职业 (zhíyè)", "公司 (gōngsī)", "商店 (shāngdiàn)", "市场 (shìchǎng)", "银行 (yínháng)", "邮局 (yóujú)", "医院 (yīyuàn)", "药店 (yàodiàn)", "街道 (jiēdào)", "大道 (dàdào)", "路 (lù)", "小路 (xiǎolù)", "人行道 (rénxíngdào)", "广场 (guǎngchǎng)", "公园 (gōngyuán)", "花园 (huāyuán)", "树 (shù)", "花 (huā)", "草 (cǎo)", "叶子 (yèzi)", "森林 (sēnlín)", "山 (shān)", "河 (hé)", "海 (hǎi)", "海滩 (hǎitān)", "太阳 (tàiyáng)", "月亮 (yuèliàng)", "星星 (xīngxing)", "天空 (tiānkōng)", "云 (yún)", "雨 (yǔ)", "风 (fēng)", "雪 (xuě)", "冷 (lěng)", "热 (rè)", "空气 (kōngqì)", "火 (huǒ)", "地球 (dìqiú)", "石头 (shítou)", "动物 (dòngwù)", "狗 (gǒu)", "猫 (māo)", "鸟 (niǎo)", "鱼 (yú)", "马 (mǎ)", "牛 (niú)", "汽车 (qìchē)", "公交车 (gōngjiāochē)", "火车 (huǒchē)", "自行车 (zìxíngchē)", "摩托车 (mótuōchē)", "飞机 (fēijī)", "船 (chuán)", "票 (piào)", "旅行 (lǚxíng)", "火车站 (huǒchēzhàn)", "机场 (jīchǎng)", "车站 (chēzhàn)", "门票 (ménpiào)", "身体 (shēntǐ)", "头 (tóu)", "脸 (liǎn)", "眼睛 (yǎnjīng)", "眼睛 (yǎnjīng)", "耳朵 (ěrduo)", "鼻子 (bízi)", "嘴巴 (zuǐba)", "牙齿 (yáchǐ)", "舌头 (shétou)", "脖子 (bózi)", "肩膀 (jiānbǎng)", "手臂 (shǒubì)", "手 (shǒu)", "手指 (shǒuzhǐ)", "肚子 (dùzi)", "背 (bèi)", "腿 (tuǐ)", "脚 (jiǎo)", "心脏 (xīnzàng)", "健康 (jiànkāng)", "疾病 (jíbìng)", "疼痛 (téngtòng)", "发烧 (fāshāo)", "药 (yào)", "睡眠 (shuìmián)", "梦 (mèng)", "疲劳 (píláo)", "力量 (lìliàng)", "生命 (shēngmìng)", "死亡 (sǐwáng)", "年龄 (niánlíng)", "出生 (chūshēng)", "爱 (ài)", "快乐 (kuàilè)", "悲伤 (bēishāng)", "害怕 (hàipà)", "生气 (shēngqì)", "惊喜 (jīngxǐ)", "和平 (hépíng)", "战争 (zhànzhēng)", "想法 (xiǎngfǎ)", "思想 (sīxiǎng)", "话语 (huàyǔ)", "声音 (shēngyīn)", "词 (cí)", "句子 (jùzi)", "问题 (wèntí)", "回答 (huídá)", "故事 (gùshi)", "真相 (zhēnxiàng)", "谎言 (huǎngyán)", "秘密 (mìmì)", "问题 (wèntí)", "解决办法 (jiějué bànfǎ)", "帮助 (bāngzhù)", "运气 (yùnqi)", "机会 (jīhuì)", "自由 (zìyóu)", "权利 (quánlì)", "法律 (fǎlǜ)", "规则 (guīzé)", "工人 (gōngrén)", "老板 (lǎobǎn)", "客户 (kèhù)", "价格 (jiàgé)", "购买 (gòumǎi)", "销售 (xiāoshòu)", "礼物 (lǐwù)", "派对 (pàiduì)", "生日 (shēngrì)", "婚礼 (hūnlǐ)", "假期 (jiàqī)", "休息 (xiūxi)", "游戏 (yóuxì)", "运动 (yùndòng)", "球 (qiú)", "音乐 (yīnyuè)", "歌曲 (gēqǔ)", "舞蹈 (wǔdǎo)", "电影 (diànyǐng)", "照片 (zhàopiàn)", "颜色 (yánsè)", "红色 (hóngsè)", "蓝色 (lánsè)", "绿色 (lǜsè)", "黄色 (huángsè)", "黑色 (hēisè)", "白色 (báisè)", "灰色 (huīsè)", "粉色 (fěnsè)", "橙色 (chéngsè)", "紫色 (zǐsè)", "棕色 (zōngsè)", "大 (dà)", "小 (xiǎo)", "高 (gāo)", "低 (dī)", "长 (cháng)", "短 (duǎn)", "宽 (kuān)", "窄 (zhǎi)", "胖 (pàng)", "瘦 (shòu)", "年轻 (niánqīng)", "老 (lǎo)", "新 (xīn)", "古老 (gǔlǎo)", "干净 (gānjìng)", "脏 (zāng)", "满 (mǎn)", "空 (kōng)", "开 (kāi)", "关 (guān)", "容易 (róngyì)", "困难 (kùnnán)", "快 (kuài)", "慢 (màn)", "强 (qiáng)", "弱 (ruò)", "好 (hǎo)", "坏 (huài)", "美丽 (měilì)", "丑陋 (chǒulòu)", "真 (zhēn)", "假 (jiǎ)", "富有 (fùyǒu)", "贫穷 (pínqióng)", "独自 (dúzì)", "一起 (yīqǐ)", "近 (jìn)", "远 (yuǎn)", "这里 (zhèlǐ)", "那里 (nàlǐ)", "里面 (lǐmiàn)", "外面 (wàimiàn)", "上面 (shàngmiàn)", "下面 (xiàmiàn)", "前面 (qiánmiàn)", "后面 (hòumiàn)", "左 (zuǒ)", "右 (yòu)", "北 (běi)", "南 (nán)", "东 (dōng)", "西 (xī)", "以前 (yǐqián)", "以后 (yǐhòu)", "在期间 (zài qījiān)", "总是 (zǒngshì)", "从不 (cóngbù)", "经常 (jīngcháng)", "有时 (yǒushí)", "已经 (yǐjīng)", "仍然 (réngrán)", "太 (tài)", "少 (shǎo)", "多 (duō)", "足够 (zúgòu)", "一切 (yīqiè)", "没有什么 (méiyǒu shénme)", "一些 (yīxiē)", "每个 (měigè)", "其他 (qítā)", "相同 (xiāngtóng)", "更多 (gèng duō)", "更少 (gèng shǎo)", "非常 (fēicháng)", "好 (hǎo)", "差 (chà)", "快 (kuài)", "慢慢 (mànmàn)", "去 (qù)", "来 (lái)", "离开 (líkāi)", "到达 (dàodá)", "进入 (jìnrù)", "出去 (chūqù)", "上升 (shàngshēng)", "下降 (xiàjiàng)", "留 (liú)", "经过 (jīngguò)", "转 (zhuǎn)", "走 (zǒu)", "跑 (pǎo)", "跳 (tiào)", "飞 (fēi)", "游泳 (yóuyǒng)", "开车 (kāichē)", "拿 (ná)", "给 (gěi)", "放 (fàng)", "放 (fàng)", "举起 (jǔqǐ)", "握住 (wòzhù)", "保持 (bǎochí)", "打开 (dǎkāi)", "关闭 (guānbì)", "打破 (dǎpò)", "修理 (xiūlǐ)", "推 (tuī)", "拉 (lā)", "扔 (rēng)", "抓 (zhuā)", "找 (zhǎo)", "找到 (zhǎodào)", "丢失 (diūshī)", "赢 (yíng)", "买 (mǎi)", "卖 (mài)", "支付 (zhīfù)", "数 (shǔ)", "测量 (cèliáng)", "称重 (chēngzhòng)", "看见 (kànjiàn)", "看 (kàn)", "观察 (guānchá)", "听 (tīng)", "听见 (tīngjiàn)", "闻 (wén)", "触摸 (chùmō)", "品尝 (pǐncháng)", "吃 (chī)", "喝 (hē)", "睡觉 (shuìjiào)", "醒来 (xǐnglái)", "起床 (qǐchuáng)", "坐下 (zuòxià)", "躺下 (tǎngxià)", "说话 (shuōhuà)", "说 (shuō)", "问 (wèn)", "回答 (huídá)", "喊 (hǎn)", "低语 (dīyǔ)", "打电话 (dǎ diànhuà)", "读 (dú)", "写 (xiě)", "画 (huà)", "唱 (chàng)", "玩 (wán)", "工作 (gōngzuò)", "学习 (xuéxí)", "学 (xué)", "理解 (lǐjiě)", "知道 (zhīdào)", "认识 (rènshi)", "想 (xiǎng)", "相信 (xiāngxìn)", "希望 (xīwàng)", "想要 (xiǎngyào)", "能够 (nénggòu)", "必须 (bìxū)", "需要 (xūyào)", "爱 (ài)", "讨厌 (tǎoyàn)", "更喜欢 (gèng xǐhuān)", "选择 (xuǎnzé)", "决定 (juédìng)", "尝试 (chángshì)", "成功 (chénggōng)", "失败 (shībài)", "开始 (kāishǐ)", "结束 (jiéshù)", "继续 (jìxù)", "停止 (tíngzhǐ)", "改变 (gǎibiàn)", "帮助 (bāngzhù)", "保护 (bǎohù)", "拯救 (zhěngjiù)", "活着 (huózhe)", "死 (sǐ)", "出生 (chūshēng)", "成长 (chéngzhǎng)", "变老 (biànlǎo)", "支付 (zhīfù)", "花费 (huāfèi)", "值得 (zhídé)", "错过 (cuòguò)", "剩下 (shèngxià)", "成为 (chéngwéi)", "似乎 (sìhū)", "显得 (xiǎndé)", "展示 (zhǎnshì)", "隐藏 (yǐncáng)", "展示 (zhǎnshì)", "打开 (dǎkāi)", "关闭 (guānbì)", "清洁 (qīngjié)", "洗 (xǐ)", "整理 (zhěnglǐ)", "做饭 (zuòfàn)", "准备 (zhǔnbèi)", "切 (qiē)", "混合 (hùnhé)", "加热 (jiārè)", "冷却 (lěngquè)", "发送 (fāsòng)", "接收 (jiēshōu)", "带来 (dàilái)", "带走 (dàizǒu)", "借出 (jièchū)", "借入 (jièrù)", "租 (zū)", "预订 (yùdìng)", "支付 (zhīfù)", "点餐 (diǎncān)", "选择 (xuǎnzé)", "支付 (zhīfù)", "邀请 (yāoqǐng)", "参观 (cānguān)", "见面 (jiànmiàn)", "感谢 (gǎnxiè)", "原谅 (yuánliàng)", "承诺 (chéngnuò)", "解释 (jiěshì)", "讲述 (jiǎngshù)", "翻译 (fānyì)", "检查 (jiǎnchá)", "控制 (kòngzhì)", "测试 (cèshì)", "充电 (chōngdiàn)", "插电 (chādiàn)", "打开 (dǎkāi)", "关闭 (guānbì)", "点击 (diǎnjī)", "拖动 (tuōdòng)", "复制 (fùzhì)", "粘贴 (zhāntiē)", "保存 (bǎocún)", "删除 (shānchú)", "分享 (fēnxiǎng)", "发布 (fābù)", "连接 (liánjiē)", "断开 (duànkāi)"], "mg": ["manao ahoana", "salama", "manao ahoana amin'ny hariva", "misaotra", "azafady", "miala tsiny", "eny", "tsia", "angamba", "rahampitso", "anio", "omaly", "maraina", "antoandro", "hariva", "alina", "herinandro", "volana", "taona", "ora", "minitra", "segondra", "fotoana", "andro", "alatsinainy", "talata", "alarobia", "alakamisy", "zoma", "asabotsy", "alahady", "trano", "efitrano fatoriana", "lakozia", "efitrano fandraisam-bahiny", "efitrano", "fandroana", "varavarana", "varavarankely", "rindrina", "tafo", "gorodona", "latabatra", "seza", "fandriana", "kanape", "lalimoara", "jiro", "fitaratra", "finday", "solosaina", "efijery", "klavie", "totozy", "telekomandy", "fahitalavitra", "radio", "boky", "kahie", "penina", "pensilihazo", "taratasy", "kitapo", "fanalahidy", "poketra", "vola", "vola madinika", "vola taratasy", "karatra", "famantaranandro", "solomaso", "akanjo", "lobaka", "pataloha", "akanjo lava", "zipo", "palitao mafana", "palitao", "kiraro", "ba kiraro", "satroka", "rano", "mofo", "ronono", "kafe", "dite", "siramamy", "sira", "dibera", "fromazy", "atody", "hena", "trondro", "akoho", "vary", "paty", "voankazo", "paoma", "akondro", "voasary", "legioma", "voatabia", "ovy", "karaoty", "lasopy", "sakafo", "sakafo maraina", "sakafo antoandro", "sakafo hariva", "tsakitsaky", "lovia", "vera", "kaopy", "sotro", "sotrorovitra", "antsy", "tavoahangy", "fianakaviana", "ray", "reny", "ray aman-dreny", "rahalahy", "anabavy", "zaza", "zanaka lahy", "zanaka vavy", "zazakely", "raibe", "renibe", "dadatoa", "nenitoa", "zanak'olompiray", "zanak'olompiray", "namana", "namana", "mpifanolo-bodirindrina", "mpifanolo-bodirindrina", "mpiara-miasa", "mpampianatra", "mpianatra", "dokotera", "mpitsabo mpanampy", "polisy", "mpanao mofo", "mpivarotra", "mpamily", "asa", "birao", "sekoly", "kilasy", "lesona", "entimody", "fanadinana", "asa aman-draharaha", "orinasa", "fivarotana", "tsena", "banky", "paositra", "hopitaly", "fivarotam-panafody", "lalana", "arabe", "lalambe", "lalan-kely", "sisin-dalana", "kianja", "valan-javaboary", "zaridaina", "hazo", "voninkazo", "ahitra", "ravina", "ala", "tendrombohitra", "renirano", "ranomasina", "tora-pasika", "masoandro", "volana", "kintana", "lanitra", "rahona", "orana", "rivotra", "lanezy", "mangatsiaka", "mafana", "rivotra", "afo", "tany", "vato", "biby", "alika", "saka", "vorona", "trondro", "soavaly", "omby", "fiara", "bisy", "lamasinina", "bisikileta", "môtô", "fiaramanidina", "sambo", "tapakila", "dia", "gara", "seranam-piaramanidina", "fiantsonana", "tapakila", "vatana", "loha", "tarehy", "maso", "maso", "sofina", "orona", "vava", "nify", "lela", "tenda", "soroka", "sandry", "tanana", "rantsantanana", "kibo", "lamosina", "tongotra", "tongotra", "fo", "fahasalamana", "aretina", "fanaintainana", "tazo", "fanafody", "torimaso", "nofy", "havizanana", "hery", "fiainana", "fahafatesana", "taona", "fahaterahana", "fitiavana", "fifaliana", "alahelo", "tahotra", "fahatezerana", "fahagagana", "fandriampahalemana", "ady", "hevitra", "eritreritra", "teny", "feo", "teny", "fehezanteny", "fanontaniana", "valiny", "tantara", "fahamarinana", "lainga", "tsiambaratelo", "olana", "vahaolana", "fanampiana", "vintana", "kisendrasendra", "fahalalahana", "zo", "lalàna", "fitsipika", "mpiasa", "lehibe", "mpanjifa", "vidiny", "fividianana", "fivarotana", "fanomezana", "fety", "tsingerintaona", "fanambadiana", "fialan-tsasatra", "fialam-boly", "lalao", "fanatanjahantena", "baolina", "mozika", "hira", "dihy", "sarimihetsika", "sary", "loko", "mena", "manga", "maitso", "mavo", "mainty", "fotsy", "volondavenona", "mavokely", "volomboasary", "volomparasy", "volontsôkôlà", "lehibe", "kely", "avo", "iva", "lava", "fohy", "malalaka", "tery", "matavy", "mahia", "tanora", "antitra", "vaovao", "taloha", "madio", "maloto", "feno", "foana", "misokatra", "mihidy", "mora", "sarotra", "haingana", "miadana", "matanjaka", "malemy", "tsara", "ratsy", "tsara tarehy", "ratsy tarehy", "marina", "diso", "manankarena", "mahantra", "irery", "miaraka", "akaiky", "lavitra", "eto", "ao", "ao anatiny", "any ivelany", "ambony", "ambany", "eo anoloana", "ao aoriana", "havia", "havanana", "avaratra", "atsimo", "atsinanana", "andrefana", "aloha", "aoriana", "mandritra", "foana", "tsy mihitsy", "matetika", "indraindray", "efa", "mbola", "loatra", "kely", "betsaka", "ampy", "ny zava-drehetra", "tsinontsinona", "sasany", "tsirairay", "hafa", "mitovy", "bebe kokoa", "kely kokoa", "tena", "tsara", "ratsy", "haingana", "moramora", "mandeha", "tonga", "miainga", "tonga", "miditra", "mivoaka", "miakatra", "midina", "mijanona", "mandalo", "mihodina", "mandeha an-tongotra", "mihazakazaka", "mitsambikina", "manidina", "milomano", "mitondra fiara", "maka", "manome", "mametraka", "mametraka", "manainga", "mitazona", "mitahiry", "manokatra", "manidy", "mamaky", "manamboatra", "manosika", "misintona", "manipy", "misambotra", "mitady", "mahita", "very", "mandresy", "mividy", "mivarotra", "mandoa", "manisa", "mandrefy", "mandanja", "mahita", "mijery", "mandinika", "mihaino", "mandre", "manimbolo", "mikasika", "manandrana", "mihinana", "misotro", "matory", "mifoha", "mitsangana", "mipetraka", "mandry", "miteny", "milaza", "manontany", "mamaly", "mikiakiaka", "mibitsika", "miantso", "mamaky teny", "manoratra", "manao sary", "mihira", "milalao", "miasa", "mianatra", "mianatra", "mahazo", "mahalala", "mahafantatra", "mieritreritra", "mino", "manantena", "te", "afaka", "tokony", "ilaina", "tia", "mankahala", "aleo", "mifidy", "manapa-kevitra", "manandrana", "mahomby", "tsy mahomby", "manomboka", "mamita", "manohy", "mijanona", "manova", "manampy", "miaro", "mamonjy", "miaina", "maty", "teraka", "mitombo", "mihantitra", "mandoa", "vidiny", "mendrika", "tsy ampy", "mijanona", "lasa", "toa", "miseho", "mampiseho", "manafina", "mampiseho", "manokatra", "manidy", "manadio", "manasa", "mandamina", "mahandro", "manomana", "manapaka", "mampifangaro", "manafana", "mampangatsiaka", "mandefa", "mandray", "mitondra", "mitondra lasa", "mampindrana", "mindrana", "manofa", "mamandrika", "mandoa", "manafatra", "mifidy", "mandoa", "manasa", "mamangy", "mihaona", "misaotra", "mamela heloka", "mampanantena", "manazava", "mitantara", "mandika teny", "manamarina", "manara-maso", "mitsapa", "mamahana (charge)", "mampiditra (branche)", "mandrehitra", "mamono", "manindry (cliquer)", "misintona", "mandika", "mametaka", "mitahiry", "mamafa", "mizara", "mamoaka", "mampifandray", "manapaka"]};
+  var LANG_LABEL = {
+    fr: "Français",
+    en: "Anglais (English)",
+    es: "Espagnol (Español)",
+    zh: "Chinois (中文 - avec pinyin)",
+    mg: "Malagasy"
+  };
+  var state = window.__LEA_V169_STATE || { lastCount: 0, lastLangs: [] };
+  window.__LEA_V169_STATE = state;
+
+  function norm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’'`´]/g, "'")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // Nuances riches pour les cas spéciaux demandés par l'utilisateur
+  var SPECIAL = {
+    "propre|en": "En anglais, propre se traduit de deux façons principales selon le contexte :\n\n• clean : quand cela signifie qui n’est pas sale (ex. une chambre propre = a clean room).\n• own : quand cela marque la possession (ex. ma propre maison = my own house).",
+    "hafa|fr": "En français, hafa (mot malagasy) se traduit principalement par :\n\n• autre (ex. olona hafa = une autre personne, amin’ny fotoana hafa = une autre fois)\n• différent (ex. samihafa / hafa = différent, tsy mitovy = distinct)\n• étranger / inconnu (selon le contexte, ex. mpivahiny hafa = un étranger)\n\nSi tu veux le replacer dans ta liste précédente, il correspond à autre.",
+    "autre|zh": "En chinois, autre se traduit principalement par :\n\n• 其他 (qítā) — le plus courant pour « d’autres / les autres » (ex. 其他人 qítā rén = d’autres personnes).\n• 别的 (biéde) — très fréquent à l’oral pour « autre / différent » (ex. 别的东西 biéde dōngxi = autre chose).\n• 另 (lìng) — souvent en composition (ex. 另外 lìngwài = en outre / autre, 另一个 lìng yí ge = un autre).",
+    "tsy ampy|es": "En espagnol, tsy ampy (malagasy, « insuffisant / pas assez ») se traduit principalement par :\n\n• insuficiente — le plus direct pour « insuffisant » (ex. cantidad insuficiente = quantité insuffisante).\n• no suficiente / no bastante — pour « pas assez » (ex. no es suficiente = ce n’est pas suffisant).\n• escaso — pour « rare / maigre / en quantité trop faible » (ex. recursos escasos = ressources insuffisantes).\n• faltar (en contexte verbal) — pour « manquer » (ex. falta tiempo = le temps manque / tsy ampy ny fotoana)."
+  };
+
+  function detectLangs(text) {
+    var t = norm(text);
+    var out = [];
+    if (/\b(anglais|anglai|angla|english|englis)\b/.test(t)) out.push("en");
+    if (/\b(espagnol|espagnole|espanol|spanish|esp)\b/.test(t)) out.push("es");
+    if (/\b(chinois|chinoi|chinoise|mandarin|chinese|zh|zhongwen)\b/.test(t)) out.push("zh");
+    if (/\b(malagasy|malgache|malgach|gasy|mg)\b/.test(t)) out.push("mg");
+    if (/\b(francais|francaises|fransais|french|fr)\b/.test(t)) out.push("fr");
+    return out;
+  }
+
+  function findIndices(wordRaw) {
+    var q = norm(wordRaw).replace(/^['"]|['"]$/g, "");
+    if (!q) return [];
+    var hits = [];
+    var langs = ["fr", "en", "es", "zh", "mg"];
+    for (var L = 0; L < langs.length; L++) {
+      var code = langs[L];
+      var arr = DICT[code];
+      for (var i = 0; i < arr.length; i++) {
+        var val = arr[i];
+        var vNorm = norm(val);
+        // Pour le chinois, comparer aussi la partie hanzi et la partie pinyin sans parenthèses
+        if (vNorm === q) {
+          if (hits.indexOf(i) === -1) hits.push(i);
+        } else if (code === "zh") {
+          var baseZh = val.split("(")[0].trim();
+          var pinZh = norm((val.match(/\(([^)]+)\)/) || ["", ""])[1]);
+          if (wordRaw.trim() === baseZh || (pinZh && pinZh === q)) {
+            if (hits.indexOf(i) === -1) hits.push(i);
+          }
+        } else if (code === "en" && vNorm === "to " + q) {
+          if (hits.indexOf(i) === -1) hits.push(i);
+        }
+      }
+    }
+    return hits;
+  }
+
+  function formatWordTranslation(wordRaw, targetLangs) {
+    var w = wordRaw.trim().replace(/[\?\!\.]+$/g, "").trim();
+    var wNorm = norm(w);
+    // 1. Cas spécial riche si 1 seule langue demandée
+    if (targetLangs.length === 1) {
+      var spKey = wNorm + "|" + targetLangs[0];
+      if (SPECIAL[spKey]) return SPECIAL[spKey];
+    }
+    // 2. Recherche dans le dictionnaire parallèle 5 langues
+    var idxs = findIndices(w);
+    if (!idxs.length) return null;
+    var lines = [];
+    for (var t = 0; t < targetLangs.length; t++) {
+      var code = targetLangs[t];
+      var vals = [];
+      for (var k = 0; k < idxs.length; k++) {
+        var cand = DICT[code][idxs[k]];
+        if (vals.indexOf(cand) === -1) vals.push(cand);
+      }
+      if (targetLangs.length === 1) {
+        lines.push("En " + LANG_LABEL[code].toLowerCase().split(" (")[0] + ", " + w + " se traduit par : " + vals.join(" / ") + ".");
+      } else {
+        lines.push("• " + LANG_LABEL[code] + " : " + vals.join(" / "));
+      }
+    }
+    return lines.join("\n");
+  }
+
+  function matchV169(rawQuery) {
+    var raw = String(rawQuery || "").trim();
+    var q = norm(raw);
+    if (!q) return null;
+
+    // 1. "donner moi N mots séparés par les virgules... vie quotidienne" (ex: 500 mots)
+    var mCount = q.match(/\b(\d{1,3})\s*mots?\b/);
+    if (mCount && /virgul|quotidien|courant|donn|liste|separe/.test(q) && !/tradu/.test(q)) {
+      var n = Math.max(1, Math.min(DICT.fr.length, parseInt(mCount[1], 10)));
+      state.lastCount = n;
+      var slice = DICT.fr.slice(0, n);
+      return "Voici " + n + " mots français courants de la vie quotidienne, séparés par des virgules :\n\n" + slice.join(", ") + ".";
+    }
+
+    // 2. "traduits tout en anglais,espagnol,chinois,Malagasy" (traduit la dernière liste demandée ou 500 mots)
+    var langs = detectLangs(q);
+    if (langs.length > 0 && /\b(tout|tous|liste|precedent|500)\b/.test(q) && /tradu/.test(q)) {
+      var count = state.lastCount > 0 ? state.lastCount : DICT.fr.length;
+      var header = "Voici la traduction complète des " + count + " mots de la liste précédente en " +
+        langs.map(function (c) { return LANG_LABEL[c].split(" (")[0].toLowerCase(); }).join(", ") +
+        ", séparés par des virgules et dans le même ordre :";
+      var blocks = [header];
+      for (var i = 0; i < langs.length; i++) {
+        var code = langs[i];
+        blocks.push("\n" + LANG_LABEL[code] + "\n" + DICT[code].slice(0, count).join(", ") + ".");
+      }
+      return blocks.join("\n");
+    }
+
+    // 3. Traduction dynamique d'un mot ou d'une courte expression (remplaçable par l'utilisateur !)
+    // Formes supportées :
+    //   "traduits <mot> en <langue(s)>"
+    //   "traduis <mot> en <langue(s)>"
+    //   "<mot> en <langue(s)>"
+    //   "comment dit-on <mot> en <langue(s)>"
+    if (langs.length > 0) {
+      var expr = raw;
+      // Enlever le verbe de traduction en tête
+      expr = expr.replace(/^\s*(?:tr[eè]s\s+bien\s*[,\s]*)?(?:s['’]il\s+te\s+pla[îi]t\s*[,\s]*)?(?:traduits|traduit|traduis|traduire|comment\s+dit[-\s]?on|que\s+veut\s+dire)\s+/i, "");
+      // Couper à " en <langue...>"
+      var enMatch = expr.match(/^(.+?)\s+en\s+([a-zA-Zéèêëàâïîôùûç,\s]+)[\?\!\.]*$/i);
+      if (enMatch) {
+        var wordCandidate = enMatch[1].replace(/^['"«»\s]+|['"«»\s]+$/g, "");
+        var wordNorm = norm(wordCandidate);
+        if (wordNorm && wordNorm !== "tout" && wordNorm !== "tous" && wordCandidate.split(/\s+/).length <= 4) {
+          var res = formatWordTranslation(wordCandidate, langs);
+          if (res) return res;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  window.__LEA_V169_MATCH = matchV169;
+  window.__LEA_V169_DICT = DICT;
+  var prevEarly = window.__LEA_V152_EARLY_MATCH;
+  window.__LEA_V152_EARLY_MATCH = function (rawQuery) {
+    var r = window.__LEA_V169_MATCH(rawQuery);
+    if (r) return r;
+    return typeof prevEarly === "function" ? prevEarly(rawQuery) : null;
+  };
+})();
+/* ===== FIN v169 ===== */
+/* ===== v170 : 500 styles de réponses distincts (25×20) + tolérance maximale aux fautes/synonymes sur v169 (500 mots & traduction 5 langues) ===== */
+(function () {
+  if (window.__LEA_V170_LOADED) return;
+  window.__LEA_V170_LOADED = true;
+
+  var counter = 0;
+
+  // 25 ouvertures × 20 clôtures = 500 styles distincts (sans jamais ajouter de langue étrangère ni de numérotation !)
+  var OPEN_25 = [
+    "",
+    "Avec plaisir ! ",
+    "Bien sûr ! ",
+    "Voilà : ",
+    "Très bien, ",
+    "Volontiers ! ",
+    "Sans problème ! ",
+    "Tout de suite : ",
+    "C’est noté ! ",
+    "Voici ce que tu demandes : ",
+    "Avec joie ! ",
+    "Exactement ! ",
+    "Parfait ! ",
+    "Absolument : ",
+    "Bien volontiers : ",
+    "C’est parti : ",
+    "Super question ! ",
+    "D’accord ! ",
+    "Très bonne demande : ",
+    "Je te réponds tout de suite : ",
+    "Pas de souci ! ",
+    "Excellente idée ! ",
+    "Entendu ! ",
+    "Voici la réponse précise : ",
+    "À ton service ! "
+  ];
+  var CLOSE_20 = [
+    "",
+    "\n\nN’hésite pas si tu veux un autre mot.",
+    "\n\nTu peux changer le mot ou la langue quand tu veux.",
+    "\n\nDis-moi si tu veux une autre traduction.",
+    "\n\nJe reste à ton écoute pour la suite.",
+    "\n\nOn continue avec un autre exemple ?",
+    "\n\nVeux-tu tester un autre mot ?",
+    "\n\nÀ toi de jouer pour la prochaine question !",
+    "\n\nPose-moi une autre demande quand tu veux.",
+    "\n\nC’est bon pour toi ?",
+    "\n\nTu souhaites essayer une autre langue ?",
+    "\n\nJe suis prête pour ton mot suivant.",
+    "\n\nFais-moi signe si tu as besoin d’aide.",
+    "\n\nBonne révision !",
+    "\n\nContinue comme ça !",
+    "\n\nSi tu veux plus de mots, demande simplement.",
+    "\n\nTu peux aussi demander plusieurs langues d’un coup.",
+    "\n\nC’est clair pour toi ?",
+    "\n\nDis-moi ce que tu veux traduire ensuite.",
+    "\n\nBon apprentissage !"
+  ];
+
+  function applyStyle(text, idx, isBigList) {
+    if (isBigList) return text; // ne pas alourdir les listes de 500 mots
+    var o = OPEN_25[Math.floor(idx / CLOSE_20.length) % OPEN_25.length];
+    var c = CLOSE_20[idx % CLOSE_20.length];
+    return o + text + c;
+  }
+
+  function norm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’'`´]/g, "'")
+      .replace(/[^a-z0-9'\s,]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function canonicalizeV170(raw) {
+    var q = norm(raw);
+    if (!q) return raw;
+    // Corrections fautes de frappe / SMS sur les verbes et mots-clés de traduction
+    q = q
+      .replace(/\b(done|donn|doner|donne\s*moi|donner\s*moi|donnez\s*moi)\b/g, "donner moi")
+      .replace(/\b(virgule|virgules|virgul|virgl)\b/g, "virgules")
+      .replace(/\b(quotidien|quotidienne|quotidient|courant|courants)\b/g, "quotidienne")
+      .replace(/\b(traduir|traduire|traduiz|tradui|traduits|traduis|traduit|traduction|trad)\b/g, "traduits")
+      .replace(/\b(anglai|angl|englais|englis|english|eng|ang)\b/g, "anglais")
+      .replace(/\b(espagnole|espanol|espagn|spanish|esp)\b/g, "espagnol")
+      .replace(/\b(chinoi|chinoise|chinoi|mandarin|chinese|zh)\b/g, "chinois")
+      .replace(/\b(malgache|malgach|gasy|malagasi|malagas|mg)\b/g, "malagasy")
+      .replace(/\b(francai|fransais|francaise|french|fr)\b/g, "francais")
+      .replace(/\b(tout|tous|toutes|liste|precedent|precedente)\b/g, "tout")
+      .replace(/\b(koman|koment|comment)\s+dit\s*on\b/g, "traduits")
+      .replace(/\b(c\s*quoi|cest\s*quoi|que\s*veut\s*dire|signifie)\b/g, "traduits")
+      .replace(/\bprop\b/g, "propre")
+      .replace(/\botre\b/g, "autre")
+      .replace(/\bhaf\b/g, "hafa")
+      .replace(/\btsi\s*ampy\b/g, "tsy ampy")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    // Forme courte "<mot> <langue>" sans "en" (ex: "hafa francais", "autre chinois")
+    var shortPair = q.match(/^(?:traduits\s+)?([a-z']+?(?:\s+[a-z']+)?)\s+(anglais|espagnol|chinois|malagasy|francais)$/);
+    if (shortPair && !/\b(en|tout|mots?)\b/.test(shortPair[1])) {
+      q = "traduits " + shortPair[1].trim() + " en " + shortPair[2];
+    }
+    return q;
+  }
+
+  window.__LEA_V170_STYLE_COUNT = OPEN_25.length * CLOSE_20.length; // 500
+  window.__LEA_V170_CANON = canonicalizeV170;
+
+  var prevEarly = window.__LEA_V152_EARLY_MATCH;
+  window.__LEA_V152_EARLY_MATCH = function (rawQuery) {
+    var idx = counter++;
+    // 1. Essayer d'abord la requête d'origine
+    var r = typeof prevEarly === "function" ? prevEarly(rawQuery) : null;
+    if (!r) {
+      // 2. Sinon, normaliser fautes de frappe / SMS / formes proches et réessayer
+      var canon = canonicalizeV170(rawQuery);
+      if (canon && canon !== norm(rawQuery) && typeof prevEarly === "function") {
+        r = prevEarly(canon);
+      }
+    }
+    if (!r) return null;
+    // Appliquer les 500 styles uniquement aux réponses courtes de traduction (sans altérer les listes de 500 mots ni les calculs)
+    var isTraduShort = r.length < 600 &&
+      (/se traduit (?:par|de deux façons|principalement)/i.test(r) ||
+       /^• (Anglais|Espagnol|Chinois|Malagasy|Français)/i.test(r));
+    if (isTraduShort) {
+      return applyStyle(r, idx, false);
+    }
+    return r;
+  };
+})();
+/* ===== FIN v170 ===== */
+/* ===== v171 : Voix TTS anti-coupure Android APK & Web (découpage ≤160 car. + keep-alive + GC hold) + CSS responsive Android & traçage sécurisé ===== */
+(function () {
+  if (window.__LEA_V171_LOADED) return;
+  window.__LEA_V171_LOADED = true;
+
+  // 1. CSS de sécurité Android APK (aucune coupure de résolution, rubans 2027 amincis sur mobile, traçage canvas fluide)
+  function injectAndroidSafeCSS() {
+    if (typeof document === "undefined" || !document.head) return;
+    if (document.getElementById("lea-v171-android-safe-style")) return;
+    var st = document.createElement("style");
+    st.id = "lea-v171-android-safe-style";
+    st.textContent = [
+      "html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }",
+      "*, *::before, *::after { box-sizing: border-box; }",
+      ".lea-msg-text, .lea-chat-msg, .lea-bubble, p, li { overflow-wrap: anywhere !important; word-break: break-word !important; }",
+      "img, video, svg { max-width: 100% !important; height: auto; }",
+      "canvas { max-width: 100% !important; height: auto; }",
+      "canvas[id*='draw'], canvas[id*='trace'], canvas[id*='board'], canvas[id*='pad'], .drawing-canvas, .trace-canvas { touch-action: none !important; }",
+      "table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }",
+      "@media (max-width: 640px) {",
+      "  .lea-v162-vdeco { width: 8px !important; min-width: 8px !important; font-size: 9px !important; }",
+      "  body { padding-left: 10px !important; padding-right: 10px !important; }",
+      "  #lea-v160-ny2027-banner { font-size: 12px !important; padding: 6px 10px !important; left: 8px !important; right: 8px !important; }",
+      "}"
+    ].join("\n");
+    document.head.appendChild(st);
+  }
+  injectAndroidSafeCSS();
+  if (typeof document !== "undefined" && document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectAndroidSafeCSS);
+  }
+
+  // 2. Découpage sûr pour Android WebView / Chrome (évite la coupure après ~15s ou ~180 caractères)
+  function chunkSpeechText(text, maxLen) {
+    maxLen = maxLen || 160;
+    var s = String(text || "").replace(/\s+/g, " ").trim();
+    if (!s) return [];
+    if (s.length <= maxLen) return [s];
+
+    var chunks = [];
+    // Découpage prioritaire sur fin de phrase
+    var sentences = s.match(/[^.!?;:]+[.!?;:]*\s*/g) || [s];
+    var buf = "";
+    for (var i = 0; i < sentences.length; i++) {
+      var part = sentences[i].trim();
+      if (!part) continue;
+      if ((buf + " " + part).trim().length <= maxLen) {
+        buf = (buf + " " + part).trim();
+      } else {
+        if (buf) { chunks.push(buf); buf = ""; }
+        if (part.length <= maxLen) {
+          buf = part;
+        } else {
+          // Découpage secondaire sur virgules ou espaces sans jamais couper un mot
+          var subParts = part.split(/(,\s+)/);
+          var subBuf = "";
+          for (var j = 0; j < subParts.length; j++) {
+            var sp = subParts[j];
+            if ((subBuf + sp).length <= maxLen) {
+              subBuf += sp;
+            } else {
+              if (subBuf.trim()) chunks.push(subBuf.trim());
+              if (sp.length <= maxLen) {
+                subBuf = sp;
+              } else {
+                var words = sp.split(/\s+/);
+                var wBuf = "";
+                for (var k = 0; k < words.length; k++) {
+                  var w = words[k];
+                  if ((wBuf + " " + w).trim().length <= maxLen) {
+                    wBuf = (wBuf + " " + w).trim();
+                  } else {
+                    if (wBuf) chunks.push(wBuf);
+                    wBuf = w;
+                  }
+                }
+                subBuf = wBuf;
+              }
+            }
+          }
+          if (subBuf.trim()) buf = subBuf.trim();
+        }
+      }
+    }
+    if (buf.trim()) chunks.push(buf.trim());
+    return chunks;
+  }
+
+  window.__LEA_V171_CHUNK_TTS = chunkSpeechText;
+
+  // 3. Wrapper anti-coupure sur window.speechSynthesis.speak
+  if (typeof window !== "undefined" && window.speechSynthesis && !window.__LEA_V171_TTS_WRAPPED) {
+    window.__LEA_V171_TTS_WRAPPED = true;
+    var synth = window.speechSynthesis;
+    var origSpeak = synth.speak.bind(synth);
+    var origCancel = synth.cancel ? synth.cancel.bind(synth) : function () {};
+
+    window.__LEA_V171_UTTER_HOLD = [];
+    var keepAliveTimer = null;
+    var sessionToken = 0;
+
+    function stopKeepAlive() {
+      if (keepAliveTimer) {
+        clearInterval(keepAliveTimer);
+        keepAliveTimer = null;
+      }
+    }
+
+    function startKeepAlive() {
+      stopKeepAlive();
+      keepAliveTimer = setInterval(function () {
+        try {
+          if (synth.speaking && !synth.paused) {
+            synth.pause();
+            synth.resume();
+          } else if (!synth.speaking && !synth.pending) {
+            stopKeepAlive();
+          }
+        } catch (e) {}
+      }, 10000);
+    }
+
+    function pickFrenchVoice(existing) {
+      if (existing && /^fr/i.test(existing.lang || "")) return existing;
+      try {
+        var vs = synth.getVoices ? synth.getVoices() : [];
+        for (var i = 0; i < vs.length; i++) {
+          if (/^fr[-_]?fr/i.test(vs[i].lang || "")) return vs[i];
+        }
+        for (var j = 0; j < vs.length; j++) {
+          if (/^fr/i.test(vs[j].lang || "")) return vs[j];
+        }
+      } catch (e) {}
+      return existing || null;
+    }
+
+    if (synth.cancel) {
+      synth.cancel = function () {
+        sessionToken++;
+        stopKeepAlive();
+        window.__LEA_V171_UTTER_HOLD = [];
+        return origCancel();
+      };
+    }
+
+    synth.speak = function (utterance) {
+      if (!utterance || typeof utterance.text !== "string") {
+        return origSpeak(utterance);
+      }
+      var cleanText = utterance.text;
+      if (typeof window.__LEA_V150_CLEAN_TTS === "function") {
+        cleanText = window.__LEA_V150_CLEAN_TTS(cleanText);
+      }
+      var chunks = chunkSpeechText(cleanText, 160);
+      if (!chunks.length) return;
+
+      // Utterance courte : exécution directe avec conservation GC + keep-alive
+      if (chunks.length === 1) {
+        utterance.text = chunks[0];
+        var v0 = pickFrenchVoice(utterance.voice);
+        if (v0) utterance.voice = v0;
+        if (!utterance.lang) utterance.lang = "fr-FR";
+        window.__LEA_V171_UTTER_HOLD.push(utterance);
+        var prevEnd0 = utterance.onend;
+        utterance.onend = function (ev) {
+          stopKeepAlive();
+          var i0 = window.__LEA_V171_UTTER_HOLD.indexOf(utterance);
+          if (i0 !== -1) window.__LEA_V171_UTTER_HOLD.splice(i0, 1);
+          if (typeof prevEnd0 === "function") prevEnd0.call(this, ev);
+        };
+        startKeepAlive();
+        return origSpeak(utterance);
+      }
+
+      // Utterance longue : file séquentielle anti-coupure pour Android APK & navigateurs mobiles
+      var myToken = ++sessionToken;
+      var voice = pickFrenchVoice(utterance.voice);
+      var lang = utterance.lang || "fr-FR";
+      var rate = utterance.rate || 1;
+      var pitch = utterance.pitch || 1;
+      var volume = typeof utterance.volume === "number" ? utterance.volume : 1;
+      var finalOnEnd = utterance.onend;
+      var finalOnError = utterance.onerror;
+      var idx = 0;
+
+      startKeepAlive();
+
+      function speakNext() {
+        if (myToken !== sessionToken) return;
+        if (idx >= chunks.length) {
+          stopKeepAlive();
+          window.__LEA_V171_UTTER_HOLD = [];
+          if (typeof finalOnEnd === "function") finalOnEnd.call(utterance, { type: "end" });
+          return;
+        }
+        var u;
+        try {
+          u = new SpeechSynthesisUtterance(chunks[idx]);
+        } catch (e) {
+          stopKeepAlive();
+          return;
+        }
+        if (voice) u.voice = voice;
+        u.lang = lang;
+        u.rate = rate;
+        u.pitch = pitch;
+        u.volume = volume;
+        window.__LEA_V171_UTTER_HOLD = [u];
+        u.onend = function () {
+          idx++;
+          setTimeout(speakNext, 25);
+        };
+        u.onerror = function (ev) {
+          // Ne pas bloquer la lecture si un segment échoue momentanément
+          if (ev && ev.error === "canceled") {
+            stopKeepAlive();
+            return;
+          }
+          idx++;
+          if (idx < chunks.length) {
+            setTimeout(speakNext, 40);
+          } else {
+            stopKeepAlive();
+            if (typeof finalOnError === "function") finalOnError.call(utterance, ev);
+          }
+        };
+        try {
+          origSpeak(u);
+        } catch (err) {
+          idx++;
+          setTimeout(speakNext, 50);
+        }
+      }
+
+      if (synth.speaking || synth.pending) {
+        try { origCancel(); } catch (e) {}
+        setTimeout(speakNext, 40);
+      } else {
+        speakNext();
+      }
+    };
+  }
+})();
+/* ===== FIN v171 ===== */
+/* ===== v172 : Lecture de TOUTES les polices Unicode (questions + voix TTS) + listes de mots par langue demandée + Q&R Styles de police ===== */
+(function () {
+  if (window.__LEA_V172_LOADED) return;
+  window.__LEA_V172_LOADED = true;
+
+  var state = window.__LEA_V172_STATE || { lastTopic: null, counter: 0 };
+  window.__LEA_V172_STATE = state;
+
+  // 1. Décodeur universel de polices Unicode → écriture normale (compréhension + voix TTS)
+  var RANGES = [
+    // Upper A-Z, Lower a-z
+    [0x1D400, 0x1D419, 65], [0x1D41A, 0x1D433, 97], // Bold Serif
+    [0x1D434, 0x1D44D, 65], [0x1D44E, 0x1D467, 97], // Italic Serif
+    [0x1D468, 0x1D481, 65], [0x1D482, 0x1D49B, 97], // Bold Italic Serif
+    [0x1D49C, 0x1D4B5, 65], [0x1D4B6, 0x1D4CF, 97], // Script
+    [0x1D4D0, 0x1D4E9, 65], [0x1D4EA, 0x1D503, 97], // Bold Script
+    [0x1D504, 0x1D51D, 65], [0x1D51E, 0x1D537, 97], // Fraktur
+    [0x1D538, 0x1D551, 65], [0x1D552, 0x1D56B, 97], // Double-struck
+    [0x1D56C, 0x1D585, 65], [0x1D586, 0x1D59F, 97], // Bold Fraktur
+    [0x1D5A0, 0x1D5B9, 65], [0x1D5BA, 0x1D5D3, 97], // Sans-serif
+    [0x1D5D4, 0x1D5ED, 65], [0x1D5EE, 0x1D607, 97], // Bold Sans
+    [0x1D608, 0x1D621, 65], [0x1D622, 0x1D63B, 97], // Italic Sans
+    [0x1D63C, 0x1D655, 65], [0x1D656, 0x1D66F, 97], // Bold Italic Sans
+    [0x1D670, 0x1D689, 65], [0x1D68A, 0x1D6A3, 97], // Monospace
+    [0xFF21, 0xFF3A, 65],   [0xFF41, 0xFF5A, 97],   // Fullwidth A-Z / a-z
+    [0x24B6, 0x24CF, 65],   [0x24D0, 0x24E9, 97],   // Circled A-Z / a-z
+    [0x1F130, 0x1F149, 65], [0x1F150, 0x1F169, 65], // Squared / Negative Circled A-Z
+    [0x1F170, 0x1F189, 65],                         // Negative Squared A-Z
+    // Chiffres 0-9
+    [0x1D7CE, 0x1D7D7, 48], [0x1D7D8, 0x1D7E1, 48], [0x1D7E2, 0x1D7EB, 48],
+    [0x1D7EC, 0x1D7F5, 48], [0x1D7F6, 0x1D7FF, 48], [0xFF10, 0xFF19, 48]
+  ];
+
+  // Exceptions Unicode (trous dans les blocs mathématiques)
+  var EXCEPTIONS = {
+    0x210E: "h", 0x210B: "H", 0x210C: "H", 0x210D: "H", 0x2110: "I", 0x2111: "I",
+    0x2112: "L", 0x2113: "l", 0x2115: "N", 0x2119: "P", 0x211A: "Q", 0x211B: "R",
+    0x211C: "R", 0x211D: "R", 0x2124: "Z", 0x2128: "Z", 0x212C: "B", 0x212D: "C",
+    0x212F: "e", 0x2130: "E", 0x2131: "F", 0x2133: "M", 0x2134: "o", 0x2102: "C",
+    0x210A: "g", 0x24EA: "0"
+  };
+
+  function normalizeUnicodeFont(input) {
+    var s = String(input || "");
+    if (!s) return s;
+    var out = "";
+    // Itération par point de code Unicode (gère correctement les paires de substitution)
+    for (var i = 0; i < s.length; ) {
+      var cp = s.codePointAt(i);
+      var step = cp > 0xFFFF ? 2 : 1;
+      i += step;
+
+      // Retirer les barrés/soulignés combinants (U+0334..U+0338) et certains glitches
+      if (cp >= 0x0334 && cp <= 0x0338) continue;
+      if (cp === 0x0332 || cp === 0x0333) continue;
+
+      if (EXCEPTIONS[cp]) {
+        out += EXCEPTIONS[cp];
+        continue;
+      }
+      var mapped = null;
+      for (var r = 0; r < RANGES.length; r++) {
+        var rg = RANGES[r];
+        if (cp >= rg[0] && cp <= rg[1]) {
+          mapped = String.fromCharCode(rg[2] + (cp - rg[0]));
+          break;
+        }
+      }
+      if (mapped !== null) {
+        out += mapped;
+      } else {
+        out += String.fromCodePoint(cp);
+      }
+    }
+    return out;
+  }
+
+  window.__LEA_V172_NORMALIZE_UNICODE_FONT = normalizeUnicodeFont;
+
+  // Brancher le décodeur dans le nettoyeur TTS (pour que les haut-parleurs lisent TOUTES les polices Unicode clairement)
+  var prevCleanTTS = window.__LEA_V150_CLEAN_TTS;
+  window.__LEA_V150_CLEAN_TTS = function (text) {
+    var plain = normalizeUnicodeFont(text);
+    if (typeof prevCleanTTS === "function") return prevCleanTTS(plain);
+    return plain;
+  };
+
+  // Brancher aussi dans le découpeur v171 au cas où
+  var prevChunkTTS = window.__LEA_V171_CHUNK_TTS;
+  if (typeof prevChunkTTS === "function") {
+    window.__LEA_V171_CHUNK_TTS = function (text, maxLen) {
+      return prevChunkTTS(normalizeUnicodeFont(text), maxLen);
+    };
+  }
+
+  // 2. Contenu Q&R sur les styles de police (sans numérotation lue à l'oral !)
+  var FONT_ALL_ANSWER =
+    "Il existe une grande variété de styles et de transformations de police (typographie) que l’on peut utiliser dans les documents, les sites web ou les messages. Voici les grands styles, variantes et familles de polices en dehors de l’écriture normale :\n\n" +
+    "Les styles de mise en forme de base\n" +
+    "• Gras (Bold) : trait plus épais pour attirer l’attention.\n" +
+    "• Italique (Italic) : lettres inclinées vers la droite.\n" +
+    "• Gras Italique : combinaison des deux.\n" +
+    "• Souligné (Underline) : avec une ligne en dessous (simple, double, en pointillés ou en vagues).\n" +
+    "• Barré (Strikethrough) : avec une ligne qui traverse le texte.\n" +
+    "• Exposant (Superscript) : petit texte placé en haut (ex : x²).\n" +
+    "• Indice (Subscript) : petit texte placé en bas (ex : H₂O).\n" +
+    "• Petites capitales (Small Caps) : lettres en forme de majuscules de la taille des minuscules.\n\n" +
+    "Les niveaux de graisse (épaisseur du trait)\n" +
+    "• Fin / Extra-fin (Thin / Hairline / ExtraLight)\n" +
+    "• Léger (Light)\n" +
+    "• Moyen (Medium)\n" +
+    "• Demi-gras (SemiBold)\n" +
+    "• Gras (Bold)\n" +
+    "• Extra-gras (ExtraBold)\n" +
+    "• Noir / Lourd (Black / Heavy)\n\n" +
+    "Les grandes familles de polices\n" +
+    "• Serif (à empattements) : petits pieds aux extrémités (ex : Times New Roman, Georgia). Style classique et littéraire.\n" +
+    "• Sans-serif (sans empattements / bâton) : lettres épurées (ex : Arial, Calibri, Roboto). Style moderne et très lisible sur écran.\n" +
+    "• Monospace (à chasse fixe) : chaque lettre prend la même largeur (ex : Courier New, Consolas). Idéal pour le code informatique.\n" +
+    "• Cursive / Script (manuscrite) : imite l’écriture à la main (ex : Brush Script, Pacifico).\n" +
+    "• Calligraphique : style élégant imitant la plume ou le pinceau.\n" +
+    "• Gothique / Blackletter : style médiéval aux traits épais et anguleux (ex : Old English).\n" +
+    "• Fantaisie / Décorative (Display) : polices stylisées pour titres, affiches ou logos (graffiti, western, futuriste, néon, pixel art).\n\n" +
+    "Les styles Unicode (réseaux sociaux et messages)\n" +
+    "• Gras serif / Gras sans-serif\n" +
+    "• Italique serif / Italique sans-serif\n" +
+    "• Script / Cursif\n" +
+    "• Fraktur / Gothique gras\n" +
+    "• Double trait (ajouré / Blackboard bold)\n" +
+    "• Typewriter (Monospace)\n" +
+    "• Cerclé (dans des bulles) et Carré\n" +
+    "• Pleine largeur (espacé / vaporwave)\n" +
+    "• Texte à l’envers, souligné / barré et texte glitch / Zalgo.";
+
+  var TOP_FONTS = [
+    ["Sans-serif (Sans empattements)", "C’est le style le plus populaire à l’écran (ex : Arial, Calibri, Roboto). Ses lignes simples et épurées le rendent très facile à lire sur les ordinateurs et les téléphones."],
+    ["Gras (Bold)", "Indispensable pour hiérarchiser un texte, il sert à mettre en valeur les titres, les sous-titres et les mots-clés importants."],
+    ["Italique (Italic)", "Très courant pour les citations, les titres de livres ou de films, les mots en langue étrangère ou pour apporter une légère emphase."],
+    ["Serif (À empattements)", "Le standard de l’impression papier, des livres, des journaux et des documents officiels ou académiques (ex : Times New Roman, Georgia)."],
+    ["Souligné (Underline)", "Massivement utilisé sur le web pour identifier les liens cliquables, et dans les documents classiques pour faire ressortir un élément précis."]
+  ];
+
+  function norm(s) {
+    return normalizeUnicodeFont(s)
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’'`´]/g, "'")
+      .replace(/[^a-z0-9'\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function detectSingleLang(q) {
+    if (/\b(anglais|anglai|englais|english|englis)\b/.test(q)) return ["en", "anglais"];
+    if (/\b(espagnol|espagnole|espanol|spanish)\b/.test(q)) return ["es", "espagnol"];
+    if (/\b(chinois|chinoi|mandarin|chinese)\b/.test(q)) return ["zh", "chinois (avec pinyin)"];
+    if (/\b(malagasy|malgache|malgach|gasy)\b/.test(q)) return ["mg", "malagasy"];
+    if (/\b(francais|fransais|french)\b/.test(q)) return ["fr", "français"];
+    return null;
+  }
+
+  function matchV172(rawQuery) {
+    var q = norm(rawQuery);
+    if (!q) return null;
+
+    // A. Liste dynamique de N mots DANS UNE LANGUE PRÉCISE demandée (ex: "donne moi 20 mots en anglais")
+    var mCount = q.match(/\b(\d{1,3})\s*mots?\b/);
+    var langInfo = detectSingleLang(q);
+    if (mCount && langInfo && window.__LEA_V169_DICT && window.__LEA_V169_DICT[langInfo[0]] && !/tradu/.test(q)) {
+      var arr = window.__LEA_V169_DICT[langInfo[0]];
+      var n = Math.max(1, Math.min(arr.length, parseInt(mCount[1], 10)));
+      if (window.__LEA_V169_STATE) window.__LEA_V169_STATE.lastCount = n;
+      return "Voici " + n + " mots courants en " + langInfo[1] + ", séparés par des virgules :\n\n" + arr.slice(0, n).join(", ") + ".";
+    }
+
+    // B. "citez moi 5 le plus utilisés" (après une question sur les styles de police, ou explicite)
+    var mTop = q.match(/\b(\d+)\b.*plus utilis/);
+    if ((mTop || /plus utilis(e|es|e?s)/.test(q)) && (state.lastTopic === "v172_police" || /police|style/.test(q))) {
+      var cnt = mTop ? Math.max(1, Math.min(TOP_FONTS.length, parseInt(mTop[1], 10))) : 5;
+      var lines = ["Voici les " + cnt + " styles de police les plus utilisés au quotidien :\n"];
+      for (var i = 0; i < cnt; i++) {
+        lines.push("• " + TOP_FONTS[i][0] + " : " + TOP_FONTS[i][1]);
+      }
+      return lines.join("\n");
+    }
+
+    // C. "quels sont les styles de police que vous connaissez apart les écritures normale ?, citez tout"
+    if (/\b(style|styles|type|types|famille|familles)\b.*\b(police|polices|ecriture|ecritures|typographie|font|fonts)\b/.test(q) ||
+        /\b(police|polices)\b.*\b(connais|connaissez|apart|normal|normale|citez|tout)\b/.test(q)) {
+      state.lastTopic = "v172_police";
+      return FONT_ALL_ANSWER;
+    }
+
+    return null;
+  }
+
+  window.__LEA_V172_MATCH = matchV172;
+  var prevEarly = window.__LEA_V152_EARLY_MATCH;
+  window.__LEA_V152_EARLY_MATCH = function (rawQuery) {
+    // Normaliser les polices Unicode en entrée pour que Léa comprenne TOUTES les écritures stylisées
+    var normalized = normalizeUnicodeFont(rawQuery);
+    var r = window.__LEA_V172_MATCH(normalized);
+    if (r) return r;
+    if (typeof prevEarly === "function") {
+      return prevEarly(normalized);
+    }
+    return null;
+  };
+})();
+/* ===== FIN v172 ===== */
 
 
 
